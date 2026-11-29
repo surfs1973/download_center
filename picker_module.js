@@ -3705,8 +3705,34 @@
     return lines.join('\n');
   }
 
-  function openExportModal() {
-    document.getElementById('export-textarea').value = buildExportText();
+  let activeExportFormat = 'txt';
+
+  function renderExportModalContent() {
+    const textarea = document.getElementById('export-textarea');
+    const dlBtn = document.getElementById('modal-download-btn');
+    const isJson = activeExportFormat === 'json';
+    if (textarea) {
+      textarea.value = isJson
+        ? JSON.stringify(exportOptionsJson(getState(), state.fxRate), null, 2)
+        : buildExportText();
+    }
+    if (dlBtn) {
+      dlBtn.textContent = isJson ? 'Download .json' : 'Download .txt';
+    }
+    document.querySelectorAll('.export-format-tab').forEach((btn) => {
+      const active = btn.dataset.exportFormat === activeExportFormat;
+      btn.setAttribute('aria-selected', String(active));
+      btn.className = active
+        ? 'export-format-tab px-3 py-1.5 rounded-lg font-semibold bg-ink text-paper transition-colors cursor-pointer'
+        : 'export-format-tab px-3 py-1.5 rounded-lg font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer';
+    });
+  }
+
+  function openExportModal(format) {
+    if (format === 'json' || format === 'txt') {
+      activeExportFormat = format;
+    }
+    renderExportModalContent();
     document.getElementById('export-modal').classList.remove('hidden');
   }
 
@@ -4025,7 +4051,9 @@
         optionKey = `${stop.id}|${opt.id}|${beds}|${meal}|${roomingKey}`;
         const bedWord = beds === 'double' ? 'Double' : beds === 'twin' ? 'Twin' : beds;
         const mealWord = meal === 'bf' ? 'Breakfast' : meal === 'ro' ? 'Room Only' : mealTag;
-        label = `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel}`;
+        label = share.isSplit
+          ? `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel} · Bros absorb Twin`
+          : `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel}`;
       } else {
         optionKey = `${stop.id}|${opt.id}|${roomingKey}|${mealTag}`;
         const nameLower = String(opt.name || '').toLowerCase();
@@ -4040,6 +4068,7 @@
         entry.brotherSgd = share.brotherSgd;
         entry.sisterSgd = share.sisterSgd;
         entry.poolSgd = share.poolSgd;
+        entry.twinUpgradeSgd = Math.round((share.brotherSgd - share.sisterSgd) * 2);
       }
       if (isM1Only) entry.modeTag = 'M1 only';
       return entry;
@@ -4099,24 +4128,39 @@
       };
     });
 
+    const hasSplit = totals.brotherHotelSgd !== totals.sisterHotelSgd;
     const totalsSgd = {
       hotels: totals.hotelSgd,
       mealsNet: totals.mealsNetSgd,
       fullTrip: totals.fullTripSgd,
       soloNights: totals.soloNights,
     };
-    if (totals.brotherHotelSgd !== totals.sisterHotelSgd) {
+    if (hasSplit) {
       totalsSgd.brotherHotels = totals.brotherHotelSgd;
       totalsSgd.sisterHotels = totals.sisterHotelSgd;
       totalsSgd.poolHotels = totals.poolHotelSgd;
       totalsSgd.brotherFullTrip = totals.brotherFullTripSgd;
       totalsSgd.sisterFullTrip = totals.sisterFullTripSgd;
+      totalsSgd.bySibling = {
+        eachBrother: {
+          hotels: totals.brotherHotelSgd,
+          fullTrip: totals.brotherFullTripSgd,
+        },
+        sister: {
+          hotels: totals.sisterHotelSgd,
+          fullTrip: totals.sisterFullTripSgd,
+        },
+        poolHotels: totals.poolHotelSgd,
+      };
     }
 
     return {
       mode: norm.mode,
       fx: norm.fx,
       brothersAbsorbTokyoTwin: norm.brothersAbsorbTokyoTwin,
+      costSplitRule: (norm.mode === 'M2' && norm.brothersAbsorbTokyoTwin)
+        ? 'M2 Tokyo Twin upgrade absorbed 50/50 by 2 brothers (Sister pays matching Double rate)'
+        : 'Equal ÷ 3 siblings',
       totalsSgd,
       stops: exportedStops,
     };
@@ -4187,17 +4231,22 @@
   }
 
   function downloadSummaryTxt() {
-    const text = buildExportText();
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const isJson = activeExportFormat === 'json';
+    const content = isJson
+      ? JSON.stringify(exportOptionsJson(getState(), state.fxRate), null, 2)
+      : buildExportText();
+    const mime = isJson ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
+    const ext = isJson ? 'json' : 'txt';
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Hokkaido-2027-Hotel-Picks-${state.mode}.txt`;
+    a.download = `Hokkaido-2027-Hotel-Picks-${state.mode}.${ext}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('Downloaded .txt summary');
+    showToast(isJson ? 'Downloaded .json export' : 'Downloaded .txt summary');
   }
 
   // ===================================================================
@@ -4284,17 +4333,27 @@
       const ok = copyTextToClipboard(buildExportText());
       showToast(ok ? 'Copied selection summary to clipboard' : 'Open Preview to copy text');
     });
-    document.getElementById('btn-open-export-modal').addEventListener('click', openExportModal);
+    document.getElementById('btn-open-export-modal').addEventListener('click', () => openExportModal('txt'));
 
     document.getElementById('rail-share-btn').addEventListener('click', triggerNativeShare);
     document.getElementById('rail-copy-btn').addEventListener('click', () => {
       const ok = copyTextToClipboard(buildExportText());
       showToast(ok ? 'Copied selection summary to clipboard' : 'Open Preview to copy text');
     });
-    document.getElementById('rail-preview-btn').addEventListener('click', openExportModal);
+    document.getElementById('rail-preview-btn').addEventListener('click', () => openExportModal('txt'));
     document.getElementById('rail-open-map-btn').addEventListener('click', () => openMapModal('tokyo'));
 
     document.getElementById('hero-map-jump-btn').addEventListener('click', () => openMapModal('tokyo'));
+
+    document.querySelectorAll('.export-format-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fmt = btn.dataset.exportFormat;
+        if (fmt === 'json' || fmt === 'txt') {
+          activeExportFormat = fmt;
+          renderExportModalContent();
+        }
+      });
+    });
 
     document.getElementById('close-export-modal').addEventListener('click', closeExportModal);
     document.getElementById('export-modal').addEventListener('click', (e) => {
