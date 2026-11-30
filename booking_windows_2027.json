@@ -1,0 +1,1385 @@
+{
+  "generated_at_jst": "2026-11-30 13:56 JST",
+  "probe_date_jst": "2026-11-30",
+  "elapsed_sec": 367.7,
+  "hotels": [
+    {
+      "stop_id": 1,
+      "code": "1A",
+      "is_candidate": false,
+      "hotel": "Haneda Excel Hotel Tokyu",
+      "city": "Tokyo (Haneda T2)",
+      "checkin": "2027-10-15",
+      "checkout": "2027-10-16",
+      "nights": 1,
+      "rooms_target": {
+        "parents_sister_3p": "29 m² Triple (2 beds + extra bed)",
+        "brothers_2p": "23 m² Standard Twin"
+      },
+      "member_program": "Tokyu Comfort Members (Free)",
+      "channels": [
+        {
+          "channel": "Official (Tokyu Hotels)",
+          "engine": "tripla",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-08-31",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~9 mo ahead, 1st of month)",
+            "lead_days": 274,
+            "earliest_open_date_jst": "2027-01-01",
+            "earliest_open_jst": "2027-01-01 00:00 JST",
+            "earliest_open_sgt": "2026-12-31 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [
+            36126,
+            85386,
+            159390
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=2&room_count=1&locale=en&currency=JPY",
+          "booking_url_3p": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY",
+          "probe_count": 12,
+          "probes": [
+            {
+              "date": "2027-10-15",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-04-09",
+              "open": true,
+              "prices": [
+                27150,
+                28746,
+                30166
+              ],
+              "note": "rooms=15 prices=[27150, 28746, 30166, 31940]"
+            },
+            {
+              "date": "2027-07-12",
+              "open": true,
+              "prices": [
+                20724,
+                21942,
+                23026
+              ],
+              "note": "rooms=15 prices=[20724, 21942, 23026, 24380]"
+            },
+            {
+              "date": "2027-08-28",
+              "open": true,
+              "prices": [
+                24740,
+                26196,
+                27488
+              ],
+              "note": "rooms=15 prices=[24740, 26196, 27488, 29106]"
+            },
+            {
+              "date": "2027-09-21",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-22",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-09",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-10",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-03",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-04",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-08-31",
+              "open": true,
+              "prices": [
+                20724,
+                21942,
+                23026
+              ],
+              "note": "rooms=15 prices=[20724, 21942, 23026, 24380]"
+            },
+            {
+              "date": "2027-09-01",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-15",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 319,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            58800,
+            60000,
+            64680,
+            65268,
+            66000,
+            66600
+          ],
+          "target_prices_3p_jpy": [
+            74382,
+            75900,
+            84084,
+            85800,
+            86142,
+            87900
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn=2027-10-15&los=1&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn=2027-10-15&los=1&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-15",
+              "open": true,
+              "prices": [
+                58800,
+                60000,
+                64680
+              ],
+              "note": "prices=[58800, 60000, 64680, 65268] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00000894/?adc=1&cid=20271015&cod=20271016&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00000894/?adc=1&cid=20271015&cod=20271016&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-15",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 2,
+      "code": "2A_BF",
+      "is_candidate": false,
+      "hotel": "La Vista Furano Hills",
+      "city": "Furano / Biei",
+      "checkin": "2027-10-16",
+      "checkout": "2027-10-18",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "37 m² Deluxe Twin (+ extra bed) · BF",
+        "brothers_2p": "18 m² Hollywood Twin · BF"
+      },
+      "member_program": "Dormy's Free Member",
+      "channels": [
+        {
+          "channel": "Official (Dormy Hotels)",
+          "engine": "dormy",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-16",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 320,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            17550,
+            17775,
+            20700,
+            22860,
+            23085,
+            23400
+          ],
+          "target_prices_3p_jpy": [
+            21060,
+            24930,
+            27180,
+            29610
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "デラックスツイン"
+          ],
+          "booking_url_2p": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
+          "booking_url_3p": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-16",
+              "open": true,
+              "prices": [
+                17550,
+                17775,
+                20700
+              ],
+              "note": "prices=[17550, 17775, 20700, 22860]"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-16",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 320,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            38122,
+            38710,
+            38900,
+            39500,
+            40131,
+            40645
+          ],
+          "target_prices_3p_jpy": [
+            66297,
+            67650,
+            69612,
+            71033,
+            75117,
+            76650
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "deluxe twin"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/furano/la-vista-furano-hills?checkIn=2027-10-16&los=2&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/furano/la-vista-furano-hills?checkIn=2027-10-16&los=2&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-16",
+              "open": true,
+              "prices": [
+                38122,
+                38710,
+                38900
+              ],
+              "note": "prices=[38122, 38710, 38900, 39500] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00081906/?adc=1&cid=20271016&cod=20271018&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00081906/?adc=1&cid=20271016&cod=20271018&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-16",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 3,
+      "code": "3B_STD",
+      "is_candidate": false,
+      "hotel": "Takinoya Bekkan Tamanoyu",
+      "city": "Noboribetsu",
+      "checkin": "2027-10-18",
+      "checkout": "2027-10-20",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "Priority 1: 3p Two-Room Jap-West w/ unit bath (~40 m²) · HB Std",
+        "brothers_2p": "Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)"
+      },
+      "member_program": "Official 489pro / JAPANiCAN / Ikyu (Only 3 en-suite rooms!)",
+      "channels": [
+        {
+          "channel": "Official (Tamanoyu 489pro)",
+          "engine": "489pro",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-04-30",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~5 mo ahead, 1st of month) (Official 489pro プラン期間 ～2027-04-30)",
+            "lead_days": 151,
+            "earliest_open_date_jst": "2027-05-01",
+            "earliest_open_jst": "2027-05-01 00:00 JST",
+            "earliest_open_sgt": "2027-04-30 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_3p": [
+            "１０畳＋６畳の二間続きの和洋室（ユニットバス付）"
+          ],
+          "matched_room_kw_2p": [
+            "和洋室ツイン（禁煙）",
+            "和室10畳（禁煙）"
+          ],
+          "ensuite_room_listed": true,
+          "regular_fallback_listed": true,
+          "live_ensuite_open_3p": false,
+          "live_ensuite_open_2p": false,
+          "booking_url_2p": "https://www.tamanoyu.biz/reserve/",
+          "booking_url_3p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-04-30",
+              "open": false,
+              "note": "489pro plan period max=2027-04-30, ensuite=True, fallback=True"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-18",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 322,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            36652,
+            37400
+          ],
+          "target_prices_3p_jpy": [
+            51744,
+            52800
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "bath"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-18",
+              "open": true,
+              "prices": [
+                36652,
+                37400
+              ],
+              "note": "prices=[36652, 37400] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-18",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 4,
+      "code": "4A",
+      "is_candidate": false,
+      "hotel": "The Lake View Toya Nonokaze Resort",
+      "city": "Lake Toya",
+      "checkin": "2027-10-20",
+      "checkout": "2027-10-22",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "56 m² Nonokaze Club Jap-West · HB Buffet",
+        "brothers_2p": "56 m² Nonokaze Club Deluxe Twin · HB Buffet"
+      },
+      "member_program": "Noguchi Kanko Free N Point (-5%)",
+      "channels": [
+        {
+          "channel": "Official (Noguchi Kanko)",
+          "engine": "tripla",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-08-30",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~9 mo ahead, 1st of month)",
+            "lead_days": 273,
+            "earliest_open_date_jst": "2027-01-01",
+            "earliest_open_jst": "2027-01-01 00:00 JST",
+            "earliest_open_sgt": "2026-12-31 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [
+            257070,
+            270600,
+            319770,
+            332310
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "club"
+          ],
+          "booking_url_2p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY",
+          "booking_url_3p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=3&room_count=1&locale=en&currency=JPY",
+          "probe_count": 12,
+          "probes": [
+            {
+              "date": "2027-10-20",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-04-09",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-05-09",
+              "open": true,
+              "prices": [
+                169290,
+                178200,
+                198550
+              ],
+              "note": "rooms=9 prices=[169290, 178200, 198550, 209000]"
+            },
+            {
+              "date": "2027-07-29",
+              "open": true,
+              "prices": [
+                242440,
+                255200,
+                263340
+              ],
+              "note": "rooms=12 prices=[242440, 255200, 263340, 277200]"
+            },
+            {
+              "date": "2027-09-08",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-09",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-08-18",
+              "open": true,
+              "prices": [
+                200640,
+                211200,
+                221540
+              ],
+              "note": "rooms=12 prices=[200640, 211200, 221540, 233200]"
+            },
+            {
+              "date": "2027-08-28",
+              "open": true,
+              "prices": [
+                225720,
+                237600,
+                275880
+              ],
+              "note": "rooms=10 prices=[225720, 237600, 275880, 290400]"
+            },
+            {
+              "date": "2027-09-02",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-03",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-08-30",
+              "open": true,
+              "prices": [
+                171380,
+                180400,
+                213180
+              ],
+              "note": "rooms=10 prices=[171380, 180400, 213180, 221540]"
+            },
+            {
+              "date": "2027-08-31",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/toyako/the-lake-view-toya-nonokaze-resort?checkIn=2027-10-20&los=2&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/toyako/the-lake-view-toya-nonokaze-resort?checkIn=2027-10-20&los=2&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 5,
+          "probes": [
+            {
+              "date": "2027-10-20",
+              "open": false,
+              "prices": [],
+              "note": "no_prices"
+            },
+            {
+              "date": "2027-04-09",
+              "open": false,
+              "prices": [],
+              "note": "no_prices"
+            },
+            {
+              "date": "2027-05-09",
+              "open": false,
+              "prices": [],
+              "note": "no_prices"
+            },
+            {
+              "date": "2027-06-08",
+              "open": false,
+              "prices": [],
+              "note": "no_prices"
+            },
+            {
+              "date": "2027-03-19",
+              "open": false,
+              "prices": [],
+              "note": "no_prices"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00001876/?adc=1&cid=20271020&cod=20271022&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00001876/?adc=1&cid=20271020&cod=20271022&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-20",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 5,
+      "code": "5A",
+      "is_candidate": false,
+      "hotel": "TOKYU STAY Hakodate-Asaichi Akari no Yu",
+      "city": "Hakodate",
+      "checkin": "2027-10-22",
+      "checkout": "2027-10-25",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "33 m² Corner Twin (3p) · RO",
+        "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO"
+      },
+      "member_program": "Tokyu Stay Free Member (-10%) + JAPANiCAN",
+      "channels": [
+        {
+          "channel": "Official (Tokyu Stay)",
+          "engine": "tokyustay",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-22",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 326,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            47790,
+            48852,
+            50446,
+            53100,
+            53460,
+            54280
+          ],
+          "target_prices_3p_jpy": [
+            93069,
+            95136,
+            98238,
+            103410,
+            105708,
+            109155
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "corner",
+            "33"
+          ],
+          "booking_url_2p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "booking_url_3p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-22",
+              "open": true,
+              "prices": [
+                47790,
+                48852,
+                50446
+              ],
+              "note": "prices=[47790, 48852, 50446, 53100]"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-22",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 326,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            17346,
+            17700,
+            18306,
+            18680,
+            19273,
+            19404
+          ],
+          "target_prices_3p_jpy": [
+            37534,
+            38300,
+            44590,
+            45500
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "corner",
+            "33"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn=2027-10-22&los=3&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn=2027-10-22&los=3&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-22",
+              "open": true,
+              "prices": [
+                17346,
+                17700,
+                18306
+              ],
+              "note": "prices=[17346, 17700, 18306, 18680] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00082033/?adc=1&cid=20271022&cod=20271025&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00082033/?adc=1&cid=20271022&cod=20271025&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-22",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 6,
+      "code": "6A",
+      "is_candidate": false,
+      "hotel": "THE GATE HOTEL Sapporo by HULIC",
+      "city": "Sapporo",
+      "checkin": "2027-10-25",
+      "checkout": "2027-10-28",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "31 m² Scenic Hollywood Triple · RO",
+        "brothers_2p": "26 m² Essential Twin · RO"
+      },
+      "member_program": "THE GATE HOTEL Free Member (-3% / 90d EB) + JAPANiCAN",
+      "channels": [
+        {
+          "channel": "Official (THE GATE HOTEL)",
+          "engine": "directin_s4",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-25",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 329,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            80038,
+            82514,
+            84692,
+            87314,
+            87402,
+            90108
+          ],
+          "target_prices_3p_jpy": [
+            96483,
+            98193,
+            99471,
+            101238,
+            102096,
+            103902
+          ],
+          "matched_room_kw_2p": [
+            "essential"
+          ],
+          "matched_room_kw_3p": [
+            "scenic",
+            "triple"
+          ],
+          "booking_url_2p": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY",
+          "booking_url_3p": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=3&children=0&rooms=1&currency=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-25",
+              "open": true,
+              "prices": [
+                80038,
+                82514,
+                84692
+              ],
+              "note": "prices=[80038, 82514, 84692, 87314]"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-25",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 329,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            27859,
+            28428,
+            29601,
+            30205,
+            31344,
+            31984
+          ],
+          "target_prices_3p_jpy": [
+            35686,
+            36414,
+            37785,
+            38556,
+            39348,
+            40151
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "scenic",
+            "triple"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/sapporo/the-gate-hotel-sapporo-by-hulic?checkIn=2027-10-25&los=3&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/sapporo/the-gate-hotel-sapporo-by-hulic?checkIn=2027-10-25&los=3&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-25",
+              "open": true,
+              "prices": [
+                27859,
+                28428,
+                29601
+              ],
+              "note": "prices=[27859, 28428, 29601, 30205] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00003367/?adc=1&cid=20271025&cod=20271028&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00003367/?adc=1&cid=20271025&cod=20271028&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-25",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7A",
+      "is_candidate": false,
+      "hotel": "Hotel Gracery Ginza",
+      "city": "Tokyo (Ginza)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO",
+        "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO"
+      },
+      "member_program": "THE FUJITA MEMBERS (Free, 60d EB)",
+      "channels": [
+        {
+          "channel": "Official (Fujita Kanko)",
+          "engine": "directin_s4",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-28",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 332,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            92760,
+            93700,
+            94560,
+            94800,
+            95500,
+            95760
+          ],
+          "target_prices_3p_jpy": [
+            129120,
+            131820,
+            132000,
+            134700,
+            136197,
+            138540
+          ],
+          "matched_room_kw_2p": [
+            "twin"
+          ],
+          "matched_room_kw_3p": [
+            "triple"
+          ],
+          "booking_url_2p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
+          "booking_url_3p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "prices": [
+                92760,
+                93700,
+                94560
+              ],
+              "note": "prices=[92760, 93700, 94560, 94800]"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-28",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 332,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            33777,
+            34466,
+            35574,
+            35979,
+            36300,
+            36713
+          ],
+          "target_prices_3p_jpy": [
+            55419,
+            56550,
+            59858,
+            61080,
+            63533,
+            64830
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "triple"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/tokyo/hotel-gracery-ginza?checkIn=2027-10-28&los=3&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/tokyo/hotel-gracery-ginza?checkIn=2027-10-28&los=3&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "prices": [
+                33777,
+                34466,
+                35574
+              ],
+              "note": "prices=[33777, 34466, 35574, 35979] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00080283/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00080283/?adc=1&cid=20271028&cod=20271031&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7C",
+      "is_candidate": true,
+      "hotel": "Sotetsu Fresa Inn Ginza-Sanchome",
+      "city": "Tokyo (Ginza · Pending Sister)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "Connecting Rooms (18.6 + 15.3 m², 2 baths) · RO",
+        "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO"
+      },
+      "member_program": "Sotetsu Hotels Club (Free Member)",
+      "channels": [
+        {
+          "channel": "Official (Sotetsu Hotels)",
+          "engine": "tripla",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-09-28",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~10 mo ahead, 1st of month)",
+            "lead_days": 302,
+            "earliest_open_date_jst": "2026-12-01",
+            "earliest_open_jst": "2026-12-01 00:00 JST",
+            "earliest_open_sgt": "2026-11-30 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
+          "booking_url_3p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
+          "probe_count": 11,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-04-09",
+              "open": true,
+              "prices": [
+                122256,
+                135456
+              ],
+              "note": "rooms=3 prices=[122256, 135456]"
+            },
+            {
+              "date": "2027-07-18",
+              "open": true,
+              "prices": [
+                47008,
+                54928,
+                60208
+              ],
+              "note": "rooms=2 prices=[47008, 54928, 60208, 68128]"
+            },
+            {
+              "date": "2027-09-07",
+              "open": true,
+              "prices": [
+                66944,
+                75232,
+                80144
+              ],
+              "note": "rooms=2 prices=[66944, 75232, 80144, 88432]"
+            },
+            {
+              "date": "2027-10-02",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-10-03",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-19",
+              "open": true,
+              "prices": [
+                74432,
+                87632
+              ],
+              "note": "rooms=1 prices=[74432, 87632]"
+            },
+            {
+              "date": "2027-09-25",
+              "open": true,
+              "prices": [
+                66816,
+                75152,
+                80016
+              ],
+              "note": "rooms=2 prices=[66816, 75152, 80016, 88352]"
+            },
+            {
+              "date": "2027-09-28",
+              "open": true,
+              "prices": [
+                76160,
+                89360
+              ],
+              "note": "rooms=1 prices=[76160, 89360]"
+            },
+            {
+              "date": "2027-09-30",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-29",
+              "open": false,
+              "prices": [],
+              "note": "redirected_away"
+            }
+          ]
+        },
+        {
+          "channel": "JAPANiCAN",
+          "engine": "japanican",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-28",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 332,
+            "earliest_open_date_jst": "2026-11-30",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            31701,
+            32348,
+            33948,
+            34641,
+            35229,
+            35948
+          ],
+          "target_prices_3p_jpy": [
+            77749,
+            79336,
+            83993,
+            85707,
+            86396,
+            88159
+          ],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "connecting"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/tokyo/sotetsu-fresa-inn-ginza-sanchome?checkIn=2027-10-28&los=3&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/tokyo/sotetsu-fresa-inn-ginza-sanchome?checkIn=2027-10-28&los=3&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "prices": [
+                31701,
+                32348,
+                33948
+              ],
+              "note": "prices=[31701, 32348, 33948, 34641] (some room types sold out)"
+            }
+          ]
+        },
+        {
+          "channel": "Ikyu (一休.com)",
+          "engine": "ikyu",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": null,
+          "inferred_window": {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": null,
+            "earliest_open_date_jst": null,
+            "earliest_open_jst": null,
+            "earliest_open_sgt": null
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://www.ikyu.com/00081372/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
+          "booking_url_3p": "https://www.ikyu.com/00081372/?adc=1&cid=20271028&cod=20271031&ppc=3&rc=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": false,
+              "note": "waf_blocked_cloud_ip"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rental_car": {
+    "item": "Toyota Rent a Car (JP Website · 20% Off)",
+    "route": "CTS Pickup (Oct 16, ~10:30) → Hakodate Drop-off (Oct 22)",
+    "faq_verified_6_months_prior": false,
+    "url": "https://rent.toyota.co.jp/",
+    "rule_label": "6 months prior (standard JP rule)",
+    "target_pickup": "2027-10-16",
+    "earliest_open_date_jst": "2027-04-16",
+    "earliest_open_jst": "2027-04-16 00:00 JST",
+    "earliest_open_sgt": "2027-04-15 23:00 SGT",
+    "status": "UPCOMING"
+  },
+  "flights": {
+    "status": "OPEN_NOW",
+    "summary": "Multi-city Economy Value (SQ 634 / NH 53 / NH 54 / SQ 633) — S$1,399.50/adult quoted 10 Nov 2026",
+    "earliest_open_sgt": "OPEN NOW"
+  },
+  "rail": {
+    "item": "JR Hokkaido Limited Express Hokuto (Hakodate → Sapporo, Oct 25)",
+    "rule_label": "1 month prior at 10:00 JST (JR-EAST Train Reservation / Eki-net)",
+    "earliest_open_date_jst": "2027-09-25",
+    "earliest_open_jst": "2027-09-25 10:00 JST",
+    "earliest_open_sgt": "2027-09-25 09:00 SGT",
+    "status": "UPCOMING"
+  }
+}

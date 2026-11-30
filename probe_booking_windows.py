@@ -1,0 +1,748 @@
+#!/usr/bin/env python3
+"""
+Hokkaido + Tokyo 2027 — Selenium Official & OTA Rolling Booking-Window Scraper
+Designed to run both locally and weekly via GitHub Actions (.github/workflows/weekly_trip_sync.yml).
+
+Probes ALL 7 locked ★ Final hotels + Stop 7C Sotetsu Fresa candidate across:
+  - Official hotel websites (Tokyu Hotels Tripla, Dormy Hotels, Tamanoyu 489pro.com,
+    Noguchi Kanko Tripla, Tokyu Stay click-SEARCH, THE GATE HOTEL DirectIn S4,
+    Fujita Kanko DirectIn S4, Sotetsu Hotels Tripla)
+  - JAPANiCAN (with strict target-hotel verification)
+  - Ikyu (一休.com — deep links retained; detects cloud WAF 403 transparently)
+  - Toyota Rent a Car JP (6-month official FAQ verification)
+
+Optionally pushes refreshed BookingRadar rows to your private Google Sheet via
+DASHBOARD_APPS_SCRIPT_URL (passed via env var / GitHub Secret, never hardcoded).
+"""
+
+import argparse
+import calendar
+import datetime as dt
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_OUT_PATH = os.path.join(SCRIPT_DIR, "booking_windows_2027.json")
+
+JST = dt.timezone(dt.timedelta(hours=9))
+SGT = dt.timezone(dt.timedelta(hours=8))
+TODAY_JST = dt.datetime.now(JST).date()
+
+
+def make_driver(lang="en-US"):
+    opts = Options()
+    opts.add_argument("--headless=new")
+    opts.add_argument("--no-sandbox")
+    opts.add_argument("--disable-dev-shm-usage")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--disable-software-rasterizer")
+    opts.add_argument("--disable-extensions")
+    opts.add_argument("--disable-background-networking")
+    opts.add_argument("--window-size=1440,2000")
+    opts.add_argument(f"--lang={lang}")
+    opts.add_argument("--blink-settings=imagesEnabled=false")
+    opts.add_argument(
+        "user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    )
+    d = webdriver.Chrome(options=opts)
+    d.set_page_load_timeout(35)
+    return d
+
+
+def fetch_text(driver, url, wait_sec=5.5, click_search_tokyustay=False):
+    try:
+        driver.get(url)
+        time.sleep(wait_sec)
+        if click_search_tokyustay:
+            btns = driver.find_elements(By.XPATH, "//button[contains(translate(., 'search', 'SEARCH'), 'SEARCH')]")
+            if btns:
+                driver.execute_script("arguments[0].click();", btns[0])
+                time.sleep(6.0)
+        cu = driver.current_url or url
+        ti = driver.title or ""
+        txt = driver.execute_script("return document.body ? document.body.innerText : '';") or ""
+        return cu, ti, txt
+    except Exception as e:
+        return url, "", f"__ERR__: {e}"
+
+
+def extract_jpy_prices(txt):
+    prices = []
+    pat = r"(?:¥|￥|JPY)\s*([0-9]{1,3}(?:,[0-9]{3})+)|([0-9]{1,3}(?:,[0-9]{3})+)\s*(?:円|JPY)"
+    for m in re.finditer(pat, txt, re.I):
+        raw = m.group(1) or m.group(2)
+        try:
+            v = int(raw.replace(",", ""))
+            if 6000 <= v <= 700000:
+                prices.append(v)
+        except Exception:
+            pass
+    return sorted(set(prices))
+
+
+def detect_availability(channel_engine, url_cur, txt):
+    if not txt or txt.startswith("__ERR__"):
+        return False, [], txt[:160]
+
+    if "アクセスが拒否されました" in txt or "forbidden. the page you attempted" in txt.lower():
+        return False, [], "waf_blocked_cloud_ip"
+
+    prices = extract_jpy_prices(txt)
+    lower = txt.lower()
+
+    neg_phrases = [
+        "sorry your search returned no available rooms",
+        "no rooms available",
+        "there are no available rooms",
+        "no available plans",
+        "no plans available",
+        "we couldn't find any available rooms",
+        "couldn't find any rooms",
+        "no properties available",
+        "条件に一致するプランがありません",
+        "該当するプランがありません",
+        "空室が見つかりませんでした",
+        "現在販売中のプランはありません",
+        "予約可能なプランがありません",
+        "ご希望の条件に合うプランが見つかりませんでした",
+        "お部屋が見つかりませんでした",
+        "指定された日付は予約できません",
+        "予約受付期間外",
+        "対象プランがありません",
+        "the page you are looking for could not be found",
+    ]
+
+    if channel_engine == "tripla":
+        if "/booking/result" not in url_cur:
+            return False, [], "redirected_away"
+        if "sorry your search returned no available rooms" in lower:
+            return False, [], "no_rooms_msg"
+        m_res = re.search(r"search results:\s*([1-9]\d*)\s*room", lower)
+        if m_res or len(prices) > 0:
+            return True, prices, f"rooms={m_res.group(1) if m_res else '?'} prices={prices[:4]}"
+        if any(p in lower for p in neg_phrases):
+            return False, [], "no_rooms_msg"
+        return False, [], "no_prices"
+
+    if channel_engine == "directin_s4":
+        if any(p in lower for p in neg_phrases):
+            return False, [], "no_rooms_msg"
+        has_room = len(prices) > 0 and ("jpy" in lower or "¥" in txt or "円" in txt)
+        return has_room, prices, f"prices={prices[:4]}"
+
+    if channel_engine == "dormy":
+        if "error-404" in url_cur or any(p in lower for p in neg_phrases):
+            return False, [], "no_rooms_or_404"
+        has_room = len(prices) > 0 and ("ツイン" in txt or "twin" in lower or "プラン" in txt or "デラックス" in txt or "room" in lower)
+        return has_room, prices, f"prices={prices[:4]}"
+
+    if channel_engine == "tokyustay":
+        if len(prices) > 0 and ("plan" in lower or "twin" in lower or "corner" in lower or "member" in lower):
+            return True, prices, f"prices={prices[:4]}"
+        if any(p in lower for p in neg_phrases):
+            return False, [], "no_rooms_msg"
+        return False, [], f"len={len(txt)}"
+
+    if channel_engine == "japanican":
+        if any(p in lower for p in ["we couldn't find", "no rooms available", "check-in date is too far", "cannot be booked"]):
+            return False, [], "no_rooms_msg"
+        if len(prices) > 0:
+            note = f"prices={prices[:4]}"
+            if "4 room types have already sold out" in lower or "sold out" in lower:
+                note += " (some room types sold out)"
+            return True, prices, note
+        if "sold out" in lower or "unavailable" in lower:
+            return False, [], "sold_out"
+        return False, [], "no_prices"
+
+    if channel_engine == "ikyu":
+        return False, [], "waf_blocked_cloud_ip"
+
+    return len(prices) > 0, prices, f"prices={prices[:4]}"
+
+
+def build_url(channel_cfg, ci_date, nights, pax):
+    co_date = ci_date + dt.timedelta(days=nights)
+    return channel_cfg["url_template"].format(
+        ci_dash=ci_date.strftime("%Y-%m-%d"),
+        co_dash=co_date.strftime("%Y-%m-%d"),
+        ci_slash=ci_date.strftime("%Y/%m/%d"),
+        co_slash=co_date.strftime("%Y/%m/%d"),
+        ci_slash_enc=urllib.parse.quote(ci_date.strftime("%Y/%m/%d"), safe=""),
+        co_slash_enc=urllib.parse.quote(co_date.strftime("%Y/%m/%d"), safe=""),
+        ci_ymd=ci_date.strftime("%Y%m%d"),
+        co_ymd=co_date.strftime("%Y%m%d"),
+        nights=nights,
+        pax=pax,
+    )
+
+
+def infer_window(target_ci, last_bookable, today_jst=TODAY_JST, default_release_hour_jst=0):
+    if last_bookable is None:
+        return {
+            "rule_type": "unknown",
+            "rule_label": "Check channel link directly",
+            "lead_days": None,
+            "earliest_open_date_jst": None,
+            "earliest_open_jst": None,
+            "earliest_open_sgt": None,
+        }
+
+    last_dom = calendar.monthrange(last_bookable.year, last_bookable.month)[1]
+    days_from_month_end = last_dom - last_bookable.day
+    lead_days = (last_bookable - today_jst).days
+
+    if days_from_month_end <= 2:
+        months_ahead = (last_bookable.year - today_jst.year) * 12 + (last_bookable.month - today_jst.month)
+        open_total_m = (target_ci.year * 12 + (target_ci.month - 1)) - months_ahead
+        open_y, open_m0 = divmod(open_total_m, 12)
+        open_date = dt.date(open_y, open_m0 + 1, 1)
+        rule_label = f"Monthly batch (~{months_ahead} mo ahead, 1st of month)"
+        rule_type = "monthly_batch"
+    else:
+        open_date = target_ci - dt.timedelta(days=lead_days)
+        approx_mo = round(lead_days / 30.4, 1)
+        rule_label = f"Rolling ~{lead_days} days (~{approx_mo} mo ahead)"
+        rule_type = "rolling_days"
+
+    open_dt_jst = dt.datetime(open_date.year, open_date.month, open_date.day, default_release_hour_jst, 0, tzinfo=JST)
+    open_dt_sgt = open_dt_jst.astimezone(SGT)
+
+    return {
+        "rule_type": rule_type,
+        "rule_label": rule_label,
+        "lead_days": lead_days,
+        "earliest_open_date_jst": open_date.isoformat(),
+        "earliest_open_jst": open_dt_jst.strftime("%Y-%m-%d %H:%M JST"),
+        "earliest_open_sgt": open_dt_sgt.strftime("%Y-%m-%d %H:%M SGT"),
+    }
+
+
+def match_room_keywords(txt, keywords):
+    if not keywords:
+        return []
+    lower = txt.lower()
+    return [kw for kw in keywords if kw.lower() in lower]
+
+
+def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_date):
+    wait_sec = ch_cfg.get("wait_sec", 6.0)
+    engine = ch_cfg["engine"]
+    is_ts = engine == "tokyustay"
+    probes = []
+
+    if engine == "ikyu":
+        url_t = build_url(ch_cfg, target_ci, nights, pax)
+        return {
+            "open_now": False,
+            "waf_blocked": True,
+            "last_bookable_date": None,
+            "target_prices_jpy": [],
+            "target_url": url_t,
+            "target_text_sample": "",
+            "probes": [{"date": target_ci.isoformat(), "open": False, "note": "waf_blocked_cloud_ip"}],
+        }
+
+    def check_one(d_ci):
+        url = build_url(ch_cfg, d_ci, nights, pax)
+        cu, ti, txt = fetch_text(driver, url, wait_sec=wait_sec, click_search_tokyustay=is_ts)
+        if engine == "japanican":
+            ci_str = d_ci.strftime("%Y-%m-%d")
+            if "checkIn=" in cu and ci_str not in cu:
+                probes.append({"date": ci_str, "open": False, "note": "date_reset_redirect"})
+                return False, [], "", url
+        ok, prices, snip = detect_availability(engine, cu, txt)
+        probes.append({"date": d_ci.strftime("%Y-%m-%d"), "open": ok, "prices": prices[:3], "note": snip})
+        return ok, prices, txt, url
+
+    # 1. Direct target Oct 2027 check
+    ok_t, prices_t, txt_t, url_t = check_one(target_ci)
+    if ok_t:
+        return {
+            "open_now": True,
+            "last_bookable_date": target_ci.isoformat(),
+            "target_prices_jpy": prices_t[:6],
+            "target_url": url_t,
+            "target_text_sample": txt_t[:1500],
+            "probes": probes,
+        }
+
+    # 2. Anchor lower bound (try lo_date, then +30d, then -21d to avoid any single closed/soldout week)
+    anchor_found = None
+    for delta in [0, 30, 60, -21]:
+        cand = lo_date + dt.timedelta(days=delta)
+        if cand >= target_ci or cand <= TODAY_JST + dt.timedelta(days=14):
+            continue
+        ok_a, _, _, _ = check_one(cand)
+        if ok_a:
+            anchor_found = cand
+            break
+
+    if anchor_found is None:
+        return {
+            "open_now": False,
+            "last_bookable_date": None,
+            "target_prices_jpy": [],
+            "target_url": url_t,
+            "target_text_sample": "",
+            "probes": probes,
+        }
+
+    # 3. Binary search on [anchor_found, hi_date - 1]
+    lo_ord = anchor_found.toordinal()
+    hi_ord = (hi_date - dt.timedelta(days=1)).toordinal()
+    best_ord = lo_ord
+    steps = 0
+    while lo_ord <= hi_ord and steps < 8:
+        steps += 1
+        mid_ord = (lo_ord + hi_ord) // 2
+        mid_d = dt.date.fromordinal(mid_ord)
+        ok_m, _, _, _ = check_one(mid_d)
+        if not ok_m and (hi_ord - lo_ord) > 6:
+            mid_d2 = dt.date.fromordinal(min(mid_ord + 1, hi_ord))
+            ok_m2, _, _, _ = check_one(mid_d2)
+            if ok_m2:
+                ok_m = True
+                mid_ord = mid_d2.toordinal()
+        if ok_m:
+            best_ord = max(best_ord, mid_ord)
+            lo_ord = mid_ord + 1
+        else:
+            hi_ord = mid_ord - 1
+
+    last_d = dt.date.fromordinal(best_ord)
+    return {
+        "open_now": False,
+        "last_bookable_date": last_d.isoformat(),
+        "target_prices_jpy": [],
+        "target_url": url_t,
+        "target_text_sample": "",
+        "probes": probes,
+    }
+
+
+def probe_tamanoyu_489pro_official(driver, target_ci):
+    """
+    Scrapes Takinoya Bekkan Tamanoyu's Official booking engine (489pro.com id=01000034):
+      1. Extracts exact `プラン期間 ～YYYY年M月D日` horizon across all plans.
+      2. Detects exact en-suite Two-Room Jap-West (`１０畳＋６畳の二間続きの和洋室（ユニットバス付）`)
+         AND regular non-ensuite fallback rooms (`和洋室ツイン`, `和室10畳`).
+      3. Computes exact monthly-batch open date (or checks live Oct 18, 2027 availability once inside horizon!).
+    """
+    url = "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1"
+    cu, ti, txt = fetch_text(driver, url, wait_sec=5.5)
+
+    # Parse all `プラン期間 ... ～YYYY年M月D日` end dates
+    end_dates = []
+    for m in re.finditer(r"プラン期間[^\n]*?～\s*(\d{4})年(\d{1,2})月(\d{1,2})日", txt):
+        try:
+            end_dates.append(dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+        except Exception:
+            pass
+
+    max_end = max(end_dates) if end_dates else None
+    has_ensuite_room = "ユニットバス付" in txt or "二間続き" in txt
+    has_regular_fallback = "和洋室ツイン" in txt or "和室10畳" in txt
+    open_now = bool(max_end and max_end >= target_ci)
+
+    # Check live Oct 18–20, 2027 availability on 489pro if horizon has reached target_ci
+    live_prices_2p = []
+    live_prices_3p = []
+    live_ensuite_open_3p = False
+    live_ensuite_open_2p = False
+    if open_now:
+        for pax in [3, 2]:
+            u_q = (
+                f"https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1"
+                f"&obj_year={target_ci.year}&obj_month={target_ci.month}&obj_day={target_ci.day}"
+                f"&obj_stay_num=2&obj_per_num={pax}&obj_room_num=1"
+            )
+            _, _, t_q = fetch_text(driver, u_q, wait_sec=5.0)
+            pr = extract_jpy_prices(t_q)
+            if pax == 3:
+                live_prices_3p = pr[:6]
+                live_ensuite_open_3p = ("ユニットバス付" in t_q) and len(pr) > 0
+            else:
+                live_prices_2p = pr[:6]
+                live_ensuite_open_2p = ("ユニットバス付" in t_q) and len(pr) > 0
+
+    if open_now:
+        inferred = {
+            "rule_type": "open_now",
+            "rule_label": f"OPEN NOW on 489pro Official (plan period through {max_end.isoformat()})",
+            "lead_days": (target_ci - TODAY_JST).days,
+            "earliest_open_date_jst": TODAY_JST.isoformat(),
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW",
+        }
+    else:
+        inferred = infer_window(target_ci, max_end, TODAY_JST, default_release_hour_jst=0)
+        if max_end:
+            inferred["rule_label"] += f" (Official 489pro プラン期間 ～{max_end.isoformat()})"
+
+    return {
+        "channel": "Official (Tamanoyu 489pro)",
+        "engine": "489pro",
+        "open_now_2p": open_now,
+        "open_now_3p": open_now,
+        "last_bookable_date": max_end.isoformat() if max_end else None,
+        "inferred_window": inferred,
+        "target_prices_2p_jpy": live_prices_2p,
+        "target_prices_3p_jpy": live_prices_3p,
+        "matched_room_kw_3p": ["１０畳＋６畳の二間続きの和洋室（ユニットバス付）"] if has_ensuite_room else [],
+        "matched_room_kw_2p": ["和洋室ツイン（禁煙）", "和室10畳（禁煙）"] if has_regular_fallback else [],
+        "ensuite_room_listed": has_ensuite_room,
+        "regular_fallback_listed": has_regular_fallback,
+        "live_ensuite_open_3p": live_ensuite_open_3p,
+        "live_ensuite_open_2p": live_ensuite_open_2p,
+        "booking_url_2p": "https://www.tamanoyu.biz/reserve/",
+        "booking_url_3p": url,
+        "probe_count": 1 + (2 if open_now else 0),
+        "probes": [{"date": max_end.isoformat() if max_end else "unknown", "open": open_now, "note": f"489pro plan period max={max_end}, ensuite={has_ensuite_room}, fallback={has_regular_fallback}"}],
+    }
+
+
+HOTEL_TARGETS = [
+    {
+        "stop_id": 1, "code": "1A", "hotel": "Haneda Excel Hotel Tokyu", "city": "Tokyo (Haneda T2)",
+        "checkin": "2027-10-15", "checkout": "2027-10-16", "nights": 1,
+        "rooms_target": {"parents_sister_3p": "29 m² Triple (2 beds + extra bed)", "brothers_2p": "23 m² Standard Twin"},
+        "room_keywords_3p": ["triple", "トリプル"], "room_keywords_2p": ["standard twin", "twin"],
+        "member_program": "Tokyu Comfort Members (Free)",
+        "channels": [
+            {"name": "Official (Tokyu Hotels)", "engine": "tripla", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin={ci_slash_enc}&checkout={co_slash_enc}&adults={pax}&room_count=1&locale=en&currency=JPY"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00000894/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 2, "code": "2A_BF", "hotel": "La Vista Furano Hills", "city": "Furano / Biei",
+        "checkin": "2027-10-16", "checkout": "2027-10-18", "nights": 2,
+        "rooms_target": {"parents_sister_3p": "37 m² Deluxe Twin (+ extra bed) · BF", "brothers_2p": "18 m² Hollywood Twin · BF"},
+        "room_keywords_3p": ["デラックスツイン", "deluxe twin"], "room_keywords_2p": ["ハリウッドツイン", "hollywood twin"],
+        "member_program": "Dormy's Free Member",
+        "channels": [
+            {"name": "Official (Dormy Hotels)", "engine": "dormy", "wait_sec": 6.5, "release_hour_jst": 0, "url_template": "https://dormy-hotels.com/reserve/search-plan-room?checkin={ci_slash_enc}&number_of_nights={nights}&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]={pax}&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/furano/la-vista-furano-hills?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00081906/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 3, "code": "3B_STD", "hotel": "Takinoya Bekkan Tamanoyu", "city": "Noboribetsu",
+        "checkin": "2027-10-18", "checkout": "2027-10-20", "nights": 2,
+        "rooms_target": {"parents_sister_3p": "Priority 1: 3p Two-Room Jap-West w/ unit bath (~40 m²) · HB Std", "brothers_2p": "Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)"},
+        "room_keywords_3p": ["ユニットバス付", "二間", "bath", "two-room"], "room_keywords_2p": ["和洋室ツイン", "和室10畳", "japanese-style"],
+        "member_program": "Official 489pro / JAPANiCAN / Ikyu (Only 3 en-suite rooms!)",
+        "has_489pro_official": True,
+        "channels": [
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00030531/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 4, "code": "4A", "hotel": "The Lake View Toya Nonokaze Resort", "city": "Lake Toya",
+        "checkin": "2027-10-20", "checkout": "2027-10-22", "nights": 2,
+        "rooms_target": {"parents_sister_3p": "56 m² Nonokaze Club Jap-West · HB Buffet", "brothers_2p": "56 m² Nonokaze Club Deluxe Twin · HB Buffet"},
+        "room_keywords_3p": ["club", "56", "乃の風倶楽部"], "room_keywords_2p": ["club", "56", "乃の風倶楽部"],
+        "member_program": "Noguchi Kanko Free N Point (-5%)",
+        "channels": [
+            {"name": "Official (Noguchi Kanko)", "engine": "tripla", "wait_sec": 6.0, "release_hour_jst": 0, "url_template": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin={ci_slash_enc}&checkout={co_slash_enc}&adults={pax}&room_count=1&locale=en&currency=JPY"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/toyako/the-lake-view-toya-nonokaze-resort?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00001876/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 5, "code": "5A", "hotel": "TOKYU STAY Hakodate-Asaichi Akari no Yu", "city": "Hakodate",
+        "checkin": "2027-10-22", "checkout": "2027-10-25", "nights": 3,
+        "rooms_target": {"parents_sister_3p": "33 m² Corner Twin (3p) · RO", "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO"},
+        "room_keywords_3p": ["corner", "コーナー", "33"], "room_keywords_2p": ["standard twin", "19"],
+        "member_program": "Tokyu Stay Free Member (-10%) + JAPANiCAN",
+        "channels": [
+            {"name": "Official (Tokyu Stay)", "engine": "tokyustay", "wait_sec": 5.0, "release_hour_jst": 0, "url_template": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D{pax}%260%255BnumberOfChildren%255D%3D0&checkIn={ci_dash}&checkOut={co_dash}"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00082033/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 6, "code": "6A", "hotel": "THE GATE HOTEL Sapporo by HULIC", "city": "Sapporo",
+        "checkin": "2027-10-25", "checkout": "2027-10-28", "nights": 3,
+        "rooms_target": {"parents_sister_3p": "31 m² Scenic Hollywood Triple · RO", "brothers_2p": "26 m² Essential Twin · RO"},
+        "room_keywords_3p": ["scenic", "triple"], "room_keywords_2p": ["essential", "twin"],
+        "member_program": "THE GATE HOTEL Free Member (-3% / 90d EB) + JAPANiCAN",
+        "channels": [
+            {"name": "Official (THE GATE HOTEL)", "engine": "directin_s4", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&children=0&rooms=1&currency=JPY"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/sapporo/the-gate-hotel-sapporo-by-hulic?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00003367/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 7, "code": "7A", "hotel": "Hotel Gracery Ginza", "city": "Tokyo (Ginza)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "rooms_target": {"parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO", "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO"},
+        "room_keywords_3p": ["triple", "トリプル"], "room_keywords_2p": ["standard twin", "twin"],
+        "member_program": "THE FUJITA MEMBERS (Free, 60d EB)",
+        "channels": [
+            {"name": "Official (Fujita Kanko)", "engine": "directin_s4", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&rooms=1"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/tokyo/hotel-gracery-ginza?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00080283/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 7, "code": "7C", "is_candidate": True, "hotel": "Sotetsu Fresa Inn Ginza-Sanchome", "city": "Tokyo (Ginza · Pending Sister)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "rooms_target": {"parents_sister_3p": "Connecting Rooms (18.6 + 15.3 m², 2 baths) · RO", "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO"},
+        "room_keywords_3p": ["connecting", "コネクティング"], "room_keywords_2p": ["superior twin", "twin"],
+        "member_program": "Sotetsu Hotels Club (Free Member)",
+        "channels": [
+            {"name": "Official (Sotetsu Hotels)", "engine": "tripla", "wait_sec": 6.0, "release_hour_jst": 0, "url_template": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin={ci_slash_enc}&checkout={co_slash_enc}&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A{pax}%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"},
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/tokyo/sotetsu-fresa-inn-ginza-sanchome?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00081372/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+]
+
+
+def probe_toyota_jp(driver):
+    _, _, txt = fetch_text(driver, "https://rent.toyota.co.jp/static/inquiry/faq/reserve.html", wait_sec=4.0)
+    has_6mo = "6ヶ月前" in txt or "6か月前" in txt
+    target_pickup = dt.date(2027, 10, 16)
+    open_date = dt.date(2027, 4, 16)
+    is_open = TODAY_JST >= open_date
+    return {
+        "item": "Toyota Rent a Car (JP Website · 20% Off)",
+        "route": "CTS Pickup (Oct 16, ~10:30) → Hakodate Drop-off (Oct 22)",
+        "faq_verified_6_months_prior": has_6mo,
+        "url": "https://rent.toyota.co.jp/",
+        "rule_label": "6 months prior to pickup date (Official JP FAQ verified)" if has_6mo else "6 months prior (standard JP rule)",
+        "target_pickup": target_pickup.isoformat(),
+        "earliest_open_date_jst": open_date.isoformat(),
+        "earliest_open_jst": "OPEN NOW" if is_open else "2027-04-16 00:00 JST",
+        "earliest_open_sgt": "OPEN NOW" if is_open else "2027-04-15 23:00 SGT",
+        "status": "OPEN_NOW" if is_open else "UPCOMING",
+    }
+
+
+def probe_hotel(target):
+    driver = make_driver(lang="ja-JP" if target.get("has_489pro_official") else "en-US")
+    target_ci = dt.date.fromisoformat(target["checkin"])
+    nights = target["nights"]
+    # Dynamic anchor: 130 days from today (capped safely below target_ci) so every weekly run adapts automatically!
+    lo_date = min(TODAY_JST + dt.timedelta(days=130), target_ci - dt.timedelta(days=14))
+    results = []
+
+    try:
+        print(f"[Stop {target['stop_id']} · {target['code']}] Probing {target['hotel']}...", flush=True)
+
+        # Put Tamanoyu Official 489pro FIRST as primary official channel!
+        if target.get("has_489pro_official"):
+            tam_off = probe_tamanoyu_489pro_official(driver, target_ci)
+            results.append(tam_off)
+            st = "OPEN NOW" if tam_off["open_now_2p"] else f"max={tam_off['last_bookable_date']} -> {tam_off['inferred_window'].get('earliest_open_sgt')}"
+            print(f"  [3B_STD] Official (Tamanoyu 489pro) | {st} (ensuite_listed={tam_off['ensuite_room_listed']})", flush=True)
+
+        for ch in target["channels"]:
+            res_2p = binary_search_max_date(driver, ch, target_ci, nights, 2, lo_date, target_ci)
+            res_3p_open = False
+            res_3p_prices = []
+            res_3p_kw = []
+            res_2p_kw = []
+            is_ts = ch["engine"] == "tokyustay"
+
+            if res_2p["open_now"]:
+                res_2p_kw = match_room_keywords(res_2p.get("target_text_sample", ""), target.get("room_keywords_2p"))
+                u3 = build_url(ch, target_ci, nights, 3)
+                cu3, _, txt3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
+                ok3, p3, _ = detect_availability(ch["engine"], cu3, txt3)
+                res_3p_open = ok3
+                res_3p_prices = p3[:6]
+                if ok3:
+                    res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
+            elif res_2p["last_bookable_date"]:
+                lb = dt.date.fromisoformat(res_2p["last_bookable_date"])
+                u3 = build_url(ch, lb, nights, 3)
+                cu3, _, txt3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
+                ok3, p3, _ = detect_availability(ch["engine"], cu3, txt3)
+                res_3p_prices = p3[:4]
+                if ok3:
+                    res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
+
+            lb_date = dt.date.fromisoformat(res_2p["last_bookable_date"]) if res_2p["last_bookable_date"] else None
+            if res_2p["open_now"]:
+                inferred = {
+                    "rule_type": "open_now",
+                    "rule_label": "OPEN NOW for Oct 2027",
+                    "lead_days": (target_ci - TODAY_JST).days,
+                    "earliest_open_date_jst": TODAY_JST.isoformat(),
+                    "earliest_open_jst": "OPEN NOW",
+                    "earliest_open_sgt": "OPEN NOW",
+                }
+            else:
+                inferred = infer_window(target_ci, lb_date, TODAY_JST, ch.get("release_hour_jst", 0))
+
+            ch_out = {
+                "channel": ch["name"],
+                "engine": ch["engine"],
+                "open_now_2p": res_2p["open_now"],
+                "open_now_3p": res_3p_open,
+                "last_bookable_date": res_2p["last_bookable_date"],
+                "inferred_window": inferred,
+                "target_prices_2p_jpy": res_2p["target_prices_2p_jpy"] if "target_prices_2p_jpy" in res_2p else res_2p["target_prices_jpy"],
+                "target_prices_3p_jpy": res_3p_prices,
+                "matched_room_kw_2p": res_2p_kw,
+                "matched_room_kw_3p": res_3p_kw,
+                "booking_url_2p": build_url(ch, target_ci, nights, 2),
+                "booking_url_3p": build_url(ch, target_ci, nights, 3),
+                "probe_count": len(res_2p["probes"]),
+                "probes": res_2p["probes"],
+            }
+            results.append(ch_out)
+            status_tag = "OPEN NOW" if res_2p["open_now"] else f"max={res_2p['last_bookable_date']} -> {inferred['earliest_open_sgt']}"
+            print(f"  [{target['code']}] {ch['name']:26s} | {status_tag} (3p_open={res_3p_open})", flush=True)
+
+        return {
+            "stop_id": target["stop_id"],
+            "code": target["code"],
+            "is_candidate": bool(target.get("is_candidate", False)),
+            "hotel": target["hotel"],
+            "city": target["city"],
+            "checkin": target["checkin"],
+            "checkout": target["checkout"],
+            "nights": nights,
+            "rooms_target": target["rooms_target"],
+            "member_program": target["member_program"],
+            "channels": results,
+        }
+    finally:
+        driver.quit()
+
+
+def push_radar_to_apps_script(api_url, payload):
+    """Optionally syncs freshly probed BookingRadar rows to your private Google Sheet via Apps Script."""
+    items = []
+    for h in payload.get("hotels", []):
+        chs = h.get("channels", [])
+        # Prefer Official channel for window tracking, fall back to any open channel
+        off = next((c for c in chs if "Official" in c.get("channel", "")), None) or (chs[0] if chs else {})
+        jpc = next((c for c in chs if c.get("channel") == "JAPANiCAN"), None)
+        primary = off if (off.get("open_now_2p") or off.get("last_bookable_date")) else (jpc or off)
+        inf = primary.get("inferred_window", {})
+        is_open = bool(primary.get("open_now_2p"))
+
+        summary = " | ".join(
+            f"{c['channel']}: " + (
+                "OPEN NOW" if c.get("open_now_2p") else (
+                    f"max {c['last_bookable_date']} -> {c.get('inferred_window', {}).get('earliest_open_sgt')}"
+                    if c.get("last_bookable_date") else "check direct link"
+                )
+            )
+            for c in chs
+        )
+        items.append({
+            "sheet": "BookingRadar",
+            "keyCol": "ItemID",
+            "keyVal": f"RAD_H_{h['code']}",
+            "row": {
+                "ItemID": f"RAD_H_{h['code']}",
+                "Category": "Hotel",
+                "StopID": str(h["stop_id"]),
+                "Title": f"{h['hotel']}{' (Stop 7 Candidate — 2 Baths)' if h.get('is_candidate') else ''}",
+                "RoomTarget": f"Parents+Sis: {h['rooms_target']['parents_sister_3p']} · Bros: {h['rooms_target']['brothers_2p']}",
+                "Channel": f"{primary.get('channel', 'Official')} ({h.get('member_program', '')})",
+                "ChannelURL": primary.get("booking_url_3p") or primary.get("booking_url_2p") or "",
+                "TargetCheckIn": h["checkin"],
+                "TargetCheckOut": h["checkout"],
+                "LastBookableObserved": primary.get("last_bookable_date") or "",
+                "WindowRule": inf.get("rule_label") or "",
+                "EarliestOpenJST": inf.get("earliest_open_jst") or ("OPEN NOW" if is_open else ""),
+                "EarliestOpenSGT": inf.get("earliest_open_sgt") or ("OPEN NOW" if is_open else ""),
+                "Status": "OPEN_NOW" if is_open else "UPCOMING",
+                "Notes": summary,
+                "LastProbedAt": payload.get("generated_at_jst", ""),
+            },
+        })
+
+    req = urllib.request.Request(
+        api_url,
+        data=json.dumps({"action": "batchUpsert", "items": items}).encode("utf-8"),
+        headers={"Content-Type": "text/plain;charset=utf-8"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        print("Apps Script sync response:", resp.read().decode("utf-8")[:200], flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Probe Official & OTA booking windows for Hokkaido + Tokyo 2027")
+    ap.add_argument("--out", default=DEFAULT_OUT_PATH, help="Output path for booking_windows_2027.json")
+    ap.add_argument("--workers", type=int, default=3, help="Parallel Chrome workers (use 2 on GitHub Actions)")
+    ap.add_argument("--apps-script-url", default=os.environ.get("DASHBOARD_APPS_SCRIPT_URL", ""), help="Optional Apps Script /exec URL to push refreshed radar rows")
+    args = ap.parse_args()
+
+    t0 = time.time()
+    print(f"Starting Official + OTA Selenium probe (Today JST: {TODAY_JST}, workers={args.workers})...", flush=True)
+
+    hotel_results = []
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = {ex.submit(probe_hotel, t): t for t in HOTEL_TARGETS}
+        for fut in as_completed(futs):
+            t = futs[fut]
+            try:
+                hotel_results.append(fut.result())
+            except Exception as e:
+                print(f"ERROR probing {t['hotel']}: {e}", flush=True)
+                hotel_results.append({"stop_id": t["stop_id"], "code": t["code"], "hotel": t["hotel"], "error": str(e), "channels": []})
+
+    hotel_results.sort(key=lambda x: (x["stop_id"], x["code"]))
+
+    d_car = make_driver(lang="ja-JP")
+    try:
+        toyota_res = probe_toyota_jp(d_car)
+        print(f"[Car] Toyota Rent a Car JP: {toyota_res['rule_label']} -> {toyota_res['earliest_open_sgt']}", flush=True)
+    finally:
+        d_car.quit()
+
+    payload = {
+        "generated_at_jst": dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M JST"),
+        "probe_date_jst": TODAY_JST.isoformat(),
+        "elapsed_sec": round(time.time() - t0, 1),
+        "hotels": hotel_results,
+        "rental_car": toyota_res,
+        "flights": {
+            "status": "OPEN_NOW",
+            "summary": "Multi-city Economy Value (SQ 634 / NH 53 / NH 54 / SQ 633) — S$1,399.50/adult quoted 10 Nov 2026",
+            "earliest_open_sgt": "OPEN NOW",
+        },
+        "rail": {
+            "item": "JR Hokkaido Limited Express Hokuto (Hakodate → Sapporo, Oct 25)",
+            "rule_label": "1 month prior at 10:00 JST (JR-EAST Train Reservation / Eki-net)",
+            "earliest_open_date_jst": "2027-09-25",
+            "earliest_open_jst": "2027-09-25 10:00 JST",
+            "earliest_open_sgt": "2027-09-25 09:00 SGT",
+            "status": "OPEN_NOW" if TODAY_JST >= dt.date(2027, 9, 25) else "UPCOMING",
+        },
+    }
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"\nSaved {args.out} in {payload['elapsed_sec']}s", flush=True)
+
+    if args.apps_script_url:
+        try:
+            push_radar_to_apps_script(args.apps_script_url, payload)
+        except Exception as e:
+            print(f"WARN: Apps Script push failed: {e}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

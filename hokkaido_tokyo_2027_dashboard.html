@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hokkaido + Tokyo 2027 — Trip Master Dashboard</title>
+
+  <!-- Editorial Typography: Newsreader (serif) + Inter (sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN & Exact Editorial Design Tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F4',
+            sand: '#F2EFE9',
+            stoneLine: '#E4DFD5',
+            ink: '#1E211F',
+            inkSoft: '#575B57',
+            inkMuted: '#838781',
+            maple: '#9E4A35',
+            pine: {
+              DEFAULT: '#2E5A47',
+              dark: '#234738',
+              light: '#EDF4F0',
+              border: '#C7DDD2',
+            },
+            plum: {
+              DEFAULT: '#6B4E71',
+              light: '#F6F1F7',
+              border: '#DFD2E2',
+            },
+            amberWarm: {
+              DEFAULT: '#9A6324',
+              light: '#FBF5EC',
+              border: '#EBD9BE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background-color: #FAF8F4; color: #1E211F; }
+    .rail-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .rail-scroll::-webkit-scrollbar-track { background: transparent; }
+    .rail-scroll::-webkit-scrollbar-thumb { background: #D7D1C4; border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-hidden">
+
+  <!-- STICKY TOP STATUS BAR -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine shadow-[0_1px_8px_rgba(30,33,31,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] font-semibold text-maple">
+            <span>Hokkaido + Tokyo 2027</span>
+            <span class="text-stoneLine">·</span>
+            <span id="hdr-countdown" class="tabular-nums">— days to departure</span>
+          </div>
+          <div class="font-serif text-lg sm:text-xl font-medium text-ink truncate leading-tight">Trip Master Dashboard</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="hdr-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine" title="Google Sheet cloud sync status">
+          <span id="hdr-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amberWarm"></span>
+          <span id="hdr-sync-txt">Local Mode</span>
+        </span>
+        <button type="button" data-action="open-settings" id="hdr-fx-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine hover:bg-sand tabular-nums cursor-pointer" title="FX Rate & Settings">
+          ¥123.57
+        </button>
+        <button type="button" data-action="open-travel-day" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-maple text-white hover:opacity-90 cursor-pointer" title="Mobile Travel-Day Quick View">
+          <span>📱</span><span class="hidden md:inline">Travel-Day</span>
+        </button>
+        <button type="button" data-action="open-settings" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
+          <span>⚙</span><span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6-MODULE TAB NAVIGATION -->
+    <div class="border-t border-stoneLine/70 bg-paper">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-2" role="tablist" aria-label="Dashboard Modules">
+          <button type="button" data-tab="radar" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors">1. Radar</button>
+          <button type="button" data-tab="hotels" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">2. Hotels (7)</button>
+          <button type="button" data-tab="transport" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">3. Flights &amp; Car</button>
+          <button type="button" data-tab="itinerary" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">4. Itinerary &amp; Map</button>
+          <button type="button" data-tab="budget" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">5. Budget &amp; Split</button>
+          <button type="button" data-tab="readiness" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">6. Readiness</button>
+        </nav>
+        <div class="hidden lg:flex items-center gap-2 shrink-0 text-[11px] text-inkMuted">
+          <button type="button" data-action="sync-cloud" class="px-2.5 py-1 rounded-full bg-white border border-stoneLine hover:bg-sand text-ink font-medium cursor-pointer">↻ Sync Sheet</button>
+          <a href="hokkaido_tokyo_2027_parents.html" class="px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold hover:opacity-90">Parents View (No Costs) ↗</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY STRIP -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- MAIN MODULE CONTAINER -->
+  <main id="module-root" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20"></main>
+
+  <!-- UNIVERSAL MODAL SHELL -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-paper border border-stoneLine rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-sand/70 border-b border-stoneLine flex items-center justify-between gap-3">
+        <h3 id="app-modal-title" class="font-serif text-xl font-medium text-ink">Modal</h3>
+        <button type="button" id="app-modal-close" class="w-8 h-8 rounded-full bg-white border border-stoneLine text-inkSoft hover:text-ink flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="app-modal-body" class="p-5 overflow-y-auto rail-scroll flex-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="app-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-ink text-paper text-xs font-semibold shadow-lg"></div>
+
+  <!-- MODULAR LOADER (Local sibling first, automatic fallback to GitHub Raw for Google Sites Embed!) -->
+  <script>
+    (async function () {
+      'use strict';
+      const GH_RAW_BASE = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/';
+      const MODULES = [
+        'dashboard_core.js',
+        'dashboard_radar_vault.js',
+        'dashboard_transport_itinerary.js',
+        'dashboard_budget.js',
+        'dashboard_readiness.js',
+      ];
+
+      async function loadScript(file) {
+        const urls = [file, GH_RAW_BASE + file];
+        for (const u of urls) {
+          try {
+            const res = await fetch(u, { cache: 'no-cache' });
+            if (!res.ok) continue;
+            const code = await res.text();
+            if (!code || code.trim().startsWith('<!DOCTYPE')) continue;
+            const s = document.createElement('script');
+            s.textContent = code;
+            document.head.appendChild(s);
+            return true;
+          } catch (_) {}
+        }
+        throw new Error('Failed to load ' + file);
+      }
+
+      try {
+        for (const m of MODULES) { await loadScript(m); }
+      } catch (err) {
+        document.getElementById('module-root').innerHTML = '<div class="p-6 bg-white rounded-2xl border border-stoneLine text-sm text-maple">Could not load dashboard modules: ' + err.message + '</div>';
+        return;
+      }
+
+      const C = window.TripDashboardCore;
+      if (!C) return;
+
+      const app = {
+        state: C.loadLocalState(),
+        ui: {
+          activeTab: 'radar',
+          radarFilter: 'ALL',
+          radarCatFilter: 'ALL',
+          activeItineraryDay: 1,
+          itineraryMapMode: 'gmaps',
+          focusedMapQuery: 'Haneda Excel Hotel Tokyu Tokyo',
+          expensePayFilter: 'ALL',
+          checklistPhase: 'All',
+          checklistOwner: 'all_filter',
+        },
+      };
+      window.TripMasterApp = app;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('app-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('app-modal-title').textContent = title;
+        document.getElementById('app-modal-body').innerHTML = bodyHtml;
+        document.getElementById('app-modal').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('app-modal').classList.add('hidden');
+      }
+
+      function persistLocalAndCloud(cloudPayload) {
+        C.saveLocalState(app.state);
+        if (cloudPayload && app.state.settings.apiUrl) {
+          C.apiPost(app.state.settings.apiUrl, cloudPayload)
+            .then(() => {
+              app.state.cloudConnected = true;
+              app.state.lastSyncedAt = new Date().toLocaleTimeString();
+              updateHeader();
+            })
+            .catch((err) => {
+              showToast('Saved locally (Cloud sync error: ' + err.message + ')');
+            });
+        }
+      }
+
+      // Build BookingRadar items from booking_windows_2027.json if radar is empty or needs refresh
+      function seedRadarFromWindowsJson(bw) {
+        if (!bw) return;
+        app.state.bookingWindowsMeta = { generated_at_jst: bw.generated_at_jst, probe_date_jst: bw.probe_date_jst };
+        const existingById = {};
+        (app.state.bookingRadar || []).forEach((r) => { existingById[r.ItemID] = r; });
+
+        const built = [];
+        // 1. Multi-city Flights
+        built.push({
+          ItemID: 'RAD_FLIGHTS', Category: 'Flight', StopID: '',
+          Title: 'Multi-City Flights: SQ 634 / NH 53 / NH 54 / SQ 633',
+          RoomTarget: '5 Adults · Economy Value · S$1,399.50/adult (25 kg SQ / 2 pcs NH 54)',
+          Channel: 'Singapore Airlines (Multi-City)', ChannelURL: 'https://www.singaporeair.com/',
+          TargetCheckIn: '2027-10-15', TargetCheckOut: '2027-10-31',
+          LastBookableObserved: '2027-10-31', WindowRule: 'SQ 355-day release (Quoted 10 Nov 2026)',
+          EarliestOpenJST: 'OPEN NOW', EarliestOpenSGT: 'OPEN NOW',
+          Status: (existingById['RAD_FLIGHTS'] && existingById['RAD_FLIGHTS'].Status) || 'OPEN_NOW',
+          BackupOption: 'Monitor fare drops or book refundable/Economy Value before peak autumn seats fill',
+          Notes: 'Change fee S$70 + fare diff · Cancel S$200 · 1,647 KrisFlyer mi × 2 SQ legs.',
+          LastProbedAt: bw.generated_at_jst || '',
+        });
+
+        // 2. Hotels from Selenium probe (prefer Official site as primary window; show OTA comparison in Notes)
+        (bw.hotels || []).forEach((h) => {
+          const chs = h.channels || [];
+          const offCh = chs.find((c) => /official/i.test(c.channel || ''));
+          const bestCh = (offCh && (offCh.open_now_2p || offCh.last_bookable_date))
+            ? offCh
+            : (chs.find((c) => c.open_now_2p) || chs.find((c) => c.last_bookable_date) || chs[0] || {});
+          const inf = bestCh.inferred_window || {};
+          const otherSummary = chs.map((c) => {
+            const st = c.open_now_2p ? 'OPEN NOW' : (c.last_bookable_date ? `max ${c.last_bookable_date} → ${c.inferred_window && c.inferred_window.earliest_open_sgt}` : (c.probes && c.probes[0] && c.probes[0].note === 'waf_blocked_cloud_ip' ? 'check direct link' : 'closed'));
+            return `${c.channel}: ${st}`;
+          }).join(' | ');
+          const itemId = `RAD_H_${h.code}`;
+          const prev = existingById[itemId];
+          const isOpen = Boolean(bestCh.open_now_2p);
+
+          built.push({
+            ItemID: itemId,
+            Category: 'Hotel',
+            StopID: String(h.stop_id),
+            Title: `${h.hotel}${h.is_candidate ? ' (Stop 7 Candidate — 2 Baths)' : ''}`,
+            RoomTarget: `Parents+Sis: ${h.rooms_target.parents_sister_3p} · Bros: ${h.rooms_target.brothers_2p}`,
+            Channel: `${bestCh.channel || 'Official'} (${h.member_program || ''})`,
+            ChannelURL: bestCh.booking_url_3p || bestCh.booking_url_2p || '',
+            TargetCheckIn: h.checkin,
+            TargetCheckOut: h.checkout,
+            LastBookableObserved: bestCh.last_bookable_date || (isOpen ? h.checkin : 'Check channel links'),
+            WindowRule: inf.rule_label || 'Rolling / Monthly batch',
+            EarliestOpenJST: inf.earliest_open_jst || (isOpen ? 'OPEN NOW' : 'Check manually'),
+            EarliestOpenSGT: inf.earliest_open_sgt || (isOpen ? 'OPEN NOW' : 'Check manually'),
+            Status: (prev && prev.Status === 'BOOKED') ? 'BOOKED' : (isOpen ? 'OPEN_NOW' : 'UPCOMING'),
+            BackupOption: h.code === '3B_STD'
+              ? 'Secure 1 en-suite room for Parents+Sister first; fallback to regular non-ensuite room + public bath for Brothers'
+              : (h.code === '7A' ? 'Pending Sister decision: swap 1-click to 7C Sotetsu Fresa Connecting once open' : ''),
+            Notes: otherSummary,
+            LastProbedAt: bw.generated_at_jst || '',
+          });
+        });
+
+        // 3. Toyota Rent a Car JP
+        if (bw.rental_car) {
+          const rc = bw.rental_car;
+          const prev = existingById['RAD_CAR'];
+          built.push({
+            ItemID: 'RAD_CAR', Category: 'Car', StopID: '2–5',
+            Title: rc.item || 'Toyota Rent a Car (JP Website · 20% Off)',
+            RoomTarget: 'W3/W4 8-Seater MPV (5 adults + 5 suitcases) · ETC + 7-Day HEP + Studless Winter Tires',
+            Channel: 'Toyota Rent a Car JP (rent.toyota.co.jp)', ChannelURL: rc.url || 'https://rent.toyota.co.jp/',
+            TargetCheckIn: '2027-10-16', TargetCheckOut: '2027-10-22',
+            LastBookableObserved: '6 months rolling (FAQ verified)', WindowRule: rc.rule_label,
+            EarliestOpenJST: rc.earliest_open_jst, EarliestOpenSGT: rc.earliest_open_sgt,
+            Status: (prev && prev.Status === 'BOOKED') ? 'BOOKED' : 'UPCOMING',
+            BackupOption: 'Times Car Rental / Nippon Rent-A-Car CTS one-way Hakodate',
+            Notes: 'MUST use JP website for 20% discount; pickup CTS ~10:30 after NH 53, drop Hakodate Oct 22.',
+            LastProbedAt: bw.generated_at_jst || '',
+          });
+        }
+
+        // 4. JR Hokkaido Limited Express Hokuto
+        built.push({
+          ItemID: 'RAD_HOKUTO', Category: 'Train', StopID: '5→6',
+          Title: 'JR Hokkaido Limited Express Hokuto (Hakodate → Sapporo)',
+          RoomTarget: '5 Adults · Reserved seats w/ oversized luggage area (~4h scenic coastal train)',
+          Channel: 'JR-EAST Train Reservation (Eki-net)', ChannelURL: 'https://www.eki-net.com/en/jreast-train-reservation/Top/Index',
+          TargetCheckIn: '2027-10-25', TargetCheckOut: '2027-10-25',
+          LastBookableObserved: '1 month prior at 10:00 JST', WindowRule: 'Exact 1-month JR release (check Tokudane 30–40% off)',
+          EarliestOpenJST: '2027-09-25 10:00 JST', EarliestOpenSGT: '2027-09-25 09:00 SGT',
+          Status: (existingById['RAD_HOKUTO'] && existingById['RAD_HOKUTO'].Status) || 'UPCOMING',
+          BackupOption: 'Reserve standard seats at JR Hakodate counter upon arrival Oct 22',
+          Notes: 'Also check Nikka Whisky Yoichi tour (~1–2 mo ahead) & Tabelog/TableCheck Tokyo dining (~Sep 2027).',
+          LastProbedAt: bw.generated_at_jst || '',
+        });
+
+        // 5. Dining & Attractions Window
+        built.push({
+          ItemID: 'RAD_DINING', Category: 'Dining', StopID: '6–7',
+          Title: 'Nikka Whisky Yoichi Tour + Hard-to-Book Sapporo & Tokyo Dining',
+          RoomTarget: '5 Adults (Tabelog / TableCheck / Omakase / Nikka Yoichi free guided tour)',
+          Channel: 'TableCheck / Tabelog / Nikka Official', ChannelURL: 'https://www.nikka.com/eng/distilleries/yoichi/',
+          TargetCheckIn: '2027-10-26', TargetCheckOut: '2027-10-30',
+          LastBookableObserved: '1–2 months prior', WindowRule: 'Opens ~1st of prior month / 30–60 days ahead',
+          EarliestOpenJST: '2027-09-01 09:00 JST', EarliestOpenSGT: '2027-09-01 08:00 SGT',
+          Status: (existingById['RAD_DINING'] && existingById['RAD_DINING'].Status) || 'UPCOMING',
+          BackupOption: 'Hotel concierge reservation for Ginza farewell dinner (5 pax)',
+          Notes: '5-adult group tables in Tokyo/Sapporo fill quickly — target 1st of September 2027.',
+          LastProbedAt: bw.generated_at_jst || '',
+        });
+
+        // Keep any user-added custom radar rows
+        const builtIds = new Set(built.map((b) => b.ItemID));
+        (app.state.bookingRadar || []).forEach((r) => {
+          if (!builtIds.has(r.ItemID)) built.push(r);
+        });
+        app.state.bookingRadar = built;
+        C.saveLocalState(app.state);
+      }
+
+      function updateHeader() {
+        const dDep = C.daysUntil('2027-10-15');
+        const cEl = document.getElementById('hdr-countdown');
+        if (cEl) cEl.textContent = dDep !== null ? `${dDep} days to Oct 15, 2027` : 'Oct 15–31, 2027';
+
+        const fxEl = document.getElementById('hdr-fx-pill');
+        if (fxEl) fxEl.textContent = `¥${C.toNum(app.state.settings.fxRate, 123.57).toFixed(2)}`;
+
+        const dot = document.getElementById('hdr-sync-dot');
+        const txt = document.getElementById('hdr-sync-txt');
+        if (dot && txt) {
+          if (app.state.cloudConnected) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-pine';
+            txt.textContent = app.state.lastSyncedAt ? `Synced ${app.state.lastSyncedAt}` : 'Sheet Synced';
+          } else if (app.state.settings.apiUrl) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amberWarm animate-pulse';
+            txt.textContent = 'Connecting…';
+          } else {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-inkMuted';
+            txt.textContent = 'Local (Set Sheet URL in ⚙)';
+          }
+        }
+      }
+
+      function renderKpiStrip() {
+        const ledger = C.evaluateDualLedger(app.state);
+        const s = app.state.settings;
+        const openNowCount = (app.state.bookingRadar || []).filter((r) => window.DashboardModules12.classifyRadarStatus(r) === 'OPEN_NOW').length;
+        const bookedRooms = ledger.hotelSummary.bookedRoomCount;
+        const totalRooms = ledger.hotelSummary.totalRoomCount;
+
+        document.getElementById('kpi-strip').innerHTML = `
+          <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-amberWarm">Open Now on Radar</div>
+            <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${openNowCount} <span class="text-xs font-sans font-normal text-inkMuted">windows</span></div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Hotels booked: ${bookedRooms}/${totalRooms} rooms</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">${C.escHtml(s.meName)}’s Planned Total</div>
+            <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ledger.mySpend.plannedTrueTotalSGD)}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Logged actual: ${C.formatSgd(ledger.mySpend.actualTrueTotalSGD)}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-plum">Siblings Owe ${C.escHtml(s.meName)}</div>
+            <div class="font-serif text-2xl font-semibold text-maple tabular-nums mt-1">${C.formatSgd(ledger.siblings.totalOwedToMeSGD)}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">${C.escHtml(s.bro2Name)} ${C.formatSgd(ledger.siblings.bro2.netOwedToMeSGD)} · ${C.escHtml(s.sisterName)} ${C.formatSgd(ledger.siblings.sister.netOwedToMeSGD)}</div>
+          </div>
+          <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop 7 Tokyo Pick</div>
+            <div class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 truncate">${s.stop7ActiveCode === '7C' ? '7C Sotetsu Fresa' : '7A Gracery Ginza'}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">${s.stop7ActiveCode === '7C' ? 'Connecting · 2 Baths' : 'Pending Sister on 7C'}</div>
+          </div>
+        `;
+      }
+
+      function renderActiveTab() {
+        document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === app.ui.activeTab;
+          btn.className = active
+            ? 'tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold bg-ink text-paper whitespace-nowrap cursor-pointer transition-colors'
+            : 'tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink hover:bg-sand whitespace-nowrap cursor-pointer transition-colors';
+        });
+
+        const root = document.getElementById('module-root');
+        if (app.ui.activeTab === 'radar') window.DashboardModules12.renderRadarModule(root, app);
+        else if (app.ui.activeTab === 'hotels') window.DashboardModules12.renderHotelsVaultModule(root, app);
+        else if (app.ui.activeTab === 'transport') window.DashboardModules34.renderTransportModule(root, app);
+        else if (app.ui.activeTab === 'itinerary') window.DashboardModules34.renderItineraryModule(root, app);
+        else if (app.ui.activeTab === 'budget') window.DashboardModule5.renderBudgetModule(root, app);
+        else if (app.ui.activeTab === 'readiness') window.DashboardModule6.renderReadinessModule(root, app);
+
+        updateHeader();
+        renderKpiStrip();
+      }
+
+      // =====================================================================
+      // MODALS (Settings, Edit Hotel, Edit Transport, Log Expense, Repayment, FX, Wanderlog Import)
+      // =====================================================================
+      function showSettingsModal() {
+        const s = app.state.settings;
+        openModal('Dashboard Settings & Traveler Names', `
+          <form id="settings-form" class="space-y-4 text-xs">
+            <div class="rounded-xl bg-sand/60 border border-stoneLine p-3.5 space-y-3">
+              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Editable Traveler Names (Saved to Google Sheet)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block"><span class="text-inkSoft">Organizer / Brother 1 (Me)</span><input name="meName" value="${C.escHtml(s.meName)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">Brother 2</span><input name="bro2Name" value="${C.escHtml(s.bro2Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">Sister</span><input name="sisterName" value="${C.escHtml(s.sisterName)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">Parent 1</span><input name="parent1Name" value="${C.escHtml(s.parent1Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">Parent 2</span><input name="parent2Name" value="${C.escHtml(s.parent2Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">FX Rate (JPY per 1 SGD)</span><input name="fxRate" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              </div>
+              <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                <input type="checkbox" name="brothersAbsorbTokyoTwin" ${String(s.brothersAbsorbTokyoTwin) !== 'false' ? 'checked' : ''} class="accent-[#2E5A47]" />
+                <span><strong>Mode 2 Tokyo Twin Rule:</strong> 2 Brothers absorb Stop 7 Double → Twin upgrade premium 50/50</span>
+              </label>
+            </div>
+
+            <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
+              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Google Sheet Cloud Sync &amp; Drive Uploads</div>
+              <label class="block">
+                <span class="text-inkSoft">Deployed Apps Script Web App URL (ending in /exec)</span>
+                <input name="apiUrl" value="${C.escHtml(s.apiUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine font-mono text-[11px]" />
+              </label>
+              <div class="text-[11px] text-inkMuted">
+                Sheet: <a href="https://docs.google.com/spreadsheets/d/${C.escHtml(s.spreadsheetId)}/edit" target="_blank" class="text-pine underline">Open Trip Master Sheet ↗</a> ·
+                Drive Confirmations: <a href="https://drive.google.com/drive/folders/${C.escHtml(s.confirmationsFolderId)}" target="_blank" class="text-pine underline">Open Confirmations Folder ↗</a>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
+              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Wanderlog &amp; Free Google My Maps Links</div>
+              <label class="block">
+                <span class="text-inkSoft">Brother’s Wanderlog Share URL (Optional)</span>
+                <input name="wanderlogShareUrl" value="${C.escHtml(s.wanderlogShareUrl || '')}" placeholder="https://wanderlog.com/view/..." class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine" />
+              </label>
+              <label class="block">
+                <span class="text-inkSoft">Google My Maps Embed URL (from Share → Embed on my site, $0 free)</span>
+                <input name="googleMyMapsEmbedUrl" value="${C.escHtml(s.googleMyMapsEmbedUrl || '')}" placeholder="https://www.google.com/maps/d/embed?mid=..." class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine" />
+              </label>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine text-inkSoft cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Settings</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('settings-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const next = {
+            meName: fd.get('meName').trim() || 'Brother 1 (Me)',
+            bro2Name: fd.get('bro2Name').trim() || 'Brother 2',
+            sisterName: fd.get('sisterName').trim() || 'Sister',
+            parent1Name: fd.get('parent1Name').trim() || 'Dad',
+            parent2Name: fd.get('parent2Name').trim() || 'Mum',
+            fxRate: String(fd.get('fxRate') || '123.57'),
+            brothersAbsorbTokyoTwin: fd.get('brothersAbsorbTokyoTwin') ? 'true' : 'false',
+            apiUrl: fd.get('apiUrl').trim(),
+            wanderlogShareUrl: fd.get('wanderlogShareUrl').trim(),
+            googleMyMapsEmbedUrl: fd.get('googleMyMapsEmbedUrl').trim(),
+          };
+          Object.assign(app.state.settings, next);
+          persistLocalAndCloud({ action: 'saveSettings', settings: next });
+          closeModal();
+          renderActiveTab();
+          showToast('Saved traveler names & settings!');
+        });
+      }
+
+      function showEditHotelModal(bookingKey) {
+        const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bookingKey);
+        if (!rm) return;
+        const s = app.state.settings;
+        const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+        openModal(`Edit Stop ${rm.StopID} · ${rm.RoomGroup}`, `
+          <form id="hotel-edit-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">Room Type</span><input name="RoomType" value="${C.escHtml(rm.RoomType)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">Pipeline Status</span>
+                <select name="Status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${window.DashboardModules12.PIPELINE_STAGES.map((ps) => `<option value="${ps.id}" ${rm.Status === ps.id ? 'selected' : ''}>${ps.label}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Booking Confirmation #</span><input name="BookingRef" value="${C.escHtml(rm.BookingRef)}" placeholder="e.g. JPC-123456" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
+              <label class="block"><span class="text-inkSoft">Channel</span><input name="Channel" value="${C.escHtml(rm.Channel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">Actual Booked JPY (leave blank to use Planned ¥${rm.PlannedJPY})</span><input name="ActualJPY" type="number" value="${C.escHtml(rm.ActualJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Est. Onsite Tax (JPY)</span><input name="OnsiteTaxEstJPY" type="number" value="${C.escHtml(rm.OnsiteTaxEstJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Payment Timing</span>
+                <select name="PaymentTiming" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="PayAtProperty" ${rm.PaymentTiming !== 'PayNow' ? 'selected' : ''}>Pay at Property</option>
+                  <option value="PayNow" ${rm.PaymentTiming === 'PayNow' ? 'selected' : ''}>Pay Now (Prepaid)</option>
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Mode of Payment (Card / Cash)</span>
+                <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${rm.PaymentMode === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Free Cancellation Cutoff</span><input name="FreeCancelCutoff" value="${C.escHtml(rm.FreeCancelCutoff)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">Gmail Confirmation Tag / Link</span><input name="EmailTag" value="${C.escHtml(rm.EmailTag)}" placeholder="Paste Gmail URL or search e.g. from:tokyu 12345" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+            </div>
+            ${rm.BookingKey === 'S3_BROTHERS' ? `
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amberWarm-light border border-amberWarm-border cursor-pointer">
+                <input type="checkbox" name="FallbackUsed" ${rm.FallbackUsed === 'TRUE' ? 'checked' : ''} class="accent-[#9A6324]" />
+                <span><strong>Tamanoyu Fallback Used:</strong> Booked regular non-ensuite room for ${C.escHtml(s.meName)} &amp; ${C.escHtml(s.bro2Name)} (using public/private bath)</span>
+              </label>
+            ` : ''}
+            <label class="block"><span class="text-inkSoft">Special Requests (connecting rooms, cleaning, dietary, late arrival, parking)</span><textarea name="SpecialRequests" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.SpecialRequests)}</textarea></label>
+            <label class="flex items-center gap-2 text-pine font-medium cursor-pointer">
+              <input type="checkbox" name="alsoLogExpense" class="accent-[#2E5A47]" />
+              <span>Also log this Actual JPY into Module 5 Expense Ledger now</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Room</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('hotel-edit-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          ['RoomType', 'Status', 'BookingRef', 'Channel', 'ActualJPY', 'OnsiteTaxEstJPY', 'PaymentTiming', 'PaymentMode', 'FreeCancelCutoff', 'EmailTag', 'SpecialRequests'].forEach((k) => {
+            rm[k] = fd.get(k);
+          });
+          if (rm.BookingKey === 'S3_BROTHERS') rm.FallbackUsed = fd.get('FallbackUsed') ? 'TRUE' : 'FALSE';
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+
+          if (fd.get('alsoLogExpense') && Number(rm.ActualJPY) > 0) {
+            const isParents = String(rm.RoomGroup).toLowerCase().includes('parent');
+            const isStop7Twin = Number(rm.StopID) === 7 && !isParents && String(s.brothersAbsorbTokyoTwin) !== 'false';
+            const fx = C.toNum(s.fxRate, 123.57);
+            const twinPremSGD = isStop7Twin && Number(rm.DoubleBenchmarkJPY) > 0
+              ? C.round2(Math.max(0, Number(rm.ActualJPY) - Number(rm.DoubleBenchmarkJPY)) / fx) : 0;
+            const exp = {
+              ExpenseID: 'EXP_' + Date.now(),
+              Date: new Date().toISOString().slice(0, 10),
+              Category: 'Hotel',
+              LinkedRefID: rm.BookingKey,
+              Description: `Stop ${rm.StopID} ${rm.HotelName} (${rm.RoomGroup})`,
+              SplitRule: isParents ? 'Hotel_ParentsAndSister_3p' : (isStop7Twin ? 'Hotel_Brothers_TokyoTwin' : 'Hotel_Brothers_2p'),
+              Currency: 'JPY',
+              OriginalAmount: Number(rm.ActualJPY),
+              FXRateUsed: fx,
+              AmountSGD: C.round2(Number(rm.ActualJPY) / fx),
+              TwinPremiumSGD: twinPremSGD,
+              PaidBy: 'me',
+              PaymentMode: rm.PaymentMode || 'UOB Visa Signature',
+              Status: 'Paid',
+              Notes: rm.BookingRef ? `Ref: ${rm.BookingRef}` : '',
+            };
+            app.state.expenses.push(exp);
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'Expenses', keyCol: 'ExpenseID', keyVal: exp.ExpenseID, row: exp });
+          }
+
+          closeModal();
+          renderActiveTab();
+          showToast(`Updated ${rm.HotelName} (${rm.RoomGroup})`);
+        });
+      }
+
+      function showAddExpenseModal() {
+        const s = app.state.settings;
+        const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+        const today = new Date().toISOString().slice(0, 10);
+        openModal('Log Expense (Mode of Payment Required)', `
+          <form id="expense-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block"><span class="text-inkSoft">Category</span>
+                <select name="Category" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${['Hotel', 'Flight', 'Car', 'Train', 'Food', 'Attraction', 'Tax', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. SQ/ANA Multi-City Tickets (5 pax) or La Vista Furano Deposit" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block"><span class="text-inkSoft">Currency</span>
+                <select name="Currency" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="SGD">SGD (S$)</option>
+                  <option value="JPY">JPY (¥)</option>
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Amount</span><input name="OriginalAmount" type="number" step="0.01" placeholder="e.g. 1399.50" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft font-semibold text-maple">Mode of Payment (Card / Cash) *</span>
+                <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-amberWarm-light/50 border border-amberWarm-border font-semibold" required>
+                  ${modes.map((m) => `<option value="${C.escHtml(m.Label)}">${C.escHtml(m.Label)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Paid By</span>
+                <select name="PaidBy" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="me">${C.escHtml(s.meName)}</option>
+                  <option value="bro2">${C.escHtml(s.bro2Name)}</option>
+                  <option value="sister">${C.escHtml(s.sisterName)}</option>
+                </select>
+              </label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">How should this split? (Parents share ALWAYS rolls into ${C.escHtml(s.meName)}’s spend)</span>
+                <select name="SplitRule" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${Object.entries(window.DashboardModule5.SPLIT_RULE_LABELS).map(([k, lbl]) => `<option value="${k}">${C.escHtml(lbl)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">FX Rate Used (if JPY; default ¥${s.fxRate})</span><input name="FXRateUsed" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Notes</span><input name="Notes" placeholder="Optional card promo / ref" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Expense</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('expense-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const exp = {
+            ExpenseID: 'EXP_' + Date.now(),
+            Date: fd.get('Date'),
+            Category: fd.get('Category'),
+            LinkedRefID: '',
+            Description: fd.get('Description').trim(),
+            SplitRule: fd.get('SplitRule'),
+            Currency: fd.get('Currency'),
+            OriginalAmount: Number(fd.get('OriginalAmount')),
+            FXRateUsed: Number(fd.get('FXRateUsed') || s.fxRate),
+            PaidBy: fd.get('PaidBy'),
+            PaymentMode: fd.get('PaymentMode'),
+            Status: 'Paid',
+            Notes: fd.get('Notes').trim(),
+          };
+          const al = C.allocateExpense(exp, s.fxRate);
+          exp.AmountSGD = al.amountSGD;
+          exp.MeShareSGD = al.meShareSGD;
+          exp.ParentsShareSGD = al.parentsShareSGD;
+          exp.Bro2ShareSGD = al.bro2ShareSGD;
+          exp.SisterShareSGD = al.sisterShareSGD;
+          app.state.expenses.push(exp);
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'Expenses', keyCol: 'ExpenseID', keyVal: exp.ExpenseID, row: exp });
+          closeModal();
+          renderActiveTab();
+          showToast(`Logged ${C.formatSgd(exp.AmountSGD)} via ${exp.PaymentMode}`);
+        });
+      }
+
+      function showAddSettlementModal() {
+        const s = app.state.settings;
+        const today = new Date().toISOString().slice(0, 10);
+        openModal('Log Sibling Repayment', `
+          <form id="settlement-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block"><span class="text-inkSoft">From Sibling</span>
+                <select name="FromPerson" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="bro2">${C.escHtml(s.bro2Name)}</option>
+                  <option value="sister">${C.escHtml(s.sisterName)}</option>
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Amount Repaid (SGD)</span><input name="AmountSGD" type="number" step="0.01" placeholder="e.g. 1399.50" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">Method</span>
+                <select name="Method" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="PayNow">PayNow</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cash (SGD)">Cash (SGD)</option>
+                </select>
+              </label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Note</span><input name="Note" placeholder="e.g. Flight reimbursement" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-plum text-white font-semibold cursor-pointer">Log Repayment</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('settlement-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const row = {
+            SettlementID: 'SET_' + Date.now(),
+            Date: fd.get('Date'),
+            FromPerson: fd.get('FromPerson'),
+            ToPerson: 'me',
+            AmountSGD: Number(fd.get('AmountSGD')),
+            Method: fd.get('Method'),
+            Note: fd.get('Note').trim(),
+          };
+          app.state.settlements.push(row);
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'Settlements', keyCol: 'SettlementID', keyVal: row.SettlementID, row });
+          closeModal();
+          renderActiveTab();
+          showToast('Logged repayment!');
+        });
+      }
+
+      function showAddFxModal() {
+        const today = new Date().toISOString().slice(0, 10);
+        openModal('Log FX Conversion / Cash JPY Batch', `
+          <form id="fx-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block"><span class="text-inkSoft">Channel</span>
+                <select name="Channel" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="Cash (JPY)">Cash (JPY Money Changer)</option>
+                  <option value="Trust Freedom">Trust Freedom</option>
+                  <option value="YouTrip">YouTrip</option>
+                  <option value="Revolut">Revolut</option>
+                  <option value="Wise">Wise</option>
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">SGD Spent</span><input name="SGDAmount" type="number" step="0.01" placeholder="e.g. 1000" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">JPY Received</span><input name="JPYAmount" type="number" placeholder="e.g. 124500" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Notes</span><input name="Notes" placeholder="e.g. Arcade money changer cash envelope" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save FX Batch</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('fx-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const sgd = Number(fd.get('SGDAmount'));
+          const jpy = Number(fd.get('JPYAmount'));
+          const row = {
+            FXBatchID: 'FX_' + Date.now(),
+            Date: fd.get('Date'),
+            Channel: fd.get('Channel'),
+            SGDAmount: sgd,
+            JPYAmount: jpy,
+            EffectiveRate: sgd > 0 ? C.round2(jpy / sgd) : 0,
+            RemainingJPY: jpy,
+            Notes: fd.get('Notes').trim(),
+          };
+          app.state.fxLockins.push(row);
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FXLockins', keyCol: 'FXBatchID', keyVal: row.FXBatchID, row });
+          closeModal();
+          renderActiveTab();
+          showToast(`Logged ${C.formatJpy(jpy)} @ ¥${row.EffectiveRate}`);
+        });
+      }
+
+      function showWanderlogImportModal() {
+        openModal('Import from Wanderlog Free (No Pro Needed)', `
+          <form id="wl-import-form" class="space-y-3 text-xs">
+            <div class="rounded-xl bg-sand/70 border border-stoneLine p-3 text-inkSoft leading-relaxed">
+              <strong class="text-ink">Zero-friction Wanderlog Free workflow:</strong><br/>
+              1. Open your brother’s trip in Wanderlog web → click <strong>⋯ → Print this trip</strong> (or select/copy the itinerary days).<br/>
+              2. Paste the copied text below — our parser automatically detects <strong>Days 1–17 / Oct 15–31</strong>, times, places, and notes and merges them into your Sheet (updating both this Dashboard &amp; the Parents view!).
+            </div>
+            <textarea name="rawText" rows="9" placeholder="Day 2 - Sat, Oct 16&#10;10:30 Toyota Rent a Car CTS&#10;14:30 La Vista Furano Hills&#10;16:15 Ningle Terrace — lit up at sunset&#10;&#10;Day 3 - Sun, Oct 17&#10;09:30 Shirogane Blue Pond" class="w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" required></textarea>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="replaceExisting" class="accent-[#2E5A47]" />
+              <span>Replace existing stops on matched days (leave unchecked to append)</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Parse &amp; Import to Itinerary</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('wl-import-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const parsed = C.parseWanderlogPaste(fd.get('rawText'));
+          const replace = Boolean(fd.get('replaceExisting'));
+          let importedCount = 0;
+          const touched = [];
+          (app.state.itinerary || []).forEach((dRow) => {
+            const dn = Number(dRow.Day);
+            const incoming = parsed[dn] || [];
+            if (!incoming.length) return;
+            let cur = [];
+            try { cur = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+            const next = replace ? incoming : cur.concat(incoming);
+            dRow.StopsJSON = JSON.stringify(next);
+            importedCount += incoming.length;
+            touched.push({ sheet: 'Itinerary', keyCol: 'Day', keyVal: dRow.Day, row: dRow });
+          });
+          if (importedCount === 0) {
+            showToast('No day headings (e.g. "Day 2" or "Oct 16") detected in pasted text.');
+            return;
+          }
+          persistLocalAndCloud({ action: 'batchUpsert', items: touched });
+          closeModal();
+          renderActiveTab();
+          showToast(`Imported ${importedCount} stops across ${touched.length} days from Wanderlog!`);
+        });
+      }
+
+      function showEditTransportModal(legId) {
+        const row = (app.state.flightsTransport || []).find((t) => t.LegID === legId);
+        if (!row) return;
+        const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+        openModal(`Edit Transport · ${row.LegID}`, `
+          <form id="trn-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">PNR / Booking Ref</span><input name="PNR" value="${C.escHtml(row.PNR)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
+              <label class="block"><span class="text-inkSoft">Status</span>
+                <select name="Status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${['Waiting', 'WindowOpen', 'Booked', 'Confirmed'].map((st) => `<option value="${st}" ${row.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Flight / Car Model</span><input name="FlightOrModel" value="${C.escHtml(row.FlightOrModel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">Mode of Payment</span>
+                <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${row.PaymentMode === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Cost Amount (${C.escHtml(row.CostCurrency || 'SGD')})</span><input name="CostAmount" type="number" step="0.01" value="${C.escHtml(row.CostAmount)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Baggage / Luggage Notes</span><input name="BaggageOrLuggage" value="${C.escHtml(row.BaggageOrLuggage)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Seats / Options (ETC, HEP, Winter Tires)</span><input name="SeatOrOptions" value="${C.escHtml(row.SeatOrOptions)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Notes</span><textarea name="Notes" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(row.Notes)}</textarea></label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Transport</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('trn-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          ['PNR', 'Status', 'FlightOrModel', 'PaymentMode', 'BaggageOrLuggage', 'SeatOrOptions', 'Notes'].forEach((k) => { row[k] = fd.get(k); });
+          row.CostAmount = Number(fd.get('CostAmount') || 0);
+          const fx = C.toNum(app.state.settings.fxRate, 123.57);
+          row.CostSGD = String(row.CostCurrency).toUpperCase() === 'JPY' ? C.round2(row.CostAmount / fx) : C.round2(row.CostAmount);
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: row.LegID, row });
+          closeModal();
+          renderActiveTab();
+          showToast(`Updated ${row.LegID}`);
+        });
+      }
+
+      // =====================================================================
+      // EVENT DELEGATION (Clicks, Changes, File Uploads)
+      // =====================================================================
+      document.addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('#main-tabs .tab-btn');
+        if (tabBtn) {
+          app.ui.activeTab = tabBtn.dataset.tab;
+          renderActiveTab();
+          return;
+        }
+
+        const actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        const act = actEl.dataset.action;
+
+        if (act === 'close-modal') return closeModal();
+        if (act === 'open-settings') return showSettingsModal();
+        if (act === 'open-travel-day') return openModal('📱 Mobile Travel-Day Quick View', window.DashboardModule6.renderTravelDayModalHtml(app));
+        if (act === 'jump-tab') { app.ui.activeTab = actEl.dataset.tab; return renderActiveTab(); }
+        if (act === 'filter-radar') { app.ui.radarFilter = actEl.dataset.val; return renderActiveTab(); }
+        if (act === 'filter-checklist-phase') { app.ui.checklistPhase = actEl.dataset.val; return renderActiveTab(); }
+        if (act === 'open-add-expense') return showAddExpenseModal();
+        if (act === 'open-add-settlement') return showAddSettlementModal();
+        if (act === 'open-add-fx') return showAddFxModal();
+        if (act === 'open-wanderlog-import') return showWanderlogImportModal();
+        if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
+        if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
+
+        if (act === 'sync-cloud') {
+          if (!app.state.settings.apiUrl) {
+            showToast('Paste your deployed Apps Script /exec URL in Settings first.');
+            return showSettingsModal();
+          }
+          return pullFromCloud(true);
+        }
+
+        if (act === 'toggle-radar-booked') {
+          const item = (app.state.bookingRadar || []).find((r) => r.ItemID === actEl.dataset.id);
+          if (!item) return;
+          item.Status = item.Status === 'BOOKED' ? (item.EarliestOpenSGT === 'OPEN NOW' ? 'OPEN_NOW' : 'UPCOMING') : 'BOOKED';
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'BookingRadar', keyCol: 'ItemID', keyVal: item.ItemID, row: item });
+          renderActiveTab();
+          showToast(item.Status === 'BOOKED' ? 'Marked Booked!' : 'Re-opened on Radar');
+        }
+
+        if (act === 'swap-stop7') {
+          const code = actEl.dataset.code;
+          const p = C.STOP7_PRESETS[code];
+          if (!p) return;
+          app.state.settings.stop7ActiveCode = code;
+          const pRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_PARENTS');
+          const bRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_BROTHERS');
+          if (pRow) {
+            Object.assign(pRow, {
+              HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
+              PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
+              Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
+              FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
+              OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
+            });
+          }
+          if (bRow) {
+            Object.assign(bRow, {
+              HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
+              PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
+              DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY, Channel: p.channel, MemberAccount: p.memberAccount,
+              CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime, FreeCancelCutoff: p.freeCancelRule,
+              OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
+            });
+          }
+          persistLocalAndCloud({
+            action: 'batchUpsert',
+            items: [
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'stop7ActiveCode', row: { Key: 'stop7ActiveCode', Value: code } },
+              { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_PARENTS', row: pRow },
+              { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_BROTHERS', row: bRow },
+            ],
+          });
+          renderActiveTab();
+          showToast(`Switched Stop 7 to ${p.hotelName}!`);
+        }
+
+        if (act === 'select-itinerary-day') {
+          const dn = Number(actEl.dataset.day);
+          app.ui.activeItineraryDay = dn;
+          const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
+          if (dRow) {
+            let stops = [];
+            try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+            app.ui.focusedMapQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+          }
+          renderActiveTab();
+        }
+
+        if (act === 'focus-map-stop') {
+          app.ui.itineraryMapMode = 'gmaps';
+          app.ui.focusedMapQuery = actEl.dataset.query;
+          renderActiveTab();
+        }
+
+        if (act === 'set-map-mode') {
+          app.ui.itineraryMapMode = actEl.dataset.mode;
+          renderActiveTab();
+        }
+
+        if (act === 'add-itinerary-stop') {
+          const dn = Number(actEl.dataset.day);
+          openModal(`Add Stop to Day ${dn}`, `
+            <form id="add-stop-form" class="space-y-3 text-xs">
+              <label class="block"><span class="text-inkSoft">Place Name</span><input name="name" placeholder="e.g. Soup Curry Garaku Sapporo" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block"><span class="text-inkSoft">Time (optional)</span><input name="time" placeholder="e.g. 12:30" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+                <label class="block"><span class="text-inkSoft">Category</span>
+                  <select name="category" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    <option value="sight">Sight / Koyo</option>
+                    <option value="food">Dining / Market</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="transit">Transit</option>
+                  </select>
+                </label>
+              </div>
+              <label class="block"><span class="text-inkSoft">Notes</span><input name="note" placeholder="Optional tip / reservation note" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Add Stop</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('add-stop-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
+            if (!dRow) return;
+            let stops = [];
+            try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+            const nm = fd.get('name').trim();
+            stops.push({ name: nm, time: fd.get('time').trim(), category: fd.get('category'), note: fd.get('note').trim(), mapsQuery: `${nm}, Japan` });
+            dRow.StopsJSON = JSON.stringify(stops);
+            app.ui.focusedMapQuery = `${nm}, Japan`;
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'Itinerary', keyCol: 'Day', keyVal: dRow.Day, row: dRow });
+            closeModal();
+            renderActiveTab();
+            showToast(`Pinned "${nm}" to Day ${dn}`);
+          });
+        }
+
+        if (act === 'remove-itinerary-stop') {
+          const dn = Number(actEl.dataset.day);
+          const idx = Number(actEl.dataset.idx);
+          const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
+          if (!dRow) return;
+          let stops = [];
+          try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+          stops.splice(idx, 1);
+          dRow.StopsJSON = JSON.stringify(stops);
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'Itinerary', keyCol: 'Day', keyVal: dRow.Day, row: dRow });
+          renderActiveTab();
+        }
+
+        if (act === 'edit-itinerary-day') {
+          const dn = Number(actEl.dataset.day);
+          const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
+          if (!dRow) return;
+          openModal(`Edit Day ${dn} · ${dRow.Date}`, `
+            <form id="edit-day-form" class="space-y-3 text-xs">
+              <label class="block"><span class="text-inkSoft">Activities Summary</span><textarea name="Activities" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(dRow.Activities)}</textarea></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block"><span class="text-inkSoft">Meal Timings</span><input name="MealTimings" value="${C.escHtml(dRow.MealTimings)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+                <label class="block"><span class="text-inkSoft">Reservation Target</span><input name="ReservationTarget" value="${C.escHtml(dRow.ReservationTarget)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+                <label class="block"><span class="text-inkSoft">Reservation Status</span>
+                  <select name="ResStatus" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    ${['Pending', 'Booked', 'Not Needed'].map((st) => `<option value="${st}" ${dRow.ResStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </label>
+                <label class="block"><span class="text-inkSoft">Reservation Ref #</span><input name="ResRef" value="${C.escHtml(dRow.ResRef)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Day ${dn}</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('edit-day-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            ['Activities', 'MealTimings', 'ReservationTarget', 'ResStatus', 'ResRef'].forEach((k) => { dRow[k] = fd.get(k); });
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'Itinerary', keyCol: 'Day', keyVal: dRow.Day, row: dRow });
+            closeModal();
+            renderActiveTab();
+            showToast(`Updated Day ${dn}`);
+          });
+        }
+
+        if (act === 'export-kml') {
+          const kml = C.generateGoogleMyMapsKml(app.state.itinerary, app.state.settings.tripTitle);
+          const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'hokkaido_tokyo_2027_mymaps.kml';
+          a.click();
+          showToast('Downloaded KML — import at mymaps.google.com ($0 free)!');
+        }
+
+        if (act === 'copy-wanderlog-email') {
+          const txt = C.buildWanderlogEmailSummary(app.state.hotelBookings, app.state.flightsTransport);
+          navigator.clipboard.writeText(txt).then(() => showToast('Copied booking summary for plans@wanderlog.com!'));
+        }
+
+        if (act === 'copy-sibling-summary') {
+          const ledger = C.evaluateDualLedger(app.state);
+          const txt = window.DashboardModule5.buildSiblingCopyText(actEl.dataset.sib, ledger, app);
+          navigator.clipboard.writeText(txt).then(() => showToast('Copied PayNow / WhatsApp breakdown!'));
+        }
+
+        if (act === 'copy-text') {
+          navigator.clipboard.writeText(actEl.dataset.text || '').then(() => showToast('Copied: ' + (actEl.dataset.text || '')));
+        }
+
+        if (act === 'delete-expense') {
+          app.state.expenses = app.state.expenses.filter((x) => x.ExpenseID !== actEl.dataset.id);
+          persistLocalAndCloud({ action: 'deleteRow', sheet: 'Expenses', keyCol: 'ExpenseID', keyVal: actEl.dataset.id });
+          renderActiveTab();
+          showToast('Deleted expense');
+        }
+
+        if (act === 'delete-settlement') {
+          app.state.settlements = app.state.settlements.filter((x) => x.SettlementID !== actEl.dataset.id);
+          persistLocalAndCloud({ action: 'deleteRow', sheet: 'Settlements', keyCol: 'SettlementID', keyVal: actEl.dataset.id });
+          renderActiveTab();
+          showToast('Deleted repayment');
+        }
+
+        if (act === 'delete-fx') {
+          app.state.fxLockins = app.state.fxLockins.filter((x) => x.FXBatchID !== actEl.dataset.id);
+          persistLocalAndCloud({ action: 'deleteRow', sheet: 'FXLockins', keyCol: 'FXBatchID', keyVal: actEl.dataset.id });
+          renderActiveTab();
+          showToast('Deleted FX batch');
+        }
+
+        if (act === 'delete-task') {
+          app.state.checklist = app.state.checklist.filter((x) => x.TaskID !== actEl.dataset.id);
+          persistLocalAndCloud({ action: 'deleteRow', sheet: 'Checklist', keyCol: 'TaskID', keyVal: actEl.dataset.id });
+          renderActiveTab();
+        }
+
+        if (act === 'open-add-task') {
+          const s = app.state.settings;
+          openModal('Add Pre-Trip Checklist Task', `
+            <form id="task-form" class="space-y-3 text-xs">
+              <label class="block"><span class="text-inkSoft">Task Title</span><input name="Title" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="block"><span class="text-inkSoft">Phase</span>
+                  <select name="Phase" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    <option>Pre-Booking Accounts</option><option>6–12 Months</option><option>1–3 Months</option><option>Pre-Departure</option>
+                  </select>
+                </label>
+                <label class="block"><span class="text-inkSoft">Owner</span>
+                  <select name="Owner" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    <option value="me">${C.escHtml(s.meName)}</option><option value="bro2">${C.escHtml(s.bro2Name)}</option><option value="sister">${C.escHtml(s.sisterName)}</option><option value="drivers">Drivers</option><option value="all">All 5</option>
+                  </select>
+                </label>
+                <label class="block"><span class="text-inkSoft">Due Date</span><input name="DueDate" type="date" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              </div>
+              <label class="block"><span class="text-inkSoft">Notes / URL</span><input name="Notes" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Add Task</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('task-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const t = { TaskID: 'CHK_' + Date.now(), Phase: fd.get('Phase'), Category: 'General', Title: fd.get('Title').trim(), Owner: fd.get('Owner'), DueDate: fd.get('DueDate'), Status: 'Todo', LinkOrRef: '', Notes: fd.get('Notes').trim() };
+            app.state.checklist.push(t);
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'Checklist', keyCol: 'TaskID', keyVal: t.TaskID, row: t });
+            closeModal();
+            renderActiveTab();
+            showToast('Added checklist task');
+          });
+        }
+
+        if (act === 'open-add-radar') {
+          openModal('Add Custom Booking Window', `
+            <form id="radar-form" class="space-y-3 text-xs">
+              <label class="block"><span class="text-inkSoft">Title</span><input name="Title" placeholder="e.g. Ginza Sushi Omakase" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block"><span class="text-inkSoft">Category</span><select name="Category" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine"><option>Dining</option><option>Hotel</option><option>Flight</option><option>Car</option><option>Train</option></select></label>
+                <label class="block"><span class="text-inkSoft">Earliest Open (SGT)</span><input name="EarliestOpenSGT" placeholder="2027-09-01 08:00 SGT" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+                <label class="block"><span class="text-inkSoft">Channel</span><input name="Channel" placeholder="TableCheck / Tabelog" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+                <label class="block"><span class="text-inkSoft">Booking URL</span><input name="ChannelURL" placeholder="https://..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              </div>
+              <label class="block"><span class="text-inkSoft">Notes</span><input name="Notes" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Add to Radar</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('radar-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const r = { ItemID: 'RAD_' + Date.now(), Category: fd.get('Category'), StopID: '', Title: fd.get('Title').trim(), RoomTarget: '5 Adults', Channel: fd.get('Channel').trim(), ChannelURL: fd.get('ChannelURL').trim(), TargetCheckIn: '', TargetCheckOut: '', LastBookableObserved: '', WindowRule: 'Custom window', EarliestOpenJST: fd.get('EarliestOpenSGT').trim(), EarliestOpenSGT: fd.get('EarliestOpenSGT').trim(), Status: 'UPCOMING', BackupOption: '', Notes: fd.get('Notes').trim() };
+            app.state.bookingRadar.push(r);
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'BookingRadar', keyCol: 'ItemID', keyVal: r.ItemID, row: r });
+            closeModal();
+            renderActiveTab();
+            showToast('Added to Booking Radar');
+          });
+        }
+      });
+
+      document.addEventListener('change', async (e) => {
+        const el = e.target;
+        const act = el.dataset && el.dataset.action;
+        if (!act) return;
+
+        if (act === 'filter-radar-cat') { app.ui.radarCatFilter = el.value; return renderActiveTab(); }
+        if (act === 'filter-expense-paymode') { app.ui.expensePayFilter = el.value; return renderActiveTab(); }
+        if (act === 'filter-checklist-owner') { app.ui.checklistOwner = el.value; return renderActiveTab(); }
+
+        if (act === 'quick-hotel-status') {
+          const rm = app.state.hotelBookings.find((r) => r.BookingKey === el.dataset.key);
+          if (!rm) return;
+          rm.Status = el.value;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+          renderActiveTab();
+          showToast(`${rm.HotelName} (${rm.RoomGroup}) → ${el.value}`);
+        }
+
+        if (act === 'toggle-task-done') {
+          const t = app.state.checklist.find((x) => x.TaskID === el.dataset.id);
+          if (!t) return;
+          t.Status = el.checked ? 'Done' : 'Todo';
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'Checklist', keyCol: 'TaskID', keyVal: t.TaskID, row: t });
+          renderActiveTab();
+        }
+
+        if (act === 'upload-hotel-file' || act === 'upload-transport-file') {
+          const file = el.files && el.files[0];
+          if (!file) return;
+          if (!app.state.settings.apiUrl) {
+            showToast('Set your deployed Apps Script /exec URL in ⚙ Settings to upload privately to Google Drive!');
+            el.value = '';
+            return showSettingsModal();
+          }
+          showToast(`Uploading ${file.name} privately to Google Drive…`);
+          try {
+            const b64 = await C.fileToBase64(file);
+            const isHotel = act === 'upload-hotel-file';
+            const keyVal = isHotel ? el.dataset.key : el.dataset.id;
+            const res = await C.apiPost(app.state.settings.apiUrl, {
+              action: 'uploadAttachment',
+              filename: file.name,
+              mimeType: file.type || 'application/pdf',
+              prefix: keyVal,
+              base64Data: b64,
+              targetSheet: isHotel ? 'HotelBookings' : 'FlightsTransport',
+              keyCol: isHotel ? 'BookingKey' : 'LegID',
+              keyVal: keyVal,
+            });
+            if (isHotel) {
+              const rm = app.state.hotelBookings.find((r) => r.BookingKey === keyVal);
+              if (rm && res.attachment) { rm.AttachmentURL = res.attachment.fileUrl; rm.AttachmentName = res.attachment.fileName; }
+            } else {
+              const tr = app.state.flightsTransport.find((r) => r.LegID === keyVal);
+              if (tr && res.attachment) { tr.AttachmentURL = res.attachment.fileUrl; }
+            }
+            C.saveLocalState(app.state);
+            renderActiveTab();
+            showToast('Uploaded privately to Hokkaido 2027 / Confirmations!');
+          } catch (err) {
+            showToast('Drive upload failed: ' + err.message);
+          } finally {
+            el.value = '';
+          }
+        }
+      });
+
+      document.getElementById('app-modal-close').addEventListener('click', closeModal);
+      document.getElementById('app-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'app-modal') closeModal();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      async function pullFromCloud(showMsg) {
+        if (!app.state.settings.apiUrl) return;
+        try {
+          const data = await C.apiGet(app.state.settings.apiUrl, 'bootstrap');
+          if (data.settings && Object.keys(data.settings).length) Object.assign(app.state.settings, data.settings);
+          if (data.bookingRadar && data.bookingRadar.length) app.state.bookingRadar = data.bookingRadar;
+          if (data.hotelBookings && data.hotelBookings.length) app.state.hotelBookings = data.hotelBookings;
+          if (data.flightsTransport && data.flightsTransport.length) app.state.flightsTransport = data.flightsTransport;
+          if (data.itinerary && data.itinerary.length) app.state.itinerary = data.itinerary;
+          if (data.expenses) app.state.expenses = data.expenses;
+          if (data.settlements) app.state.settlements = data.settlements;
+          if (data.fxLockins) app.state.fxLockins = data.fxLockins;
+          if (data.checklist && data.checklist.length) app.state.checklist = data.checklist;
+          if (data.paymentModes && data.paymentModes.length) app.state.paymentModes = data.paymentModes;
+          app.state.cloudConnected = true;
+          app.state.lastSyncedAt = new Date().toLocaleTimeString();
+          C.saveLocalState(app.state);
+          renderActiveTab();
+          if (showMsg) showToast('Synced with Trip Master Google Sheet!');
+        } catch (err) {
+          app.state.cloudConnected = false;
+          updateHeader();
+          if (showMsg) showToast('Could not reach Apps Script: ' + err.message);
+        }
+      }
+
+      // BOOT SEQUENCE
+      async function boot() {
+        renderActiveTab();
+        const [fxLive, bwJson] = await Promise.all([C.fetchLiveFx(), C.fetchBookingWindowsJson()]);
+        if (fxLive && fxLive.rate) {
+          app.state.settings.fxRate = String(fxLive.rate);
+          app.state.liveFxSource = fxLive.source;
+        }
+        if (bwJson) seedRadarFromWindowsJson(bwJson);
+        renderActiveTab();
+        if (app.state.settings.apiUrl) pullFromCloud(false);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

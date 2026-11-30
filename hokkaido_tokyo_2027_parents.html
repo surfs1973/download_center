@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hokkaido + Tokyo 2027 — Family Trip Guide</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F4',
+            sand: '#F2EFE9',
+            stoneLine: '#E4DFD5',
+            ink: '#1E211F',
+            inkSoft: '#575B57',
+            inkMuted: '#838781',
+            maple: '#9E4A35',
+            pine: { DEFAULT: '#2E5A47', dark: '#234738', light: '#EDF4F0', border: '#C7DDD2' },
+            plum: { DEFAULT: '#6B4E71', light: '#F6F1F7', border: '#DFD2E2' },
+            amberWarm: { DEFAULT: '#9A6324', light: '#FBF5EC', border: '#EBD9BE' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background-color: #FAF8F4; color: #1E211F; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-hidden">
+
+  <!-- WARM, CLEAN PARENTS-ONLY HEADER (ZERO COSTS / ZERO ADMIN CONTROLS) -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] uppercase tracking-[0.16em] font-semibold text-maple">Family Trip Guide · Oct 15 – 31, 2027</div>
+        <h1 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight">Hokkaido + Tokyo 2027</h1>
+      </div>
+      <span id="parents-countdown-pill" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
+        Oct 15 – 31, 2027
+      </span>
+    </div>
+
+    <div class="border-t border-stoneLine/70 bg-paper">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav id="parents-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5" role="tablist" aria-label="Family Guide Sections">
+          <button type="button" data-tab="overview" class="ptab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer">Overview</button>
+          <button type="button" data-tab="hotels" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">Our Hotels (7)</button>
+          <button type="button" data-tab="transport" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">Flights &amp; Transport</button>
+          <button type="button" data-tab="itinerary" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">17-Day Itinerary &amp; Map</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="parents-root" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-20"></main>
+
+  <script>
+    (async function () {
+      'use strict';
+      const GH_RAW_BASE = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/';
+      async function loadScript(file) {
+        for (const u of [file, GH_RAW_BASE + file]) {
+          try {
+            const res = await fetch(u, { cache: 'no-cache' });
+            if (!res.ok) continue;
+            const code = await res.text();
+            if (!code || code.trim().startsWith('<!DOCTYPE')) continue;
+            const s = document.createElement('script');
+            s.textContent = code;
+            document.head.appendChild(s);
+            return true;
+          } catch (_) {}
+        }
+        throw new Error('Failed to load ' + file);
+      }
+
+      try {
+        await loadScript('dashboard_core.js');
+        await loadScript('parents_view.js');
+      } catch (err) {
+        document.getElementById('parents-root').innerHTML = '<div class="p-6 bg-white rounded-2xl border border-stoneLine text-sm text-maple">Could not load Family Trip Guide: ' + err.message + '</div>';
+        return;
+      }
+
+      // Optional: paste your deployed Apps Script /exec URL here so Parents always receive live server-sanitized updates (?action=parents)
+      const PARENTS_API_URL = '';
+
+      const C = window.TripDashboardCore;
+      const P = window.ParentsView;
+      const ui = { activeTab: 'overview', activeDay: 1, focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo', mapMode: 'gmaps' };
+
+      // Always sanitize even local fallback so zero numbers/costs can ever enter this DOM
+      let safeData = C.sanitizeForParentsView(C.loadLocalState());
+
+      function render() {
+        const dLeft = C.daysUntil('2027-10-15');
+        const pill = document.getElementById('parents-countdown-pill');
+        if (pill && dLeft !== null) pill.textContent = `${dLeft} days to go`;
+
+        document.querySelectorAll('#parents-tabs .ptab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === ui.activeTab;
+          btn.className = active
+            ? 'ptab-btn px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper whitespace-nowrap cursor-pointer'
+            : 'ptab-btn px-4 py-2 rounded-full text-sm font-medium text-inkSoft hover:text-ink hover:bg-sand whitespace-nowrap cursor-pointer';
+        });
+
+        const root = document.getElementById('parents-root');
+        if (ui.activeTab === 'overview') P.renderOverview(root, safeData);
+        else if (ui.activeTab === 'hotels') P.renderHotels(root, safeData);
+        else if (ui.activeTab === 'transport') P.renderTransport(root, safeData);
+        else if (ui.activeTab === 'itinerary') P.renderItinerary(root, safeData, ui);
+      }
+
+      document.addEventListener('click', (e) => {
+        const tb = e.target.closest('#parents-tabs .ptab-btn');
+        if (tb) { ui.activeTab = tb.dataset.tab; return render(); }
+        const actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        const act = actEl.dataset.action;
+        if (act === 'select-day') {
+          ui.activeDay = Number(actEl.dataset.day);
+          const dRow = (safeData.itinerary || []).find((d) => Number(d.Day) === ui.activeDay);
+          if (dRow) {
+            let stops = [];
+            try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+            ui.focusedQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+          }
+          return render();
+        }
+        if (act === 'focus-stop') {
+          ui.mapMode = 'gmaps';
+          ui.focusedQuery = actEl.dataset.query;
+          return render();
+        }
+        if (act === 'map-mode') {
+          ui.mapMode = actEl.dataset.mode;
+          return render();
+        }
+      });
+
+      render();
+
+      // Pull live server-sanitized ?action=parents payload if configured
+      const urlToUse = PARENTS_API_URL || new URLSearchParams(window.location.search).get('api') || '';
+      if (urlToUse) {
+        C.apiGet(urlToUse, 'parents')
+          .then((payload) => {
+            if (payload && payload.ok && payload.view === 'parents') {
+              safeData = payload;
+              if (safeData.settings && safeData.settings.googleMyMapsEmbedUrl) ui.mapMode = 'mymaps';
+              render();
+            }
+          })
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
