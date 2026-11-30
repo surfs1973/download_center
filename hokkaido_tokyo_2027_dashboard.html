@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Hokkaido + Tokyo 2027 — Trip Master Dashboard</title>
 
   <!-- Editorial Typography: Newsreader (serif) + Inter (sans) -->
@@ -172,13 +173,19 @@
       const C = window.TripDashboardCore;
       if (!C) return;
 
-      // Optional: paste your deployed Apps Script /exec URL in your private Google Sites embed copy (keep empty in public repo)
+      // Optional: paste your deployed Apps Script /exec URL in a private embed copy, OR open via GitHub Pages with #api=<exec-url>
       const DASHBOARD_API_URL = '';
 
       const initialState = C.loadLocalState();
-      const paramApiUrl = new URLSearchParams(window.location.search).get('api') || '';
-      if (!initialState.settings.apiUrl && (DASHBOARD_API_URL || paramApiUrl)) {
-        initialState.settings.apiUrl = DASHBOARD_API_URL || paramApiUrl;
+      const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const queryParams = new URLSearchParams(window.location.search);
+      const incomingApiUrl = (hashParams.get('api') || queryParams.get('api') || '').trim();
+      if (incomingApiUrl) {
+        initialState.settings.apiUrl = incomingApiUrl;
+        C.saveLocalState(initialState);
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      } else if (!initialState.settings.apiUrl && DASHBOARD_API_URL) {
+        initialState.settings.apiUrl = DASHBOARD_API_URL;
       }
 
       const app = {

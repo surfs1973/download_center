@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Hokkaido + Tokyo 2027 — Family Trip Guide</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,15 +97,31 @@
         return;
       }
 
-      // Optional: paste your deployed Apps Script /exec URL here so Parents always receive live server-sanitized updates (?action=parents)
+      // Optional: paste your deployed Apps Script /exec URL in a private embed copy, OR open via GitHub Pages with #api=<exec-url>
       const PARENTS_API_URL = '';
+      const PARENTS_API_STORAGE_KEY = 'hokkaido_2027_parents_api_url';
+      const PARENTS_CACHE_KEY = 'hokkaido_2027_parents_cache_v1';
 
       const C = window.TripDashboardCore;
       const P = window.ParentsView;
       const ui = { activeTab: 'overview', activeDay: 1, focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo', mapMode: 'gmaps' };
 
+      const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const queryParams = new URLSearchParams(window.location.search);
+      const incomingApiUrl = (hashParams.get('api') || queryParams.get('api') || '').trim();
+      if (incomingApiUrl) {
+        try { localStorage.setItem(PARENTS_API_STORAGE_KEY, incomingApiUrl); } catch (_) {}
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      }
+      let savedApiUrl = '';
+      try { savedApiUrl = localStorage.getItem(PARENTS_API_STORAGE_KEY) || ''; } catch (_) {}
+
       // Always sanitize even local fallback so zero numbers/costs can ever enter this DOM
       let safeData = C.sanitizeForParentsView(C.loadLocalState());
+      try {
+        const cached = JSON.parse(localStorage.getItem(PARENTS_CACHE_KEY) || 'null');
+        if (cached && cached.ok && cached.view === 'parents') safeData = cached;
+      } catch (_) {}
 
       function render() {
         const dLeft = C.daysUntil('2027-10-15');
@@ -155,12 +172,13 @@
       render();
 
       // Pull live server-sanitized ?action=parents payload if configured
-      const urlToUse = PARENTS_API_URL || new URLSearchParams(window.location.search).get('api') || '';
+      const urlToUse = incomingApiUrl || PARENTS_API_URL || savedApiUrl || '';
       if (urlToUse) {
         C.apiGet(urlToUse, 'parents')
           .then((payload) => {
             if (payload && payload.ok && payload.view === 'parents') {
               safeData = payload;
+              try { localStorage.setItem(PARENTS_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
               if (safeData.settings && safeData.settings.googleMyMapsEmbedUrl) ui.mapMode = 'mymaps';
               render();
             }
