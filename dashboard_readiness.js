@@ -28,7 +28,7 @@
       <div class="space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 6 · Countdown Prep &amp; Pocket Reference</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 5 · Countdown Prep &amp; Pocket Reference</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Pre-Trip Readiness &amp; Travel-Day Card</h2>
             <p class="text-sm text-inkSoft mt-1">Free loyalty accounts to set up before windows open, 1949 Geneva IDP, travel insurance, Visit Japan Web, eSIMs, and one-tap Travel-Day Quick View.</p>
           </div>

@@ -70,10 +70,53 @@ def fetch_text(driver, url, wait_sec=5.5, click_search_tokyustay=False):
                 time.sleep(6.0)
         cu = driver.current_url or url
         ti = driver.title or ""
-        txt = driver.execute_script("return document.body ? document.body.innerText : '';") or ""
-        return cu, ti, txt
+        res = driver.execute_script(
+            """
+            const txt = document.body ? document.body.innerText : '';
+            const inputs = Array.from(document.querySelectorAll('input, select'))
+              .map(el => String(el.value || '').trim())
+              .filter(v => v && /202\\d|oct|nov|dec|jan|feb|mar|apr|may|jun|jul|aug|sep/i.test(v));
+            return { txt, inputs: Array.from(new Set(inputs)).slice(0, 20) };
+            """
+        ) or {}
+        txt = res.get("txt") or ""
+        input_vals = res.get("inputs") or []
+        return cu, ti, txt, input_vals
     except Exception as e:
-        return url, "", f"__ERR__: {e}"
+        return url, "", f"__ERR__: {e}", []
+
+
+def verify_target_date_rendered(target_ci, txt, input_vals=None):
+    """
+    Confirms the rendered DOM (visible text or form input values) actually echoes the
+    requested check-in date rather than silently resetting to an earlier fallback date.
+    """
+    if not target_ci:
+        return True
+    haystack = (txt or "") + "\n" + " ".join(input_vals or [])
+    mon_short = target_ci.strftime("%b")
+    mon_full = target_ci.strftime("%B")
+    d_pad = target_ci.strftime("%d")
+    d_raw = str(target_ci.day)
+    m_pad = target_ci.strftime("%m")
+    m_raw = str(target_ci.month)
+    y = str(target_ci.year)
+    candidates = [
+        f"{y}-{m_pad}-{d_pad}",
+        f"{y}/{m_pad}/{d_pad}",
+        f"{y}/{m_raw}/{d_raw}",
+        f"{y}{m_pad}{d_pad}",
+        f"{y}年{m_raw}月{d_raw}日",
+        f"{y}年{m_pad}月{d_pad}日",
+        f"{mon_short} {d_pad}, {y}",
+        f"{mon_short} {d_raw}, {y}",
+        f"{d_pad} {mon_short} {y}",
+        f"{d_raw} {mon_short} {y}",
+        f"{mon_full} {d_pad}, {y}",
+        f"{mon_full} {d_raw}, {y}",
+    ]
+    low = haystack.lower()
+    return any(c.lower() in low for c in candidates)
 
 
 def extract_jpy_prices(txt):
@@ -90,15 +133,16 @@ def extract_jpy_prices(txt):
     return sorted(set(prices))
 
 
-def detect_availability(channel_engine, url_cur, txt):
+def detect_availability(channel_engine, url_cur, txt, target_ci=None, input_vals=None):
     if not txt or txt.startswith("__ERR__"):
-        return False, [], txt[:160]
+        return False, [], txt[:160], False
 
     if "アクセスが拒否されました" in txt or "forbidden. the page you attempted" in txt.lower():
-        return False, [], "waf_blocked_cloud_ip"
+        return False, [], "waf_blocked_cloud_ip", False
 
     prices = extract_jpy_prices(txt)
     lower = txt.lower()
+    date_echoed = verify_target_date_rendered(target_ci, txt, input_vals)
 
     neg_phrases = [
         "sorry your search returned no available rooms",
@@ -122,53 +166,58 @@ def detect_availability(channel_engine, url_cur, txt):
         "the page you are looking for could not be found",
     ]
 
+    def finalize(is_open, p_list, note):
+        if is_open and target_ci and not date_echoed:
+            return False, [], f"date_echo_missing ({note})", False
+        return is_open, p_list, note, date_echoed
+
     if channel_engine == "tripla":
         if "/booking/result" not in url_cur:
-            return False, [], "redirected_away"
+            return False, [], "redirected_away", date_echoed
         if "sorry your search returned no available rooms" in lower:
-            return False, [], "no_rooms_msg"
+            return False, [], "no_rooms_msg", date_echoed
         m_res = re.search(r"search results:\s*([1-9]\d*)\s*room", lower)
         if m_res or len(prices) > 0:
-            return True, prices, f"rooms={m_res.group(1) if m_res else '?'} prices={prices[:4]}"
+            return finalize(True, prices, f"rooms={m_res.group(1) if m_res else '?'} prices={prices[:4]}")
         if any(p in lower for p in neg_phrases):
-            return False, [], "no_rooms_msg"
-        return False, [], "no_prices"
+            return False, [], "no_rooms_msg", date_echoed
+        return False, [], "no_prices", date_echoed
 
     if channel_engine == "directin_s4":
         if any(p in lower for p in neg_phrases):
-            return False, [], "no_rooms_msg"
+            return False, [], "no_rooms_msg", date_echoed
         has_room = len(prices) > 0 and ("jpy" in lower or "¥" in txt or "円" in txt)
-        return has_room, prices, f"prices={prices[:4]}"
+        return finalize(has_room, prices, f"prices={prices[:4]}")
 
     if channel_engine == "dormy":
         if "error-404" in url_cur or any(p in lower for p in neg_phrases):
-            return False, [], "no_rooms_or_404"
+            return False, [], "no_rooms_or_404", date_echoed
         has_room = len(prices) > 0 and ("ツイン" in txt or "twin" in lower or "プラン" in txt or "デラックス" in txt or "room" in lower)
-        return has_room, prices, f"prices={prices[:4]}"
+        return finalize(has_room, prices, f"prices={prices[:4]}")
 
     if channel_engine == "tokyustay":
         if len(prices) > 0 and ("plan" in lower or "twin" in lower or "corner" in lower or "member" in lower):
-            return True, prices, f"prices={prices[:4]}"
+            return finalize(True, prices, f"prices={prices[:4]}")
         if any(p in lower for p in neg_phrases):
-            return False, [], "no_rooms_msg"
-        return False, [], f"len={len(txt)}"
+            return False, [], "no_rooms_msg", date_echoed
+        return False, [], f"len={len(txt)}", date_echoed
 
     if channel_engine == "japanican":
         if any(p in lower for p in ["we couldn't find", "no rooms available", "check-in date is too far", "cannot be booked"]):
-            return False, [], "no_rooms_msg"
+            return False, [], "no_rooms_msg", date_echoed
         if len(prices) > 0:
             note = f"prices={prices[:4]}"
-            if "4 room types have already sold out" in lower or "sold out" in lower:
+            if "room types have already sold out" in lower or "we're sold out for your dates" in lower:
                 note += " (some room types sold out)"
-            return True, prices, note
+            return finalize(True, prices, note)
         if "sold out" in lower or "unavailable" in lower:
-            return False, [], "sold_out"
-        return False, [], "no_prices"
+            return False, [], "sold_out", date_echoed
+        return False, [], "no_prices", date_echoed
 
     if channel_engine == "ikyu":
-        return False, [], "waf_blocked_cloud_ip"
+        return False, [], "waf_blocked_cloud_ip", False
 
-    return len(prices) > 0, prices, f"prices={prices[:4]}"
+    return finalize(len(prices) > 0, prices, f"prices={prices[:4]}")
 
 
 def build_url(channel_cfg, ci_date, nights, pax):
@@ -255,21 +304,24 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
 
     def check_one(d_ci):
         url = build_url(ch_cfg, d_ci, nights, pax)
-        cu, ti, txt = fetch_text(driver, url, wait_sec=wait_sec, click_search_tokyustay=is_ts)
+        cu, ti, txt, input_vals = fetch_text(driver, url, wait_sec=wait_sec, click_search_tokyustay=is_ts)
         if engine == "japanican":
             ci_str = d_ci.strftime("%Y-%m-%d")
             if "checkIn=" in cu and ci_str not in cu:
-                probes.append({"date": ci_str, "open": False, "note": "date_reset_redirect"})
-                return False, [], "", url
-        ok, prices, snip = detect_availability(engine, cu, txt)
-        probes.append({"date": d_ci.strftime("%Y-%m-%d"), "open": ok, "prices": prices[:3], "note": snip})
-        return ok, prices, txt, url
+                probes.append({"date": ci_str, "open": False, "date_echo": False, "note": "date_reset_redirect"})
+                return False, [], "", url, False
+        ok, prices, snip, date_echo = detect_availability(engine, cu, txt, target_ci=d_ci, input_vals=input_vals)
+        probes.append({"date": d_ci.strftime("%Y-%m-%d"), "open": ok, "date_echo": date_echo, "prices": prices[:3], "note": snip})
+        return ok, prices, txt, url, date_echo
 
     # 1. Direct target Oct 2027 check
-    ok_t, prices_t, txt_t, url_t = check_one(target_ci)
+    ok_t, prices_t, txt_t, url_t, echo_t = check_one(target_ci)
     if ok_t:
+        partial_sold = "room types have already sold out" in (txt_t or "").lower() or "we're sold out for your dates" in (txt_t or "").lower()
         return {
             "open_now": True,
+            "verified_date_echo": echo_t,
+            "partial_sold_out": partial_sold,
             "last_bookable_date": target_ci.isoformat(),
             "target_prices_jpy": prices_t[:6],
             "target_url": url_t,
@@ -283,7 +335,7 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
         cand = lo_date + dt.timedelta(days=delta)
         if cand >= target_ci or cand <= TODAY_JST + dt.timedelta(days=14):
             continue
-        ok_a, _, _, _ = check_one(cand)
+        ok_a, _, _, _, _ = check_one(cand)
         if ok_a:
             anchor_found = cand
             break
@@ -291,6 +343,8 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
     if anchor_found is None:
         return {
             "open_now": False,
+            "verified_date_echo": echo_t,
+            "partial_sold_out": False,
             "last_bookable_date": None,
             "target_prices_jpy": [],
             "target_url": url_t,
@@ -307,10 +361,10 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
         steps += 1
         mid_ord = (lo_ord + hi_ord) // 2
         mid_d = dt.date.fromordinal(mid_ord)
-        ok_m, _, _, _ = check_one(mid_d)
+        ok_m, _, _, _, _ = check_one(mid_d)
         if not ok_m and (hi_ord - lo_ord) > 6:
             mid_d2 = dt.date.fromordinal(min(mid_ord + 1, hi_ord))
-            ok_m2, _, _, _ = check_one(mid_d2)
+            ok_m2, _, _, _, _ = check_one(mid_d2)
             if ok_m2:
                 ok_m = True
                 mid_ord = mid_d2.toordinal()
@@ -323,6 +377,8 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
     last_d = dt.date.fromordinal(best_ord)
     return {
         "open_now": False,
+        "verified_date_echo": echo_t,
+        "partial_sold_out": False,
         "last_bookable_date": last_d.isoformat(),
         "target_prices_jpy": [],
         "target_url": url_t,
@@ -340,7 +396,7 @@ def probe_tamanoyu_489pro_official(driver, target_ci):
       3. Computes exact monthly-batch open date (or checks live Oct 18, 2027 availability once inside horizon!).
     """
     url = "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1"
-    cu, ti, txt = fetch_text(driver, url, wait_sec=5.5)
+    cu, ti, txt, _ = fetch_text(driver, url, wait_sec=5.5)
 
     # Parse all `プラン期間 ... ～YYYY年M月D日` end dates
     end_dates = []
@@ -367,7 +423,7 @@ def probe_tamanoyu_489pro_official(driver, target_ci):
                 f"&obj_year={target_ci.year}&obj_month={target_ci.month}&obj_day={target_ci.day}"
                 f"&obj_stay_num=2&obj_per_num={pax}&obj_room_num=1"
             )
-            _, _, t_q = fetch_text(driver, u_q, wait_sec=5.0)
+            _, _, t_q, _ = fetch_text(driver, u_q, wait_sec=5.0)
             pr = extract_jpy_prices(t_q)
             if pax == 3:
                 live_prices_3p = pr[:6]
@@ -392,7 +448,13 @@ def probe_tamanoyu_489pro_official(driver, target_ci):
 
     return {
         "channel": "Official (Tamanoyu 489pro)",
+        "channel_type": "official",
+        "channel_label": "Tamanoyu 489pro Official",
         "engine": "489pro",
+        "probe_state": "VERIFIED_OPEN" if open_now else ("CLOSED" if max_end else "CHECK_MANUALLY"),
+        "verified_date_echo": bool(max_end),
+        "partial_sold_out": False,
+        "ui_hint": "Japanese 489pro official engine — only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
         "open_now_2p": open_now,
         "open_now_3p": open_now,
         "last_bookable_date": max_end.isoformat() if max_end else None,
@@ -405,7 +467,7 @@ def probe_tamanoyu_489pro_official(driver, target_ci):
         "regular_fallback_listed": has_regular_fallback,
         "live_ensuite_open_3p": live_ensuite_open_3p,
         "live_ensuite_open_2p": live_ensuite_open_2p,
-        "booking_url_2p": "https://www.tamanoyu.biz/reserve/",
+        "booking_url_2p": url,
         "booking_url_3p": url,
         "probe_count": 1 + (2 if open_now else 0),
         "probes": [{"date": max_end.isoformat() if max_end else "unknown", "open": open_now, "note": f"489pro plan period max={max_end}, ensuite={has_ensuite_room}, fallback={has_regular_fallback}"}],
@@ -513,7 +575,7 @@ HOTEL_TARGETS = [
 
 
 def probe_toyota_jp(driver):
-    _, _, txt = fetch_text(driver, "https://rent.toyota.co.jp/static/inquiry/faq/reserve.html", wait_sec=4.0)
+    _, _, txt, _ = fetch_text(driver, "https://rent.toyota.co.jp/static/inquiry/faq/reserve.html", wait_sec=4.0)
     has_6mo = "6ヶ月前" in txt or "6か月前" in txt
     target_pickup = dt.date(2027, 10, 16)
     open_date = dt.date(2027, 4, 16)
@@ -530,6 +592,32 @@ def probe_toyota_jp(driver):
         "earliest_open_sgt": "OPEN NOW" if is_open else "2027-04-15 23:00 SGT",
         "status": "OPEN_NOW" if is_open else "UPCOMING",
     }
+
+
+def _channel_meta(ch_name, engine, open_now, last_bookable, partial_sold_out):
+    is_official = "official" in ch_name.lower()
+    ch_type = "official" if is_official else "ota"
+    label = re.sub(r"^Official\s*\(([^)]+)\)$", r"\1 Official", ch_name).strip()
+    if engine == "ikyu":
+        state = "CHECK_MANUALLY"
+        hint = "Cloud IP blocked by Ikyu WAF — open directly in your browser"
+    elif open_now:
+        state = "VERIFIED_OPEN"
+        if engine == "tokyustay":
+            hint = "Dates pre-filled — click the SEARCH button on Tokyu Stay's page to load rooms"
+        elif engine == "japanican" and partial_sold_out:
+            hint = "Partial availability — some room types show sold out; verify exact room type before booking"
+        elif engine == "dormy":
+            hint = "Official Dormy Hotels search — verify exact room & breakfast plan on page"
+        else:
+            hint = ""
+    elif last_bookable:
+        state = "CLOSED"
+        hint = ""
+    else:
+        state = "CHECK_MANUALLY"
+        hint = "Could not verify horizon automatically — open link directly to check"
+    return ch_type, label, state, hint
 
 
 def probe_hotel(target):
@@ -556,22 +644,26 @@ def probe_hotel(target):
             res_3p_prices = []
             res_3p_kw = []
             res_2p_kw = []
+            res_3p_echo = False
+            res_3p_partial = False
             is_ts = ch["engine"] == "tokyustay"
 
             if res_2p["open_now"]:
                 res_2p_kw = match_room_keywords(res_2p.get("target_text_sample", ""), target.get("room_keywords_2p"))
                 u3 = build_url(ch, target_ci, nights, 3)
-                cu3, _, txt3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
-                ok3, p3, _ = detect_availability(ch["engine"], cu3, txt3)
+                cu3, _, txt3, in3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
+                ok3, p3, _, echo3 = detect_availability(ch["engine"], cu3, txt3, target_ci=target_ci, input_vals=in3)
                 res_3p_open = ok3
+                res_3p_echo = echo3
                 res_3p_prices = p3[:6]
+                res_3p_partial = "room types have already sold out" in (txt3 or "").lower() or "we're sold out for your dates" in (txt3 or "").lower()
                 if ok3:
                     res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
             elif res_2p["last_bookable_date"]:
                 lb = dt.date.fromisoformat(res_2p["last_bookable_date"])
                 u3 = build_url(ch, lb, nights, 3)
-                cu3, _, txt3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
-                ok3, p3, _ = detect_availability(ch["engine"], cu3, txt3)
+                cu3, _, txt3, in3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
+                ok3, p3, _, _ = detect_availability(ch["engine"], cu3, txt3, target_ci=lb, input_vals=in3)
                 res_3p_prices = p3[:4]
                 if ok3:
                     res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
@@ -589,9 +681,20 @@ def probe_hotel(target):
             else:
                 inferred = infer_window(target_ci, lb_date, TODAY_JST, ch.get("release_hour_jst", 0))
 
+            partial_sold = bool(res_2p.get("partial_sold_out") or res_3p_partial)
+            ch_type, ch_label, probe_state, ui_hint = _channel_meta(
+                ch["name"], ch["engine"], res_2p["open_now"], res_2p["last_bookable_date"], partial_sold
+            )
+
             ch_out = {
                 "channel": ch["name"],
+                "channel_type": ch_type,
+                "channel_label": ch_label,
                 "engine": ch["engine"],
+                "probe_state": probe_state,
+                "verified_date_echo": bool(res_2p.get("verified_date_echo") or res_3p_echo),
+                "partial_sold_out": partial_sold,
+                "ui_hint": ui_hint,
                 "open_now_2p": res_2p["open_now"],
                 "open_now_3p": res_3p_open,
                 "last_bookable_date": res_2p["last_bookable_date"],
@@ -606,7 +709,7 @@ def probe_hotel(target):
                 "probes": res_2p["probes"],
             }
             results.append(ch_out)
-            status_tag = "OPEN NOW" if res_2p["open_now"] else f"max={res_2p['last_bookable_date']} -> {inferred['earliest_open_sgt']}"
+            status_tag = f"{probe_state} (max={res_2p['last_bookable_date']} -> {inferred['earliest_open_sgt']})"
             print(f"  [{target['code']}] {ch['name']:26s} | {status_tag} (3p_open={res_3p_open})", flush=True)
 
         return {

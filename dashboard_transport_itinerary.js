@@ -23,32 +23,45 @@
     const flights = rows.filter((r) => r.Type === 'IntlFlight' || r.Type === 'DomFlight');
     const car = rows.find((r) => r.Type === 'RentalCar') || {};
     const train = rows.find((r) => r.Type === 'Train') || {};
+    const bw = app.state.bookingWindows || {};
+    const rc = bw.rental_car || {};
+    const rl = bw.rail || {};
+    const fx = C.toNum(app.state.settings.fxRate, 123.57) || 123.57;
+    const carLiveSGD = String(car.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.round2(C.toNum(car.CostAmount, 115000) / fx) : C.toNum(car.CostSGD, 930);
+    const trnLiveSGD = String(train.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.round2(C.toNum(train.CostAmount, 48850) / fx) : C.toNum(train.CostSGD, 395);
+    const isBooked = (st) => ['Booked', 'Confirmed'].includes(String(st || ''));
 
     container.innerHTML = `
       <div class="space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 3 · Air, Road &amp; Rail Logistics</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 2 · Air, Road &amp; Rail Logistics</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Flights, Self-Drive &amp; Train Hub</h2>
-            <p class="text-sm text-inkSoft mt-1">Pre-seeded with your exact SQ + ANA multi-city schedule, 7-day Hokkaido MPV road-trip plan (CTS → Hakodate), and Limited Express Hokuto train.</p>
+            <p class="text-sm text-inkSoft mt-1">Your exact SQ + ANA multi-city schedule, 7-day Hokkaido MPV road-trip plan (CTS → Hakodate), and Limited Express Hokuto train — with live official booking windows.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">
-              Multi-City Fare: S$1,399.50 / adult · S$6,997.50 (5 pax)
+              Multi-City Fare: S$1,399.50 / adult · Parents Self-Paid
             </span>
           </div>
         </div>
 
         <!-- Multi-City Flight Itinerary Summary Banner -->
-        <div class="rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stoneLine">
+        <div id="transport-flights" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
-              <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Singapore Airlines + ANA · Multi-City Economy Value (4 Non-Stop Legs)</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Singapore Airlines + ANA · Multi-City Economy Value (4 Non-Stop Legs)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(flights[0] && flights[0].Status) ? 'bg-pine text-white' : 'bg-amberWarm text-white'}">${isBooked(flights[0] && flights[0].Status) ? '✓ Booked' : '● Window Open Now'}</span>
+              </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Singapore ⇄ Tokyo (Haneda) ⇄ Sapporo (CTS)</h3>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft">KrisFlyer: 1,647 mi × 2 SQ legs (0 ANA)</span>
-              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft">Change S$70 + diff · Cancel S$200</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="https://www.singaporeair.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
+                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>Singapore Airlines ↗
+              </a>
+              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft text-[11px]">KrisFlyer: 1,647 mi × 2 SQ legs</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft text-[11px]">Change S$70 + diff · Cancel S$200</span>
             </div>
           </div>
 
@@ -99,15 +112,22 @@
         </div>
 
         <!-- Hokkaido Self-Drive Hub (CTS -> Hakodate) -->
-        <div class="rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
+        <div id="transport-car" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
-              <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 7 Days / 6 Nights (Oct 16 – 22)</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 7 Days / 6 Nights (Oct 16 – 22)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(car.Status) ? 'bg-pine text-white' : 'bg-sand text-inkSoft border border-stoneLine'} tabular-nums">
+                  ${isBooked(car.Status) ? '✓ Booked' : `Opens ${C.escHtml(rc.earliest_open_sgt || '2027-04-15 23:00 SGT')}`}
+                </span>
+              </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Toyota Rent a Car (JP Website · 20% Off)')}</h3>
-              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.Route)}</p>
+              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.Route)}${rc.rule_label ? ` · ${C.escHtml(rc.rule_label)}` : ''}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <a href="https://rent.toyota.co.jp/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pine-dark">Toyota JP Site (20% Off) ↗</a>
+              <a href="${C.escHtml(rc.url || 'https://rent.toyota.co.jp/')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pine-dark">
+                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>Toyota JP Site (20% Off) ↗
+              </a>
               <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit Car Booking</button>
             </div>
           </div>
@@ -137,7 +157,7 @@
             <div><span class="text-inkMuted block text-[10px] uppercase">Pickup</span><strong>${C.escHtml(car.DepTime)}</strong><br/>${C.escHtml(car.TerminalOrPickup)}</div>
             <div><span class="text-inkMuted block text-[10px] uppercase">Drop-off (One-Way)</span><strong>${C.escHtml(car.ArrTime)}</strong><br/>${C.escHtml(car.Dropoff)}</div>
             <div><span class="text-inkMuted block text-[10px] uppercase">Confirmation #</span><strong class="font-mono">${C.escHtml(car.PNR || 'Opens Apr 16, 2027')}</strong></div>
-            <div><span class="text-inkMuted block text-[10px] uppercase">Est. Cost (Covered by Me)</span><strong>${C.formatJpy(car.CostAmount || 115000)}</strong> (${C.formatSgd(car.CostSGD || 930.65)})</div>
+            <div><span class="text-inkMuted block text-[10px] uppercase">Est. Cost (100% Covered by Me)</span><strong>${C.formatJpy(car.CostAmount || 115000)}</strong> (${C.formatSgd(carLiveSGD)})</div>
           </div>
 
           <!-- Drive Legs + MapCodes Table -->
@@ -170,15 +190,22 @@
         </div>
 
         <!-- Rail Card: Limited Express Hokuto (Hakodate -> Sapporo) -->
-        <div class="rounded-2xl bg-white border border-stoneLine p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div id="transport-train" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-plum">Day 11 Rail Transfer · Mon Oct 25</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-plum">Day 11 Rail Transfer · Mon Oct 25</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(train.Status) ? 'bg-pine text-white' : 'bg-plum-light text-plum border border-plum-border'} tabular-nums">
+                ${isBooked(train.Status) ? '✓ Booked' : `Opens ${C.escHtml(rl.earliest_open_sgt || '2027-09-25 09:00 SGT')} (1 mo prior)`}
+              </span>
+            </div>
             <h3 class="font-serif text-xl font-medium text-ink">${C.escHtml(train.CarrierOrVendor || 'JR Hokkaido · Limited Express Hokuto')}</h3>
-            <p class="text-xs text-inkSoft">${C.escHtml(train.Route)} · ${C.escHtml(train.FlightOrModel)} · ${C.escHtml(train.SeatOrOptions)}</p>
+            <p class="text-xs text-inkSoft">${C.escHtml(train.Route)} · ${C.escHtml(train.FlightOrModel)} · Fixed JR Tariff: <strong>${C.formatJpy(train.CostAmount || 48850)}</strong> (${C.formatSgd(trnLiveSGD)} for 5 adults)</p>
             <p class="text-xs text-inkMuted">${C.escHtml(train.Notes)}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-plum text-white hover:opacity-90">JR-EAST Eki-net ↗</a>
+            <a href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-plum text-white hover:opacity-90">
+              <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>JR-EAST Eki-net ↗
+            </a>
             <button type="button" data-action="edit-transport" data-id="${C.escHtml(train.LegID || 'TRN_1')}" class="px-3 py-2 rounded-xl text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit Train</button>
           </div>
         </div>
@@ -217,7 +244,7 @@
         <!-- Header & Wanderlog Bridge Toolbar -->
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · 17-Day Schedule · Mid/Late-Oct Sunsets (~16:30–16:50 JST)</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 3 · 17-Day Schedule · Mid/Late-Oct Sunsets (~16:30–16:50 JST)</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Itinerary, Timings &amp; Map</h2>
             <p class="text-sm text-inkSoft mt-1">Click any day or place on the left to focus Google Maps on the right. Syncs with your shared Wanderlog plan.</p>
           </div>

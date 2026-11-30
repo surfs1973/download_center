@@ -98,6 +98,8 @@
       "mapCode": "675 568*55",
       "phoneJP": "+81 3-6686-1000",
       "officialUrl": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
+      "officialUrl3p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
+      "officialUrl2p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
       "channel": "Official (THE FUJITA MEMBERS)",
       "memberAccount": "THE FUJITA MEMBERS (Free, 60d EB)",
       "checkInTime": "14:00",
@@ -121,6 +123,8 @@
       "mapCode": "675 659*22",
       "phoneJP": "+81 3-6891-2031",
       "officialUrl": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY",
+      "officialUrl3p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
+      "officialUrl2p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
       "channel": "Official (Sotetsu Hotels Club)",
       "memberAccount": "Sotetsu Hotels Club (Free Member)",
       "checkInTime": "15:00",
@@ -251,7 +255,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&hotelId=246&number_of_rooms=1&number_of_adults[]=3",
+      "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
       "ParentNote": "9F rooftop natural onsen + 3 free private family baths, free late-night Yonaki Soba ramen, and Hokkaido seafood breakfast buffet.",
       "Notes": "Check Official Dormy vs JAPANiCAN live Oct 2027 rate."
     },
@@ -290,7 +294,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&hotelId=246&number_of_rooms=1&number_of_adults[]=2",
+      "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
       "ParentNote": "Same hotel as Parents+Sister.",
       "Notes": ""
     },
@@ -329,7 +333,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=3&rooms=1&currencyCode=JPY",
+      "OfficialURL": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
       "ParentNote": "Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.",
       "Notes": "Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite."
     },
@@ -368,7 +372,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=2&rooms=1&currencyCode=JPY",
+      "OfficialURL": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
       "ParentNote": "Same cozy 24-room ryokan.",
       "Notes": "Toggle FallbackUsed if booked regular room (using public bath)."
     },
@@ -485,7 +489,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn=2027-10-22&los=3&adults=3&rooms=1&currencyCode=JPY",
+      "OfficialURL": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
       "ParentNote": "Right beside Hakodate Morning Market & 4 min walk to JR Hakodate Station. Includes in-room washer-dryer and top-floor rooftop open-air onsen.",
       "Notes": "Rental car returned on Oct 22 upon arrival in Hakodate."
     },
@@ -602,7 +606,7 @@
       "AttachmentURL": "",
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
-      "OfficialURL": "https://www.japanican.com/hotel/japan/sapporo/the-gate-hotel-sapporo-by-hulic?checkIn=2027-10-25&los=3&adults=2&rooms=1&currencyCode=JPY",
+      "OfficialURL": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY",
       "ParentNote": "26 m² Essential Twin.",
       "Notes": ""
     },

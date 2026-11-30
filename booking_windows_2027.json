@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-11-30 16:33 JST",
+  "generated_at_jst": "2026-11-30 21:59 JST",
   "probe_date_jst": "2026-11-30",
-  "elapsed_sec": 349.7,
+  "elapsed_sec": 438.9,
   "hotels": [
     {
       "stop_id": 1,
@@ -20,7 +20,13 @@
       "channels": [
         {
           "channel": "Official (Tokyu Hotels)",
+          "channel_type": "official",
+          "channel_label": "Tokyu Hotels Official",
           "engine": "tripla",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": "2027-08-31",
@@ -50,12 +56,14 @@
             {
               "date": "2027-10-15",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-04-09",
               "open": true,
+              "date_echo": true,
               "prices": [
                 27150,
                 28746,
@@ -66,6 +74,7 @@
             {
               "date": "2027-07-12",
               "open": true,
+              "date_echo": true,
               "prices": [
                 20724,
                 21942,
@@ -76,6 +85,7 @@
             {
               "date": "2027-08-28",
               "open": true,
+              "date_echo": true,
               "prices": [
                 24740,
                 26196,
@@ -86,42 +96,49 @@
             {
               "date": "2027-09-21",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-22",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-09",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-10",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-03",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-04",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-08-31",
               "open": true,
+              "date_echo": true,
               "prices": [
                 20724,
                 21942,
@@ -132,6 +149,7 @@
             {
               "date": "2027-09-01",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             }
@@ -139,7 +157,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": true,
+          "ui_hint": "Partial availability — some room types show sold out; verify exact room type before booking",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-15",
@@ -176,6 +200,7 @@
             {
               "date": "2027-10-15",
               "open": true,
+              "date_echo": true,
               "prices": [
                 58800,
                 60000,
@@ -187,7 +212,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -233,7 +264,13 @@
       "channels": [
         {
           "channel": "Official (Dormy Hotels)",
+          "channel_type": "official",
+          "channel_label": "Dormy Hotels Official",
           "engine": "dormy",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "Official Dormy Hotels search — verify exact room & breakfast plan on page",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-16",
@@ -270,6 +307,7 @@
             {
               "date": "2027-10-16",
               "open": true,
+              "date_echo": true,
               "prices": [
                 17550,
                 17775,
@@ -281,7 +319,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-16",
@@ -320,18 +364,25 @@
             {
               "date": "2027-10-16",
               "open": true,
+              "date_echo": true,
               "prices": [
                 38122,
                 38710,
                 38900
               ],
-              "note": "prices=[38122, 38710, 38900, 39500] (some room types sold out)"
+              "note": "prices=[38122, 38710, 38900, 39500]"
             }
           ]
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -377,7 +428,13 @@
       "channels": [
         {
           "channel": "Official (Tamanoyu 489pro)",
+          "channel_type": "official",
+          "channel_label": "Tamanoyu 489pro Official",
           "engine": "489pro",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "Japanese 489pro official engine — only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": "2027-04-30",
@@ -402,7 +459,7 @@
           "regular_fallback_listed": true,
           "live_ensuite_open_3p": false,
           "live_ensuite_open_2p": false,
-          "booking_url_2p": "https://www.tamanoyu.biz/reserve/",
+          "booking_url_2p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
           "booking_url_3p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
           "probe_count": 1,
           "probes": [
@@ -415,7 +472,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": true,
+          "ui_hint": "Partial availability — some room types show sold out; verify exact room type before booking",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-18",
@@ -446,6 +509,7 @@
             {
               "date": "2027-10-18",
               "open": true,
+              "date_echo": true,
               "prices": [
                 36652,
                 37400
@@ -456,7 +520,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -502,7 +572,13 @@
       "channels": [
         {
           "channel": "Official (Noguchi Kanko)",
+          "channel_type": "official",
+          "channel_label": "Noguchi Kanko Official",
           "engine": "tripla",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": "2027-09-07",
@@ -523,23 +599,26 @@
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY",
           "booking_url_3p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=3&room_count=1&locale=en&currency=JPY",
-          "probe_count": 13,
+          "probe_count": 12,
           "probes": [
             {
               "date": "2027-10-20",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-04-09",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-05-09",
               "open": true,
+              "date_echo": true,
               "prices": [
                 169290,
                 178200,
@@ -550,6 +629,7 @@
             {
               "date": "2027-07-29",
               "open": true,
+              "date_echo": true,
               "prices": [
                 242440,
                 255200,
@@ -560,18 +640,21 @@
             {
               "date": "2027-09-08",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-09",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-08-18",
               "open": true,
+              "date_echo": true,
               "prices": [
                 200640,
                 211200,
@@ -582,31 +665,28 @@
             {
               "date": "2027-08-28",
               "open": true,
+              "date_echo": true,
               "prices": [
-                225720,
-                237600,
-                275880
+                51424,
+                52800,
+                319200
               ],
-              "note": "rooms=10 prices=[225720, 237600, 275880, 290400]"
+              "note": "rooms=? prices=[51424, 52800, 319200]"
             },
             {
               "date": "2027-09-02",
-              "open": false,
-              "prices": [],
-              "note": "redirected_away"
-            },
-            {
-              "date": "2027-09-03",
               "open": true,
+              "date_echo": true,
               "prices": [
-                147814,
-                319200
+                142204,
+                352000
               ],
-              "note": "rooms=? prices=[147814, 319200]"
+              "note": "rooms=? prices=[142204, 352000]"
             },
             {
               "date": "2027-09-05",
               "open": true,
+              "date_echo": true,
               "prices": [
                 142204,
                 308400
@@ -616,6 +696,7 @@
             {
               "date": "2027-09-06",
               "open": true,
+              "date_echo": true,
               "prices": [
                 139400,
                 308400
@@ -625,6 +706,7 @@
             {
               "date": "2027-09-07",
               "open": true,
+              "date_echo": true,
               "prices": [
                 139400,
                 308400
@@ -635,7 +717,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Could not verify horizon automatically — open link directly to check",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -658,30 +746,35 @@
             {
               "date": "2027-10-20",
               "open": false,
+              "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
               "date": "2027-04-09",
               "open": false,
+              "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
               "date": "2027-05-09",
               "open": false,
+              "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
               "date": "2027-06-08",
               "open": false,
+              "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
               "date": "2027-03-19",
               "open": false,
+              "date_echo": false,
               "prices": [],
               "note": "no_prices"
             }
@@ -689,7 +782,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -735,7 +834,13 @@
       "channels": [
         {
           "channel": "Official (Tokyu Stay)",
+          "channel_type": "official",
+          "channel_label": "Tokyu Stay Official",
           "engine": "tokyustay",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "Dates pre-filled — click the SEARCH button on Tokyu Stay's page to load rooms",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-22",
@@ -775,6 +880,7 @@
             {
               "date": "2027-10-22",
               "open": true,
+              "date_echo": true,
               "prices": [
                 47790,
                 48852,
@@ -786,7 +892,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": true,
+          "ui_hint": "Partial availability — some room types show sold out; verify exact room type before booking",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-22",
@@ -824,6 +936,7 @@
             {
               "date": "2027-10-22",
               "open": true,
+              "date_echo": true,
               "prices": [
                 17346,
                 17700,
@@ -835,7 +948,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -881,7 +1000,13 @@
       "channels": [
         {
           "channel": "Official (THE GATE HOTEL)",
+          "channel_type": "official",
+          "channel_label": "THE GATE HOTEL Official",
           "engine": "directin_s4",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-25",
@@ -923,6 +1048,7 @@
             {
               "date": "2027-10-25",
               "open": true,
+              "date_echo": true,
               "prices": [
                 80038,
                 82514,
@@ -934,7 +1060,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": true,
+          "ui_hint": "Partial availability — some room types show sold out; verify exact room type before booking",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-25",
@@ -974,6 +1106,7 @@
             {
               "date": "2027-10-25",
               "open": true,
+              "date_echo": true,
               "prices": [
                 27859,
                 28428,
@@ -985,7 +1118,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -1031,7 +1170,13 @@
       "channels": [
         {
           "channel": "Official (Fujita Kanko)",
+          "channel_type": "official",
+          "channel_label": "Fujita Kanko Official",
           "engine": "directin_s4",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-28",
@@ -1072,6 +1217,7 @@
             {
               "date": "2027-10-28",
               "open": true,
+              "date_echo": true,
               "prices": [
                 92760,
                 93700,
@@ -1083,7 +1229,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": true,
+          "ui_hint": "Partial availability — some room types show sold out; verify exact room type before booking",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-28",
@@ -1122,6 +1274,7 @@
             {
               "date": "2027-10-28",
               "open": true,
+              "date_echo": true,
               "prices": [
                 33777,
                 34466,
@@ -1133,7 +1286,13 @@
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -1179,7 +1338,13 @@
       "channels": [
         {
           "channel": "Official (Sotetsu Hotels)",
+          "channel_type": "official",
+          "channel_label": "Sotetsu Hotels Official",
           "engine": "tripla",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": "2027-09-28",
@@ -1202,12 +1367,14 @@
             {
               "date": "2027-10-28",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-04-09",
               "open": true,
+              "date_echo": true,
               "prices": [
                 122256,
                 135456
@@ -1217,6 +1384,7 @@
             {
               "date": "2027-07-18",
               "open": true,
+              "date_echo": true,
               "prices": [
                 47008,
                 54928,
@@ -1227,6 +1395,7 @@
             {
               "date": "2027-09-07",
               "open": true,
+              "date_echo": true,
               "prices": [
                 66944,
                 75232,
@@ -1237,18 +1406,21 @@
             {
               "date": "2027-10-02",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-10-03",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-19",
               "open": true,
+              "date_echo": true,
               "prices": [
                 74432,
                 87632
@@ -1258,6 +1430,7 @@
             {
               "date": "2027-09-25",
               "open": true,
+              "date_echo": true,
               "prices": [
                 66816,
                 75152,
@@ -1268,6 +1441,7 @@
             {
               "date": "2027-09-28",
               "open": true,
+              "date_echo": true,
               "prices": [
                 76160,
                 89360
@@ -1277,12 +1451,14 @@
             {
               "date": "2027-09-30",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
               "date": "2027-09-29",
               "open": false,
+              "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             }
@@ -1290,7 +1466,13 @@
         },
         {
           "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
           "engine": "japanican",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-28",
@@ -1329,18 +1511,25 @@
             {
               "date": "2027-10-28",
               "open": true,
+              "date_echo": true,
               "prices": [
                 31701,
                 32348,
                 33948
               ],
-              "note": "prices=[31701, 32348, 33948, 34641] (some room types sold out)"
+              "note": "prices=[31701, 32348, 33948, 34641]"
             }
           ]
         },
         {
           "channel": "Ikyu (一休.com)",
+          "channel_type": "ota",
+          "channel_label": "Ikyu (一休.com)",
           "engine": "ikyu",
+          "probe_state": "CHECK_MANUALLY",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "Cloud IP blocked by Ikyu WAF — open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,

@@ -1,7 +1,7 @@
 /**
- * Hokkaido + Tokyo 2027 — Modules 1 & 2 UI Renderer
- * Module 1: Booking Action Radar & Countdown ("What Opens Next")
- * Module 2: Hotel Booking & Confirmation Vault (7 Stops × Dual-Room + Drive Uploads + Stop 7 Swapper)
+ * Hokkaido + Tokyo 2027 — Module 1 UI Renderer
+ * Unified Hotels, Live Booking Windows & Confirmation Vault
+ * (7 Stops × Dual-Room + Embedded Selenium Probe Intelligence + Explicit Official & OTA Channels + Drive Uploads + Stop 7 Swapper)
  */
 (function (global) {
   'use strict';
@@ -18,165 +18,156 @@
     return PIPELINE_STAGES.find((s) => s.id === status) || PIPELINE_STAGES[0];
   }
 
-  function classifyRadarStatus(item) {
-    const raw = String(item.Status || '').toUpperCase();
-    if (raw === 'BOOKED') return 'BOOKED';
-    if (raw === 'OPEN_NOW' || item.EarliestOpenSGT === 'OPEN NOW') return 'OPEN_NOW';
-    const d = global.TripDashboardCore.daysUntil(item.EarliestOpenSGT || item.EarliestOpenJST);
-    if (d !== null && d <= 0) return 'OPEN_NOW';
-    if (d !== null && d <= 30) return 'OPENS_SOON';
-    return 'UPCOMING';
+  function isRoomBooked(status) {
+    return ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(status || ''));
   }
 
-  function statusBadgeHtml(cat) {
-    if (cat === 'OPEN_NOW') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amberWarm text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>Open Now</span>';
-    if (cat === 'OPENS_SOON') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-maple/15 text-maple border border-maple/30">Opens Soon (≤30d)</span>';
-    if (cat === 'BOOKED') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine text-white">✓ Booked</span>';
-    return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine">Upcoming</span>';
+  function urlHost(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch (_) {
+      return '';
+    }
   }
 
-  // =========================================================================
-  // MODULE 1: BOOKING ACTION RADAR & COUNTDOWN
-  // =========================================================================
-  function renderRadarModule(container, app) {
+  function probeStateBadge(state, allBooked) {
+    if (allBooked) {
+      return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine text-white">✓ Both Rooms Booked</span>';
+    }
+    if (state === 'VERIFIED_OPEN') {
+      return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amberWarm text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>Official Open (Oct 2027 Verified)</span>';
+    }
+    if (state === 'CLOSED') {
+      return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-maple/12 text-maple border border-maple/25">Official Closed · Window Upcoming</span>';
+    }
+    return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine">Official: Check Directly</span>';
+  }
+
+  function otaStatusShort(ota) {
+    if (!ota) return { text: 'Check', cls: 'bg-sand text-inkSoft' };
+    if (ota.probeState === 'VERIFIED_OPEN') {
+      if (ota.partialSoldOut) {
+        return { text: 'Partial Open', cls: 'bg-amberWarm-light text-amberWarm border border-amberWarm-border' };
+      }
+      return { text: 'Open', cls: 'bg-pine-light text-pine border border-pine-border' };
+    }
+    if (ota.probeState === 'CLOSED') {
+      return { text: ota.lastBookableDate ? `Closed (${ota.lastBookableDate})` : 'Closed', cls: 'bg-sand text-inkMuted border border-stoneLine' };
+    }
+    return { text: 'Check Directly', cls: 'bg-sand text-inkSoft border border-stoneLine' };
+  }
+
+  function renderUpcomingStrip(app, windows) {
     const C = global.TripDashboardCore;
-    const items = (app.state.bookingRadar || []).slice();
-    const filter = app.ui.radarFilter || 'ALL';
-    const catFilter = app.ui.radarCatFilter || 'ALL';
+    const collapsed = Boolean(app.ui && app.ui.hideWindowsStrip);
+    const openCount = windows.filter((w) => w.probeState === 'VERIFIED_OPEN').length;
+    const upcomingCount = windows.filter((w) => w.probeState === 'CLOSED' || w.probeState === 'CHECK_MANUALLY').length;
+    const bookedCount = windows.filter((w) => w.probeState === 'BOOKED').length;
 
-    // Sort chronologically (Open Now first, then earliest open date, Booked last)
-    items.sort((a, b) => {
-      const ca = classifyRadarStatus(a);
-      const cb = classifyRadarStatus(b);
-      const rank = { OPEN_NOW: 0, OPENS_SOON: 1, UPCOMING: 2, BOOKED: 3 };
-      if (rank[ca] !== rank[cb]) return rank[ca] - rank[cb];
-      const da = String(a.EarliestOpenJST || '9999');
-      const db = String(b.EarliestOpenJST || '9999');
-      return da.localeCompare(db);
-    });
-
-    const counts = { ALL: items.length, OPEN_NOW: 0, OPENS_SOON: 0, UPCOMING: 0, BOOKED: 0 };
-    items.forEach((it) => { counts[classifyRadarStatus(it)]++; });
-
-    const filtered = items.filter((it) => {
-      const st = classifyRadarStatus(it);
-      if (filter !== 'ALL' && st !== filter) return false;
-      if (catFilter !== 'ALL' && String(it.Category || '').toLowerCase() !== catFilter.toLowerCase()) return false;
-      return true;
-    });
-
-    const probeMeta = app.state.bookingWindowsMeta;
-    const probeStamp = probeMeta && probeMeta.generated_at_jst ? `Selenium verified: ${C.escHtml(probeMeta.generated_at_jst)}` : 'Pre-seeded from Selenium probe';
-
-    container.innerHTML = `
-      <div class="space-y-6">
-        <!-- Header + Tamanoyu Critical Callout -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 1 · Chronological Release Radar</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">What opens next</h2>
-            <p class="text-sm text-inkSoft mt-1">Rolling booking windows discovered via Selenium across Official sites, JAPANiCAN, Ikyu, SQ/ANA flights, Toyota JP, and JR Hokkaido — shown in both <strong>JST</strong> &amp; <strong>SGT</strong>.</p>
-          </div>
+    return `
+      <section class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
+        <div class="px-4 py-3 bg-sand/50 border-b ${collapsed ? 'border-transparent' : 'border-stoneLine'} flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine">
-              <span class="w-1.5 h-1.5 rounded-full bg-pine"></span>${probeStamp}
+            <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-maple">Upcoming Booking Windows</span>
+            <span class="text-xs text-inkSoft tabular-nums">
+              <strong class="text-amberWarm">${openCount} open</strong> · ${upcomingCount} upcoming · <strong class="text-pine">${bookedCount} booked</strong>
             </span>
-            <button type="button" data-action="open-add-radar" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">
-              + Add Window
-            </button>
           </div>
-        </div>
-
-        <!-- Tamanoyu Two-Tier Strategy Alert -->
-        <div class="rounded-2xl bg-amberWarm-light/80 border border-amberWarm-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 text-xs font-semibold text-amberWarm uppercase tracking-wider">
-              <span>⚠️ Highest-Priority Booking Window · Stop 3 Noboribetsu</span>
-            </div>
-            <p class="text-sm text-ink">
-              <strong>Takinoya Bekkan Tamanoyu</strong> has only <strong>3 en-suite rooms</strong> in the entire ryokan.
-              <strong>Priority 1:</strong> lock 1 en-suite Two-Room Jap-West for ${C.escHtml(app.state.settings.parent1Name)}/${C.escHtml(app.state.settings.parent2Name)} + ${C.escHtml(app.state.settings.sisterName)} (3p) first.
-              <strong>Priority 2:</strong> try for the 2nd en-suite for ${C.escHtml(app.state.settings.meName)} &amp; ${C.escHtml(app.state.settings.bro2Name)} — if sold out, immediately grab a <em>regular non-ensuite room</em> and use the milky sulfur public / private bath!
-            </p>
-          </div>
-          <button type="button" data-action="jump-tab" data-tab="hotels" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amberWarm text-white hover:opacity-90 cursor-pointer">
-            Open Stop 3 Vault →
+          <button type="button" data-action="toggle-windows-strip" class="text-xs font-semibold text-inkSoft hover:text-ink cursor-pointer">
+            ${collapsed ? 'Show Timeline ▾' : 'Hide ▲'}
           </button>
         </div>
+        ${collapsed ? '' : `
+          <div class="p-3.5 flex flex-wrap gap-2">
+            ${windows.map((w) => {
+              let pillCls = 'bg-paper border-stoneLine text-ink hover:border-ink/40';
+              let subCls = 'text-inkMuted';
+              let subText = w.openSGT;
+              if (w.probeState === 'BOOKED') {
+                pillCls = 'bg-pine-light/60 border-pine-border text-pine hover:bg-pine-light';
+                subCls = 'text-pine font-semibold';
+                subText = '✓ Booked';
+              } else if (w.probeState === 'VERIFIED_OPEN') {
+                pillCls = 'bg-amberWarm-light/80 border-amberWarm-border text-ink hover:border-amberWarm';
+                subCls = 'text-amberWarm font-semibold';
+                subText = '● Open Now';
+              } else if (w.probeState === 'CLOSED' && w.daysLeft !== null && w.daysLeft !== undefined) {
+                subText = w.daysLeft <= 30 ? `In ${w.daysLeft}d · ${w.openSGT.slice(0, 10)}` : w.openSGT.slice(0, 10);
+                if (w.daysLeft <= 30) subCls = 'text-maple font-semibold';
+              }
+              return `
+                <button type="button" data-action="jump-window" data-tab="${C.escHtml(w.jumpTab)}" data-target="${C.escHtml(w.jumpTarget)}"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-left text-xs transition-colors cursor-pointer ${pillCls}">
+                  <span class="font-semibold">${C.escHtml(w.shortLabel)}</span>
+                  <span class="text-[11px] tabular-nums ${subCls}">${C.escHtml(subText)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </section>
+    `;
+  }
 
-        <!-- Status Filter Pills & Category Filter -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-stoneLine">
-          <div class="flex flex-wrap gap-1.5">
-            ${[
-              ['ALL', `All (${counts.ALL})`],
-              ['OPEN_NOW', `Open Now (${counts.OPEN_NOW})`],
-              ['OPENS_SOON', `Opens Soon (${counts.OPENS_SOON})`],
-              ['UPCOMING', `Upcoming (${counts.UPCOMING})`],
-              ['BOOKED', `Booked (${counts.BOOKED})`],
-            ].map(([k, lbl]) => `
-              <button type="button" data-action="filter-radar" data-val="${k}" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${filter === k ? 'bg-ink text-paper' : 'bg-white text-inkSoft hover:bg-sand border border-stoneLine'}">
-                ${lbl}
-              </button>
-            `).join('')}
+  function renderStopBookingChannelsPanel(sid, probe, allBooked, parentsRoom, brothersRoom) {
+    const C = global.TripDashboardCore;
+    const off = probe && probe.official;
+    const otas = (probe && probe.otas) || [];
+    const offLabel = (off && off.channelLabel) || (parentsRoom && parentsRoom.Channel) || 'Official Site';
+    const offUrl3p = (off && off.url3p) || (parentsRoom && parentsRoom.OfficialURL) || '';
+    const offUrl2p = (off && off.url2p) || (brothersRoom && brothersRoom.OfficialURL) || offUrl3p;
+    const offState = off ? off.probeState : 'CHECK_MANUALLY';
+    const maxDate = off && off.lastBookableDate ? off.lastBookableDate : null;
+    const ruleLabel = (off && off.ruleLabel) || '';
+    const openSGT = (off && off.earliestOpenSGT) || '';
+    const openJST = (off && off.earliestOpenJST) || '';
+    const uiHint = (off && off.uiHint) || '';
+
+    const lowPrice3p = (off && off.probeState === 'VERIFIED_OPEN' && off.prices3pJPY && off.prices3pJPY.length) ? off.prices3pJPY[0] : null;
+    const lowPrice2p = (off && off.probeState === 'VERIFIED_OPEN' && off.prices2pJPY && off.prices2pJPY.length) ? off.prices2pJPY[0] : null;
+
+    return `
+      <div class="px-4 sm:px-6 py-3.5 bg-paper/90 border-b border-stoneLine space-y-3">
+        <!-- Row 1: Official Selenium Probe Intelligence -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            ${probeStateBadge(offState, allBooked)}
+            ${maxDate ? `<span class="text-inkSoft">Max date scraped: <code class="px-1.5 py-0.5 rounded bg-white border border-stoneLine text-ink font-semibold text-[11px] tabular-nums">${C.escHtml(maxDate)}</code></span>` : ''}
+            ${!allBooked && offState === 'CLOSED' && openSGT ? `<span class="text-maple font-semibold tabular-nums">Est. opens: ${C.escHtml(openSGT)}${openJST && openJST !== openSGT ? ` <span class="text-inkMuted font-normal">(${C.escHtml(openJST)})</span>` : ''}</span>` : ''}
+            ${ruleLabel && offState !== 'VERIFIED_OPEN' ? `<span class="text-inkMuted text-[11px]">· ${C.escHtml(ruleLabel)}</span>` : ''}
+            ${(lowPrice3p || lowPrice2p) ? `<span class="text-pine text-[11px] font-medium tabular-nums">· Live Official from ${lowPrice2p ? `2p ${C.formatJpy(lowPrice2p)}` : ''}${lowPrice2p && lowPrice3p ? ' / ' : ''}${lowPrice3p ? `3p ${C.formatJpy(lowPrice3p)}` : ''}</span>` : ''}
           </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-inkMuted">Type:</span>
-            <select data-action="filter-radar-cat" class="px-2.5 py-1.5 rounded-xl bg-white border border-stoneLine text-ink text-xs font-medium">
-              ${['ALL', 'Hotel', 'Flight', 'Car', 'Train', 'Dining'].map((c) => `<option value="${c}" ${catFilter === c ? 'selected' : ''}>${c === 'ALL' ? 'All Categories' : c}</option>`).join('')}
-            </select>
-          </div>
+          ${probe && probe.probedAtJST ? `<span class="text-[10.5px] text-inkMuted tabular-nums shrink-0">Selenium verified ${C.escHtml(probe.probedAtJST)}</span>` : ''}
         </div>
 
-        <!-- Timeline Cards -->
-        <div class="space-y-3">
-          ${filtered.length === 0 ? `
-            <div class="rounded-2xl bg-white border border-stoneLine p-8 text-center text-sm text-inkMuted">
-              No booking windows match this filter.
-            </div>
-          ` : filtered.map((it) => {
-            const st = classifyRadarStatus(it);
-            const dLeft = C.daysUntil(it.EarliestOpenSGT || it.EarliestOpenJST);
-            const countdownTxt = st === 'BOOKED'
-              ? 'Secured'
-              : (st === 'OPEN_NOW' ? 'Bookable now' : (dLeft !== null ? `In ${dLeft} days` : 'Check window'));
-            const isStop7Candidate = String(it.ItemID || '').includes('7C');
-            return `
-              <div class="rounded-2xl bg-white border ${st === 'OPEN_NOW' ? 'border-amberWarm/60 shadow-sm' : 'border-stoneLine'} p-4 sm:p-5 transition-all hover:border-ink/30">
-                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                  <div class="space-y-1.5 min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      ${statusBadgeHtml(st)}
-                      <span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold uppercase tracking-wider bg-sand text-inkSoft">${C.escHtml(it.Category || 'Hotel')}${it.StopID ? ' · Stop ' + C.escHtml(it.StopID) : ''}</span>
-                      ${isStop7Candidate ? '<span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-plum-light text-plum border border-plum-border">Pending Sister Decision</span>' : ''}
-                      <span class="text-xs font-medium text-inkMuted tabular-nums">${C.escHtml(it.TargetCheckIn || '')}${it.TargetCheckOut ? ' → ' + C.escHtml(it.TargetCheckOut) : ''}</span>
-                    </div>
-                    <h3 class="font-serif text-lg sm:text-xl font-medium text-ink">${C.escHtml(it.Title)}</h3>
-                    <div class="text-xs text-inkSoft leading-relaxed">
-                      <strong class="text-ink">Target Rooms / Specs:</strong> ${C.escHtml(it.RoomTarget || '—')}
-                    </div>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-inkSoft pt-0.5">
-                      <span><strong class="text-ink">Channel:</strong> ${C.escHtml(it.Channel || '—')}</span>
-                      ${it.LastBookableObserved ? `<span><strong class="text-ink">Selenium Max Observed:</strong> <code class="px-1.5 py-0.5 rounded bg-sand text-[11px]">${C.escHtml(it.LastBookableObserved)}</code></span>` : ''}
-                      ${it.WindowRule ? `<span><strong class="text-ink">Rule:</strong> ${C.escHtml(it.WindowRule)}</span>` : ''}
-                    </div>
-                    ${it.BackupOption ? `<div class="text-xs text-amberWarm bg-amberWarm-light/60 border border-amberWarm-border/60 rounded-lg px-2.5 py-1.5 mt-1"><strong>Backup / Fallback:</strong> ${C.escHtml(it.BackupOption)}</div>` : ''}
-                    ${it.Notes ? `<p class="text-xs text-inkMuted pt-0.5">${C.escHtml(it.Notes)}</p>` : ''}
-                  </div>
+        ${uiHint ? `
+          <div class="text-[11.5px] text-amberWarm bg-amberWarm-light/60 border border-amberWarm-border/60 rounded-lg px-2.5 py-1.5">
+            <strong>Note:</strong> ${C.escHtml(uiHint)}
+          </div>
+        ` : ''}
 
-                  <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 shrink-0 lg:min-w-[215px] pt-2 lg:pt-0 border-t lg:border-t-0 border-stoneLine">
-                    <div class="text-left lg:text-right">
-                      <div class="text-[11px] uppercase tracking-wider font-semibold ${st === 'OPEN_NOW' ? 'text-amberWarm' : 'text-maple'}">${countdownTxt}</div>
-                      <div class="text-sm font-semibold text-ink tabular-nums mt-0.5">${C.escHtml(it.EarliestOpenSGT || 'TBD')}</div>
-                      ${it.EarliestOpenJST && it.EarliestOpenJST !== it.EarliestOpenSGT ? `<div class="text-[11px] text-inkMuted tabular-nums">${C.escHtml(it.EarliestOpenJST)}</div>` : ''}
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      ${it.ChannelURL ? `<a href="${C.escHtml(it.ChannelURL)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors">Book / Check ↗</a>` : ''}
-                      <button type="button" data-action="toggle-radar-booked" data-id="${C.escHtml(it.ItemID)}" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-stoneLine bg-white hover:bg-sand text-ink cursor-pointer">
-                        ${st === 'BOOKED' ? 'Re-open' : 'Mark Booked'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+        <!-- Row 2: Explicit Booking Links (Official vs. OTAs side-by-side) -->
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <!-- Official Channel Group -->
+          <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-pine-light/50 border border-pine-border px-2.5 py-1.5">
+            <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-pine text-white">Official</span>
+            <span class="text-xs font-semibold text-ink mr-0.5">${C.escHtml(offLabel)}</span>
+            ${offUrl3p ? `<a href="${C.escHtml(offUrl3p)}" target="_blank" rel="noopener" title="${C.escHtml(urlHost(offUrl3p))}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white transition-colors">${offUrl2p && offUrl2p !== offUrl3p ? '3p Room ↗' : '3p &amp; 2p Search ↗'}</a>` : ''}
+            ${offUrl2p && offUrl2p !== offUrl3p ? `<a href="${C.escHtml(offUrl2p)}" target="_blank" rel="noopener" title="${C.escHtml(urlHost(offUrl2p))}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-sand text-pine border border-pine-border transition-colors">2p Room ↗</a>` : ''}
+          </div>
+
+          <!-- OTA Channel Pills right next to Official -->
+          ${otas.map((ota) => {
+            const st = otaStatusShort(ota);
+            const host = urlHost(ota.url3p || ota.url2p);
+            const tip = ota.uiHint ? `${host} — ${ota.uiHint}` : host;
+            return `
+              <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-white border border-stoneLine px-2.5 py-1.5" title="${C.escHtml(tip)}">
+                <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-sand text-inkSoft border border-stoneLine">OTA</span>
+                <span class="text-xs font-medium text-ink">${C.escHtml(ota.channelLabel)}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium ${st.cls}">${C.escHtml(st.text)}</span>
+                ${ota.url3p ? `<a href="${C.escHtml(ota.url3p)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-sand hover:bg-stoneLine/70 text-ink">3p ↗</a>` : ''}
+                ${ota.url2p && ota.url2p !== ota.url3p ? `<a href="${C.escHtml(ota.url2p)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-sand hover:bg-stoneLine/70 text-ink">2p ↗</a>` : ''}
               </div>
             `;
           }).join('')}
@@ -186,7 +177,7 @@
   }
 
   // =========================================================================
-  // MODULE 2: HOTEL BOOKING & CONFIRMATION VAULT (7 STOPS × DUAL-ROOM)
+  // MODULE 1: UNIFIED HOTELS, LIVE BOOKING WINDOWS & CONFIRMATION VAULT
   // =========================================================================
   function renderHotelsVaultModule(container, app) {
     const C = global.TripDashboardCore;
@@ -194,6 +185,8 @@
     const fx = C.toNum(app.state.settings.fxRate, 123.57);
     const hotelSummary = C.computePlannedHotels(bookings, fx, app.state.settings.brothersAbsorbTokyoTwin);
     const activeStop7 = app.state.settings.stop7ActiveCode || '7A';
+    const bw = app.state.bookingWindows || null;
+    const windows = C.buildUpcomingWindowsSummary(app.state, bw);
 
     // Group by StopID 1..7
     const groups = {};
@@ -203,25 +196,29 @@
       groups[sid].push(b);
     });
 
-    const bookedCount = bookings.filter((b) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(b.Status)).length;
+    const bookedCount = bookings.filter((b) => isRoomBooked(b.Status)).length;
+    const probeStamp = bw && bw.generated_at_jst ? `Selenium probed: ${C.escHtml(bw.generated_at_jst)}` : 'Loading live probe…';
 
     container.innerHTML = `
       <div class="space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 2 · 7 Stops · 14 Rooms (Strict Mode 2 · 3+2)</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Hotel Booking &amp; Confirmation Vault</h2>
-            <p class="text-sm text-inkSoft mt-1">Track both rooms per stop, pipeline stage, free-cancellation deadlines, onsite taxes, Gmail tags, and private Google Drive PDF/screenshot confirmations.</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 1 · 7 Stops · 14 Rooms (Strict Mode 2 · 3+2)</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Hotels, Booking Windows &amp; Vault</h2>
+            <p class="text-sm text-inkSoft mt-1">Live Official vs. OTA booking windows, max dates scraped by Selenium, room confirmations, free-cancel cutoffs, and private Google Drive PDFs — all in one place.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
               ${bookedCount} / ${bookings.length} Rooms Booked
             </span>
-            <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
-              Est. Onsite Taxes: ${C.formatJpy(hotelSummary.onsiteTaxTotalJPY)} (${C.formatSgd(hotelSummary.onsiteTaxTotalSGD)})
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
+              <span class="w-1.5 h-1.5 rounded-full ${bw ? 'bg-pine' : 'bg-amberWarm'}"></span>${probeStamp}
             </span>
           </div>
         </div>
+
+        <!-- Compact Upcoming Booking Windows Jump Strip -->
+        ${renderUpcomingStrip(app, windows)}
 
         <!-- Stop Cards -->
         <div class="space-y-5">
@@ -233,9 +230,13 @@
             const isStop7 = sid === 7;
             const parentsRoom = pair.find((r) => String(r.RoomGroup).toLowerCase().includes('parent'));
             const brothersRoom = pair.find((r) => !String(r.RoomGroup).toLowerCase().includes('parent'));
+            const allBooked = pair.length > 0 && pair.every((r) => isRoomBooked(r.Status));
+            const probe = C.getStopProbeData(bw, sid, activeStop7);
+            const altProbe = probe && probe.alternate;
+            const altOff = altProbe && altProbe.official;
 
             return `
-              <section class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
+              <section id="hotel-stop-${sid}" class="scroll-mt-32 rounded-2xl bg-white border ${!allBooked && probe && probe.official && probe.official.probeState === 'VERIFIED_OPEN' ? 'border-amberWarm/60 shadow-sm' : 'border-stoneLine shadow-[0_1px_6px_rgba(30,33,31,0.03)]'} overflow-hidden">
                 <!-- Stop Header -->
                 <div class="px-4 sm:px-6 py-4 bg-sand/60 border-b border-stoneLine flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div>
@@ -253,9 +254,12 @@
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     ${isStop7 ? `
-                      <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine text-xs">
-                        <button type="button" data-action="swap-stop7" data-code="7A" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7A' ? 'bg-pine text-white' : 'text-inkSoft hover:text-ink'}">7A Gracery</button>
-                        <button type="button" data-action="swap-stop7" data-code="7C" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7C' ? 'bg-plum text-white' : 'text-inkSoft hover:text-ink'}">7C Sotetsu (2 Baths)</button>
+                      <div class="flex flex-col items-end gap-1">
+                        <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine text-xs">
+                          <button type="button" data-action="swap-stop7" data-code="7A" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7A' ? 'bg-pine text-white' : 'text-inkSoft hover:text-ink'}">7A Gracery</button>
+                          <button type="button" data-action="swap-stop7" data-code="7C" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7C' ? 'bg-plum text-white' : 'text-inkSoft hover:text-ink'}">7C Sotetsu (2 Baths)</button>
+                        </div>
+                        ${altOff ? `<div class="text-[10.5px] text-inkMuted tabular-nums">${C.escHtml(altProbe.code)} ${C.escHtml(altOff.channelLabel)}: ${altOff.probeState === 'VERIFIED_OPEN' ? 'Open Now' : (altOff.lastBookableDate ? `max ${C.escHtml(altOff.lastBookableDate)} · est. ${C.escHtml(altOff.earliestOpenSGT || 'TBD')}` : 'Check directly')}</div>` : ''}
                       </div>
                     ` : ''}
                     <div class="text-right px-3 py-1.5 rounded-xl bg-white border border-stoneLine">
@@ -265,9 +269,12 @@
                   </div>
                 </div>
 
+                <!-- Live Selenium Booking Window & Explicit Official / OTA Channel Matrix -->
+                ${renderStopBookingChannelsPanel(sid, probe, allBooked, parentsRoom, brothersRoom)}
+
                 ${isStop3 ? `
                   <div class="px-4 sm:px-6 py-2.5 bg-amberWarm-light/60 border-b border-amberWarm-border/60 text-xs text-amberWarm flex flex-wrap items-center justify-between gap-2">
-                    <span><strong>Tamanoyu 2-Tier Rule:</strong> Book <strong>Parents+Sister en-suite</strong> first; if 2nd en-suite is gone, toggle fallback on Brothers’ room for regular non-ensuite + public bath.</span>
+                    <span><strong>⚠️ Tamanoyu 2-Tier Rule (Only 3 en-suite rooms):</strong> Lock <strong>Parents+Sister en-suite</strong> first on Official 489pro; if 2nd en-suite is gone, toggle fallback on Brothers’ room for regular non-ensuite + public bath.</span>
                   </div>
                 ` : ''}
 
@@ -282,6 +289,9 @@
                     const groupLabel = isParents
                       ? `${C.escHtml(app.state.settings.parent1Name)} & ${C.escHtml(app.state.settings.parent2Name)} + ${C.escHtml(app.state.settings.sisterName)} (3p)`
                       : `${C.escHtml(app.state.settings.meName)} & ${C.escHtml(app.state.settings.bro2Name)} (2p)`;
+                    const off = probe && probe.official;
+                    const roomOfficialUrl = (isParents ? (off && off.url3p) : (off && off.url2p)) || rm.OfficialURL || '';
+                    const roomOccLabel = isParents ? '3p' : '2p';
 
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
@@ -319,9 +329,9 @@
 
                         <!-- Metadata Details -->
                         <div class="space-y-1 text-xs text-inkSoft">
-                          <div><strong class="text-ink">Channel / Login:</strong> ${C.escHtml(rm.Channel)} · ${C.escHtml(rm.MemberAccount)}</div>
+                          <div><strong class="text-ink">Member Login:</strong> ${C.escHtml(rm.MemberAccount)}</div>
                           <div><strong class="text-ink">Free Cancel Cutoff:</strong> <span class="text-maple font-medium">${C.escHtml(rm.FreeCancelCutoff || 'Verify on booking')}</span></div>
-                          <div><strong class="text-ink">Onsite Tax Reminder:</strong> ${C.formatJpy(rm.OnsiteTaxEstJPY || 0)} est. (paid onsite in JPY)</div>
+                          <div><strong class="text-ink">Onsite Tax (incl. in Budget):</strong> ${C.formatJpy(rm.OnsiteTaxEstJPY || 0)} est. (paid onsite in JPY)</div>
                           ${rm.SpecialRequests ? `<div><strong class="text-ink">Requests:</strong> ${C.escHtml(rm.SpecialRequests)}</div>` : ''}
                         </div>
 
@@ -336,7 +346,7 @@
                           </label>
                           ${rm.AttachmentURL ? `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-pine-light text-pine border border-pine-border">📄 ${C.escHtml(rm.AttachmentName || 'View PDF')} ↗</a>` : ''}
                           ${gmailUrl ? `<a href="${C.escHtml(gmailUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-plum-light text-plum border border-plum-border">✉ Gmail Tag ↗</a>` : ''}
-                          ${rm.OfficialURL ? `<a href="${C.escHtml(rm.OfficialURL)}" target="_blank" rel="noopener" class="ml-auto text-xs font-medium text-pine hover:underline">Booking Page ↗</a>` : ''}
+                          ${roomOfficialUrl ? `<a href="${C.escHtml(roomOfficialUrl)}" target="_blank" rel="noopener" title="${C.escHtml(urlHost(roomOfficialUrl))}" class="ml-auto text-xs font-semibold text-pine hover:underline">Official (${roomOccLabel}) ↗</a>` : ''}
                         </div>
                       </div>
                     `;
@@ -352,8 +362,7 @@
 
   global.DashboardModules12 = {
     PIPELINE_STAGES,
-    classifyRadarStatus,
-    renderRadarModule,
     renderHotelsVaultModule,
+    renderRadarModule: renderHotelsVaultModule,
   };
 })(window);

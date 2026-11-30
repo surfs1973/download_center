@@ -70,9 +70,9 @@
         <!-- Header & Quick Actions -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 5 · Canonical Mode 2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · Canonical Mode 2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Live Projected Bill &amp; Sibling Split</h2>
-            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you book hotels (Module 2), update flights/car/train (Module 3), or log attractions, local trains &amp; dining below.</p>
+            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you book hotels (Tab 1), update flights/car/train (Tab 2), or log attractions, local trains &amp; dining below.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="open-add-expense" class="px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">

@@ -61,6 +61,8 @@
       mapCode: '675 568*55',
       phoneJP: '+81 3-6686-1000',
       officialUrl: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1',
+      officialUrl3p: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1',
+      officialUrl2p: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1',
       channel: 'Official (THE FUJITA MEMBERS)',
       memberAccount: 'THE FUJITA MEMBERS (Free, 60d EB)',
       checkInTime: '14:00',
@@ -84,6 +86,8 @@
       mapCode: '675 659*22',
       phoneJP: '+81 3-6891-2031',
       officialUrl: 'https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY',
+      officialUrl3p: 'https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY',
+      officialUrl2p: 'https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY',
       channel: 'Official (Sotetsu Hotels Club)',
       memberAccount: 'Sotetsu Hotels Club (Free Member)',
       checkInTime: '15:00',
@@ -146,7 +150,7 @@
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-15 23:59 JST', SpecialRequests: 'Parking needed (1 MPV, ¥1,000/nt); high floor if possible; confirm famous seafood breakfast buffet.',
       OnsiteTaxEstJPY: 1800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&hotelId=246&number_of_rooms=1&number_of_adults[]=3',
+      OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0',
       ParentNote: '9F rooftop natural onsen + 3 free private family baths, free late-night Yonaki Soba ramen, and Hokkaido seafood breakfast buffet.', Notes: 'Check Official Dormy vs JAPANiCAN live Oct 2027 rate.',
     },
     {
@@ -160,7 +164,7 @@
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-15 23:59 JST', SpecialRequests: 'Same floor as Parents+Sister room.',
       OnsiteTaxEstJPY: 1200, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&hotelId=246&number_of_rooms=1&number_of_adults[]=2',
+      OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0',
       ParentNote: 'Same hotel as Parents+Sister.', Notes: '',
     },
     // Stop 3 — Takinoya Bekkan Tamanoyu (2N, Oct 18-20) — CRITICAL SCARCITY
@@ -169,13 +173,13 @@
       HotelNameJP: '滝乃家別館 玉乃湯', AddressJP: '〒059-0551 北海道登別市登別温泉町31番地',
       MapCode: '603 288 308*44', PhoneJP: '+81 143-84-3332', RoomGroup: 'Parents+Sister',
       RoomType: 'Priority 1: 3p Two-Room Jap-West (~40 m² w/ unit bath)', MealPlan: 'Half Board · Std Kaiseki', Status: 'Waiting',
-      Channel: 'JAPANiCAN / Ikyu / Official', MemberAccount: 'No membership required (Book minute 1!)', BookingRef: '',
+      Channel: 'Official (Tamanoyu 489pro)', MemberAccount: 'No membership required (Book minute 1!)', BookingRef: '',
       CheckIn: '2027-10-18', CheckOut: '2027-10-20', CheckInTime: '15:00 (Arrive ≤17:30)', CheckOutTime: '10:00',
       PlannedJPY: 129360, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'CRITICAL: Secure 1 of 3 en-suite rooms FIRST! Note kaiseki dietary preferences & free onsite parking.',
       OnsiteTaxEstJPY: 3000, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=3&rooms=1&currencyCode=JPY',
+      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
       ParentNote: 'Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.', Notes: 'Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.',
     },
     {
@@ -183,13 +187,13 @@
       HotelNameJP: '滝乃家別館 玉乃湯', AddressJP: '〒059-0551 北海道登別市登別温泉町31番地',
       MapCode: '603 288 308*44', PhoneJP: '+81 143-84-3332', RoomGroup: 'Brothers',
       RoomType: 'Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)', MealPlan: 'Half Board · Std Kaiseki', Status: 'Waiting',
-      Channel: 'JAPANiCAN / Ikyu / Official', MemberAccount: 'Fallback to 10-tatami / Jap-West Twin if 2nd en-suite sold out', BookingRef: '',
+      Channel: 'Official (Tamanoyu 489pro)', MemberAccount: 'Fallback to 10-tatami / Jap-West Twin if 2nd en-suite sold out', BookingRef: '',
       CheckIn: '2027-10-18', CheckOut: '2027-10-20', CheckInTime: '15:00 (Arrive ≤17:30)', CheckOutTime: '10:00',
       PlannedJPY: 90552, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'If 2nd en-suite unavailable, book regular non-ensuite room & use public sulfur bath/private family bath.',
       OnsiteTaxEstJPY: 2000, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn=2027-10-18&los=2&adults=2&rooms=1&currencyCode=JPY',
+      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
       ParentNote: 'Same cozy 24-room ryokan.', Notes: 'Toggle FallbackUsed if booked regular room (using public bath).',
     },
     // Stop 4 — The Lake View Toya Nonokaze Resort (2N, Oct 20-22)
@@ -226,21 +230,21 @@
       BookingKey: 'S5_PARENTS', StopID: 5, City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
       HotelNameJP: '東急ステイ函館朝市 灯の湯', AddressJP: '〒040-0064 北海道函館市大手町22-1-1',
       MapCode: '86 072 197*25', PhoneJP: '+81 138-27-7109', RoomGroup: 'Parents+Sister',
-      RoomType: '33 m² Corner Twin (3p, washer-dryer & kitchenette)', MealPlan: 'Room Only', Status: 'Waiting',
-      Channel: 'JAPANiCAN (check Official too)', MemberAccount: 'JAPANiCAN / Tokyu Stay Free Member (-10%)', BookingRef: '',
+      RoomType: '33 m² Corner Twin (3p, washer-dryer & kitchenette)', MealPlan: 'Room Only', Status: 'WindowOpen',
+      Channel: 'Official (Tokyu Stay Member -10%)', MemberAccount: 'Tokyu Stay Free Member (-10%)', BookingRef: '',
       CheckIn: '2027-10-22', CheckOut: '2027-10-25', CheckInTime: '15:00', CheckOutTime: '11:00',
       PlannedJPY: 140238, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 2–3 days prior)', SpecialRequests: 'Confirm daily towel/trash refresh (standard Tokyu Stay policy); great mid-trip laundry stop!',
       OnsiteTaxEstJPY: 2700, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn=2027-10-22&los=3&adults=3&rooms=1&currencyCode=JPY',
+      OfficialURL: 'https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25',
       ParentNote: 'Right beside Hakodate Morning Market & 4 min walk to JR Hakodate Station. Includes in-room washer-dryer and top-floor rooftop open-air onsen.', Notes: 'Rental car returned on Oct 22 upon arrival in Hakodate.',
     },
     {
       BookingKey: 'S5_BROTHERS', StopID: 5, City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
       HotelNameJP: '東急ステイ函館朝市 灯の湯', AddressJP: '〒040-0064 北海道函館市大手町22-1-1',
       MapCode: '86 072 197*25', PhoneJP: '+81 138-27-7109', RoomGroup: 'Brothers',
-      RoomType: '19 m² Standard Twin (washer-dryer & mini kitchen)', MealPlan: 'Room Only', Status: 'Waiting',
+      RoomType: '19 m² Standard Twin (washer-dryer & mini kitchen)', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (Tokyu Stay Member -10%)', MemberAccount: 'Tokyu Stay Free Member (-10%)', BookingRef: '',
       CheckIn: '2027-10-22', CheckOut: '2027-10-25', CheckInTime: '15:00', CheckOutTime: '11:00',
       PlannedJPY: 56538, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
@@ -255,7 +259,7 @@
       BookingKey: 'S6_PARENTS', StopID: 6, City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
       HotelNameJP: 'ザ・ゲートホテル札幌 by HULIC', AddressJP: '〒060-0003 北海道札幌市中央区北3条西3丁目1-44',
       MapCode: '9 522 396*17', PhoneJP: '+81 11-206-4588', RoomGroup: 'Parents+Sister',
-      RoomType: '31 m² Scenic Hollywood Triple', MealPlan: 'Room Only', Status: 'Waiting',
+      RoomType: '31 m² Scenic Hollywood Triple', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (THE GATE HOTEL -3% 90d EB)', MemberAccount: 'THE GATE HOTEL Free Member', BookingRef: '',
       CheckIn: '2027-10-25', CheckOut: '2027-10-28', CheckInTime: '14:00', CheckOutTime: '11:00 (Early ~07:10)',
       PlannedJPY: 81645, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
@@ -269,14 +273,14 @@
       BookingKey: 'S6_BROTHERS', StopID: 6, City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
       HotelNameJP: 'ザ・ゲートホテル札幌 by HULIC', AddressJP: '〒060-0003 北海道札幌市中央区北3条西3丁目1-44',
       MapCode: '9 522 396*17', PhoneJP: '+81 11-206-4588', RoomGroup: 'Brothers',
-      RoomType: '26 m² Essential Twin (2 separate beds)', MealPlan: 'Room Only', Status: 'Waiting',
-      Channel: 'JAPANiCAN / Official', MemberAccount: 'THE GATE HOTEL Free Member / JAPANiCAN', BookingRef: '',
+      RoomType: '26 m² Essential Twin (2 separate beds)', MealPlan: 'Room Only', Status: 'WindowOpen',
+      Channel: 'Official (THE GATE HOTEL)', MemberAccount: 'THE GATE HOTEL Free Member', BookingRef: '',
       CheckIn: '2027-10-25', CheckOut: '2027-10-28', CheckInTime: '14:00', CheckOutTime: '11:00 (Early ~07:10)',
       PlannedJPY: 67350, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD', SpecialRequests: 'Request same floor as Parents+Sister.',
       OnsiteTaxEstJPY: 1800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.japanican.com/hotel/japan/sapporo/the-gate-hotel-sapporo-by-hulic?checkIn=2027-10-25&los=3&adults=2&rooms=1&currencyCode=JPY',
+      OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY',
       ParentNote: '26 m² Essential Twin.', Notes: '',
     },
     // Stop 7 — Hotel Gracery Ginza (3N, Oct 28-31) [Swappable 1-click <-> 7C Sotetsu Fresa]
@@ -1368,7 +1372,7 @@
           PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
-          OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
+          OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
         });
       }
       if (row.BookingKey === 'S7_BROTHERS') {
@@ -1378,11 +1382,199 @@
           DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
-          OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
+          OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
         });
       }
       return row;
     });
+  }
+
+  function normalizeProbeChannel(ch) {
+    if (!ch || typeof ch !== 'object') return null;
+    const rawName = String(ch.channel || '');
+    const isOff = ch.channel_type ? ch.channel_type === 'official' : /official/i.test(rawName);
+    const label = ch.channel_label || rawName.replace(/^Official\s*\(([^)]+)\)$/i, '$1 Official').trim() || 'Channel';
+    const engine = String(ch.engine || '').toLowerCase();
+    const open2p = Boolean(ch.open_now_2p);
+    const open3p = Boolean(ch.open_now_3p);
+    const openAny = open2p || open3p;
+    const maxDate = ch.last_bookable_date || null;
+    const probeState = ch.probe_state || (
+      engine === 'ikyu' ? 'CHECK_MANUALLY'
+        : openAny ? 'VERIFIED_OPEN'
+          : maxDate ? 'CLOSED' : 'CHECK_MANUALLY'
+    );
+    const inf = ch.inferred_window || {};
+    let uiHint = ch.ui_hint || '';
+    if (!uiHint) {
+      if (engine === 'tokyustay' && probeState === 'VERIFIED_OPEN') {
+        uiHint = 'Dates pre-filled — click the SEARCH button on Tokyu Stay’s page to load rooms';
+      } else if (engine === 'ikyu') {
+        uiHint = 'Cloud IP blocked by Ikyu WAF — open directly in your browser';
+      } else if (engine === 'japanican' && ch.partial_sold_out) {
+        uiHint = 'Some room types show sold out — verify exact room type before booking';
+      }
+    }
+    return {
+      channel: rawName,
+      channelType: isOff ? 'official' : 'ota',
+      channelLabel: label,
+      engine,
+      probeState,
+      verifiedDateEcho: Boolean(ch.verified_date_echo !== undefined ? ch.verified_date_echo : openAny),
+      partialSoldOut: Boolean(ch.partial_sold_out),
+      uiHint,
+      openNow2p: open2p,
+      openNow3p: open3p,
+      lastBookableDate: maxDate,
+      ruleLabel: inf.rule_label || '',
+      earliestOpenJST: inf.earliest_open_jst || '',
+      earliestOpenSGT: inf.earliest_open_sgt || '',
+      earliestOpenDateJST: inf.earliest_open_date_jst || '',
+      prices2pJPY: Array.isArray(ch.target_prices_2p_jpy) ? ch.target_prices_2p_jpy : [],
+      prices3pJPY: Array.isArray(ch.target_prices_3p_jpy) ? ch.target_prices_3p_jpy : [],
+      url2p: ch.booking_url_2p || '',
+      url3p: ch.booking_url_3p || '',
+    };
+  }
+
+  function getStopProbeData(bwJson, stopId, stop7ActiveCode) {
+    const sid = Number(stopId);
+    const hotels = (bwJson && Array.isArray(bwJson.hotels)) ? bwJson.hotels : [];
+    const activeCode = String(stop7ActiveCode || '7A').toUpperCase();
+    const pickRec = (targetCode) => {
+      let rec = null;
+      if (sid === 7 && targetCode) {
+        rec = hotels.find((h) => Number(h.stop_id) === 7 && String(h.code || '').toUpperCase() === targetCode);
+      }
+      if (!rec) rec = hotels.find((h) => Number(h.stop_id) === sid && !h.is_candidate) || hotels.find((h) => Number(h.stop_id) === sid);
+      if (!rec) return null;
+      const channels = (rec.channels || []).map(normalizeProbeChannel).filter(Boolean);
+      const official = channels.find((c) => c.channelType === 'official') || channels[0] || null;
+      const otas = channels.filter((c) => c.channelType !== 'official');
+      return {
+        stopId: sid,
+        code: rec.code || '',
+        hotel: rec.hotel || '',
+        checkin: rec.checkin || '',
+        checkout: rec.checkout || '',
+        memberProgram: rec.member_program || '',
+        probedAtJST: bwJson.generated_at_jst || '',
+        official,
+        otas,
+        channels,
+      };
+    };
+
+    const primary = pickRec(sid === 7 ? activeCode : null);
+    const alternate = sid === 7 ? pickRec(activeCode === '7C' ? '7A' : '7C') : null;
+    if (!primary) return null;
+    primary.alternate = alternate;
+    return primary;
+  }
+
+  function buildUpcomingWindowsSummary(state, bwJson) {
+    const bookings = (state && state.hotelBookings) || [];
+    const transport = (state && state.flightsTransport) || [];
+    const stop7Code = (state && state.settings && state.settings.stop7ActiveCode) || '7A';
+    const isRoomBooked = (st) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(st || ''));
+    const isTrnBooked = (st) => ['Booked', 'Confirmed'].includes(String(st || ''));
+
+    const items = [];
+
+    // 1. Stops 1..7 (derived strictly from live hotelBookings + official probe state)
+    for (let sid = 1; sid <= 7; sid++) {
+      const pair = bookings.filter((b) => Number(b.StopID) === sid);
+      const primaryRoom = pair[0] || {};
+      const bookedRooms = pair.filter((b) => isRoomBooked(b.Status)).length;
+      const allBooked = pair.length > 0 && bookedRooms === pair.length;
+      const probe = getStopProbeData(bwJson, sid, stop7Code);
+      const off = probe && probe.official;
+      const stateTag = allBooked ? 'BOOKED' : (off ? off.probeState : 'CHECK_MANUALLY');
+      const openSGT = off && off.earliestOpenSGT ? off.earliestOpenSGT : '';
+      const dLeft = stateTag === 'VERIFIED_OPEN' ? 0 : daysUntil(openSGT || (off && off.earliestOpenDateJST));
+
+      items.push({
+        id: `WIN_STOP_${sid}`,
+        kind: 'hotel',
+        stopId: sid,
+        shortLabel: `Stop ${sid} · ${primaryRoom.City || (probe && probe.hotel) || ''}`,
+        title: primaryRoom.HotelName || (probe && probe.hotel) || `Stop ${sid}`,
+        bookedCount: bookedRooms,
+        totalCount: pair.length || 2,
+        allBooked,
+        probeState: stateTag,
+        maxDate: off ? off.lastBookableDate : null,
+        openSGT: stateTag === 'VERIFIED_OPEN' ? 'OPEN NOW' : (openSGT || 'Check directly'),
+        daysLeft: dLeft,
+        jumpTab: 'hotels',
+        jumpTarget: `hotel-stop-${sid}`,
+      });
+    }
+
+    // 2. Flights, Rental Car, JR Hokuto (derived from flightsTransport + probe JSON)
+    const flt1 = transport.find((t) => t.LegID === 'FLT_1') || {};
+    items.push({
+      id: 'WIN_FLIGHTS',
+      kind: 'flight',
+      shortLabel: 'Flights · SQ/ANA',
+      title: 'Multi-City Flights (SIN ⇄ HND ⇄ CTS)',
+      allBooked: isTrnBooked(flt1.Status),
+      probeState: isTrnBooked(flt1.Status) ? 'BOOKED' : 'VERIFIED_OPEN',
+      maxDate: '2027-10-31',
+      openSGT: 'OPEN NOW',
+      daysLeft: 0,
+      jumpTab: 'transport',
+      jumpTarget: 'transport-flights',
+    });
+
+    const car1 = transport.find((t) => t.LegID === 'CAR_1') || {};
+    const rc = (bwJson && bwJson.rental_car) || {};
+    const carOpenSGT = rc.earliest_open_sgt || '2027-04-15 23:00 SGT';
+    const carBooked = isTrnBooked(car1.Status);
+    items.push({
+      id: 'WIN_CAR',
+      kind: 'car',
+      shortLabel: 'Car · Toyota JP',
+      title: 'Toyota Rent a Car JP (20% Off)',
+      allBooked: carBooked,
+      probeState: carBooked ? 'BOOKED' : (rc.status === 'OPEN_NOW' ? 'VERIFIED_OPEN' : 'CLOSED'),
+      maxDate: '6 mo prior',
+      openSGT: carBooked ? 'Booked' : carOpenSGT,
+      daysLeft: carBooked ? null : daysUntil(carOpenSGT),
+      jumpTab: 'transport',
+      jumpTarget: 'transport-car',
+    });
+
+    const trn1 = transport.find((t) => t.LegID === 'TRN_1') || {};
+    const rl = (bwJson && bwJson.rail) || {};
+    const trnOpenSGT = rl.earliest_open_sgt || '2027-09-25 09:00 SGT';
+    const trnBooked = isTrnBooked(trn1.Status);
+    items.push({
+      id: 'WIN_TRAIN',
+      kind: 'train',
+      shortLabel: 'Rail · JR Hokuto',
+      title: 'JR Limited Express Hokuto (Hakodate → Sapporo)',
+      allBooked: trnBooked,
+      probeState: trnBooked ? 'BOOKED' : (rl.status === 'OPEN_NOW' ? 'VERIFIED_OPEN' : 'CLOSED'),
+      maxDate: '1 mo prior',
+      openSGT: trnBooked ? 'Booked' : trnOpenSGT,
+      daysLeft: trnBooked ? null : daysUntil(trnOpenSGT),
+      jumpTab: 'transport',
+      jumpTarget: 'transport-train',
+    });
+
+    // Sort: VERIFIED_OPEN unbooked first -> soonest upcoming date -> CHECK_MANUALLY -> BOOKED last
+    const rank = { VERIFIED_OPEN: 0, CLOSED: 1, CHECK_MANUALLY: 2, BOOKED: 3 };
+    items.sort((a, b) => {
+      if (rank[a.probeState] !== rank[b.probeState]) return rank[a.probeState] - rank[b.probeState];
+      const da = a.daysLeft !== null && a.daysLeft !== undefined ? a.daysLeft : 9999;
+      const db = b.daysLeft !== null && b.daysLeft !== undefined ? b.daysLeft : 9999;
+      if (da !== db) return da - db;
+      return (a.stopId || 99) - (b.stopId || 99);
+    });
+
+    return items;
   }
 
   function mergeRowsByKey(baseRows, cloudRows, keyField, preserveNonEmptyKeys) {
@@ -1661,6 +1853,9 @@
     fetchBookingWindowsJson,
     fetchTripCatalogJson,
     applyStop7PresetToHotels,
+    normalizeProbeChannel,
+    getStopProbeData,
+    buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,
     mergeParentsCatalogAndCloud,
     apiGet,
