@@ -597,10 +597,21 @@
       totalActualBro2JPY += actual.bro2Share;
       totalActualSisterJPY += actual.sisShare;
 
+      const pBooked = pHasActual || isBookedStatus(pRow.Status);
+      const bBooked = bHasActual || isBookedStatus(bRow.Status);
+      const stopPriceSource = (pBooked && bBooked)
+        ? 'booked'
+        : ((pBooked || bBooked)
+          ? 'partial_booked'
+          : ((pRow.PriceSource === 'manual' || bRow.PriceSource === 'manual')
+            ? 'manual'
+            : ((pRow.LiveOfficialPriceApplied || bRow.LiveOfficialPriceApplied) ? 'live_official' : 'benchmark')));
+
       stops.push({
         stopId: sid,
         city: s.city,
         hotelName: s.hotelName,
+        priceSource: stopPriceSource,
         plannedParentsRoomJPY: pPlanJPY,
         plannedBrothersRoomJPY: bPlanJPY,
         actualParentsRoomJPY: pHasActual ? pEffJPY : 0,
@@ -1494,6 +1505,8 @@
       matchedRoomLabel2p: ch.matched_room_label_2p || '',
       matchedTotal3pJPY: toNum(ch.matched_total_3p_jpy, 0) || null,
       matchedRoomLabel3p: ch.matched_room_label_3p || '',
+      roomOptions2p: Array.isArray(ch.room_options_2p) ? ch.room_options_2p : [],
+      roomOptions3p: Array.isArray(ch.room_options_3p) ? ch.room_options_3p : [],
       url2p: ch.booking_url_2p || '',
       url3p: ch.booking_url_3p || '',
     };
@@ -1534,44 +1547,82 @@
     return primary;
   }
 
+  function parseRoomOverrides(settings) {
+    const raw = settings && settings.hotelRoomOverridesJSON;
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try {
+      const parsed = JSON.parse(String(raw));
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   /**
    * Automatically syncs unbooked hotel rooms' PlannedJPY (Expected Spend) to the live
-   * room-matched Official website stay total whenever that stop's Oct 2027 Official window
-   * is VERIFIED_OPEN in booking_windows_2027.json.
-   * Never overwrites booked rooms or rooms with ActualJPY entered.
+   * Official website stay total whenever that stop's Oct 2027 Official window is VERIFIED_OPEN,
+   * while respecting:
+   *   1. Booked rooms / ActualJPY (never overwritten)
+   *   2. User-locked custom PlannedJPY overrides (mode: 'manual')
+   *   3. User-picked substitute Official rooms (mode: 'option') — tracks THAT room's live nightly price!
    */
-  function applyLiveOfficialPricesToUnbooked(hotelBookings, bwJson, stop7ActiveCode) {
-    if (!Array.isArray(hotelBookings) || !bwJson || !Array.isArray(bwJson.hotels)) return hotelBookings;
+  function applyLiveOfficialPricesToUnbooked(hotelBookings, bwJson, stop7ActiveCode, roomOverrides) {
+    if (!Array.isArray(hotelBookings)) return hotelBookings;
+    const overrides = (roomOverrides && typeof roomOverrides === 'object') ? roomOverrides : {};
     const isBooked = (st) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(st || ''));
     hotelBookings.forEach((row) => {
       if (!row) return;
+      if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
       const hasActual = toNum(row.ActualJPY, 0) > 0;
       if (hasActual || isBooked(row.Status)) {
         row.LiveOfficialPriceApplied = false;
+        row.PriceSource = 'booked';
         return;
       }
-      const probe = getStopProbeData(bwJson, row.StopID, stop7ActiveCode);
+
+      const ov = overrides[row.BookingKey] || null;
+      if (ov && ov.mode === 'manual' && toNum(ov.manualPlannedJPY, 0) > 0) {
+        row.PlannedJPY = toNum(ov.manualPlannedJPY, 0);
+        row.LiveOfficialPriceApplied = false;
+        row.SelectedOfficialOption = '';
+        row.PriceSource = 'manual';
+        row.LiveOfficialPriceLabel = ov.note || 'Custom locked estimate';
+        return;
+      }
+
+      const probe = (bwJson && Array.isArray(bwJson.hotels)) ? getStopProbeData(bwJson, row.StopID, stop7ActiveCode) : null;
       const off = probe && probe.official;
       const isParents = String(row.RoomGroup || '').toLowerCase().includes('parent');
-      const liveJPY = (off && off.probeState === 'VERIFIED_OPEN')
-        ? (isParents ? off.matchedTotal3pJPY : off.matchedTotal2pJPY)
-        : null;
-      const liveLbl = (off && off.probeState === 'VERIFIED_OPEN')
-        ? (isParents ? off.matchedRoomLabel3p : off.matchedRoomLabel2p)
-        : '';
-      if (liveJPY && liveJPY > 0) {
-        if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
-        row.PlannedJPY = liveJPY;
-        row.LiveOfficialPriceApplied = true;
-        row.LiveOfficialPriceLabel = liveLbl || 'Live Official stay total';
-        row.LiveOfficialProbedAt = probe.probedAtJST || '';
-      } else {
-        if (row.LiveOfficialPriceApplied && row.CatalogBenchmarkJPY) {
-          row.PlannedJPY = row.CatalogBenchmarkJPY;
+
+      if (off && off.probeState === 'VERIFIED_OPEN') {
+        const opts = isParents ? (off.roomOptions3p || []) : (off.roomOptions2p || []);
+        let pickedOpt = null;
+        if (ov && ov.mode === 'option' && ov.optionName) {
+          pickedOpt = opts.find((o) => String(o.name) === String(ov.optionName)) || null;
         }
-        row.LiveOfficialPriceApplied = false;
-        row.LiveOfficialPriceLabel = '';
+        const liveJPY = pickedOpt ? toNum(pickedOpt.total_jpy, 0) : (isParents ? off.matchedTotal3pJPY : off.matchedTotal2pJPY);
+        const liveLbl = pickedOpt
+          ? `${pickedOpt.name}${pickedOpt.plan_note ? ` (${pickedOpt.plan_note})` : ''}`
+          : (isParents ? off.matchedRoomLabel3p : off.matchedRoomLabel2p);
+        if (liveJPY && liveJPY > 0) {
+          row.PlannedJPY = liveJPY;
+          row.LiveOfficialPriceApplied = true;
+          row.PriceSource = 'live_official';
+          row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
+          row.LiveOfficialPriceLabel = liveLbl || 'Live Official stay total';
+          row.LiveOfficialProbedAt = probe.probedAtJST || '';
+          return;
+        }
       }
+
+      if (row.LiveOfficialPriceApplied || row.PriceSource === 'manual') {
+        row.PlannedJPY = row.CatalogBenchmarkJPY;
+      }
+      row.LiveOfficialPriceApplied = false;
+      row.PriceSource = 'benchmark';
+      row.SelectedOfficialOption = '';
+      row.LiveOfficialPriceLabel = '';
     });
     return hotelBookings;
   }
@@ -1961,6 +2012,7 @@
     applyStop7PresetToHotels,
     normalizeProbeChannel,
     getStopProbeData,
+    parseRoomOverrides,
     applyLiveOfficialPricesToUnbooked,
     buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,

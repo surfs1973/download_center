@@ -254,12 +254,21 @@
                                   const stMy = C.round2(st.actualMeSGD + st.actualParentsSGD);
                                   const stPlanMy = C.round2(st.plannedMeSGD + st.plannedParentsSGD);
                                   const stDiff = C.round2(stMy - stPlanMy);
+                                  const srcMeta = st.priceSource === 'booked'
+                                    ? { label: 'Booked', cls: 'bg-pine text-white' }
+                                    : st.priceSource === 'partial_booked'
+                                      ? { label: '1/2 Booked', cls: 'bg-pine-light text-pine border border-pine-border' }
+                                      : st.priceSource === 'manual'
+                                        ? { label: 'Custom Est.', cls: 'bg-plum-light text-plum border border-plum-border' }
+                                        : st.priceSource === 'live_official'
+                                          ? { label: 'Live Official', cls: 'bg-pine-light text-pine border border-pine-border' }
+                                          : { label: 'Est. (Closed)', cls: 'bg-sand text-inkSoft border border-stoneLine' };
                                   return `
                                     <tr>
                                       <td class="py-1.5 px-2.5">
                                         <span class="font-semibold text-ink">Stop ${st.stopId}: ${C.escHtml(st.city)}</span>
                                         <span class="text-inkMuted"> · ${C.escHtml(st.hotelName)}</span>
-                                        ${st.hasActual ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-pine-light text-pine text-[9.5px] font-semibold">Actual</span>` : ''}
+                                        <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${srcMeta.cls}">${srcMeta.label}</span>
                                       </td>
                                       <td class="py-1.5 px-2 text-right text-inkMuted">${C.formatJpy(st.plannedTotalJPY)}</td>
                                       <td class="py-1.5 px-2 text-right font-medium ${st.hasActual ? 'text-pine' : 'text-ink'}">${C.formatJpy(st.actualOrProjJPY)}</td>

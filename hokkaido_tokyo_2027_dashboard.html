@@ -364,9 +364,12 @@
       function renderActiveTab() {
         const validTabs = ['hotels', 'transport', 'itinerary', 'budget', 'readiness'];
         if (!validTabs.includes(app.ui.activeTab)) app.ui.activeTab = 'hotels';
-        if (app.state.bookingWindows) {
-          C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, app.state.settings.stop7ActiveCode);
-        }
+        C.applyLiveOfficialPricesToUnbooked(
+          app.state.hotelBookings,
+          app.state.bookingWindows,
+          app.state.settings.stop7ActiveCode,
+          C.parseRoomOverrides(app.state.settings)
+        );
 
         document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === app.ui.activeTab;
@@ -462,6 +465,9 @@
         if (!rm) return;
         const s = app.state.settings;
         const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+        const overrides = C.parseRoomOverrides(s);
+        const curOv = overrides[rm.BookingKey] || null;
+        const isManualLocked = Boolean(curOv && curOv.mode === 'manual');
         openModal(`Edit Stop ${rm.StopID} · ${rm.RoomGroup}`, `
           <form id="hotel-edit-form" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -473,7 +479,8 @@
               </label>
               <label class="block"><span class="text-inkSoft">Booking Confirmation #</span><input name="BookingRef" value="${C.escHtml(rm.BookingRef)}" placeholder="e.g. JPC-123456" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
               <label class="block"><span class="text-inkSoft">Channel</span><input name="Channel" value="${C.escHtml(rm.Channel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
-              <label class="block"><span class="text-inkSoft">Actual Booked JPY (leave blank to use Planned ¥${rm.PlannedJPY})</span><input name="ActualJPY" type="number" value="${C.escHtml(rm.ActualJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Target / Planned JPY (Expected Spend)</span><input name="PlannedJPY" type="number" value="${C.escHtml(rm.PlannedJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Actual Booked JPY (once booked)</span><input name="ActualJPY" type="number" value="${C.escHtml(rm.ActualJPY)}" placeholder="Leave blank until booked" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Est. Onsite Tax (JPY)</span><input name="OnsiteTaxEstJPY" type="number" value="${C.escHtml(rm.OnsiteTaxEstJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Payment Timing</span>
                 <select name="PaymentTiming" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
@@ -487,8 +494,12 @@
                 </select>
               </label>
               <label class="block"><span class="text-inkSoft">Free Cancellation Cutoff</span><input name="FreeCancelCutoff" value="${C.escHtml(rm.FreeCancelCutoff)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
-              <label class="block"><span class="text-inkSoft">Gmail Confirmation Tag / Link</span><input name="EmailTag" value="${C.escHtml(rm.EmailTag)}" placeholder="Paste Gmail URL or search e.g. from:tokyu 12345" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Gmail Confirmation Tag / Link</span><input name="EmailTag" value="${C.escHtml(rm.EmailTag)}" placeholder="Paste Gmail URL or search e.g. from:tokyu 12345" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
             </div>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-plum-light/60 border border-plum-border cursor-pointer">
+              <input type="checkbox" name="lockManualPlanned" ${isManualLocked ? 'checked' : ''} class="mt-0.5 accent-[#6A4C72]" />
+              <span><strong>Lock custom Planned JPY:</strong> Keep the Target/Planned JPY above in Budget &amp; Split and prevent the nightly Official scraper from overwriting it (uncheck anytime to resume live Official tracking).</span>
+            </label>
             ${rm.BookingKey === 'S3_BROTHERS' ? `
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amberWarm-light border border-amberWarm-border cursor-pointer">
                 <input type="checkbox" name="FallbackUsed" ${rm.FallbackUsed === 'TRUE' ? 'checked' : ''} class="accent-[#9A6324]" />
@@ -498,7 +509,7 @@
             <label class="block"><span class="text-inkSoft">Special Requests (connecting rooms, cleaning, dietary, late arrival, parking)</span><textarea name="SpecialRequests" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.SpecialRequests)}</textarea></label>
             <label class="flex items-center gap-2 text-pine font-medium cursor-pointer">
               <input type="checkbox" name="alsoLogExpense" class="accent-[#2E5A47]" />
-              <span>Also log this Actual JPY into Module 5 Expense Ledger now</span>
+              <span>Also log this Actual JPY into Module 4 Expense Ledger now</span>
             </label>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
@@ -512,8 +523,32 @@
           ['RoomType', 'Status', 'BookingRef', 'Channel', 'ActualJPY', 'OnsiteTaxEstJPY', 'PaymentTiming', 'PaymentMode', 'FreeCancelCutoff', 'EmailTag', 'SpecialRequests'].forEach((k) => {
             rm[k] = fd.get(k);
           });
+          const nextPlanJPY = Number(fd.get('PlannedJPY') || 0);
+          const wantLock = Boolean(fd.get('lockManualPlanned'));
+          const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
+          let ovChanged = false;
+          if (wantLock && nextPlanJPY > 0) {
+            rm.PlannedJPY = nextPlanJPY;
+            nextOv[rm.BookingKey] = { mode: 'manual', manualPlannedJPY: nextPlanJPY, note: 'Custom locked estimate' };
+            ovChanged = true;
+          } else if (!wantLock && nextOv[rm.BookingKey] && nextOv[rm.BookingKey].mode === 'manual') {
+            delete nextOv[rm.BookingKey];
+            ovChanged = true;
+          } else if (!wantLock && nextPlanJPY > 0 && nextPlanJPY !== Number(rm.PlannedJPY)) {
+            // User edited PlannedJPY without checking lock: auto-lock so their edit isn't immediately wiped!
+            rm.PlannedJPY = nextPlanJPY;
+            nextOv[rm.BookingKey] = { mode: 'manual', manualPlannedJPY: nextPlanJPY, note: 'Custom locked estimate' };
+            ovChanged = true;
+          }
           if (rm.BookingKey === 'S3_BROTHERS') rm.FallbackUsed = fd.get('FallbackUsed') ? 'TRUE' : 'FALSE';
-          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+
+          const batchItems = [{ sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm }];
+          if (ovChanged) {
+            const ovJson = JSON.stringify(nextOv);
+            app.state.settings.hotelRoomOverridesJSON = ovJson;
+            batchItems.push({ sheet: 'Settings', keyCol: 'Key', keyVal: 'hotelRoomOverridesJSON', row: { Key: 'hotelRoomOverridesJSON', Value: ovJson } });
+          }
+          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
 
           if (fd.get('alsoLogExpense') && Number(rm.ActualJPY) > 0) {
             const isParents = String(rm.RoomGroup).toLowerCase().includes('parent');
@@ -1197,6 +1232,31 @@
           persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
           renderActiveTab();
           showToast(`${rm.HotelName} (${rm.RoomGroup}) → ${el.value}`);
+        }
+
+        if (act === 'pick-official-room') {
+          const rm = app.state.hotelBookings.find((r) => r.BookingKey === el.dataset.key);
+          if (!rm) return;
+          const val = el.value;
+          if (val === '__manual__') return;
+          const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
+          if (val === '__auto__') {
+            delete nextOv[rm.BookingKey];
+          } else {
+            nextOv[rm.BookingKey] = { mode: 'option', optionName: val };
+            rm.RoomType = val;
+          }
+          const ovJson = JSON.stringify(nextOv);
+          app.state.settings.hotelRoomOverridesJSON = ovJson;
+          persistLocalAndCloud({
+            action: 'batchUpsert',
+            items: [
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'hotelRoomOverridesJSON', row: { Key: 'hotelRoomOverridesJSON', Value: ovJson } },
+              { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm },
+            ],
+          });
+          renderActiveTab();
+          showToast(val === '__auto__' ? `${rm.HotelName}: Reset to auto target room` : `${rm.HotelName}: Picked ${val}`);
         }
 
         if (act === 'toggle-task-done') {

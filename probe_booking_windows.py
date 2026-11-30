@@ -338,6 +338,132 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
     return None, ""
 
 
+def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
+    """
+    Scrapes ALL vacant room types and their lowest full-stay JPY totals on an open Official page
+    so users can freely pick any substitute room (e.g. Double vs Classy Twin) in the dashboard UI.
+    Returns list of dicts sorted by total_jpy ascending: [{"name": str, "total_jpy": int, "plan_note": str}]
+    """
+    if not txt:
+        return []
+    lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    best_by_name = {}
+
+    def _record(name, total_jpy, plan_note=""):
+        clean = re.sub(r"\s+", " ", str(name or "")).strip()
+        if not clean or not total_jpy or total_jpy < 10000 or total_jpy > 700000:
+            return
+        if clean not in best_by_name or total_jpy < best_by_name[clean]["total_jpy"]:
+            best_by_name[clean] = {"name": clean, "total_jpy": int(total_jpy), "plan_note": plan_note}
+
+    # 1. Dormy Hotels (Stop 2): per-person calendar per room card -> compute full stay total (sum * pax)
+    if engine == "dormy":
+        for i, ln in enumerate(lines):
+            if re.search(r"room$", ln, re.I) and ("non-smoking" in ln.lower() or "smoking" in ln.lower()) and len(ln) <= 75:
+                block = lines[i:min(len(lines), i + 55)]
+                per_person_sum = 0
+                matched_nights = 0
+                for k in range(nights):
+                    d = target_ci + dt.timedelta(days=k)
+                    date_pats = [f"{d.month}/{d.day}", f"{d.strftime('%B')} {d.day}", f"{d.month}月{d.day}日"]
+                    found_p = None
+                    for bi, bl in enumerate(block):
+                        if any(dp.lower() in bl.lower() for dp in date_pats):
+                            for off in range(0, 3):
+                                if bi + off < len(block):
+                                    v = _parse_int_yen(block[bi + off])
+                                    if v and 8000 <= v <= 150000:
+                                        found_p = v
+                                        break
+                            if found_p:
+                                break
+                    if found_p:
+                        per_person_sum += found_p
+                        matched_nights += 1
+                if matched_nights == nights and per_person_sum > 0:
+                    # Include size if present on next line
+                    sz_m = re.search(r"Size:\s*(\d+)[^\d]*square", block[1] if len(block) > 1 else "", re.I)
+                    lbl = f"{ln} ({sz_m.group(1)} m²)" if sz_m else ln
+                    _record(lbl, per_person_sum * pax, f"BF · {nights}N Official total")
+
+    # 2. Tokyu Stay (Stop 5): Room-Only plans across all expanded rooms
+    elif engine == "tokyustay":
+        cur_is_bf = False
+        for i, ln in enumerate(lines):
+            low = ln.lower()
+            if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
+                cur_is_bf = ("breakfast" in low or "朝食" in ln)
+                continue
+            if ("room【" in low or "room[" in low or ("㎡" in ln and "room" in low)) and not cur_is_bf:
+                mem_p = None
+                reg_p = None
+                for j in range(i + 1, min(len(lines), i + 18)):
+                    lj = lines[j].lower()
+                    if "membership price" in lj:
+                        for k in range(j, min(len(lines), j + 4)):
+                            v = _parse_int_yen(lines[k])
+                            if v and 20000 <= v <= 400000:
+                                mem_p = v
+                                break
+                    elif "regular price" in lj:
+                        for k in range(j, min(len(lines), j + 4)):
+                            v = _parse_int_yen(lines[k])
+                            if v and 20000 <= v <= 400000:
+                                reg_p = v
+                                break
+                chosen = mem_p or reg_p
+                if chosen:
+                    short_name = ln.split("／")[0].replace("【Non-smoking】", " ").strip()
+                    sz_m = re.search(r"(\d+)\s*㎡", ln)
+                    if sz_m and f"{sz_m.group(1)}" not in short_name:
+                        short_name = f"{short_name} ({sz_m.group(1)} m²)"
+                    _record(short_name, chosen, "RO · Member -10%" if mem_p else "RO · Regular")
+
+    # 3. DirectIn S4 (Stop 6 THE GATE & Stop 7A Gracery): every vacant room card header Total
+    elif engine == "directin_s4":
+        for i, ln in enumerate(lines):
+            low = ln.lower()
+            is_heading = False
+            if hotel_code == "7A":
+                is_heading = low.startswith("[non-smoking]") and len(ln) < 110
+            elif hotel_code == "6A":
+                is_heading = (
+                    ("non-smoking" in low)
+                    and any(w in low for w in ["double", "twin", "triple", "force", "suite"])
+                    and len(ln) < 90
+                    and not low.startswith("type:")
+                )
+            else:
+                is_heading = ("non-smoking" in low and any(w in low for w in ["double", "twin", "triple"]) and len(ln) < 95)
+
+            if not is_heading:
+                continue
+            block = lines[i:min(len(lines), i + 35)]
+            if any("no vacancies" in bl.lower() for bl in block[:25]):
+                continue
+            for bi in range(min(30, len(block) - 1)):
+                if block[bi].lower() == "total":
+                    v = _parse_int_yen(block[bi + 1])
+                    if v and 25000 <= v <= 400000:
+                        clean_name = re.sub(r"^\[non-smoking\]\s*", "", ln, flags=re.I).replace(", Non-Smoking", "").replace(", Non-smoking", "").replace(" Non-Smoking", "").replace(" Non-smoking", "").strip()
+                        _record(clean_name, v, "RO · Lowest Member rate")
+                        break
+
+    # 4. Tripla (Stops 1, 4, 7C once open)
+    elif engine == "tripla":
+        for i, ln in enumerate(lines):
+            low = ln.lower()
+            if any(w in low for w in ["twin", "triple", "double", "connecting", "club", "japanese", "western"]) and 8 <= len(ln) <= 95:
+                if any(bad in low for bad in ["search", "select", "filter", "button", "price", "currency"]):
+                    continue
+                ps = extract_jpy_prices("\n".join(lines[i:min(len(lines), i + 25)]))
+                if ps:
+                    _record(ln, ps[0], "Official lowest rate")
+
+    opts = sorted(best_by_name.values(), key=lambda x: x["total_jpy"])
+    return opts[:12]
+
+
 def detect_availability(channel_engine, url_cur, txt, target_ci=None, input_vals=None):
     if not txt or txt.startswith("__ERR__"):
         return False, [], txt[:160], False
@@ -856,6 +982,8 @@ def probe_hotel(target):
             matched_label_2p = ""
             matched_total_3p = None
             matched_label_3p = ""
+            room_options_2p = []
+            room_options_3p = []
             is_ts = ch["engine"] == "tokyustay"
             is_official = "official" in ch["name"].lower()
 
@@ -864,6 +992,9 @@ def probe_hotel(target):
                 res_2p_kw = match_room_keywords(txt2_full, target.get("room_keywords_2p"))
                 if is_official:
                     matched_total_2p, matched_label_2p = extract_matched_room_total(
+                        ch["engine"], target["code"], txt2_full, target_ci, nights, 2
+                    )
+                    room_options_2p = extract_all_room_options(
                         ch["engine"], target["code"], txt2_full, target_ci, nights, 2
                     )
                 u3 = build_url(ch, target_ci, nights, 3)
@@ -877,6 +1008,9 @@ def probe_hotel(target):
                     res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
                     if is_official:
                         matched_total_3p, matched_label_3p = extract_matched_room_total(
+                            ch["engine"], target["code"], txt3, target_ci, nights, 3
+                        )
+                        room_options_3p = extract_all_room_options(
                             ch["engine"], target["code"], txt3, target_ci, nights, 3
                         )
             elif res_2p["last_bookable_date"]:
@@ -925,6 +1059,8 @@ def probe_hotel(target):
                 "matched_room_label_2p": matched_label_2p,
                 "matched_total_3p_jpy": matched_total_3p,
                 "matched_room_label_3p": matched_label_3p,
+                "room_options_2p": room_options_2p,
+                "room_options_3p": room_options_3p,
                 "matched_room_kw_2p": res_2p_kw,
                 "matched_room_kw_3p": res_3p_kw,
                 "booking_url_2p": build_url(ch, target_ci, nights, 2),

@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-01 01:17 JST",
+  "generated_at_jst": "2026-12-01 02:40 JST",
   "probe_date_jst": "2026-12-01",
   "elapsed_sec": 344.0,
   "hotels": [
@@ -157,7 +157,9 @@
               "prices": [],
               "note": "redirected_away"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "JAPANiCAN",
@@ -219,7 +221,9 @@
               ],
               "note": "prices=[58800, 60000, 64680, 65268] (some room types sold out)"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -258,7 +262,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -336,6 +342,45 @@
               ],
               "note": "prices=[17550, 17775, 20700, 22860]"
             }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 137970,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 170370,
+              "plan_note": "BF · 2N Official total"
+            }
+          ],
+          "room_options_2p": [
+            {
+              "name": "Non-Smoking queen room",
+              "total_jpy": 80820,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking universal room",
+              "total_jpy": 81720,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking Hollywood Twin Room",
+              "total_jpy": 81900,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 131670,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 163800,
+              "plan_note": "BF · 2N Official total"
+            }
           ]
         },
         {
@@ -399,7 +444,9 @@
               ],
               "note": "prices=[38122, 38710, 38900, 39500]"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -438,7 +485,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -499,7 +548,9 @@
               "open": false,
               "note": "489pro plan period max=2027-04-30, ensuite=True, fallback=True"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "JAPANiCAN",
@@ -553,7 +604,9 @@
               ],
               "note": "prices=[36652, 37400] (some room types sold out)"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -592,7 +645,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -758,7 +813,9 @@
               ],
               "note": "rooms=? prices=[139400, 308400]"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "JAPANiCAN",
@@ -827,7 +884,9 @@
               "prices": [],
               "note": "no_prices"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -866,7 +925,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -948,6 +1009,55 @@
               ],
               "note": "prices=[47790, 48852, 50446, 53100]"
             }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 93069,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 119340,
+              "plan_note": "RO · Member -10%"
+            }
+          ],
+          "room_options_2p": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 47790,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 53460,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 53460,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 59292,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 86022,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 99468,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 110520,
+              "plan_note": "RO · Member -10%"
+            }
           ]
         },
         {
@@ -1011,7 +1121,9 @@
               ],
               "note": "prices=[17346, 17700, 18306, 18680] (some room types sold out)"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1050,7 +1162,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -1132,6 +1246,40 @@
               ],
               "note": "prices=[80038, 82514, 84692, 87314]"
             }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Scenic Hollywood Triple",
+              "total_jpy": 96483,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Essential Force （2 bunk beds）",
+              "total_jpy": 98193,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "room_options_2p": [
+            {
+              "name": "Essential Double",
+              "total_jpy": 80038,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Scenic Double",
+              "total_jpy": 87402,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Classy Twin Room",
+              "total_jpy": 103962,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Luxe Twin Room",
+              "total_jpy": 172696,
+              "plan_note": "RO · Lowest Member rate"
+            }
           ]
         },
         {
@@ -1197,7 +1345,9 @@
               ],
               "note": "prices=[27859, 28428, 29601, 30205] (some room types sold out)"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1236,7 +1386,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -1317,6 +1469,55 @@
               ],
               "note": "prices=[92760, 93700, 94560, 94800]"
             }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 129120,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 138540,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "room_options_2p": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 92760,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 93700,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 109160,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 117540,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 119620,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 123780,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 133200,
+              "plan_note": "RO · Lowest Member rate"
+            }
           ]
         },
         {
@@ -1381,7 +1582,9 @@
               ],
               "note": "prices=[33777, 34466, 35574, 35979] (some room types sold out)"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1420,7 +1623,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     },
@@ -1569,7 +1774,9 @@
               "prices": [],
               "note": "redirected_away"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "JAPANiCAN",
@@ -1632,7 +1839,9 @@
               ],
               "note": "prices=[31701, 32348, 33948, 34641]"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1671,7 +1880,9 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ]
+          ],
+          "room_options_2p": [],
+          "room_options_3p": []
         }
       ]
     }

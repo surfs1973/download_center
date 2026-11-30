@@ -292,6 +292,18 @@
                     const off = probe && probe.official;
                     const roomOfficialUrl = (isParents ? (off && off.url3p) : (off && off.url2p)) || rm.OfficialURL || '';
                     const roomOccLabel = isParents ? '3p' : '2p';
+                    const isBookedRm = Number(rm.ActualJPY) > 0 || isRoomBooked(rm.Status);
+                    const roomOpts = (off && off.probeState === 'VERIFIED_OPEN')
+                      ? (isParents ? (off.roomOptions3p || []) : (off.roomOptions2p || []))
+                      : [];
+                    const isManualLock = !isBookedRm && rm.PriceSource === 'manual';
+                    const isLiveOff = !isBookedRm && rm.LiveOfficialPriceApplied;
+                    const priceHeaderLabel = Number(rm.ActualJPY) > 0
+                      ? 'Actual JPY'
+                      : (isManualLock ? 'Custom Est. JPY (Locked)' : (isLiveOff ? 'Live Official JPY' : 'Est. Benchmark JPY'));
+                    const priceHeaderCls = Number(rm.ActualJPY) > 0
+                      ? 'text-pine font-semibold'
+                      : (isManualLock ? 'text-plum font-semibold' : (isLiveOff ? 'text-pine font-semibold' : 'text-inkMuted'));
 
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
@@ -311,16 +323,27 @@
                           </select>
                         </div>
 
+                        ${!isBookedRm && roomOpts.length > 0 ? `
+                          <div class="rounded-xl bg-sand/50 border border-stoneLine px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkSoft shrink-0">Official Room Pick (${roomOpts.length}):</span>
+                            <select data-action="pick-official-room" data-key="${C.escHtml(rm.BookingKey)}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-xs text-ink font-medium cursor-pointer">
+                              <option value="__auto__" ${!rm.SelectedOfficialOption && !isManualLock ? 'selected' : ''}>Auto Target (${isParents ? (off.matchedTotal3pJPY ? C.formatJpy(off.matchedTotal3pJPY) : 'Default') : (off.matchedTotal2pJPY ? C.formatJpy(off.matchedTotal2pJPY) : 'Default')})</option>
+                              ${isManualLock ? `<option value="__manual__" selected>Custom Locked Estimate (${C.formatJpy(effJPY)})</option>` : ''}
+                              ${roomOpts.map((opt) => `<option value="${C.escHtml(opt.name)}" ${rm.SelectedOfficialOption === opt.name ? 'selected' : ''}>${C.escHtml(opt.name)} — ${C.formatJpy(opt.total_jpy)}</option>`).join('')}
+                            </select>
+                          </div>
+                        ` : ''}
+
                         <!-- Financials & Channel Grid -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs bg-paper rounded-xl p-3 border border-stoneLine/70">
                           <div>
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Booking Ref</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5 truncate">${C.escHtml(rm.BookingRef || 'Not booked yet')}</div>
                           </div>
-                          <div title="${C.escHtml(rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) ? (rm.LiveOfficialPriceLabel || 'Auto-synced from Official website') : '')}">
-                            <div class="text-[10px] uppercase tracking-wider ${rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) ? 'text-pine font-semibold' : 'text-inkMuted'}">${Number(rm.ActualJPY) > 0 ? 'Actual JPY' : (rm.LiveOfficialPriceApplied ? 'Live Official JPY' : 'Est. Benchmark JPY')}</div>
+                          <div title="${C.escHtml(rm.LiveOfficialPriceLabel || '')}">
+                            <div class="text-[10px] uppercase tracking-wider ${priceHeaderCls}">${priceHeaderLabel}</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5">${C.formatJpy(effJPY)} <span class="text-inkMuted font-normal">(${C.formatSgd(effSGD)})</span></div>
-                            ${rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) && rm.LiveOfficialPriceLabel ? `<div class="text-[10px] text-pine truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>` : ''}
+                            ${!Number(rm.ActualJPY) && rm.LiveOfficialPriceLabel ? `<div class="text-[10px] ${isManualLock ? 'text-plum' : 'text-pine'} truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>` : ''}
                           </div>
                           <div>
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Payment</div>
