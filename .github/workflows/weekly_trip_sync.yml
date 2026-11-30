@@ -39,8 +39,6 @@ jobs:
           pip install selenium
 
       - name: Run Official & OTA Hotel + Car Booking-Window Probe
-        env:
-          DASHBOARD_APPS_SCRIPT_URL: ${{ secrets.DASHBOARD_APPS_SCRIPT_URL }}
         run: |
           python3 probe_booking_windows.py --out booking_windows_2027.json --workers 2
 

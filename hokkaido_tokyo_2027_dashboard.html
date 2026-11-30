@@ -909,7 +909,9 @@
           const item = (app.state.bookingRadar || []).find((r) => r.ItemID === actEl.dataset.id);
           if (!item) return;
           item.Status = item.Status === 'BOOKED' ? (item.EarliestOpenSGT === 'OPEN NOW' ? 'OPEN_NOW' : 'UPCOMING') : 'BOOKED';
-          persistLocalAndCloud({ action: 'upsertRow', sheet: 'BookingRadar', keyCol: 'ItemID', keyVal: item.ItemID, row: item });
+          const bookedIds = (app.state.bookingRadar || []).filter((r) => r.Status === 'BOOKED').map((r) => r.ItemID).join(',');
+          app.state.settings.radarBookedIds = bookedIds;
+          persistLocalAndCloud({ action: 'saveSettings', settings: { radarBookedIds: bookedIds } });
           renderActiveTab();
           showToast(item.Status === 'BOOKED' ? 'Marked Booked!' : 'Re-opened on Radar');
         }
@@ -1173,7 +1175,10 @@
             const fd = new FormData(ev.target);
             const r = { ItemID: 'RAD_' + Date.now(), Category: fd.get('Category'), StopID: '', Title: fd.get('Title').trim(), RoomTarget: '5 Adults', Channel: fd.get('Channel').trim(), ChannelURL: fd.get('ChannelURL').trim(), TargetCheckIn: '', TargetCheckOut: '', LastBookableObserved: '', WindowRule: 'Custom window', EarliestOpenJST: fd.get('EarliestOpenSGT').trim(), EarliestOpenSGT: fd.get('EarliestOpenSGT').trim(), Status: 'UPCOMING', BackupOption: '', Notes: fd.get('Notes').trim() };
             app.state.bookingRadar.push(r);
-            persistLocalAndCloud({ action: 'upsertRow', sheet: 'BookingRadar', keyCol: 'ItemID', keyVal: r.ItemID, row: r });
+            const customList = (app.state.bookingRadar || []).filter((it) => /^RAD_\d+$/.test(String(it.ItemID || '')));
+            const customRadarJSON = JSON.stringify(customList);
+            app.state.settings.customRadarJSON = customRadarJSON;
+            persistLocalAndCloud({ action: 'saveSettings', settings: { customRadarJSON } });
             closeModal();
             renderActiveTab();
             showToast('Added to Booking Radar');
@@ -1259,19 +1264,7 @@
         if (!activeApiUrl) return;
         try {
           const data = await C.apiGet(activeApiUrl, 'bootstrap');
-          if (data.settings && Object.keys(data.settings).length) {
-            Object.assign(app.state.settings, data.settings);
-            if (!app.state.settings.apiUrl) app.state.settings.apiUrl = activeApiUrl;
-          }
-          if (data.bookingRadar && data.bookingRadar.length) app.state.bookingRadar = data.bookingRadar;
-          if (data.hotelBookings && data.hotelBookings.length) app.state.hotelBookings = data.hotelBookings;
-          if (data.flightsTransport && data.flightsTransport.length) app.state.flightsTransport = data.flightsTransport;
-          if (data.itinerary && data.itinerary.length) app.state.itinerary = data.itinerary;
-          if (data.expenses) app.state.expenses = data.expenses;
-          if (data.settlements) app.state.settlements = data.settlements;
-          if (data.fxLockins) app.state.fxLockins = data.fxLockins;
-          if (data.checklist && data.checklist.length) app.state.checklist = data.checklist;
-          if (data.paymentModes && data.paymentModes.length) app.state.paymentModes = data.paymentModes;
+          C.mergeCatalogWithCloud(app.state, data, app.catalog);
           app.state.cloudConnected = true;
           app.state.lastSyncedAt = new Date().toLocaleTimeString();
           C.saveLocalState(app.state);
@@ -1287,7 +1280,15 @@
       // BOOT SEQUENCE
       async function boot() {
         renderActiveTab();
-        const [fxLive, bwJson] = await Promise.all([C.fetchLiveFx(), C.fetchBookingWindowsJson()]);
+        const [fxLive, bwJson, catalogJson] = await Promise.all([
+          C.fetchLiveFx(),
+          C.fetchBookingWindowsJson(),
+          C.fetchTripCatalogJson(),
+        ]);
+        if (catalogJson) {
+          app.catalog = catalogJson;
+          C.mergeCatalogWithCloud(app.state, null, catalogJson);
+        }
         if (fxLive && fxLive.rate) {
           app.state.settings.fxRate = String(fxLive.rate);
           app.state.liveFxSource = fxLive.source;

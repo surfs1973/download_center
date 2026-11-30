@@ -171,19 +171,19 @@
 
       render();
 
-      // Pull live server-sanitized ?action=parents payload if configured
+      // Load static catalog from GitHub Pages + live server-sanitized ?action=parents overlay
       const urlToUse = incomingApiUrl || PARENTS_API_URL || savedApiUrl || '';
-      if (urlToUse) {
-        C.apiGet(urlToUse, 'parents')
-          .then((payload) => {
-            if (payload && payload.ok && payload.view === 'parents') {
-              safeData = payload;
-              try { localStorage.setItem(PARENTS_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
-              if (safeData.settings && safeData.settings.googleMyMapsEmbedUrl) ui.mapMode = 'mymaps';
-              render();
-            }
-          })
-          .catch(() => {});
+      const [catalogJson, cloudPayload] = await Promise.all([
+        C.fetchTripCatalogJson(),
+        urlToUse ? C.apiGet(urlToUse, 'parents').catch(() => null) : Promise.resolve(null),
+      ]);
+      if (catalogJson || (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents')) {
+        safeData = C.mergeParentsCatalogAndCloud(catalogJson, cloudPayload || safeData);
+        if (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents') {
+          try { localStorage.setItem(PARENTS_CACHE_KEY, JSON.stringify(safeData)); } catch (_) {}
+        }
+        if (safeData.settings && safeData.settings.googleMyMapsEmbedUrl) ui.mapMode = 'mymaps';
+        render();
       }
     })();
   </script>

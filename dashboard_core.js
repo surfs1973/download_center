@@ -1132,6 +1132,220 @@
     return null;
   }
 
+  const TRIP_CATALOG_URL = 'trip_catalog_2027.json';
+
+  async function fetchTripCatalogJson(customUrl) {
+    const urls = [
+      customUrl || TRIP_CATALOG_URL,
+      'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/trip_catalog_2027.json',
+    ];
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-cache' });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function applyStop7PresetToHotels(hotels, code, presetsMap) {
+    const presets = presetsMap || STOP7_PRESETS;
+    const p = presets && presets[code];
+    if (!p || !Array.isArray(hotels)) return hotels;
+    return hotels.map((row) => {
+      if (row.BookingKey === 'S7_PARENTS') {
+        return Object.assign({}, row, {
+          HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
+          PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
+          Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
+          FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
+          OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
+        });
+      }
+      if (row.BookingKey === 'S7_BROTHERS') {
+        return Object.assign({}, row, {
+          HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
+          PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
+          DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
+          Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
+          FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
+          OfficialURL: p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
+        });
+      }
+      return row;
+    });
+  }
+
+  function mergeRowsByKey(baseRows, cloudRows, keyField, preserveNonEmptyKeys) {
+    const protect = new Set(preserveNonEmptyKeys || []);
+    const cloudMap = {};
+    const seen = new Set();
+    (cloudRows || []).forEach((r) => {
+      const k = String(r && r[keyField] != null ? r[keyField] : '').trim();
+      if (k) cloudMap[k] = r;
+    });
+    const merged = (baseRows || []).map((b) => {
+      const k = String(b && b[keyField] != null ? b[keyField] : '').trim();
+      seen.add(k);
+      const c = cloudMap[k];
+      if (!c) return Object.assign({}, b);
+      const out = Object.assign({}, b);
+      Object.keys(c).forEach((field) => {
+        const val = c[field];
+        if (val === undefined || val === null) return;
+        if (protect.has(field) && String(val).trim() === '') return;
+        out[field] = val;
+      });
+      return out;
+    });
+    (cloudRows || []).forEach((c) => {
+      const k = String(c && c[keyField] != null ? c[keyField] : '').trim();
+      if (k && !seen.has(k)) merged.push(Object.assign({}, c));
+    });
+    return merged;
+  }
+
+  function mergeCatalogWithCloud(state, cloudData, catalog) {
+    const cat = catalog || {};
+    const activeApiUrl = (state && state.settings && state.settings.apiUrl) || '';
+    if (cloudData && cloudData.settings && Object.keys(cloudData.settings).length) {
+      Object.assign(state.settings, cloudData.settings);
+      if (!state.settings.apiUrl && activeApiUrl) state.settings.apiUrl = activeApiUrl;
+    }
+
+    const basePaymentModes = JSON.parse(JSON.stringify(cat.paymentModes || DEFAULT_PAYMENT_MODES));
+    state.paymentModes = (cloudData && cloudData.paymentModes && cloudData.paymentModes.length)
+      ? mergeRowsByKey(basePaymentModes, cloudData.paymentModes, 'ModeID', ['Label', 'Type'])
+      : basePaymentModes;
+
+    let baseHotels = JSON.parse(JSON.stringify(cat.hotelBookings || DEFAULT_HOTEL_BOOKINGS));
+    if (state.settings && state.settings.stop7ActiveCode) {
+      baseHotels = applyStop7PresetToHotels(baseHotels, state.settings.stop7ActiveCode, cat.stop7Presets || STOP7_PRESETS);
+    }
+    state.hotelBookings = mergeRowsByKey(
+      baseHotels,
+      (cloudData && cloudData.hotelBookings) || [],
+      'BookingKey',
+      ['City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote']
+    );
+
+    const baseTransport = JSON.parse(JSON.stringify(cat.flightsTransport || DEFAULT_FLIGHTS_TRANSPORT));
+    state.flightsTransport = mergeRowsByKey(
+      baseTransport,
+      (cloudData && cloudData.flightsTransport) || [],
+      'LegID',
+      ['Type', 'Route', 'Date', 'DepTime', 'ArrTime', 'CarrierOrVendor', 'FlightOrModel', 'TerminalOrPickup', 'Dropoff', 'BaggageOrLuggage', 'SeatOrOptions', 'ParentNote']
+    );
+
+    const baseItinerary = JSON.parse(JSON.stringify(cat.itinerary || DEFAULT_ITINERARY));
+    state.itinerary = mergeRowsByKey(
+      baseItinerary,
+      (cloudData && cloudData.itinerary) || [],
+      'Day',
+      ['Date', 'Location', 'HotelStopID', 'SunsetJST', 'CheckInOut', 'MealTimings', 'DriveLegMapCode', 'StopsJSON']
+    );
+
+    const baseChecklist = JSON.parse(JSON.stringify(cat.checklist || DEFAULT_CHECKLIST));
+    state.checklist = (cloudData && cloudData.checklist && cloudData.checklist.length)
+      ? mergeRowsByKey(baseChecklist, cloudData.checklist, 'TaskID', ['Phase', 'Category', 'Title'])
+      : baseChecklist;
+
+    if (cloudData && Array.isArray(cloudData.expenses)) state.expenses = cloudData.expenses;
+    if (cloudData && Array.isArray(cloudData.settlements)) state.settlements = cloudData.settlements;
+    if (cloudData && Array.isArray(cloudData.fxLockins)) state.fxLockins = cloudData.fxLockins;
+
+    if (cloudData && Array.isArray(cloudData.bookingRadar) && cloudData.bookingRadar.length) {
+      state.bookingRadar = cloudData.bookingRadar;
+    }
+
+    // Apply radar booked flags & custom radar rows persisted in Settings
+    const bookedSet = new Set(
+      String((state.settings && state.settings.radarBookedIds) || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+    if (state.settings && state.settings.customRadarJSON) {
+      try {
+        const customRows = JSON.parse(state.settings.customRadarJSON);
+        if (Array.isArray(customRows)) {
+          const existingIds = new Set((state.bookingRadar || []).map((r) => r.ItemID));
+          customRows.forEach((cr) => {
+            if (cr && cr.ItemID && !existingIds.has(cr.ItemID)) {
+              state.bookingRadar.push(cr);
+              existingIds.add(cr.ItemID);
+            }
+          });
+        }
+      } catch (_) {}
+    }
+    (state.bookingRadar || []).forEach((r) => {
+      if (bookedSet.has(r.ItemID)) r.Status = 'BOOKED';
+    });
+
+    return state;
+  }
+
+  function mergeParentsCatalogAndCloud(catalog, parentsPayload) {
+    const cat = catalog || {};
+    const pSettings = (parentsPayload && parentsPayload.settings) || {};
+    const stop7Code = pSettings.stop7ActiveCode || '7A';
+
+    let baseHotels = JSON.parse(JSON.stringify(cat.hotelBookings || DEFAULT_HOTEL_BOOKINGS));
+    baseHotels = applyStop7PresetToHotels(baseHotels, stop7Code, cat.stop7Presets || STOP7_PRESETS);
+
+    const baseSafe = sanitizeForParentsView({
+      settings: Object.assign({}, DEFAULT_SETTINGS, pSettings),
+      hotelBookings: baseHotels,
+      flightsTransport: JSON.parse(JSON.stringify(cat.flightsTransport || DEFAULT_FLIGHTS_TRANSPORT)),
+      itinerary: JSON.parse(JSON.stringify(cat.itinerary || DEFAULT_ITINERARY)),
+    });
+
+    if (!parentsPayload || !parentsPayload.ok || parentsPayload.view !== 'parents') return baseSafe;
+
+    const mergedHotels = mergeRowsByKey(
+      baseSafe.hotels,
+      parentsPayload.hotels || [],
+      'BookingKey',
+      ['StopID', 'City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'CheckIn', 'CheckOut', 'CheckInTime', 'CheckOutTime', 'OfficialURL', 'Notes']
+    ).map((h) => Object.assign({}, h, {
+      RoomType: stripCurrencyTokens(h.RoomType),
+      Notes: stripCurrencyTokens(h.Notes),
+    }));
+
+    const mergedTransport = mergeRowsByKey(
+      baseSafe.transport,
+      parentsPayload.transport || [],
+      'LegID',
+      ['Type', 'Route', 'Date', 'DepTime', 'ArrTime', 'CarrierOrVendor', 'FlightOrModel', 'TerminalOrPickup', 'Dropoff', 'BaggageOrLuggage', 'SeatOrOptions', 'Notes']
+    ).map((t) => Object.assign({}, t, {
+      CarrierOrVendor: stripCurrencyTokens(t.CarrierOrVendor),
+      FlightOrModel: stripCurrencyTokens(t.FlightOrModel),
+      SeatOrOptions: stripCurrencyTokens(t.SeatOrOptions),
+      Notes: stripCurrencyTokens(t.Notes),
+    }));
+
+    const mergedItinerary = mergeRowsByKey(
+      baseSafe.itinerary,
+      parentsPayload.itinerary || [],
+      'Day',
+      ['Date', 'Location', 'HotelStopID', 'SunsetJST', 'CheckInOut', 'MealTimings', 'Activities', 'StopsJSON', 'ReservationTarget', 'DriveLegMapCode']
+    ).map((d) => Object.assign({}, d, {
+      Activities: stripCurrencyTokens(d.Activities),
+      Notes: stripCurrencyTokens(d.Notes),
+    }));
+
+    return {
+      ok: true,
+      view: 'parents',
+      serverTimeIso: parentsPayload.serverTimeIso || new Date().toISOString(),
+      settings: Object.assign({}, baseSafe.settings, pSettings),
+      hotels: mergedHotels,
+      transport: mergedTransport,
+      itinerary: mergedItinerary,
+    };
+  }
+
   async function apiGet(apiUrl, action) {
     if (!apiUrl) return null;
     const sep = apiUrl.includes('?') ? '&' : '?';
@@ -1236,6 +1450,10 @@
     saveLocalState,
     fetchLiveFx,
     fetchBookingWindowsJson,
+    fetchTripCatalogJson,
+    applyStop7PresetToHotels,
+    mergeCatalogWithCloud,
+    mergeParentsCatalogAndCloud,
     apiGet,
     apiPost,
     fileToBase64,
