@@ -250,10 +250,17 @@
 
     container.innerHTML = `
       <div class="space-y-5">
-        <div>
-          <p class="text-xs uppercase tracking-[0.14em] font-semibold text-maple">Day-by-Day Plan · Updated Live</p>
-          <h2 class="font-serif text-3xl font-medium text-ink mt-1">17-Day Itinerary &amp; Map</h2>
-          <p class="text-sm sm:text-base text-inkSoft mt-1">Tap any day or sightseeing spot on the left to see where it is on Google Maps.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-[0.14em] font-semibold text-maple">Day-by-Day Plan · Updated Live</p>
+            <h2 class="font-serif text-3xl font-medium text-ink mt-1">17-Day Itinerary &amp; Map</h2>
+            <p class="text-sm sm:text-base text-inkSoft mt-1">Tap any day or sightseeing spot on the left to see where it is on Google Maps.</p>
+          </div>
+          ${data.settings && data.settings.wanderlogShareUrl ? `
+            <a href="${C.escHtml(data.settings.wanderlogShareUrl)}" target="_blank" rel="noopener" class="self-start sm:self-auto px-4 py-2 rounded-full text-xs font-semibold bg-white border border-stoneLine hover:bg-sand text-ink">
+              Open Live Wanderlog Plan ↗
+            </a>
+          ` : ''}
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -278,11 +285,13 @@
                   </button>
                   ${isOpen ? `
                     <div class="px-4 pb-4 pt-2 border-t border-stoneLine/70 space-y-3 bg-paper/50">
-                      <p class="text-sm sm:text-base text-ink leading-relaxed">${C.escHtml(d.Activities)}</p>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        <div class="rounded-xl bg-white border border-stoneLine p-3"><span class="text-inkMuted block uppercase text-[10px]">Hotel Check-In / Out</span><strong class="text-ink">${C.escHtml(d.CheckInOut)}</strong></div>
-                        <div class="rounded-xl bg-white border border-stoneLine p-3"><span class="text-inkMuted block uppercase text-[10px]">Meals</span><strong class="text-ink">${C.escHtml(d.MealTimings)}</strong></div>
-                      </div>
+                      ${d.Activities ? `<p class="text-sm sm:text-base text-ink leading-relaxed">${C.escHtml(d.Activities)}</p>` : ''}
+                      ${(d.CheckInOut || d.MealTimings) ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                          ${d.CheckInOut ? `<div class="rounded-xl bg-white border border-stoneLine p-3"><span class="text-inkMuted block uppercase text-[10px]">Hotel Check-In / Out</span><strong class="text-ink">${C.escHtml(d.CheckInOut)}</strong></div>` : ''}
+                          ${d.MealTimings ? `<div class="rounded-xl bg-white border border-stoneLine p-3"><span class="text-inkMuted block uppercase text-[10px]">Meals</span><strong class="text-ink">${C.escHtml(d.MealTimings)}</strong></div>` : ''}
+                        </div>
+                      ` : ''}
                       ${stops.length ? `
                         <div class="space-y-1.5">
                           ${stops.map((st, idx) => `
@@ -295,7 +304,7 @@
                             </button>
                           `).join('')}
                         </div>
-                      ` : ''}
+                      ` : (!d.Activities ? `<p class="text-sm text-inkSoft italic">Daily sightseeing spots coming soon — we're planning this day on Wanderlog!</p>` : '')}
                       <a href="${C.escHtml(buildDayRouteUrl(d))}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pine-dark">
                         🧭 View Day ${dn} Route in Google Maps ↗
                       </a>

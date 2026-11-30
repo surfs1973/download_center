@@ -266,24 +266,16 @@
                   </button>
 
                   ${isOpen ? `
-                    <div class="px-4 pb-4 pt-1 border-t border-stoneLine/70 space-y-3 bg-paper/40">
-                      <p class="text-xs sm:text-sm text-ink leading-relaxed">${C.escHtml(d.Activities)}</p>
+                    <div class="px-4 pb-4 pt-2 border-t border-stoneLine/70 space-y-3 bg-paper/40">
+                      ${d.Activities ? `<p class="text-xs sm:text-sm text-ink leading-relaxed">${C.escHtml(d.Activities)}</p>` : ''}
 
-                      <!-- Check-in / Meal / Drive Strip -->
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
-                        <div class="rounded-xl bg-white border border-stoneLine/80 p-2.5">
-                          <span class="text-[10px] uppercase tracking-wider text-inkMuted block">Check-In / Out</span>
-                          <span class="font-medium text-ink">${C.escHtml(d.CheckInOut || '—')}</span>
+                      ${(d.CheckInOut || d.MealTimings || d.DriveLegMapCode) ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
+                          ${d.CheckInOut ? `<div class="rounded-xl bg-white border border-stoneLine/80 p-2.5"><span class="text-[10px] uppercase tracking-wider text-inkMuted block">Check-In / Out</span><span class="font-medium text-ink">${C.escHtml(d.CheckInOut)}</span></div>` : ''}
+                          ${d.MealTimings ? `<div class="rounded-xl bg-white border border-stoneLine/80 p-2.5"><span class="text-[10px] uppercase tracking-wider text-inkMuted block">Meal Timings</span><span class="font-medium text-ink">${C.escHtml(d.MealTimings)}</span></div>` : ''}
+                          ${d.DriveLegMapCode ? `<div class="rounded-xl bg-white border border-stoneLine/80 p-2.5"><span class="text-[10px] uppercase tracking-wider text-inkMuted block">Transit / MapCode</span><span class="font-medium text-ink">${C.escHtml(d.DriveLegMapCode)}</span></div>` : ''}
                         </div>
-                        <div class="rounded-xl bg-white border border-stoneLine/80 p-2.5">
-                          <span class="text-[10px] uppercase tracking-wider text-inkMuted block">Meal Timings</span>
-                          <span class="font-medium text-ink">${C.escHtml(d.MealTimings || '—')}</span>
-                        </div>
-                        <div class="rounded-xl bg-white border border-stoneLine/80 p-2.5">
-                          <span class="text-[10px] uppercase tracking-wider text-inkMuted block">Transit / MapCode</span>
-                          <span class="font-medium text-ink">${C.escHtml(d.DriveLegMapCode || '—')}</span>
-                        </div>
-                      </div>
+                      ` : ''}
 
                       <!-- Clickable Day Stops List (Focuses Real Google Map on Right!) -->
                       <div class="space-y-1.5">
