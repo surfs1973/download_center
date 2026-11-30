@@ -28,7 +28,6 @@ import time
 
 TRIP_START = dt.date(2027, 10, 15)
 TRIP_DAYS = 17
-DEFAULT_SHEET_ID = "1DL33BWEkH118ixxlrTEHOVTSilI1v13x9W8X2ZXqAX4"
 
 DAY_COLORS_KML = [
     "ff354a9e",  # maple
@@ -39,9 +38,132 @@ DAY_COLORS_KML = [
 ]
 
 
+def _classify_stop(name, note="", place_types=None):
+    types_str = " ".join(place_types or []).lower()
+    if re.search(r"hotel|lodging|ryokan|resort|inn|hostel", types_str):
+        return "hotel"
+    if re.search(r"airport|train_station|transit|car_rental|subway|bus_station|ferry", types_str):
+        return "transit"
+    if re.search(r"restaurant|cafe|coffee|bakery|food|bar|meal|ramen|sushi|izakaya|market", types_str):
+        return "food"
+
+    low = f"{name} {note}".lower()
+    if re.search(r"ramen|sushi|izakaya|kaiseki|cafe|coffee|dinner|lunch|breakfast|market|curry|soup|restaurant|bar|bakery|letao|nijo|asaichi", low):
+        return "food"
+    if re.search(r"hotel|ryokan|check-?in|check-?out|la vista|tamanoyu|nonokaze|tokyu|gate hotel|gracery|sotetsu", low):
+        return "hotel"
+    if re.search(r"flight|sq\s*63|nh\s*5|train|hokuto|drive|car|airport|cts|haneda|changi|terminal|station|toyota rent", low):
+        return "transit"
+    return "sight"
+
+
+def extract_mobx_state(html_text):
+    """Extracts the embedded window.__MOBX_STATE__ JSON object from Wanderlog shared-plan HTML."""
+    if not html_text:
+        return None
+    idx = html_text.find("window.__MOBX_STATE__")
+    if idx == -1:
+        return None
+    start = html_text.find("{", idx)
+    if start == -1:
+        return None
+    try:
+        data, _ = json.JSONDecoder().raw_decode(html_text, start)
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def parse_wanderlog_mobx_state(state):
+    """
+    Parses Wanderlog's structured __MOBX_STATE__ tripPlan itinerary sections (mode == 'dayPlan').
+    Returns dict mapping day_num (1..17) -> list of {name, time, note, category, mapsQuery, lat?, lng?}.
+    """
+    days = {d: [] for d in range(1, TRIP_DAYS + 1)}
+    if not isinstance(state, dict):
+        return days
+
+    sections = (
+        state.get("tripPlanStore", {})
+        .get("data", {})
+        .get("tripPlan", {})
+        .get("itinerary", {})
+        .get("sections", [])
+    )
+    if not isinstance(sections, list):
+        return days
+
+    for sec in sections:
+        if not isinstance(sec, dict):
+            continue
+        if sec.get("mode") != "dayPlan":
+            continue
+        date_str = str(sec.get("date") or "").strip()
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_str):
+            continue
+        try:
+            sec_date = dt.date.fromisoformat(date_str)
+        except ValueError:
+            continue
+        day_num = (sec_date - TRIP_START).days + 1
+        if not (1 <= day_num <= TRIP_DAYS):
+            continue
+
+        for blk in sec.get("blocks") or []:
+            if not isinstance(blk, dict):
+                continue
+            place = blk.get("place")
+            if not isinstance(place, dict):
+                continue
+            name = str(place.get("name") or "").strip()
+            if not name:
+                continue
+
+            start_t = str(blk.get("startTime") or "").strip()
+            end_t = str(blk.get("endTime") or "").strip()
+            if start_t and end_t and end_t != start_t:
+                time_str = f"{start_t}–{end_t}"
+            else:
+                time_str = start_t or end_t
+
+            ops = (blk.get("text") or {}).get("ops") or []
+            raw_note = "".join(
+                op.get("insert", "")
+                for op in ops
+                if isinstance(op, dict) and isinstance(op.get("insert"), str)
+            )
+            note = re.sub(r"\s+", " ", raw_note).strip()
+
+            addr = str(place.get("formatted_address") or place.get("address") or "").strip()
+            if addr:
+                if addr.lower().startswith(name.lower()):
+                    maps_query = addr
+                else:
+                    maps_query = f"{name}, {addr}"
+            else:
+                maps_query = f"{name} Japan"
+
+            stop = {
+                "name": name,
+                "time": time_str,
+                "note": note,
+                "category": _classify_stop(name, note, place.get("types")),
+                "mapsQuery": maps_query,
+            }
+
+            loc = (place.get("geometry") or {}).get("location") or {}
+            if isinstance(loc.get("lat"), (int, float)) and isinstance(loc.get("lng"), (int, float)):
+                stop["lat"] = round(float(loc["lat"]), 6)
+                stop["lng"] = round(float(loc["lng"]), 6)
+
+            days[day_num].append(stop)
+
+    return days
+
+
 def parse_wanderlog_text(raw_text):
     """
-    Parses text scraped from a Wanderlog view page or copied from Wanderlog 'Print this trip'.
+    Parses text copied from Wanderlog 'Print this trip' (or fallback plain text).
     Returns dict mapping day_num (1..17) -> list of {name, time, note, category, mapsQuery}.
     """
     lines = [ln.strip() for ln in (raw_text or "").splitlines() if ln.strip()]
@@ -60,6 +182,7 @@ def parse_wanderlog_text(raw_text):
         "add a place", "notes", "directions", "view on map", "sign up", "log in",
         "wanderlog", "itinerary", "overview", "explore", "budget", "checklist",
         "show more", "read more", "open in google maps", "book", "save",
+        "delete", "reorder", "add another lodging", "find hotels", "add another flight",
     }
 
     for ln in lines:
@@ -102,19 +225,11 @@ def parse_wanderlog_text(raw_text):
         if not name or len(name) < 2:
             continue
 
-        cat = "sight"
-        if re.search(r"ramen|sushi|izakaya|kaiseki|cafe|coffee|dinner|lunch|breakfast|market|curry|soup|restaurant|bar|bakery|letao|nijo|asaichi", low):
-            cat = "food"
-        elif re.search(r"hotel|ryokan|check-?in|check-?out|la vista|tamanoyu|nonokaze|tokyu|gate hotel|gracery|sotetsu", low):
-            cat = "hotel"
-        elif re.search(r"flight|sq\s*63|nh\s*5|train|hokuto|drive|car|airport|cts|haneda|station", low):
-            cat = "transit"
-
         days[current_day].append({
             "name": name,
             "time": time_str,
             "note": note,
-            "category": cat,
+            "category": _classify_stop(name, note),
             "mapsQuery": f"{name} Japan",
         })
 
@@ -139,14 +254,55 @@ def scrape_wanderlog_url(url):
     try:
         d.get(url)
         time.sleep(6)
-        # Scroll to load lazy day sections
+        state_json = d.execute_script(
+            "return window.__MOBX_STATE__ ? JSON.stringify(window.__MOBX_STATE__) : null;"
+        )
+        if state_json:
+            return {"mobx_state": json.loads(state_json)}
+        # Scroll to load lazy day sections if __MOBX_STATE__ unavailable
         for _ in range(6):
             d.execute_script("window.scrollTo(0, document.body.scrollHeight);")
             time.sleep(1.0)
         txt = d.execute_script("return document.body ? document.body.innerText : '';") or ""
-        return txt
+        return {"raw_text": txt}
     finally:
         d.quit()
+
+
+def fetch_wanderlog_days(url):
+    """
+    Fetches structured Wanderlog day plans directly via HTTP (__MOBX_STATE__ JSON).
+    Falls back to headless Chrome (Selenium) only if static HTML lacks __MOBX_STATE__.
+    """
+    import urllib.request
+
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                )
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            page_html = resp.read().decode("utf-8", errors="replace")
+        state = extract_mobx_state(page_html)
+        if state:
+            days = parse_wanderlog_mobx_state(state)
+            if sum(len(v) for v in days.values()) > 0:
+                print("Parsed Wanderlog structured __MOBX_STATE__ directly via HTTP.")
+                return days
+    except Exception as e:
+        print(f"Direct HTTP fetch fallback to Selenium: {e}")
+
+    scraped = scrape_wanderlog_url(url)
+    if scraped.get("mobx_state"):
+        print("Parsed Wanderlog structured __MOBX_STATE__ via Selenium.")
+        return parse_wanderlog_mobx_state(scraped["mobx_state"])
+    print("Parsed Wanderlog plain text via Selenium fallback.")
+    return parse_wanderlog_text(scraped.get("raw_text", ""))
 
 
 def build_google_mymaps_kml(days_dict, trip_name="Hokkaido + Tokyo 2027"):
@@ -237,15 +393,15 @@ def main():
     args = ap.parse_args()
 
     if args.url:
-        raw = scrape_wanderlog_url(args.url)
+        days = fetch_wanderlog_days(args.url)
     elif args.text_file:
         with open(args.text_file, encoding="utf-8") as f:
             raw = f.read()
+        days = parse_wanderlog_text(raw)
     else:
         print("No WANDERLOG_SHARE_URL or --text-file provided; skipping Wanderlog sync cleanly.")
         return
 
-    days = parse_wanderlog_text(raw)
     total_stops = sum(len(v) for v in days.values())
 
     with open(args.out_json, "w", encoding="utf-8") as f:

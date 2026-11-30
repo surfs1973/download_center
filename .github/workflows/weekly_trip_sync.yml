@@ -42,23 +42,21 @@ jobs:
         run: |
           python3 probe_booking_windows.py --out booking_windows_2027.json --workers 2
 
-      - name: Sync Wanderlog Free Itinerary & Generate Google My Maps KML
+      - name: Sync Wanderlog Free Itinerary to Private Google Sheet
         env:
           WANDERLOG_SHARE_URL: ${{ github.event.inputs.wanderlog_url || vars.WANDERLOG_SHARE_URL || secrets.WANDERLOG_SHARE_URL }}
           DASHBOARD_APPS_SCRIPT_URL: ${{ secrets.DASHBOARD_APPS_SCRIPT_URL }}
         run: |
-          python3 sync_wanderlog.py --out-json wanderlog_imported_itinerary.json --out-kml hokkaido_2027_itinerary.kml
+          python3 sync_wanderlog.py --out-json /tmp/wanderlog_imported_itinerary.json --out-kml /tmp/hokkaido_2027_itinerary.kml
 
-      - name: Commit & Push Updated Public JSON / KML
+      - name: Commit & Push Updated Public Booking Windows JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add booking_windows_2027.json
-          [ -f wanderlog_imported_itinerary.json ] && git add wanderlog_imported_itinerary.json || true
-          [ -f hokkaido_2027_itinerary.kml ] && git add hokkaido_2027_itinerary.kml || true
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(hokkaido-2027): weekly booking windows & wanderlog sync [skip ci]"
+            git commit -m "chore(hokkaido-2027): weekly booking windows sync [skip ci]"
             git push
           fi
