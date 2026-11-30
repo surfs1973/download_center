@@ -1,12 +1,13 @@
 {
-  "generated_at_jst": "2026-12-01 02:40 JST",
+  "generated_at_jst": "2026-12-01 04:05 JST",
   "probe_date_jst": "2026-12-01",
-  "elapsed_sec": 344.0,
+  "elapsed_sec": 557.5,
   "hotels": [
     {
       "stop_id": 1,
       "code": "1A",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "Haneda Excel Hotel Tokyu",
       "city": "Tokyo (Haneda T2)",
       "checkin": "2027-10-15",
@@ -14,7 +15,8 @@
       "nights": 1,
       "rooms_target": {
         "parents_sister_3p": "29 m² Triple (2 beds + extra bed)",
-        "brothers_2p": "23 m² Standard Twin"
+        "brothers_2p": "23 m² Standard Twin",
+        "sister_1p": "19 m² Excel Single"
       },
       "member_program": "Tokyu Comfort Members (Free)",
       "channels": [
@@ -49,6 +51,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [
             "triple"
@@ -158,8 +162,11 @@
               "note": "redirected_away"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=1&room_count=1&locale=en&currency=JPY"
         },
         {
           "channel": "JAPANiCAN",
@@ -201,6 +208,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "standard twin",
             "twin"
@@ -222,8 +231,11 @@
               "note": "prices=[58800, 60000, 64680, 65268] (some room types sold out)"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn=2027-10-15&los=1&adults=1&rooms=1&currencyCode=JPY"
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -251,6 +263,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00000894/?adc=1&cid=20271015&cod=20271016&ppc=2&rc=1",
@@ -263,8 +277,11 @@
               "note": "waf_blocked_cloud_ip"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.ikyu.com/00000894/?adc=1&cid=20271015&cod=20271016&ppc=1&rc=1"
         }
       ]
     },
@@ -272,6 +289,7 @@
       "stop_id": 2,
       "code": "2A_BF",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "La Vista Furano Hills",
       "city": "Furano / Biei",
       "checkin": "2027-10-16",
@@ -291,7 +309,7 @@
           "probe_state": "VERIFIED_OPEN",
           "verified_date_echo": true,
           "partial_sold_out": false,
-          "ui_hint": "Official Dormy Hotels search — verify exact room & breakfast plan on page",
+          "ui_hint": "Official Dormy Hotels search — verify exact room & meal plan on page",
           "open_now_2p": true,
           "open_now_3p": true,
           "last_bookable_date": "2027-10-16",
@@ -321,6 +339,50 @@
           "matched_room_label_2p": "Hollywood Twin 18 m² (BF) · 2N Official total",
           "matched_total_3p_jpy": 137970,
           "matched_room_label_3p": "Deluxe Twin 36 m² (BF) · 2N Official total",
+          "room_options_2p": [
+            {
+              "name": "Non-Smoking queen room",
+              "total_jpy": 80820,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking universal room",
+              "total_jpy": 81720,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking Hollywood Twin Room",
+              "total_jpy": 81900,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking superior twin room (2 beds)",
+              "total_jpy": 94500,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 131670,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 163800,
+              "plan_note": "BF · 2N Official total"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 137970,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 170370,
+              "plan_note": "BF · 2N Official total"
+            }
+          ],
           "matched_room_kw_2p": [
             "hollywood twin"
           ],
@@ -341,45 +403,6 @@
                 20700
               ],
               "note": "prices=[17550, 17775, 20700, 22860]"
-            }
-          ],
-          "room_options_3p": [
-            {
-              "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 137970,
-              "plan_note": "BF · 2N Official total"
-            },
-            {
-              "name": "Non-smoking quadruple room",
-              "total_jpy": 170370,
-              "plan_note": "BF · 2N Official total"
-            }
-          ],
-          "room_options_2p": [
-            {
-              "name": "Non-Smoking queen room",
-              "total_jpy": 80820,
-              "plan_note": "BF · 2N Official total"
-            },
-            {
-              "name": "Non-smoking universal room",
-              "total_jpy": 81720,
-              "plan_note": "BF · 2N Official total"
-            },
-            {
-              "name": "Non-smoking Hollywood Twin Room",
-              "total_jpy": 81900,
-              "plan_note": "BF · 2N Official total"
-            },
-            {
-              "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 131670,
-              "plan_note": "BF · 2N Official total"
-            },
-            {
-              "name": "Non-smoking quadruple room",
-              "total_jpy": 163800,
-              "plan_note": "BF · 2N Official total"
             }
           ]
         },
@@ -423,6 +446,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "hollywood twin"
           ],
@@ -444,9 +469,7 @@
               ],
               "note": "prices=[38122, 38710, 38900, 39500]"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -474,6 +497,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00081906/?adc=1&cid=20271016&cod=20271018&ppc=2&rc=1",
@@ -485,9 +510,450 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 2,
+      "code": "2A_RO",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "La Vista Furano Hills (Room Only)",
+      "city": "Furano / Biei",
+      "checkin": "2027-10-16",
+      "checkout": "2027-10-18",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "37 m² Deluxe Twin (+ extra bed) · RO",
+        "brothers_2p": "18 m² Hollywood Twin · RO"
+      },
+      "member_program": "Dormy's Free Member (Room Only planId=1197)",
+      "channels": [
+        {
+          "channel": "Official (Dormy Hotels)",
+          "channel_type": "official",
+          "channel_label": "Dormy Hotels Official",
+          "engine": "dormy",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "Official Dormy Hotels search — verify exact room & meal plan on page",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-16",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 319,
+            "earliest_open_date_jst": "2026-12-01",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            14850,
+            15075,
+            18000,
+            20160,
+            20385,
+            20700
           ],
+          "target_prices_3p_jpy": [
+            18360,
+            22230,
+            24480,
+            26910
+          ],
+          "matched_total_2p_jpy": 71100,
+          "matched_room_label_2p": "Hollywood Twin 18 m² (RO) · 2N Official total",
+          "matched_total_3p_jpy": 121770,
+          "matched_room_label_3p": "Deluxe Twin 36 m² (RO) · 2N Official total",
+          "room_options_2p": [
+            {
+              "name": "Non-Smoking queen room",
+              "total_jpy": 70020,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking universal room",
+              "total_jpy": 70920,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking Hollywood Twin Room",
+              "total_jpy": 71100,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking superior twin room (2 beds)",
+              "total_jpy": 83700,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 120870,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 153000,
+              "plan_note": "RO · 2N Official total"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 121770,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 154170,
+              "plan_note": "RO · 2N Official total"
+            }
+          ],
+          "matched_room_kw_2p": [
+            "hollywood twin"
+          ],
+          "matched_room_kw_3p": [
+            "deluxe twin"
+          ],
+          "booking_url_2p": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
+          "booking_url_3p": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-16",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                14850,
+                15075,
+                18000
+              ],
+              "note": "prices=[14850, 15075, 18000, 20160]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 2,
+      "code": "2B",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "Furano Natulux Hotel",
+      "city": "Furano / Biei",
+      "checkin": "2027-10-16",
+      "checkout": "2027-10-18",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "39 m² Supreme Twin / 36 m² Utility Twin",
+        "brothers_2p": "22 m² Standard Twin / 18 m² Casual Twin",
+        "sister_1p": "16 m² Casual Double"
+      },
+      "member_program": "DirectIn Free Member (RO + BF)",
+      "channels": [
+        {
+          "channel": "Official (DirectIn Natulux)",
+          "channel_type": "official",
+          "channel_label": "DirectIn Natulux Official",
+          "engine": "d_reserve",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-16",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 319,
+            "earliest_open_date_jst": "2026-12-01",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            20000,
+            26388,
+            30348,
+            34308,
+            34434,
+            37476
+          ],
+          "target_prices_3p_jpy": [
+            20000,
+            50000,
+            88803,
+            92097,
+            93015,
+            96174
+          ],
+          "matched_total_2p_jpy": 37476,
+          "matched_room_label_2p": "Standard Twin 22 m² (RO, Member)",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "room_options_2p": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 26388,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 30348,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Casual Twin 18㎡",
+              "total_jpy": 34434,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Twin(Corner room) 22㎡",
+              "total_jpy": 37476,
+              "plan_note": "RO · Member rate"
+            }
+          ],
+          "room_options_3p": [],
+          "matched_room_kw_2p": [
+            "standard twin",
+            "casual twin"
+          ],
+          "matched_room_kw_3p": [
+            "supreme twin",
+            "utility twin"
+          ],
+          "booking_url_2p": "https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002834&lang=en&lodgingDateFrom=20271016&lodgingDateTo=20271018&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0_1_2_3&lnum001=2_0_0_0&searchType=room",
+          "booking_url_3p": "https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002834&lang=en&lodgingDateFrom=20271016&lodgingDateTo=20271018&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0_1_2_3&lnum001=3_0_0_0&searchType=room",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-16",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                20000,
+                26388,
+                30348
+              ],
+              "note": "prices=[20000, 26388, 30348, 34308]"
+            }
+          ],
+          "open_now_1p": true,
+          "matched_total_1p_jpy": 20529,
+          "matched_room_label_1p": "Economy Double 16 m² (RO, Member)",
+          "room_options_1p": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 20529,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 23598,
+              "plan_note": "RO · Member rate"
+            }
+          ],
+          "booking_url_1p": "https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002834&lang=en&lodgingDateFrom=20271016&lodgingDateTo=20271018&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0_1_2_3&lnum001=1_0_0_0&searchType=room",
+          "matched_total_2p_bf_jpy": 45396,
+          "matched_room_label_2p_bf": "Standard Twin 22 m² (BF, Member)",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 34308,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 38268,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Casual Twin 18㎡",
+              "total_jpy": 42354,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Twin(Corner room) 22㎡",
+              "total_jpy": 45396,
+              "plan_note": "BF · Member rate"
+            }
+          ],
+          "room_options_3p_bf": [],
+          "matched_total_1p_bf_jpy": 24489,
+          "matched_room_label_1p_bf": "Economy Double 16 m² (BF, Member)",
+          "room_options_1p_bf": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 24489,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 27558,
+              "plan_note": "BF · Member rate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 3,
+      "code": "3A",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "Noboribetsu Onsenkyo Takinoya",
+      "city": "Noboribetsu",
+      "checkin": "2027-10-18",
+      "checkout": "2027-10-20",
+      "nights": 2,
+      "rooms_target": {
+        "parents_sister_3p": "83 m² Type D Suite · HB Kaiseki",
+        "brothers_2p": "65 m² Type AW Room · HB Kaiseki"
+      },
+      "member_program": "JAPANiCAN (Ryokan Luxury Benchmark)",
+      "channels": [
+        {
+          "channel": "JAPANiCAN",
+          "channel_type": "ota",
+          "channel_label": "JAPANiCAN",
+          "engine": "japanican",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-10-14",
+          "inferred_window": {
+            "rule_type": "rolling_days",
+            "rule_label": "Rolling ~317 days (~10.4 mo ahead)",
+            "lead_days": 317,
+            "earliest_open_date_jst": "2026-12-05",
+            "earliest_open_jst": "2026-12-05 00:00 JST",
+            "earliest_open_sgt": "2026-12-04 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [
+            7392,
+            181104,
+            184800
+          ],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "room_options_2p": [],
-          "room_options_3p": []
+          "room_options_3p": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [
+            "type d",
+            "japanese"
+          ],
+          "booking_url_2p": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya?checkIn=2027-10-18&los=2&adults=2&rooms=1&currencyCode=JPY",
+          "booking_url_3p": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya?checkIn=2027-10-18&los=2&adults=3&rooms=1&currencyCode=JPY",
+          "probe_count": 10,
+          "probes": [
+            {
+              "date": "2027-10-18",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "sold_out"
+            },
+            {
+              "date": "2027-04-10",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                83006,
+                84700,
+                95942
+              ],
+              "note": "prices=[83006, 84700, 95942, 97900] (some room types sold out)"
+            },
+            {
+              "date": "2027-07-14",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                122892,
+                125400
+              ],
+              "note": "prices=[122892, 125400] (some room types sold out)"
+            },
+            {
+              "date": "2027-08-31",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                126126,
+                128700
+              ],
+              "note": "prices=[126126, 128700] (some room types sold out)"
+            },
+            {
+              "date": "2027-09-24",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                126126,
+                128700
+              ],
+              "note": "prices=[126126, 128700] (some room types sold out)"
+            },
+            {
+              "date": "2027-10-06",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                122892,
+                125400
+              ],
+              "note": "prices=[122892, 125400] (some room types sold out)"
+            },
+            {
+              "date": "2027-10-12",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                122892,
+                125400
+              ],
+              "note": "prices=[122892, 125400] (some room types sold out)"
+            },
+            {
+              "date": "2027-10-15",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "sold_out"
+            },
+            {
+              "date": "2027-10-13",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                122892,
+                125400
+              ],
+              "note": "prices=[122892, 125400] (some room types sold out)"
+            },
+            {
+              "date": "2027-10-14",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                122892,
+                125400
+              ],
+              "note": "prices=[122892, 125400] (some room types sold out)"
+            }
+          ]
         }
       ]
     },
@@ -495,6 +961,7 @@
       "stop_id": 3,
       "code": "3B_STD",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "Takinoya Bekkan Tamanoyu",
       "city": "Noboribetsu",
       "checkin": "2027-10-18",
@@ -548,9 +1015,7 @@
               "open": false,
               "note": "489pro plan period max=2027-04-30, ensuite=True, fallback=True"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -584,6 +1049,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "japanese-style"
           ],
@@ -604,9 +1071,7 @@
               ],
               "note": "prices=[36652, 37400] (some room types sold out)"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -634,6 +1099,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=2&rc=1",
@@ -645,9 +1112,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         }
       ]
     },
@@ -655,6 +1120,7 @@
       "stop_id": 4,
       "code": "4A",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "The Lake View Toya Nonokaze Resort",
       "city": "Lake Toya",
       "checkin": "2027-10-20",
@@ -688,6 +1154,8 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [
+            20000,
+            50000,
             225930,
             528000
           ],
@@ -695,6 +1163,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY",
@@ -720,22 +1190,22 @@
               "open": true,
               "date_echo": true,
               "prices": [
-                167200,
-                176000,
-                196460
+                20000,
+                50000,
+                167200
               ],
-              "note": "rooms=9 prices=[167200, 176000, 196460, 206800]"
+              "note": "rooms=9 prices=[20000, 50000, 167200, 176000]"
             },
             {
               "date": "2027-07-30",
               "open": true,
               "date_echo": true,
               "prices": [
-                248710,
-                261800,
-                269610
+                20000,
+                50000,
+                248710
               ],
-              "note": "rooms=11 prices=[248710, 261800, 269610, 283800]"
+              "note": "rooms=11 prices=[20000, 50000, 248710, 261800]"
             },
             {
               "date": "2027-09-09",
@@ -756,66 +1226,68 @@
               "open": true,
               "date_echo": true,
               "prices": [
-                242440,
-                255200,
-                263340
+                20000,
+                48620,
+                50000
               ],
-              "note": "rooms=12 prices=[242440, 255200, 263340, 277200]"
+              "note": "rooms=? prices=[20000, 48620, 50000, 52800]"
             },
             {
               "date": "2027-08-29",
               "open": true,
               "date_echo": true,
               "prices": [
-                177650,
-                187000,
-                219450
+                20000,
+                48620,
+                50000
               ],
-              "note": "rooms=10 prices=[177650, 187000, 219450, 227810]"
+              "note": "rooms=? prices=[20000, 48620, 50000, 52800]"
             },
             {
               "date": "2027-09-03",
               "open": true,
               "date_echo": true,
               "prices": [
-                147814,
-                319200
+                20000,
+                50000,
+                147814
               ],
-              "note": "rooms=? prices=[147814, 319200]"
+              "note": "rooms=? prices=[20000, 50000, 147814, 319200]"
             },
             {
               "date": "2027-09-06",
               "open": true,
               "date_echo": true,
               "prices": [
-                139400,
-                308400
+                20000,
+                50000,
+                139400
               ],
-              "note": "rooms=? prices=[139400, 308400]"
+              "note": "rooms=? prices=[20000, 50000, 139400, 308400]"
             },
             {
               "date": "2027-09-07",
               "open": true,
               "date_echo": true,
               "prices": [
-                139400,
-                308400
+                20000,
+                50000,
+                139400
               ],
-              "note": "rooms=? prices=[139400, 308400]"
+              "note": "rooms=? prices=[20000, 50000, 139400, 308400]"
             },
             {
               "date": "2027-09-08",
               "open": true,
               "date_echo": true,
               "prices": [
-                139400,
-                308400
+                20000,
+                50000,
+                139400
               ],
-              "note": "rooms=? prices=[139400, 308400]"
+              "note": "rooms=? prices=[20000, 50000, 139400, 308400]"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -843,6 +1315,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.japanican.com/hotel/japan/toyako/the-lake-view-toya-nonokaze-resort?checkIn=2027-10-20&los=2&adults=2&rooms=1&currencyCode=JPY",
@@ -884,9 +1358,7 @@
               "prices": [],
               "note": "no_prices"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -914,6 +1386,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00001876/?adc=1&cid=20271020&cod=20271022&ppc=2&rc=1",
@@ -925,9 +1399,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         }
       ]
     },
@@ -935,6 +1407,7 @@
       "stop_id": 5,
       "code": "5A",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "TOKYU STAY Hakodate-Asaichi Akari no Yu",
       "city": "Hakodate",
       "checkin": "2027-10-22",
@@ -942,7 +1415,8 @@
       "nights": 3,
       "rooms_target": {
         "parents_sister_3p": "33 m² Corner Twin (3p) · RO",
-        "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO"
+        "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO",
+        "sister_1p": "16 m² Comfort Double (Solo) · RO"
       },
       "member_program": "Tokyu Stay Free Member (-10%) + JAPANiCAN",
       "channels": [
@@ -986,42 +1460,6 @@
           "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10%)",
           "matched_total_3p_jpy": 93069,
           "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10%)",
-          "matched_room_kw_2p": [
-            "standard twin",
-            "19"
-          ],
-          "matched_room_kw_3p": [
-            "corner",
-            "33"
-          ],
-          "booking_url_2p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
-          "booking_url_3p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
-          "probe_count": 1,
-          "probes": [
-            {
-              "date": "2027-10-22",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                47790,
-                48852,
-                50446
-              ],
-              "note": "prices=[47790, 48852, 50446, 53100]"
-            }
-          ],
-          "room_options_3p": [
-            {
-              "name": "Corner Twin Room 33㎡",
-              "total_jpy": 93069,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Universal Room 35㎡",
-              "total_jpy": 119340,
-              "plan_note": "RO · Member -10%"
-            }
-          ],
           "room_options_2p": [
             {
               "name": "Comfort Double Room 16㎡",
@@ -1058,7 +1496,84 @@
               "total_jpy": 110520,
               "plan_note": "RO · Member -10%"
             }
-          ]
+          ],
+          "room_options_3p": [
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 93069,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 119340,
+              "plan_note": "RO · Member -10%"
+            }
+          ],
+          "matched_room_kw_2p": [
+            "standard twin",
+            "19"
+          ],
+          "matched_room_kw_3p": [
+            "corner",
+            "33"
+          ],
+          "booking_url_2p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "booking_url_3p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-22",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                47790,
+                48852,
+                50446
+              ],
+              "note": "prices=[47790, 48852, 50446, 53100]"
+            }
+          ],
+          "open_now_1p": true,
+          "matched_total_1p_jpy": 47061,
+          "matched_room_label_1p": "Comfort Double 16 m² (RO, Member -10%)",
+          "room_options_1p": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 47061,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 52731,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 52731,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 58320,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 84726,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 97929,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 108810,
+              "plan_note": "RO · Member -10%"
+            }
+          ],
+          "booking_url_1p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D1%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25"
         },
         {
           "channel": "JAPANiCAN",
@@ -1098,6 +1613,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "standard twin",
             "19"
@@ -1122,8 +1639,11 @@
               "note": "prices=[17346, 17700, 18306, 18680] (some room types sold out)"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.japanican.com/hotel/japan/hakodate/tokyu-stay-hakodate-asaichi-akarinoyu?checkIn=2027-10-22&los=3&adults=1&rooms=1&currencyCode=JPY"
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1151,6 +1671,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00082033/?adc=1&cid=20271022&cod=20271025&ppc=2&rc=1",
@@ -1163,8 +1685,11 @@
               "note": "waf_blocked_cloud_ip"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.ikyu.com/00082033/?adc=1&cid=20271022&cod=20271025&ppc=1&rc=1"
         }
       ]
     },
@@ -1172,6 +1697,7 @@
       "stop_id": 6,
       "code": "6A",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "THE GATE HOTEL Sapporo by HULIC",
       "city": "Sapporo",
       "checkin": "2027-10-25",
@@ -1223,6 +1749,40 @@
           "matched_room_label_2p": "Classy Twin Room (Essential Twin sold out · RO Member)",
           "matched_total_3p_jpy": 96483,
           "matched_room_label_3p": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+          "room_options_2p": [
+            {
+              "name": "Essential Double",
+              "total_jpy": 80038,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Scenic Double",
+              "total_jpy": 87402,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Classy Twin Room",
+              "total_jpy": 103962,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Luxe Twin Room",
+              "total_jpy": 172696,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Scenic Hollywood Triple",
+              "total_jpy": 96483,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Essential Force （2 bunk beds）",
+              "total_jpy": 98193,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
           "matched_room_kw_2p": [
             "essential",
             "twin"
@@ -1245,40 +1805,6 @@
                 84692
               ],
               "note": "prices=[80038, 82514, 84692, 87314]"
-            }
-          ],
-          "room_options_3p": [
-            {
-              "name": "Scenic Hollywood Triple",
-              "total_jpy": 96483,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Essential Force （2 bunk beds）",
-              "total_jpy": 98193,
-              "plan_note": "RO · Lowest Member rate"
-            }
-          ],
-          "room_options_2p": [
-            {
-              "name": "Essential Double",
-              "total_jpy": 80038,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Scenic Double",
-              "total_jpy": 87402,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Classy Twin Room",
-              "total_jpy": 103962,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Luxe Twin Room",
-              "total_jpy": 172696,
-              "plan_note": "RO · Lowest Member rate"
             }
           ]
         },
@@ -1322,6 +1848,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "essential",
             "twin"
@@ -1345,9 +1873,7 @@
               ],
               "note": "prices=[27859, 28428, 29601, 30205] (some room types sold out)"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1375,6 +1901,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00003367/?adc=1&cid=20271025&cod=20271028&ppc=2&rc=1",
@@ -1386,9 +1914,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          ]
         }
       ]
     },
@@ -1396,14 +1922,15 @@
       "stop_id": 7,
       "code": "7A",
       "is_candidate": false,
+      "picker_alternate": false,
       "hotel": "Hotel Gracery Ginza",
       "city": "Tokyo (Ginza)",
       "checkin": "2027-10-28",
       "checkout": "2027-10-31",
       "nights": 3,
       "rooms_target": {
-        "parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO",
-        "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO"
+        "parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO / BF",
+        "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO / BF"
       },
       "member_program": "THE FUJITA MEMBERS (Free, 60d EB)",
       "channels": [
@@ -1447,41 +1974,6 @@
           "matched_room_label_2p": "Standard Twin 23 m² (RO, Member 60d EB)",
           "matched_total_3p_jpy": 138540,
           "matched_room_label_3p": "Standard Triple 23 m² (RO, Member 60d EB)",
-          "matched_room_kw_2p": [
-            "standard twin",
-            "twin"
-          ],
-          "matched_room_kw_3p": [
-            "triple"
-          ],
-          "booking_url_2p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
-          "booking_url_3p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
-          "probe_count": 1,
-          "probes": [
-            {
-              "date": "2027-10-28",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                92760,
-                93700,
-                94560
-              ],
-              "note": "prices=[92760, 93700, 94560, 94800]"
-            }
-          ],
-          "room_options_3p": [
-            {
-              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 129120,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 138540,
-              "plan_note": "RO · Lowest Member rate"
-            }
-          ],
           "room_options_2p": [
             {
               "name": "Concept flooring double (15m²/bed width 140cm)",
@@ -1517,6 +2009,94 @@
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
               "total_jpy": 133200,
               "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 129120,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 138540,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "matched_room_kw_2p": [
+            "standard twin",
+            "twin"
+          ],
+          "matched_room_kw_3p": [
+            "triple"
+          ],
+          "booking_url_2p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
+          "booking_url_3p": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                92760,
+                93700,
+                94560
+              ],
+              "note": "prices=[92760, 93700, 94560, 94800]"
+            }
+          ],
+          "matched_total_2p_bf_jpy": 131340,
+          "matched_room_label_2p_bf": "Standard Twin 23 m² (BF, Member 60d EB)",
+          "matched_total_3p_bf_jpy": 159210,
+          "matched_room_label_3p_bf": "Standard Triple 23 m² (BF, Member 60d EB)",
+          "room_options_2p_bf": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 106500,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 107460,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 122960,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 131340,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 133420,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 137580,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 147000,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ],
+          "room_options_3p_bf": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 149820,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 159210,
+              "plan_note": "BF · Lowest Member rate"
             }
           ]
         },
@@ -1560,6 +2140,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "standard twin",
             "twin"
@@ -1583,8 +2165,12 @@
               "note": "prices=[33777, 34466, 35574, 35979] (some room types sold out)"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "matched_total_2p_bf_jpy": null,
+          "matched_room_label_2p_bf": "",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [],
+          "room_options_3p_bf": []
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1612,6 +2198,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00080283/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
@@ -1624,8 +2212,73 @@
               "note": "waf_blocked_cloud_ip"
             }
           ],
+          "matched_total_2p_bf_jpy": null,
+          "matched_room_label_2p_bf": "",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [],
+          "room_options_3p_bf": []
+        }
+      ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7B",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "Super Hotel Premier Ginza",
+      "city": "Tokyo (Ginza)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "24 m² Connecting Suite · RO",
+        "brothers_2p": "17 m² Deluxe Twin · RO"
+      },
+      "member_program": "Super Hotel Free Member",
+      "channels": [
+        {
+          "channel": "Official (Super Hotel)",
+          "channel_type": "official",
+          "channel_label": "Super Hotel Official",
+          "engine": "ihonex3",
+          "probe_state": "CLOSED",
+          "verified_date_echo": false,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-06-30",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~6 mo ahead, 1st of month)",
+            "lead_days": 211,
+            "earliest_open_date_jst": "2027-04-01",
+            "earliest_open_jst": "2027-04-01 00:00 JST",
+            "earliest_open_sgt": "2027-03-31 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "room_options_2p": [],
-          "room_options_3p": []
+          "room_options_3p": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://rsv.superhotel.co.jp/cgi-bin/ihonex3/search_plan.cgi?hid=10002990&form=en&search=1&sort=price_asc&rooms=1&search:hid=10002990&chkin_yy=2027&chkin_mm=10&chkin_dd=28&chkout_yy=2027&chkout_mm=10&chkout_dd=31&search_adult=2&disp_type=roomtype",
+          "booking_url_3p": "https://rsv.superhotel.co.jp/cgi-bin/ihonex3/search_plan.cgi?hid=10002990&form=en&search=1&sort=price_asc&rooms=1&search:hid=10002990&chkin_yy=2027&chkin_mm=10&chkin_dd=28&chkout_yy=2027&chkout_mm=10&chkout_dd=31&search_adult=3&disp_type=roomtype",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": false,
+              "date_echo": false,
+              "prices": [],
+              "note": "no_rooms_msg"
+            }
+          ]
         }
       ]
     },
@@ -1633,6 +2286,7 @@
       "stop_id": 7,
       "code": "7C",
       "is_candidate": true,
+      "picker_alternate": false,
       "hotel": "Sotetsu Fresa Inn Ginza-Sanchome",
       "city": "Tokyo (Ginza · Pending Sister)",
       "checkin": "2027-10-28",
@@ -1640,7 +2294,8 @@
       "nights": 3,
       "rooms_target": {
         "parents_sister_3p": "Connecting Rooms (18.6 + 15.3 m², 2 baths) · RO",
-        "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO"
+        "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO",
+        "sister_1p": "12 m² Standard Single · RO"
       },
       "member_program": "Sotetsu Hotels Club (Free Member)",
       "channels": [
@@ -1670,6 +2325,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
@@ -1775,8 +2432,11 @@
               "note": "redirected_away"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A1%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
         },
         {
           "channel": "JAPANiCAN",
@@ -1818,6 +2478,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [
             "twin"
           ],
@@ -1840,8 +2502,11 @@
               "note": "prices=[31701, 32348, 33948, 34641]"
             }
           ],
-          "room_options_2p": [],
-          "room_options_3p": []
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.japanican.com/hotel/japan/tokyo/sotetsu-fresa-inn-ginza-sanchome?checkIn=2027-10-28&los=3&adults=1&rooms=1&currencyCode=JPY"
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1869,6 +2534,8 @@
           "matched_room_label_2p": "",
           "matched_total_3p_jpy": null,
           "matched_room_label_3p": "",
+          "room_options_2p": [],
+          "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00081372/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
@@ -1881,8 +2548,401 @@
               "note": "waf_blocked_cloud_ip"
             }
           ],
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://www.ikyu.com/00081372/?adc=1&cid=20271028&cod=20271031&ppc=1&rc=1"
+        }
+      ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7D",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "remm Tokyo Kyobashi",
+      "city": "Tokyo (Kyobashi)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "brothers_2p": "18.4 m² Economy Twin · RO / BF",
+        "sister_1p": "15 m² Inside Semi-Double · RO / BF"
+      },
+      "member_program": "Hankyu-Hanshin HH cross ID (Free Member)",
+      "channels": [
+        {
+          "channel": "Official (Hankyu-Hanshin)",
+          "channel_type": "official",
+          "channel_label": "Hankyu-Hanshin Official",
+          "engine": "directin_s4",
+          "probe_state": "VERIFIED_OPEN",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": true,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-10-28",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 331,
+            "earliest_open_date_jst": "2026-12-01",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            93414,
+            98342,
+            100118,
+            105398,
+            105524,
+            109900
+          ],
+          "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": 100118,
+          "matched_room_label_2p": "Economy Twin 18.4 m² (RO, Member)",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "room_options_2p": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118692,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129996,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "room_options_3p": [],
+          "matched_room_kw_2p": [
+            "economy twin",
+            "casual twin",
+            "twin",
+            "double"
+          ],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://go-hhd.reservation.jp/en/hotels/remm-kyobashi/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
+          "booking_url_3p": "",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                93414,
+                98342,
+                100118
+              ],
+              "note": "prices=[93414, 98342, 100118, 105398]"
+            }
+          ],
+          "open_now_1p": true,
+          "matched_total_1p_jpy": 93415,
+          "matched_room_label_1p": "Inside Semi-Double 15 m² (RO, Member)",
+          "room_options_1p": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118694,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129998,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ],
+          "booking_url_1p": "https://go-hhd.reservation.jp/en/hotels/remm-kyobashi/rooms?checkin_date=20271028&checkout_date=20271031&adults=1&rooms=1",
+          "matched_total_2p_bf_jpy": 112232,
+          "matched_room_label_2p_bf": "Economy Twin 18.4 m² (BF, Member)",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 130804,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 142108,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ],
+          "room_options_3p_bf": [],
+          "matched_total_1p_bf_jpy": 99484,
+          "matched_room_label_1p_bf": "Inside Semi-Double 15 m² (BF, Member)",
+          "room_options_1p_bf": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 124754,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 136059,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7E",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "remm Hibiya",
+      "city": "Tokyo (Hibiya)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "brothers_2p": "23 m² Twin / 15.1 m² Economy Double · RO / BF",
+        "sister_1p": "15 m² Semi-Double · RO / BF"
+      },
+      "member_program": "Hankyu-Hanshin HH cross ID (Free Member)",
+      "channels": [
+        {
+          "channel": "Official (Hankyu-Hanshin)",
+          "channel_type": "official",
+          "channel_label": "Hankyu-Hanshin Official",
+          "engine": "directin_s4",
+          "probe_state": "CLOSED",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": false,
+          "open_now_3p": false,
+          "last_bookable_date": "2027-04-28",
+          "inferred_window": {
+            "rule_type": "monthly_batch",
+            "rule_label": "Monthly batch (~4 mo ahead, 1st of month)",
+            "lead_days": 148,
+            "earliest_open_date_jst": "2027-06-01",
+            "earliest_open_jst": "2027-06-01 00:00 JST",
+            "earliest_open_sgt": "2027-05-31 23:00 SGT"
+          },
+          "target_prices_2p_jpy": [],
+          "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "room_options_2p": [],
-          "room_options_3p": []
+          "room_options_3p": [],
+          "matched_room_kw_2p": [],
+          "matched_room_kw_3p": [],
+          "booking_url_2p": "https://go-hhd.reservation.jp/en/hotels/remm-hibiya/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
+          "booking_url_3p": "",
+          "probe_count": 13,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-04-10",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                68218,
+                71822,
+                80260
+              ],
+              "note": "prices=[68218, 71822, 80260, 80332]"
+            },
+            {
+              "date": "2027-07-19",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-07-20",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-05-29",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-05-30",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-05-04",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-05-05",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-04-21",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                55298,
+                58222,
+                65060
+              ],
+              "note": "prices=[55298, 58222, 65060, 67412]"
+            },
+            {
+              "date": "2027-04-27",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                47224,
+                49722,
+                55560
+              ],
+              "note": "prices=[47224, 49722, 55560, 58500]"
+            },
+            {
+              "date": "2027-04-30",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-04-28",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                52876,
+                55672,
+                62210
+              ],
+              "note": "prices=[52876, 55672, 62210, 64990]"
+            },
+            {
+              "date": "2027-04-29",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            }
+          ],
+          "open_now_1p": false,
+          "matched_total_1p_jpy": null,
+          "matched_room_label_1p": "",
+          "room_options_1p": [],
+          "booking_url_1p": "https://go-hhd.reservation.jp/en/hotels/remm-hibiya/rooms?checkin_date=20271028&checkout_date=20271031&adults=1&rooms=1",
+          "matched_total_2p_bf_jpy": null,
+          "matched_room_label_2p_bf": "",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [],
+          "room_options_3p_bf": [],
+          "matched_total_1p_bf_jpy": null,
+          "matched_room_label_1p_bf": "",
+          "room_options_1p_bf": []
         }
       ]
     }

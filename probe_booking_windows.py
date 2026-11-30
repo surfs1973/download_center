@@ -59,7 +59,7 @@ def make_driver(lang="en-US"):
     return d
 
 
-def fetch_text(driver, url, wait_sec=5.5, click_search_tokyustay=False):
+def fetch_text(driver, url, wait_sec=5.5, click_search_tokyustay=False, expand_d_reserve=False):
     try:
         driver.get(url)
         time.sleep(wait_sec)
@@ -78,6 +78,26 @@ def fetch_text(driver, url, wait_sec=5.5, click_search_tokyustay=False):
                     except Exception:
                         pass
                 time.sleep(1.2)
+        if expand_d_reserve:
+            # Expand collapsed plan lists on d-reserve.jp ("See more (+4)" / "もっと見る") so RO & BF plans render below Half Board
+            for _ in range(2):
+                more_btns = driver.find_elements(
+                    By.XPATH,
+                    "//*[(self::button or self::a or self::span or self::div) and (contains(., 'See more (+') or contains(., 'もっと見る'))]"
+                )
+                clicked = 0
+                for mb in more_btns[:12]:
+                    try:
+                        if mb.is_displayed():
+                            driver.execute_script("arguments[0].click();", mb)
+                            clicked += 1
+                            time.sleep(0.25)
+                    except Exception:
+                        pass
+                if clicked:
+                    time.sleep(0.8)
+                else:
+                    break
         cu = driver.current_url or url
         ti = driver.title or ""
         res = driver.execute_script(
@@ -131,7 +151,7 @@ def verify_target_date_rendered(target_ci, txt, input_vals=None):
 
 def extract_jpy_prices(txt):
     prices = []
-    pat = r"(?:¥|￥|JPY)\s*([0-9]{1,3}(?:,[0-9]{3})+)|([0-9]{1,3}(?:,[0-9]{3})+)\s*(?:円|JPY)"
+    pat = r"(?:¥|￥|JPY)\s*([0-9]{1,3}(?:,[0-9]{3})+)|([0-9]{1,3}(?:,[0-9]{3})+)\s*(?:円|JPY|yen)"
     for m in re.finditer(pat, txt, re.I):
         raw = m.group(1) or m.group(2)
         try:
@@ -153,7 +173,148 @@ def _parse_int_yen(s):
         return None
 
 
-def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
+def _directin_s4_room_blocks(hotel_code, lines):
+    """Splits a DirectIn S4 page into [(clean_room_name, raw_heading, block_lines), ...]."""
+    heading_idxs = []
+    for i, ln in enumerate(lines):
+        low = ln.lower()
+        if hotel_code in ("7A", "7D", "7E"):
+            is_h = low.startswith("[non-smoking]") and len(ln) < 115
+        elif hotel_code == "6A":
+            is_h = (
+                ("non-smoking" in low)
+                and any(w in low for w in ["double", "twin", "triple", "force", "suite"])
+                and len(ln) < 95
+                and not low.startswith("type:")
+            )
+        else:
+            is_h = ("non-smoking" in low and any(w in low for w in ["double", "twin", "triple"]) and len(ln) < 100)
+        if is_h:
+            heading_idxs.append(i)
+
+    blocks = []
+    for pos, start_i in enumerate(heading_idxs):
+        end_i = heading_idxs[pos + 1] if pos + 1 < len(heading_idxs) else min(len(lines), start_i + 220)
+        raw_h = lines[start_i]
+        clean_h = re.sub(r"^\[non-smoking\]\s*", "", raw_h, flags=re.I)
+        clean_h = clean_h.replace(", Non-Smoking", "").replace(", Non-smoking", "").replace(" Non-Smoking", "").replace(" Non-smoking", "").strip()
+        blocks.append((clean_h, raw_h, lines[start_i:end_i]))
+    return blocks
+
+
+def _extract_directin_ro_price(block_lines):
+    if any("no vacancies" in bl.lower() for bl in block_lines[:25]):
+        return None
+    # On DirectIn S4, every vacant room card header shows "Total" + lowest full-stay rate
+    # (always the lowest Room-Only Member rate for that exact room).
+    for bi in range(min(30, len(block_lines) - 1)):
+        if block_lines[bi].lower() == "total":
+            v = _parse_int_yen(block_lines[bi + 1])
+            if v and 20000 <= v <= 450000:
+                return v
+    # Fallback: scan individual Room-Only plans if header Total was not present
+    ro_prices = []
+    for bi, bl in enumerate(block_lines):
+        low = bl.lower()
+        if "meals excluded" in low or ("room only" in low and "breakfast" not in low) or "plan(room only)" in low:
+            for off in range(1, 14):
+                idx = bi - off
+                if idx < 0:
+                    break
+                if block_lines[idx].lower() in ("membership price", "total") and idx + 1 < len(block_lines):
+                    v = _parse_int_yen(block_lines[idx + 1])
+                    if v and 20000 <= v <= 450000:
+                        ro_prices.append(v)
+                        break
+    return min(ro_prices) if ro_prices else None
+
+
+def _extract_directin_bf_price(block_lines):
+    if any("no vacancies" in bl.lower() for bl in block_lines[:25]):
+        return None
+    bf_prices = []
+    for bi, bl in enumerate(block_lines):
+        low = bl.lower()
+        # Match Breakfast meal indicator or breakfast plan title, excluding dinner/voucher bundles
+        is_bf_line = (
+            low == "breakfast"
+            or "breakfast included" in low
+            or "breakfast buffet included" in low
+            or "with breakfast" in low
+        )
+        if not is_bf_line:
+            continue
+        ctx = " ".join(block_lines[max(0, bi - 4):min(len(block_lines), bi + 4)]).lower()
+        if any(bad in ctx for bad in ["gourmet", "drink", "voucher", "with dinner", "half board", "beer"]):
+            continue
+        # Look backward for Membership price first, then Total
+        mem_v = None
+        tot_v = None
+        for off in range(1, 18):
+            idx = bi - off
+            if idx < 0:
+                break
+            cur_l = block_lines[idx].lower()
+            if cur_l in ("book now", "details", "available plans："):
+                break
+            if cur_l == "membership price" and idx + 1 < len(block_lines) and mem_v is None:
+                v = _parse_int_yen(block_lines[idx + 1])
+                if v and 20000 <= v <= 450000:
+                    mem_v = v
+            elif cur_l == "total" and idx + 1 < len(block_lines) and tot_v is None:
+                v = _parse_int_yen(block_lines[idx + 1])
+                if v and 20000 <= v <= 450000:
+                    tot_v = v
+        chosen = mem_v or tot_v
+        if chosen:
+            bf_prices.append(chosen)
+    return min(bf_prices) if bf_prices else None
+
+
+def _d_reserve_room_blocks(lines):
+    """Splits a d-reserve.jp (DirectIn classic, e.g. Furano Natulux) page into room blocks."""
+    heading_idxs = []
+    for i, ln in enumerate(lines):
+        if ("◆" in ln and ("non-smoking" in ln.lower() or "㎡" in ln)) or (
+            re.search(r"\d+\s*㎡", ln) and any(w in ln.lower() for w in ["double", "twin", "triple", "suite"]) and len(ln) < 95
+        ):
+            if "room capacity" not in ln.lower() and "example" not in ln.lower():
+                heading_idxs.append(i)
+    blocks = []
+    for pos, start_i in enumerate(heading_idxs):
+        end_i = heading_idxs[pos + 1] if pos + 1 < len(heading_idxs) else min(len(lines), start_i + 80)
+        raw_h = lines[start_i]
+        clean_h = re.sub(r"◆\s*Non-smoking\s*Room\s*◆", " ", raw_h, flags=re.I)
+        clean_h = re.sub(r"[◆◇]+", " ", clean_h)
+        clean_h = re.sub(r"\s+", " ", clean_h).strip()
+        blocks.append((clean_h, lines[start_i:end_i]))
+    return blocks
+
+
+def _extract_d_reserve_meal_price(block_lines, meal="RO"):
+    prices = []
+    want_bf = str(meal).upper() == "BF"
+    for bi, bl in enumerate(block_lines):
+        low = bl.lower()
+        if "2 meals" in low or "half board" in low or "steak" in low or "fondue" in low or "dinner" in low:
+            continue
+        is_match = (
+            ("breakfast" in low) if want_bf else ("no meal" in low or "no meals" in low or "room only" in low or "without meals" in low)
+        )
+        if not is_match:
+            continue
+        for off in range(1, 5):
+            if bi + off < len(block_lines):
+                cand = block_lines[bi + off]
+                if "total" in cand.lower() or "yen" in cand.lower() or "¥" in cand:
+                    v = _parse_int_yen(cand)
+                    if v and 8000 <= v <= 300000:
+                        prices.append(v)
+                        break
+    return min(prices) if prices else None
+
+
+def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, meal="RO"):
     """
     Extracts the true full-stay room-total JPY (for all `nights` and all `pax` in 1 room)
     for our exact target room type and meal plan on Official hotel booking engines.
@@ -162,9 +323,12 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
     if not txt:
         return None, ""
     lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    want_bf = str(meal).upper() == "BF"
 
-    # 1. Dormy Hotels (Stop 2 La Vista Furano): calendar displays per-person per-night rates
+    # 1. Dormy Hotels (Stop 2 La Vista Furano — 2A_BF & 2A_RO): calendar displays per-person per-night rates
     if engine == "dormy":
+        is_ro = (hotel_code == "2A_RO") or (not want_bf and hotel_code != "2A_BF")
+        meal_tag = "RO" if is_ro else "BF"
         target_kw = "deluxe twin" if pax >= 3 else "hollywood twin"
         alt_kw = "デラックスツイン" if pax >= 3 else "ハリウッドツイン"
         start_idx = None
@@ -187,7 +351,7 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
                     for off in range(0, 3):
                         if bi + off < len(block):
                             v = _parse_int_yen(block[bi + off])
-                            if v and 8000 <= v <= 150000:
+                            if v and 7000 <= v <= 150000:
                                 found_p = v
                                 break
                     if found_p:
@@ -197,133 +361,164 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
                 matched_nights += 1
         if matched_nights == nights and per_person_sum > 0:
             total = per_person_sum * pax
-            room_lbl = "Deluxe Twin 36 m² (BF)" if pax >= 3 else "Hollywood Twin 18 m² (BF)"
+            room_lbl = f"Deluxe Twin 36 m² ({meal_tag})" if pax >= 3 else f"Hollywood Twin 18 m² ({meal_tag})"
             return total, f"{room_lbl} · {nights}N Official total"
         return None, ""
 
-    # 2. Tokyu Stay (Stop 5 Hakodate): displays full stay total incl. tax under each plan + room
-    if engine == "tokyustay":
-        room_kw = "corner twin" if pax >= 3 else "standard twin"
-        cur_plan = ""
-        cur_is_bf = False
-        best_price = None
-        best_label = ""
-        for i, ln in enumerate(lines):
-            low = ln.lower()
-            if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
-                cur_plan = ln
-                cur_is_bf = ("breakfast" in low or "朝食" in ln)
-                continue
-            if room_kw in low and not cur_is_bf:
-                # Look ahead for Membership price first, else Regular price
-                mem_p = None
-                reg_p = None
-                for j in range(i + 1, min(len(lines), i + 18)):
-                    lj = lines[j].lower()
-                    if "membership price" in lj:
-                        for k in range(j, min(len(lines), j + 4)):
-                            v = _parse_int_yen(lines[k])
-                            if v and 20000 <= v <= 400000:
-                                mem_p = v
-                                break
-                    elif "regular price" in lj:
-                        for k in range(j, min(len(lines), j + 4)):
-                            v = _parse_int_yen(lines[k])
-                            if v and 20000 <= v <= 400000:
-                                reg_p = v
-                                break
-                chosen = mem_p or reg_p
-                if chosen and (best_price is None or chosen < best_price):
-                    best_price = chosen
-                    tier = "Member -10%" if mem_p else "Regular"
-                    rname = "Corner Twin 33 m²" if pax >= 3 else "Standard Twin 19 m²"
-                    best_label = f"{rname} (RO, {tier})"
-        return best_price, best_label
+    # 2. DirectIn Classic / d-reserve.jp (Stop 2B Furano Natulux — both RO & BF on same page!)
+    if engine == "d_reserve":
+        blocks = _d_reserve_room_blocks(lines)
+        meal_tag = "BF" if want_bf else "RO"
+        if pax >= 3:
+            prefs = [("supreme twin", "Supreme Twin 39 m²"), ("utility twin", "Utility Twin 36 m²")]
+        elif pax == 1:
+            prefs = [("economy double", "Economy Double 16 m²"), ("casual double", "Casual Double 16 m²"), ("standard double", "Standard Double 18 m²")]
+        else:
+            prefs = [("standard twin", "Standard Twin 22 m²"), ("casual twin", "Casual Twin 18 m²")]
+        for kw, nice_lbl in prefs:
+            for clean_h, blk in blocks:
+                if kw in clean_h.lower():
+                    p = _extract_d_reserve_meal_price(blk, meal=meal_tag)
+                    if p:
+                        return p, f"{nice_lbl} ({meal_tag}, Member)"
+        # Fallback to lowest vacant room matching requested meal
+        best_p, best_lbl = None, ""
+        for clean_h, blk in blocks:
+            p = _extract_d_reserve_meal_price(blk, meal=meal_tag)
+            if p and (best_p is None or p < best_p):
+                best_p = p
+                best_lbl = f"{clean_h} ({meal_tag}, Member)"
+        return best_p, best_lbl
 
-    # 3. DirectIn S4 (Stop 6 THE GATE Sapporo & Stop 7A Gracery Ginza): full stay totals per room card
+    # 3. Tokyu Stay (Stop 5 Hakodate): displays full stay total incl. tax under each plan + room
+    if engine == "tokyustay":
+        if pax >= 3:
+            room_kws = [("corner twin", "Corner Twin 33 m²")]
+        elif pax == 1:
+            room_kws = [("comfort double", "Comfort Double 16 m²"), ("standard double", "Standard Double 19 m²")]
+        else:
+            room_kws = [("standard twin", "Standard Twin 19 m²")]
+        for room_kw, rname in room_kws:
+            cur_is_bf = False
+            best_price = None
+            best_label = ""
+            for i, ln in enumerate(lines):
+                low = ln.lower()
+                if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
+                    cur_is_bf = ("breakfast" in low or "朝食" in ln)
+                    continue
+                if room_kw in low and (cur_is_bf == want_bf):
+                    mem_p = None
+                    reg_p = None
+                    for j in range(i + 1, min(len(lines), i + 18)):
+                        lj = lines[j].lower()
+                        if "membership price" in lj:
+                            for k in range(j, min(len(lines), j + 4)):
+                                v = _parse_int_yen(lines[k])
+                                if v and 12000 <= v <= 400000:
+                                    mem_p = v
+                                    break
+                        elif "regular price" in lj:
+                            for k in range(j, min(len(lines), j + 4)):
+                                v = _parse_int_yen(lines[k])
+                                if v and 12000 <= v <= 400000:
+                                    reg_p = v
+                                    break
+                    chosen = mem_p or reg_p
+                    if chosen and (best_price is None or chosen < best_price):
+                        best_price = chosen
+                        tier = "Member -10%" if mem_p else "Regular"
+                        mtag = "BF" if want_bf else "RO"
+                        best_label = f"{rname} ({mtag}, {tier})"
+            if best_price:
+                return best_price, best_label
+        return None, ""
+
+    # 4. DirectIn S4 (Stop 6 THE GATE Sapporo, Stop 7A Gracery Ginza, Stop 7D remm Kyobashi, Stop 7E remm Hibiya)
     if engine == "directin_s4":
-        def _extract_directin_ro_price(block_lines):
-            if any("no vacancies" in bl.lower() for bl in block_lines[:25]):
-                return None
-            # On DirectIn S4, every vacant room card header shows "Total" + lowest full-stay rate
-            # (always the lowest Room-Only Member rate for that exact room).
-            for bi in range(min(30, len(block_lines) - 1)):
-                if block_lines[bi].lower() == "total":
-                    v = _parse_int_yen(block_lines[bi + 1])
-                    if v and 25000 <= v <= 400000:
-                        return v
-            # Fallback: scan individual Room-Only plans if header Total was not present
-            ro_prices = []
-            for bi, bl in enumerate(block_lines):
-                low = bl.lower()
-                if "meals excluded" in low or ("room only" in low and "breakfast" not in low) or "plan(room only)" in low:
-                    for off in range(1, 12):
-                        idx = bi - off
-                        if idx < 0:
-                            break
-                        if block_lines[idx].lower() in ("membership price", "total") and idx + 1 < len(block_lines):
-                            v = _parse_int_yen(block_lines[idx + 1])
-                            if v and 25000 <= v <= 400000:
-                                ro_prices.append(v)
-                                break
-            return min(ro_prices) if ro_prices else None
+        blocks = _directin_s4_room_blocks(hotel_code, lines)
+        price_fn = _extract_directin_bf_price if want_bf else _extract_directin_ro_price
+        mtag = "BF" if want_bf else "RO"
 
         if hotel_code == "6A":
             if pax >= 3:
-                for i, ln in enumerate(lines):
-                    if "scenic hollywood triple" in ln.lower():
-                        p = _extract_directin_ro_price(lines[i:min(len(lines), i + 120)])
+                for clean_h, _, blk in blocks:
+                    if "scenic hollywood triple" in clean_h.lower():
+                        p = price_fn(blk)
                         if p:
-                            return p, "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)"
+                            return p, f"Scenic Hollywood Triple 31 m² ({mtag}, Member 90d EB)"
             else:
-                # Prefer Essential Twin / Essential Hollywood Twin if vacant, else lowest vacant Twin (e.g. Classy Twin)
                 for pref_kw, lbl in [
-                    ("essential hollywood twin", "Essential Hollywood Twin 26 m² (RO, Member 90d EB)"),
-                    ("essential twin", "Essential Twin 26 m² (RO, Member 90d EB)"),
+                    ("essential hollywood twin", f"Essential Hollywood Twin 26 m² ({mtag}, Member 90d EB)"),
+                    ("essential twin", f"Essential Twin 26 m² ({mtag}, Member 90d EB)"),
                 ]:
-                    for i, ln in enumerate(lines):
-                        if pref_kw in ln.lower() and "universal" not in ln.lower():
-                            p = _extract_directin_ro_price(lines[i:min(len(lines), i + 120)])
+                    for clean_h, _, blk in blocks:
+                        if pref_kw in clean_h.lower() and "universal" not in clean_h.lower():
+                            p = price_fn(blk)
                             if p:
                                 return p, lbl
-                # Fallback to lowest vacant 2-bed Twin
-                best_p = None
-                best_lbl = ""
-                for i, ln in enumerate(lines):
-                    low = ln.lower()
-                    if "twin" in low and ("non-smoking" in low or "room" in low) and "universal" not in low:
-                        p = _extract_directin_ro_price(lines[i:min(len(lines), i + 120)])
+                best_p, best_lbl = None, ""
+                for clean_h, _, blk in blocks:
+                    if "twin" in clean_h.lower() and "universal" not in clean_h.lower():
+                        p = price_fn(blk)
                         if p and (best_p is None or p < best_p):
                             best_p = p
-                            best_lbl = f"{ln.split(',')[0]} (Essential Twin sold out · RO Member)"
+                            best_lbl = f"{clean_h} (Essential Twin sold out · {mtag} Member)"
                 return best_p, best_lbl
 
         if hotel_code == "7A":
             if pax >= 3:
-                for i, ln in enumerate(lines):
-                    if "standard triple" in ln.lower():
-                        p = _extract_directin_ro_price(lines[i:min(len(lines), i + 150)])
+                for clean_h, _, blk in blocks:
+                    if "standard triple" in clean_h.lower():
+                        p = price_fn(blk)
                         if p:
-                            return p, "Standard Triple 23 m² (RO, Member 60d EB)"
+                            return p, f"Standard Triple 23 m² ({mtag}, Member 60d EB)"
             else:
-                for i, ln in enumerate(lines):
-                    low = ln.lower()
+                for clean_h, raw_h, blk in blocks:
+                    low = raw_h.lower()
                     if "[non-smoking] twin (23" in low or ("standard twin" in low and "sofa" not in low and "executive" not in low):
-                        p = _extract_directin_ro_price(lines[i:min(len(lines), i + 150)])
+                        p = price_fn(blk)
                         if p:
-                            return p, "Standard Twin 23 m² (RO, Member 60d EB)"
+                            return p, f"Standard Twin 23 m² ({mtag}, Member 60d EB)"
 
-    # 4. Tripla (Stops 1, 4, 7C once open): match target room keywords in visible room cards
+        if hotel_code == "7D":
+            if pax == 1:
+                prefs = [("inside semi-double", f"Inside Semi-Double 15 m² ({mtag}, Member)"), ("economy double", f"Economy Double 15 m² ({mtag}, Member)")]
+            else:
+                prefs = [("economy twin", f"Economy Twin 18.4 m² ({mtag}, Member)"), ("casual twin", f"Casual Twin 21.8 m² ({mtag}, Member)"), ("twin", f"Twin ({mtag}, Member)")]
+            for kw, lbl in prefs:
+                for clean_h, _, blk in blocks:
+                    if kw in clean_h.lower():
+                        p = price_fn(blk)
+                        if p:
+                            return p, lbl
+
+        if hotel_code == "7E":
+            if pax == 1:
+                prefs = [("semi-double", f"Semi-Double 15 m² ({mtag}, Member)"), ("economy double", f"Economy Double 15.1 m² ({mtag}, Member)"), ("double", f"Double ({mtag}, Member)")]
+            else:
+                prefs = [("twin", f"Twin ({mtag}, Member)"), ("economy double", f"Economy Double 15.1 m² ({mtag}, Member)")]
+            for kw, lbl in prefs:
+                for clean_h, _, blk in blocks:
+                    if kw in clean_h.lower():
+                        p = price_fn(blk)
+                        if p:
+                            return p, lbl
+
+    # 5. Tripla (Stops 1, 4, 7C once open): match target room keywords in visible room cards
     if engine == "tripla":
         kw_map = {
             ("1A", 3): (["triple", "トリプル"], "Triple 29 m² (Official)"),
             ("1A", 2): (["standard twin", "twin"], "Standard Twin 23 m² (Official)"),
+            ("1A", 1): (["excel single", "single", "double"], "Excel Single 19 m² (Official)"),
             ("4A", 3): (["nonokaze club", "club", "56"], "Nonokaze Club 56 m² (HB Official)"),
             ("4A", 2): (["nonokaze club", "club", "56"], "Nonokaze Club 56 m² (HB Official)"),
             ("7C", 3): (["connecting", "コネクティング"], "Connecting Rooms (RO Official)"),
             ("7C", 2): (["superior twin", "twin"], "Superior Twin (RO Official)"),
+            ("7C", 1): (["standard single", "single", "double"], "Standard Single 12 m² (RO Official)"),
         }
-        kws, lbl = kw_map.get((hotel_code, 3 if pax >= 3 else 2), ([], ""))
+        pax_key = 3 if pax >= 3 else (1 if pax == 1 else 2)
+        kws, lbl = kw_map.get((hotel_code, pax_key), ([], ""))
         best_p = None
         for i, ln in enumerate(lines):
             low = ln.lower()
@@ -335,31 +530,73 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax):
         if best_p:
             return best_p, lbl
 
+    # 6. Super Hotel ihonex3 (Stop 7B once Oct 2027 opens)
+    if engine == "ihonex3":
+        kws = ["connecting", "suite"] if pax >= 3 else (["standard double", "double"] if pax == 1 else ["deluxe twin", "hollywood twin", "twin"])
+        best_p = None
+        for i, ln in enumerate(lines):
+            low = ln.lower()
+            if any(k in low for k in kws):
+                chunk = "\n".join(lines[i:min(len(lines), i + 25)])
+                ps = extract_jpy_prices(chunk)
+                if ps and (best_p is None or ps[0] < best_p):
+                    best_p = ps[0]
+        if best_p:
+            mtag = "BF" if want_bf else "RO"
+            lbl = "Connecting Suite 24 m²" if pax >= 3 else ("Standard Double" if pax == 1 else "Deluxe Twin 17 m²")
+            return best_p, f"{lbl} ({mtag}, Super Hotel Official)"
+
     return None, ""
 
 
-def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
+def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax, meal="RO"):
     """
     Scrapes ALL vacant room types and their lowest full-stay JPY totals on an open Official page
-    so users can freely pick any substitute room (e.g. Double vs Classy Twin) in the dashboard UI.
+    so users can freely pick any substitute room (e.g. Double vs Classy Twin) in the dashboard & picker UI.
     Returns list of dicts sorted by total_jpy ascending: [{"name": str, "total_jpy": int, "plan_note": str}]
     """
     if not txt:
         return []
     lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
     best_by_name = {}
+    want_bf = str(meal).upper() == "BF"
 
     def _record(name, total_jpy, plan_note=""):
         clean = re.sub(r"\s+", " ", str(name or "")).strip()
-        if not clean or not total_jpy or total_jpy < 10000 or total_jpy > 700000:
+        if not clean or not total_jpy or total_jpy < 8000 or total_jpy > 700000:
             return
         if clean not in best_by_name or total_jpy < best_by_name[clean]["total_jpy"]:
             best_by_name[clean] = {"name": clean, "total_jpy": int(total_jpy), "plan_note": plan_note}
 
-    # 1. Dormy Hotels (Stop 2): per-person calendar per room card -> compute full stay total (sum * pax)
+    # 1. Dormy Hotels (Stop 2A_BF & 2A_RO): per-person calendar per room card -> compute full stay total (sum * pax)
     if engine == "dormy":
+        is_ro = (hotel_code == "2A_RO") or (not want_bf and hotel_code != "2A_BF")
+        mtag = "RO" if is_ro else "BF"
+        jp_name_map = [
+            ("ハリウッドツイン", "Hollywood Twin Room"),
+            ("デラックスツイン", "Deluxe Twin Room"),
+            ("スーペリアツイン", "Superior Twin Room"),
+            ("ユニバーサル", "Universal Room"),
+            ("フォース", "Quadruple Room"),
+            ("クイーン", "Queen Room"),
+            ("ダブル", "Double Room"),
+            ("ツイン", "Twin Room"),
+        ]
         for i, ln in enumerate(lines):
-            if re.search(r"room$", ln, re.I) and ("non-smoking" in ln.lower() or "smoking" in ln.lower()) and len(ln) <= 75:
+            low = ln.lower()
+            is_en_hdr = (
+                ("non-smoking" in low or "smoking" in low)
+                and not low.startswith("type:")
+                and len(ln) <= 95
+                and (re.search(r"room\b", low) or any(w in low for w in ["twin", "queen", "double", "quad", "universal"]))
+            )
+            is_jp_hdr = (
+                ("禁煙" in ln or "喫煙" in ln)
+                and "タイプ" not in ln and "広さ" not in ln
+                and len(ln) <= 60
+                and any(k in ln for k, _ in jp_name_map)
+            )
+            if is_en_hdr or is_jp_hdr:
                 block = lines[i:min(len(lines), i + 55)]
                 per_person_sum = 0
                 matched_nights = 0
@@ -372,7 +609,7 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
                             for off in range(0, 3):
                                 if bi + off < len(block):
                                     v = _parse_int_yen(block[bi + off])
-                                    if v and 8000 <= v <= 150000:
+                                    if v and 7000 <= v <= 150000:
                                         found_p = v
                                         break
                             if found_p:
@@ -381,20 +618,38 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
                         per_person_sum += found_p
                         matched_nights += 1
                 if matched_nights == nights and per_person_sum > 0:
-                    # Include size if present on next line
-                    sz_m = re.search(r"Size:\s*(\d+)[^\d]*square", block[1] if len(block) > 1 else "", re.I)
-                    lbl = f"{ln} ({sz_m.group(1)} m²)" if sz_m else ln
-                    _record(lbl, per_person_sum * pax, f"BF · {nights}N Official total")
+                    disp = ln
+                    if is_jp_hdr and not is_en_hdr:
+                        for jkw, en_lbl in jp_name_map:
+                            if jkw in ln:
+                                disp = f"Non-Smoking {en_lbl}" if "禁煙" in ln else en_lbl
+                                break
+                    else:
+                        disp = re.sub(r"\s*\*.*$", "", disp).strip()
+                    next_ln = block[1] if len(block) > 1 else ""
+                    sz_m = re.search(r"(?:Size:\s*(\d+)[^\d]*square|(\d+)\s*(?:㎡|m²))", next_ln, re.I)
+                    sz_val = (sz_m.group(1) or sz_m.group(2)) if sz_m else None
+                    lbl = f"{disp} ({sz_val} m²)" if sz_val and f"{sz_val} m" not in disp else disp
+                    _record(lbl, per_person_sum * pax, f"{mtag} · {nights}N Official total")
 
-    # 2. Tokyu Stay (Stop 5): Room-Only plans across all expanded rooms
+    # 2. DirectIn Classic / d-reserve.jp (Stop 2B Furano Natulux): RO & BF on same page
+    elif engine == "d_reserve":
+        mtag = "BF" if want_bf else "RO"
+        for clean_h, blk in _d_reserve_room_blocks(lines):
+            p = _extract_d_reserve_meal_price(blk, meal=mtag)
+            if p:
+                _record(clean_h, p, f"{mtag} · Member rate")
+
+    # 3. Tokyu Stay (Stop 5): Room-Only (or BF) plans across all expanded rooms
     elif engine == "tokyustay":
         cur_is_bf = False
+        mtag = "BF" if want_bf else "RO"
         for i, ln in enumerate(lines):
             low = ln.lower()
             if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
                 cur_is_bf = ("breakfast" in low or "朝食" in ln)
                 continue
-            if ("room【" in low or "room[" in low or ("㎡" in ln and "room" in low)) and not cur_is_bf:
+            if ("room【" in low or "room[" in low or ("㎡" in ln and "room" in low)) and (cur_is_bf == want_bf):
                 mem_p = None
                 reg_p = None
                 for j in range(i + 1, min(len(lines), i + 18)):
@@ -402,13 +657,13 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
                     if "membership price" in lj:
                         for k in range(j, min(len(lines), j + 4)):
                             v = _parse_int_yen(lines[k])
-                            if v and 20000 <= v <= 400000:
+                            if v and 12000 <= v <= 400000:
                                 mem_p = v
                                 break
                     elif "regular price" in lj:
                         for k in range(j, min(len(lines), j + 4)):
                             v = _parse_int_yen(lines[k])
-                            if v and 20000 <= v <= 400000:
+                            if v and 12000 <= v <= 400000:
                                 reg_p = v
                                 break
                 chosen = mem_p or reg_p
@@ -417,43 +672,22 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax):
                     sz_m = re.search(r"(\d+)\s*㎡", ln)
                     if sz_m and f"{sz_m.group(1)}" not in short_name:
                         short_name = f"{short_name} ({sz_m.group(1)} m²)"
-                    _record(short_name, chosen, "RO · Member -10%" if mem_p else "RO · Regular")
+                    _record(short_name, chosen, f"{mtag} · Member -10%" if mem_p else f"{mtag} · Regular")
 
-    # 3. DirectIn S4 (Stop 6 THE GATE & Stop 7A Gracery): every vacant room card header Total
+    # 4. DirectIn S4 (Stop 6 THE GATE, Stop 7A Gracery, Stop 7D remm Kyobashi, Stop 7E remm Hibiya)
     elif engine == "directin_s4":
+        price_fn = _extract_directin_bf_price if want_bf else _extract_directin_ro_price
+        note_lbl = "BF · Lowest Member rate" if want_bf else "RO · Lowest Member rate"
+        for clean_h, _, blk in _directin_s4_room_blocks(hotel_code, lines):
+            v = price_fn(blk)
+            if v:
+                _record(clean_h, v, note_lbl)
+
+    # 5. Tripla (Stops 1, 4, 7C once open) & ihonex3 (Stop 7B once open)
+    elif engine in ("tripla", "ihonex3"):
         for i, ln in enumerate(lines):
             low = ln.lower()
-            is_heading = False
-            if hotel_code == "7A":
-                is_heading = low.startswith("[non-smoking]") and len(ln) < 110
-            elif hotel_code == "6A":
-                is_heading = (
-                    ("non-smoking" in low)
-                    and any(w in low for w in ["double", "twin", "triple", "force", "suite"])
-                    and len(ln) < 90
-                    and not low.startswith("type:")
-                )
-            else:
-                is_heading = ("non-smoking" in low and any(w in low for w in ["double", "twin", "triple"]) and len(ln) < 95)
-
-            if not is_heading:
-                continue
-            block = lines[i:min(len(lines), i + 35)]
-            if any("no vacancies" in bl.lower() for bl in block[:25]):
-                continue
-            for bi in range(min(30, len(block) - 1)):
-                if block[bi].lower() == "total":
-                    v = _parse_int_yen(block[bi + 1])
-                    if v and 25000 <= v <= 400000:
-                        clean_name = re.sub(r"^\[non-smoking\]\s*", "", ln, flags=re.I).replace(", Non-Smoking", "").replace(", Non-smoking", "").replace(" Non-Smoking", "").replace(" Non-smoking", "").strip()
-                        _record(clean_name, v, "RO · Lowest Member rate")
-                        break
-
-    # 4. Tripla (Stops 1, 4, 7C once open)
-    elif engine == "tripla":
-        for i, ln in enumerate(lines):
-            low = ln.lower()
-            if any(w in low for w in ["twin", "triple", "double", "connecting", "club", "japanese", "western"]) and 8 <= len(ln) <= 95:
+            if any(w in low for w in ["twin", "triple", "double", "single", "connecting", "club", "spa", "japanese", "western"]) and 8 <= len(ln) <= 95:
                 if any(bad in low for bad in ["search", "select", "filter", "button", "price", "currency"]):
                     continue
                 ps = extract_jpy_prices("\n".join(lines[i:min(len(lines), i + 25)]))
@@ -520,6 +754,22 @@ def detect_availability(channel_engine, url_cur, txt, target_ci=None, input_vals
         has_room = len(prices) > 0 and ("jpy" in lower or "¥" in txt or "円" in txt)
         return finalize(has_room, prices, f"prices={prices[:4]}")
 
+    if channel_engine == "d_reserve":
+        if any(p in lower for p in neg_phrases) or "no matching" in lower:
+            return False, [], "no_rooms_msg", date_echoed
+        has_room = len(prices) > 0 and ("add to cart" in lower or "members only" in lower or "twin" in lower or "double" in lower)
+        # d-reserve echoes dates in URL param lodgingDateFrom=YYYYMMDD & date inputs
+        d_ok = date_echoed or (target_ci and f"lodgingdatefrom={target_ci.strftime('%Y%m%d')}" in url_cur.lower())
+        if has_room and target_ci and not d_ok:
+            return False, [], "date_echo_missing", False
+        return has_room, prices, f"prices={prices[:4]}", bool(d_ok)
+
+    if channel_engine == "ihonex3":
+        if any(p in lower for p in neg_phrases) or "cannot be accepted" in lower or "no matching" in lower or "no plan" in lower:
+            return False, [], "no_rooms_msg", date_echoed
+        has_room = len(prices) > 0 and ("twin" in lower or "double" in lower or "room" in lower)
+        return finalize(has_room, prices, f"prices={prices[:4]}")
+
     if channel_engine == "dormy":
         if "error-404" in url_cur or any(p in lower for p in neg_phrases):
             return False, [], "no_rooms_or_404", date_echoed
@@ -562,6 +812,12 @@ def build_url(channel_cfg, ci_date, nights, pax):
         co_slash_enc=urllib.parse.quote(co_date.strftime("%Y/%m/%d"), safe=""),
         ci_ymd=ci_date.strftime("%Y%m%d"),
         co_ymd=co_date.strftime("%Y%m%d"),
+        ci_y=ci_date.strftime("%Y"),
+        ci_m=ci_date.strftime("%m"),
+        ci_d=ci_date.strftime("%d"),
+        co_y=co_date.strftime("%Y"),
+        co_m=co_date.strftime("%m"),
+        co_d=co_date.strftime("%d"),
         nights=nights,
         pax=pax,
     )
@@ -619,6 +875,7 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
     wait_sec = ch_cfg.get("wait_sec", 6.0)
     engine = ch_cfg["engine"]
     is_ts = engine == "tokyustay"
+    is_dres = engine == "d_reserve"
     probes = []
 
     if engine == "ikyu":
@@ -635,7 +892,9 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
 
     def check_one(d_ci):
         url = build_url(ch_cfg, d_ci, nights, pax)
-        cu, ti, txt, input_vals = fetch_text(driver, url, wait_sec=wait_sec, click_search_tokyustay=is_ts)
+        cu, ti, txt, input_vals = fetch_text(
+            driver, url, wait_sec=wait_sec, click_search_tokyustay=is_ts, expand_d_reserve=is_dres
+        )
         if engine == "japanican":
             ci_str = d_ci.strftime("%Y-%m-%d")
             if "checkIn=" in cu and ci_str not in cu:
@@ -660,6 +919,24 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
             "target_text_full": txt_t,
             "probes": probes,
         }
+
+    # Fast-path for ihonex3 (Super Hotel): explicit cutoff message "after YYYY/MM cannot be accepted"
+    if engine == "ihonex3":
+        m_cut = re.search(r"after\s+(20\d{2})[/\-](\d{1,2})\s+cannot\s+be\s+accepted", txt_t or "", re.I)
+        if m_cut:
+            cy, cm = int(m_cut.group(1)), int(m_cut.group(2))
+            last_dom = calendar.monthrange(cy, cm)[1]
+            last_d = dt.date(cy, cm, last_dom)
+            return {
+                "open_now": False,
+                "verified_date_echo": echo_t,
+                "partial_sold_out": False,
+                "last_bookable_date": last_d.isoformat(),
+                "target_prices_jpy": [],
+                "target_url": url_t,
+                "target_text_sample": "",
+                "probes": probes,
+            }
 
     # 2. Anchor lower bound (try lo_date, then +30d, then -21d to avoid any single closed/soldout week)
     anchor_found = None
@@ -810,8 +1087,9 @@ HOTEL_TARGETS = [
     {
         "stop_id": 1, "code": "1A", "hotel": "Haneda Excel Hotel Tokyu", "city": "Tokyo (Haneda T2)",
         "checkin": "2027-10-15", "checkout": "2027-10-16", "nights": 1,
-        "rooms_target": {"parents_sister_3p": "29 m² Triple (2 beds + extra bed)", "brothers_2p": "23 m² Standard Twin"},
-        "room_keywords_3p": ["triple", "トリプル"], "room_keywords_2p": ["standard twin", "twin"],
+        "probe_1p": True,
+        "rooms_target": {"parents_sister_3p": "29 m² Triple (2 beds + extra bed)", "brothers_2p": "23 m² Standard Twin", "sister_1p": "19 m² Excel Single"},
+        "room_keywords_3p": ["triple", "トリプル"], "room_keywords_2p": ["standard twin", "twin"], "room_keywords_1p": ["single", "double"],
         "member_program": "Tokyu Comfort Members (Free)",
         "channels": [
             {"name": "Official (Tokyu Hotels)", "engine": "tripla", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin={ci_slash_enc}&checkout={co_slash_enc}&adults={pax}&room_count=1&locale=en&currency=JPY"},
@@ -832,6 +1110,29 @@ HOTEL_TARGETS = [
         ],
     },
     {
+        "stop_id": 2, "code": "2A_RO", "is_candidate": True, "picker_alternate": True,
+        "hotel": "La Vista Furano Hills (Room Only)", "city": "Furano / Biei",
+        "checkin": "2027-10-16", "checkout": "2027-10-18", "nights": 2,
+        "rooms_target": {"parents_sister_3p": "37 m² Deluxe Twin (+ extra bed) · RO", "brothers_2p": "18 m² Hollywood Twin · RO"},
+        "room_keywords_3p": ["デラックスツイン", "deluxe twin"], "room_keywords_2p": ["ハリウッドツイン", "hollywood twin"],
+        "member_program": "Dormy's Free Member (Room Only planId=1197)",
+        "channels": [
+            {"name": "Official (Dormy Hotels)", "engine": "dormy", "wait_sec": 6.5, "release_hour_jst": 0, "url_template": "https://dormy-hotels.com/reserve/search-plan-room?checkin={ci_slash_enc}&number_of_nights={nights}&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]={pax}&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"},
+        ],
+    },
+    {
+        "stop_id": 2, "code": "2B", "is_candidate": True, "picker_alternate": True,
+        "hotel": "Furano Natulux Hotel", "city": "Furano / Biei",
+        "checkin": "2027-10-16", "checkout": "2027-10-18", "nights": 2,
+        "probe_1p": True, "extract_bf": True,
+        "rooms_target": {"parents_sister_3p": "39 m² Supreme Twin / 36 m² Utility Twin", "brothers_2p": "22 m² Standard Twin / 18 m² Casual Twin", "sister_1p": "16 m² Casual Double"},
+        "room_keywords_3p": ["supreme twin", "utility twin"], "room_keywords_2p": ["standard twin", "casual twin"], "room_keywords_1p": ["casual double", "standard double"],
+        "member_program": "DirectIn Free Member (RO + BF)",
+        "channels": [
+            {"name": "Official (DirectIn Natulux)", "engine": "d_reserve", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002834&lang=en&lodgingDateFrom={ci_ymd}&lodgingDateTo={co_ymd}&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0_1_2_3&lnum001={pax}_0_0_0&searchType=room"},
+        ],
+    },
+    {
         "stop_id": 3, "code": "3B_STD", "hotel": "Takinoya Bekkan Tamanoyu", "city": "Noboribetsu",
         "checkin": "2027-10-18", "checkout": "2027-10-20", "nights": 2,
         "rooms_target": {"parents_sister_3p": "Priority 1: 3p Two-Room Jap-West w/ unit bath (~40 m²) · HB Std", "brothers_2p": "Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)"},
@@ -844,10 +1145,21 @@ HOTEL_TARGETS = [
         ],
     },
     {
+        "stop_id": 3, "code": "3A", "is_candidate": True, "picker_alternate": True,
+        "hotel": "Noboribetsu Onsenkyo Takinoya", "city": "Noboribetsu",
+        "checkin": "2027-10-18", "checkout": "2027-10-20", "nights": 2,
+        "rooms_target": {"parents_sister_3p": "83 m² Type D Suite · HB Kaiseki", "brothers_2p": "65 m² Type AW Room · HB Kaiseki"},
+        "room_keywords_3p": ["type d", "suite", "japanese"], "room_keywords_2p": ["type aw", "japanese", "western"],
+        "member_program": "JAPANiCAN (Ryokan Luxury Benchmark)",
+        "channels": [
+            {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
+        ],
+    },
+    {
         "stop_id": 4, "code": "4A", "hotel": "The Lake View Toya Nonokaze Resort", "city": "Lake Toya",
         "checkin": "2027-10-20", "checkout": "2027-10-22", "nights": 2,
         "rooms_target": {"parents_sister_3p": "56 m² Nonokaze Club Jap-West · HB Buffet", "brothers_2p": "56 m² Nonokaze Club Deluxe Twin · HB Buffet"},
-        "room_keywords_3p": ["club", "56", "乃の風倶楽部"], "room_keywords_2p": ["club", "56", "乃の風倶楽部"],
+        "room_keywords_3p": ["club", "56", "乃の風倶楽部"], "room_keywords_2p": ["club", "spa", "56", "乃の風倶楽部"],
         "member_program": "Noguchi Kanko Free N Point (-5%)",
         "channels": [
             {"name": "Official (Noguchi Kanko)", "engine": "tripla", "wait_sec": 6.0, "release_hour_jst": 0, "url_template": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin={ci_slash_enc}&checkout={co_slash_enc}&adults={pax}&room_count=1&locale=en&currency=JPY"},
@@ -858,8 +1170,9 @@ HOTEL_TARGETS = [
     {
         "stop_id": 5, "code": "5A", "hotel": "TOKYU STAY Hakodate-Asaichi Akari no Yu", "city": "Hakodate",
         "checkin": "2027-10-22", "checkout": "2027-10-25", "nights": 3,
-        "rooms_target": {"parents_sister_3p": "33 m² Corner Twin (3p) · RO", "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO"},
-        "room_keywords_3p": ["corner", "コーナー", "33"], "room_keywords_2p": ["standard twin", "19"],
+        "probe_1p": True,
+        "rooms_target": {"parents_sister_3p": "33 m² Corner Twin (3p) · RO", "brothers_2p": "19 m² Standard Twin (washer-dryer & kitchen) · RO", "sister_1p": "16 m² Comfort Double (Solo) · RO"},
+        "room_keywords_3p": ["corner", "コーナー", "33"], "room_keywords_2p": ["standard twin", "19"], "room_keywords_1p": ["comfort double", "standard double"],
         "member_program": "Tokyu Stay Free Member (-10%) + JAPANiCAN",
         "channels": [
             {"name": "Official (Tokyu Stay)", "engine": "tokyustay", "wait_sec": 5.0, "release_hour_jst": 0, "url_template": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D{pax}%260%255BnumberOfChildren%255D%3D0&checkIn={ci_dash}&checkOut={co_dash}"},
@@ -882,7 +1195,8 @@ HOTEL_TARGETS = [
     {
         "stop_id": 7, "code": "7A", "hotel": "Hotel Gracery Ginza", "city": "Tokyo (Ginza)",
         "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
-        "rooms_target": {"parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO", "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO"},
+        "extract_bf": True,
+        "rooms_target": {"parents_sister_3p": "23 m² Standard Triple (3× 110 cm beds) · RO / BF", "brothers_2p": "23 m² Standard Twin (2× 110 cm beds) · RO / BF"},
         "room_keywords_3p": ["triple", "トリプル"], "room_keywords_2p": ["standard twin", "twin"],
         "member_program": "THE FUJITA MEMBERS (Free, 60d EB)",
         "channels": [
@@ -892,15 +1206,51 @@ HOTEL_TARGETS = [
         ],
     },
     {
+        "stop_id": 7, "code": "7B", "is_candidate": True, "picker_alternate": True,
+        "hotel": "Super Hotel Premier Ginza", "city": "Tokyo (Ginza)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "rooms_target": {"parents_sister_3p": "24 m² Connecting Suite · RO", "brothers_2p": "17 m² Deluxe Twin · RO"},
+        "room_keywords_3p": ["connecting", "suite"], "room_keywords_2p": ["deluxe twin", "twin", "double"],
+        "member_program": "Super Hotel Free Member",
+        "channels": [
+            {"name": "Official (Super Hotel)", "engine": "ihonex3", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://rsv.superhotel.co.jp/cgi-bin/ihonex3/search_plan.cgi?hid=10002990&form=en&search=1&sort=price_asc&rooms=1&search:hid=10002990&chkin_yy={ci_y}&chkin_mm={ci_m}&chkin_dd={ci_d}&chkout_yy={co_y}&chkout_mm={co_m}&chkout_dd={co_d}&search_adult={pax}&disp_type=roomtype"},
+        ],
+    },
+    {
         "stop_id": 7, "code": "7C", "is_candidate": True, "hotel": "Sotetsu Fresa Inn Ginza-Sanchome", "city": "Tokyo (Ginza · Pending Sister)",
         "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
-        "rooms_target": {"parents_sister_3p": "Connecting Rooms (18.6 + 15.3 m², 2 baths) · RO", "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO"},
-        "room_keywords_3p": ["connecting", "コネクティング"], "room_keywords_2p": ["superior twin", "twin"],
+        "probe_1p": True,
+        "rooms_target": {"parents_sister_3p": "Connecting Rooms (18.6 + 15.3 m², 2 baths) · RO", "brothers_2p": "18.6 m² Superior Twin (2× 120 cm Serta) · RO", "sister_1p": "12 m² Standard Single · RO"},
+        "room_keywords_3p": ["connecting", "コネクティング"], "room_keywords_2p": ["superior twin", "twin"], "room_keywords_1p": ["standard single", "single", "double"],
         "member_program": "Sotetsu Hotels Club (Free Member)",
         "channels": [
             {"name": "Official (Sotetsu Hotels)", "engine": "tripla", "wait_sec": 6.0, "release_hour_jst": 0, "url_template": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin={ci_slash_enc}&checkout={co_slash_enc}&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A{pax}%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"},
             {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/tokyo/sotetsu-fresa-inn-ginza-sanchome?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
             {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00081372/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 7, "code": "7D", "is_candidate": True, "picker_alternate": True,
+        "hotel": "remm Tokyo Kyobashi", "city": "Tokyo (Kyobashi)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "probe_1p": True, "skip_3p": True, "extract_bf": True,
+        "rooms_target": {"brothers_2p": "18.4 m² Economy Twin · RO / BF", "sister_1p": "15 m² Inside Semi-Double · RO / BF"},
+        "room_keywords_2p": ["economy twin", "casual twin", "twin", "double"], "room_keywords_1p": ["semi-double", "economy double"],
+        "member_program": "Hankyu-Hanshin HH cross ID (Free Member)",
+        "channels": [
+            {"name": "Official (Hankyu-Hanshin)", "engine": "directin_s4", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://go-hhd.reservation.jp/en/hotels/remm-kyobashi/rooms?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&rooms=1"},
+        ],
+    },
+    {
+        "stop_id": 7, "code": "7E", "is_candidate": True, "picker_alternate": True,
+        "hotel": "remm Hibiya", "city": "Tokyo (Hibiya)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "probe_1p": True, "skip_3p": True, "extract_bf": True,
+        "rooms_target": {"brothers_2p": "23 m² Twin / 15.1 m² Economy Double · RO / BF", "sister_1p": "15 m² Semi-Double · RO / BF"},
+        "room_keywords_2p": ["twin", "economy double", "double"], "room_keywords_1p": ["semi-double", "economy double"],
+        "member_program": "Hankyu-Hanshin HH cross ID (Free Member)",
+        "channels": [
+            {"name": "Official (Hankyu-Hanshin)", "engine": "directin_s4", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://go-hhd.reservation.jp/en/hotels/remm-hibiya/rooms?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&rooms=1"},
         ],
     },
 ]
@@ -940,7 +1290,7 @@ def _channel_meta(ch_name, engine, open_now, last_bookable, partial_sold_out):
         elif engine == "japanican" and partial_sold_out:
             hint = "Partial availability — some room types show sold out; verify exact room type before booking"
         elif engine == "dormy":
-            hint = "Official Dormy Hotels search — verify exact room & breakfast plan on page"
+            hint = "Official Dormy Hotels search — verify exact room & meal plan on page"
         else:
             hint = ""
     elif last_bookable:
@@ -956,9 +1306,12 @@ def probe_hotel(target):
     driver = make_driver(lang="ja-JP" if target.get("has_489pro_official") else "en-US")
     target_ci = dt.date.fromisoformat(target["checkin"])
     nights = target["nights"]
-    # Dynamic anchor: 130 days from today (capped safely below target_ci) so every weekly run adapts automatically!
+    # Dynamic anchor: 130 days from today (capped safely below target_ci) so every nightly run adapts automatically!
     lo_date = min(TODAY_JST + dt.timedelta(days=130), target_ci - dt.timedelta(days=14))
     results = []
+    probe_1p = bool(target.get("probe_1p"))
+    skip_3p = bool(target.get("skip_3p"))
+    extract_bf = bool(target.get("extract_bf"))
 
     try:
         print(f"[Stop {target['stop_id']} · {target['code']}] Probing {target['hotel']}...", flush=True)
@@ -973,6 +1326,7 @@ def probe_hotel(target):
         for ch in target["channels"]:
             res_2p = binary_search_max_date(driver, ch, target_ci, nights, 2, lo_date, target_ci)
             res_3p_open = False
+            res_1p_open = False
             res_3p_prices = []
             res_3p_kw = []
             res_2p_kw = []
@@ -982,9 +1336,22 @@ def probe_hotel(target):
             matched_label_2p = ""
             matched_total_3p = None
             matched_label_3p = ""
+            matched_total_1p = None
+            matched_label_1p = ""
             room_options_2p = []
             room_options_3p = []
+            room_options_1p = []
+            matched_total_2p_bf = None
+            matched_label_2p_bf = ""
+            matched_total_3p_bf = None
+            matched_label_3p_bf = ""
+            matched_total_1p_bf = None
+            matched_label_1p_bf = ""
+            room_options_2p_bf = []
+            room_options_3p_bf = []
+            room_options_1p_bf = []
             is_ts = ch["engine"] == "tokyustay"
+            is_dres = ch["engine"] == "d_reserve"
             is_official = "official" in ch["name"].lower()
 
             if res_2p["open_now"]:
@@ -992,31 +1359,73 @@ def probe_hotel(target):
                 res_2p_kw = match_room_keywords(txt2_full, target.get("room_keywords_2p"))
                 if is_official:
                     matched_total_2p, matched_label_2p = extract_matched_room_total(
-                        ch["engine"], target["code"], txt2_full, target_ci, nights, 2
+                        ch["engine"], target["code"], txt2_full, target_ci, nights, 2, meal="RO"
                     )
                     room_options_2p = extract_all_room_options(
-                        ch["engine"], target["code"], txt2_full, target_ci, nights, 2
+                        ch["engine"], target["code"], txt2_full, target_ci, nights, 2, meal="RO"
                     )
-                u3 = build_url(ch, target_ci, nights, 3)
-                cu3, _, txt3, in3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
-                ok3, p3, _, echo3 = detect_availability(ch["engine"], cu3, txt3, target_ci=target_ci, input_vals=in3)
-                res_3p_open = ok3
-                res_3p_echo = echo3
-                res_3p_prices = p3[:6]
-                res_3p_partial = "room types have already sold out" in (txt3 or "").lower() or "we're sold out for your dates" in (txt3 or "").lower()
-                if ok3:
-                    res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
-                    if is_official:
-                        matched_total_3p, matched_label_3p = extract_matched_room_total(
-                            ch["engine"], target["code"], txt3, target_ci, nights, 3
+                    if extract_bf:
+                        matched_total_2p_bf, matched_label_2p_bf = extract_matched_room_total(
+                            ch["engine"], target["code"], txt2_full, target_ci, nights, 2, meal="BF"
                         )
-                        room_options_3p = extract_all_room_options(
-                            ch["engine"], target["code"], txt3, target_ci, nights, 3
+                        room_options_2p_bf = extract_all_room_options(
+                            ch["engine"], target["code"], txt2_full, target_ci, nights, 2, meal="BF"
                         )
-            elif res_2p["last_bookable_date"]:
+
+                if not skip_3p:
+                    u3 = build_url(ch, target_ci, nights, 3)
+                    cu3, _, txt3, in3 = fetch_text(
+                        driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts, expand_d_reserve=is_dres
+                    )
+                    ok3, p3, _, echo3 = detect_availability(ch["engine"], cu3, txt3, target_ci=target_ci, input_vals=in3)
+                    res_3p_open = ok3
+                    res_3p_echo = echo3
+                    res_3p_prices = p3[:6]
+                    res_3p_partial = "room types have already sold out" in (txt3 or "").lower() or "we're sold out for your dates" in (txt3 or "").lower()
+                    if ok3:
+                        res_3p_kw = match_room_keywords(txt3, target.get("room_keywords_3p"))
+                        if is_official:
+                            matched_total_3p, matched_label_3p = extract_matched_room_total(
+                                ch["engine"], target["code"], txt3, target_ci, nights, 3, meal="RO"
+                            )
+                            room_options_3p = extract_all_room_options(
+                                ch["engine"], target["code"], txt3, target_ci, nights, 3, meal="RO"
+                            )
+                            if extract_bf:
+                                matched_total_3p_bf, matched_label_3p_bf = extract_matched_room_total(
+                                    ch["engine"], target["code"], txt3, target_ci, nights, 3, meal="BF"
+                                )
+                                room_options_3p_bf = extract_all_room_options(
+                                    ch["engine"], target["code"], txt3, target_ci, nights, 3, meal="BF"
+                                )
+
+                if probe_1p and is_official:
+                    u1 = build_url(ch, target_ci, nights, 1)
+                    cu1, _, txt1, in1 = fetch_text(
+                        driver, u1, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts, expand_d_reserve=is_dres
+                    )
+                    ok1, _, _, _ = detect_availability(ch["engine"], cu1, txt1, target_ci=target_ci, input_vals=in1)
+                    res_1p_open = ok1
+                    if ok1:
+                        matched_total_1p, matched_label_1p = extract_matched_room_total(
+                            ch["engine"], target["code"], txt1, target_ci, nights, 1, meal="RO"
+                        )
+                        room_options_1p = extract_all_room_options(
+                            ch["engine"], target["code"], txt1, target_ci, nights, 1, meal="RO"
+                        )
+                        if extract_bf:
+                            matched_total_1p_bf, matched_label_1p_bf = extract_matched_room_total(
+                                ch["engine"], target["code"], txt1, target_ci, nights, 1, meal="BF"
+                            )
+                            room_options_1p_bf = extract_all_room_options(
+                                ch["engine"], target["code"], txt1, target_ci, nights, 1, meal="BF"
+                            )
+            elif res_2p["last_bookable_date"] and not skip_3p:
                 lb = dt.date.fromisoformat(res_2p["last_bookable_date"])
                 u3 = build_url(ch, lb, nights, 3)
-                cu3, _, txt3, in3 = fetch_text(driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts)
+                cu3, _, txt3, in3 = fetch_text(
+                    driver, u3, wait_sec=ch.get("wait_sec", 5.5), click_search_tokyustay=is_ts, expand_d_reserve=is_dres
+                )
                 ok3, p3, _, _ = detect_availability(ch["engine"], cu3, txt3, target_ci=lb, input_vals=in3)
                 res_3p_prices = p3[:4]
                 if ok3:
@@ -1064,19 +1473,47 @@ def probe_hotel(target):
                 "matched_room_kw_2p": res_2p_kw,
                 "matched_room_kw_3p": res_3p_kw,
                 "booking_url_2p": build_url(ch, target_ci, nights, 2),
-                "booking_url_3p": build_url(ch, target_ci, nights, 3),
+                "booking_url_3p": build_url(ch, target_ci, nights, 3) if not skip_3p else "",
                 "probe_count": len(res_2p["probes"]),
                 "probes": res_2p["probes"],
             }
+            if probe_1p:
+                ch_out["open_now_1p"] = res_1p_open
+                ch_out["matched_total_1p_jpy"] = matched_total_1p
+                ch_out["matched_room_label_1p"] = matched_label_1p
+                ch_out["room_options_1p"] = room_options_1p
+                ch_out["booking_url_1p"] = build_url(ch, target_ci, nights, 1)
+            if extract_bf:
+                ch_out["matched_total_2p_bf_jpy"] = matched_total_2p_bf
+                ch_out["matched_room_label_2p_bf"] = matched_label_2p_bf
+                ch_out["matched_total_3p_bf_jpy"] = matched_total_3p_bf
+                ch_out["matched_room_label_3p_bf"] = matched_label_3p_bf
+                ch_out["room_options_2p_bf"] = room_options_2p_bf
+                ch_out["room_options_3p_bf"] = room_options_3p_bf
+                if probe_1p:
+                    ch_out["matched_total_1p_bf_jpy"] = matched_total_1p_bf
+                    ch_out["matched_room_label_1p_bf"] = matched_label_1p_bf
+                    ch_out["room_options_1p_bf"] = room_options_1p_bf
+
             results.append(ch_out)
             status_tag = f"{probe_state} (max={res_2p['last_bookable_date']} -> {inferred['earliest_open_sgt']})"
-            mt_info = f" | matched 3p={matched_total_3p} 2p={matched_total_2p}" if (matched_total_3p or matched_total_2p) else ""
-            print(f"  [{target['code']}] {ch['name']:26s} | {status_tag} (3p_open={res_3p_open}){mt_info}", flush=True)
+            mt_bits = []
+            if matched_total_3p:
+                mt_bits.append(f"3p={matched_total_3p}")
+            if matched_total_2p:
+                mt_bits.append(f"2p={matched_total_2p}")
+            if matched_total_1p:
+                mt_bits.append(f"1p={matched_total_1p}")
+            if matched_total_2p_bf or matched_total_3p_bf:
+                mt_bits.append(f"BF(3p={matched_total_3p_bf},2p={matched_total_2p_bf},1p={matched_total_1p_bf})")
+            mt_info = f" | {' '.join(mt_bits)}" if mt_bits else ""
+            print(f"  [{target['code']}] {ch['name']:26s} | {status_tag}{mt_info}", flush=True)
 
         return {
             "stop_id": target["stop_id"],
             "code": target["code"],
             "is_candidate": bool(target.get("is_candidate", False)),
+            "picker_alternate": bool(target.get("picker_alternate", False)),
             "hotel": target["hotel"],
             "city": target["city"],
             "checkin": target["checkin"],
@@ -1094,6 +1531,8 @@ def push_radar_to_apps_script(api_url, payload):
     """Optionally syncs freshly probed BookingRadar rows to your private Google Sheet via Apps Script."""
     items = []
     for h in payload.get("hotels", []):
+        if h.get("picker_alternate"):
+            continue
         chs = h.get("channels", [])
         # Prefer Official channel for window tracking, fall back to any open channel
         off = next((c for c in chs if "Official" in c.get("channel", "")), None) or (chs[0] if chs else {})

@@ -40,7 +40,7 @@ jobs:
 
       - name: Run Official & OTA Hotel + Car Booking-Window Probe
         run: |
-          python3 probe_booking_windows.py --out booking_windows_2027.json --workers 2
+          python3 probe_booking_windows.py --out booking_windows_2027.json --workers 3
 
       - name: Sync Wanderlog Free Itinerary to Private Google Sheet
         env:
