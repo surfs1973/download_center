@@ -172,8 +172,17 @@
       const C = window.TripDashboardCore;
       if (!C) return;
 
+      // Optional: paste your deployed Apps Script /exec URL in your private Google Sites embed copy (keep empty in public repo)
+      const DASHBOARD_API_URL = '';
+
+      const initialState = C.loadLocalState();
+      const paramApiUrl = new URLSearchParams(window.location.search).get('api') || '';
+      if (!initialState.settings.apiUrl && (DASHBOARD_API_URL || paramApiUrl)) {
+        initialState.settings.apiUrl = DASHBOARD_API_URL || paramApiUrl;
+      }
+
       const app = {
-        state: C.loadLocalState(),
+        state: initialState,
         ui: {
           activeTab: 'radar',
           radarFilter: 'ALL',
@@ -1239,10 +1248,14 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
       async function pullFromCloud(showMsg) {
-        if (!app.state.settings.apiUrl) return;
+        const activeApiUrl = app.state.settings.apiUrl;
+        if (!activeApiUrl) return;
         try {
-          const data = await C.apiGet(app.state.settings.apiUrl, 'bootstrap');
-          if (data.settings && Object.keys(data.settings).length) Object.assign(app.state.settings, data.settings);
+          const data = await C.apiGet(activeApiUrl, 'bootstrap');
+          if (data.settings && Object.keys(data.settings).length) {
+            Object.assign(app.state.settings, data.settings);
+            if (!app.state.settings.apiUrl) app.state.settings.apiUrl = activeApiUrl;
+          }
           if (data.bookingRadar && data.bookingRadar.length) app.state.bookingRadar = data.bookingRadar;
           if (data.hotelBookings && data.hotelBookings.length) app.state.hotelBookings = data.hotelBookings;
           if (data.flightsTransport && data.flightsTransport.length) app.state.flightsTransport = data.flightsTransport;
