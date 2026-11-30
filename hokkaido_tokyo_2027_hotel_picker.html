@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Hokkaido + Tokyo 2027 — Hotels</title>
+
+  <!-- Editorial Typography: Newsreader (serif) + Inter (sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js v4 (Used by Rate Research & Audit Module) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind CSS CDN & Editorial Design Tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F4',
+            sand: '#F2EFE9',
+            stoneLine: '#E4DFD5',
+            ink: '#1E211F',
+            inkSoft: '#575B57',
+            inkMuted: '#838781',
+            maple: '#9E4A35',
+            pine: {
+              DEFAULT: '#2E5A47',
+              dark: '#234738',
+              light: '#EDF4F0',
+              border: '#C7DDD2',
+            },
+            plum: {
+              DEFAULT: '#6B4E71',
+              light: '#F6F1F7',
+              border: '#DFD2E2',
+            },
+            amberWarm: {
+              DEFAULT: '#9A6324',
+              light: '#FBF5EC',
+              border: '#EBD9BE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #1E211F;
+    }
+
+    @keyframes valueFlash {
+      0% { background-color: rgba(46, 90, 71, 0.14); }
+      100% { background-color: transparent; }
+    }
+    .num-flash {
+      animation: valueFlash 0.55s ease-out;
+      border-radius: 0.375rem;
+    }
+
+    /* Animated indeterminate progress bar for Google Sheet sync */
+    @keyframes syncSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .sync-progress-bar {
+      width: 35%;
+      animation: syncSlide 1.25s ease-in-out infinite;
+    }
+
+    /* Hide native number input spinners so FX inputs stay clean */
+    #fx-input,
+    #audit-fx-input {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    #fx-input::-webkit-outer-spin-button,
+    #fx-input::-webkit-inner-spin-button,
+    #audit-fx-input::-webkit-outer-spin-button,
+    #audit-fx-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Subtle editorial scrollbar for sticky desktop rail & modals */
+    .rail-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .rail-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .rail-scroll::-webkit-scrollbar-thumb {
+      background: #D7D1C4;
+      border-radius: 999px;
+    }
+    .rail-scroll::-webkit-scrollbar-thumb:hover {
+      background: #BDB6A6;
+    }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY LIVE BUDGET BAR (Mobile & Tablet; Desktop uses Sticky Rail)    -->
+  <!-- ===================================================================== -->
+  <header class="lg:hidden sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine shadow-[0_1px_8px_rgba(30,33,31,0.04)]">
+    <div id="mobile-sticky-picker" class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-[0.12em] font-semibold text-maple leading-none">
+            16-Night Hotels · Per Sibling
+          </div>
+          <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span id="sticky-hotel-total" class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums leading-none">S$—</span>
+            <span id="sticky-per-night" class="text-[11px] sm:text-xs text-inkMuted tabular-nums">~S$— / night</span>
+          </div>
+          <div class="mt-0.5 text-[11px] text-inkSoft truncate">
+            Est. Full Trip: <strong id="sticky-full-trip" class="font-semibold text-ink tabular-nums">S$—</strong>
+            <span class="text-inkMuted"> · incl. flights &amp; net meals</span>
+          </div>
+          <!-- Hidden Takinoya Cost-Share Split Line (Mobile) -->
+          <div id="sim-mobile-split" class="hidden mt-1 text-[10.5px] font-medium text-amberWarm tabular-nums leading-tight"></div>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <a href="#fx-section" id="sticky-fx-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft hover:text-ink border border-stoneLine transition-colors whitespace-nowrap tabular-nums" title="Change exchange rate">
+              <span>¥123.92</span>
+            </a>
+            <button type="button" id="sticky-save-sheet-btn" class="open-save-sheet-trigger inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <span>Save Picks</span>
+            </button>
+            <button type="button" id="sticky-share-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-sand text-ink border border-stoneLine transition-colors cursor-pointer whitespace-nowrap" title="Share selection">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span class="hidden sm:inline">Share</span>
+            </button>
+          </div>
+          <span id="sticky-solo-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-plum-light text-plum border border-plum-border whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-plum"></span>
+            <span id="sticky-solo-text">Sister solo: —/16 nt</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Mobile Sticky Bar when viewing Rate Research & Audit -->
+    <div id="mobile-sticky-audit" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-[0.12em] font-semibold text-maple leading-none">
+            Rate Research &amp; Audit
+          </div>
+          <div id="mobile-audit-sticky-sub" class="text-xs font-medium text-ink mt-1 truncate tabular-nums">
+            Loading 2027 database…
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="#audit-fx-bar" id="mobile-audit-fx-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine whitespace-nowrap tabular-nums">
+            ¥123.92
+          </a>
+          <button type="button" data-switch-view="picker" class="view-switch-trigger inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-pine text-white cursor-pointer">
+            ← Hotels
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Mobile Sticky Bar when viewing Compare -->
+    <div id="mobile-sticky-compare" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-[0.12em] font-semibold text-maple leading-none">
+            Compare Picks
+          </div>
+          <div id="mobile-compare-sticky-sub" class="text-xs font-medium text-ink mt-1 truncate">
+            Brother vs. Sister
+          </div>
+        </div>
+        <button type="button" id="mobile-compare-back-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-pine text-white cursor-pointer shrink-0">
+          ← Hotels
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN EDITORIAL CONTAINER                                              -->
+  <!-- ===================================================================== -->
+  <main class="max-w-4xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-16">
+
+    <!-- HERO HEADER -->
+    <section class="pb-6 sm:pb-8 border-b border-stoneLine">
+      <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.14em] text-maple font-medium mb-2.5">
+        <span>Hokkaido + Tokyo</span>
+        <span class="text-stoneLine">·</span>
+        <span>Oct 15 – 31, 2027</span>
+        <span class="text-stoneLine">·</span>
+        <span>7 Stops · 16 Nights · <span id="hero-hotel-count">11 Hotels</span></span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-ink leading-[1.12]">
+        Where we’ll stay
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-inkSoft max-w-3xl leading-relaxed">
+        Our interactive family hotel planner. Pick a rooming setup, inspect every hotel on Google Maps, compare bed &amp; room sizes, and tap any option to see live <strong class="font-medium text-ink">per-sibling SGD</strong> costs and how the remaining choices stack up.
+      </p>
+
+      <!-- TOP-LEVEL 3-VIEW SWITCHER + HERO QUICK ACTIONS -->
+      <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap p-1 rounded-2xl sm:rounded-full bg-sand border border-stoneLine self-start gap-0.5" role="tablist" aria-label="Application Views">
+          <button type="button" id="view-tab-picker" data-switch-view="picker" role="tab" aria-selected="true" class="view-switch-trigger inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold bg-ink text-paper shadow-xs transition-all cursor-pointer whitespace-nowrap">
+            <span>Hotels</span>
+          </button>
+          <button type="button" id="view-tab-compare" role="tab" aria-selected="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink transition-all cursor-pointer whitespace-nowrap">
+            <span>Compare</span>
+            <span id="compare-count-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-white/90 text-inkSoft border border-stoneLine tabular-nums">0/2</span>
+          </button>
+          <button type="button" id="view-tab-audit" data-switch-view="audit" role="tab" aria-selected="false" class="view-switch-trigger inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink transition-all cursor-pointer whitespace-nowrap">
+            <span>Rate Research &amp; Audit</span>
+            <span id="audit-count-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-white/90 text-inkSoft border border-stoneLine tabular-nums">…</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="hero-map-jump-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-white hover:bg-sand text-ink border border-stoneLine transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-maple" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Explore Google Maps</span>
+          </button>
+
+          <button type="button" id="hero-save-sheet-btn" class="open-save-sheet-trigger inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white shadow-xs transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            <span>Save Picks</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INITIAL LOADING / ERROR SHELL FOR GITHUB DATA & MODULE -->
+    <div id="trip-data-loading" class="my-8 rounded-2xl bg-white border border-stoneLine p-10 text-center space-y-3">
+      <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sand border border-stoneLine">
+        <svg class="w-5 h-5 text-pine animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+      </div>
+      <h2 class="font-serif text-xl font-medium text-ink">Loading Hokkaido + Tokyo 2027 hotels…</h2>
+      <p class="text-xs text-inkSoft max-w-md mx-auto">Fetching live trip data and planner module from GitHub.</p>
+    </div>
+
+    <div id="trip-data-error" class="hidden my-8 rounded-2xl bg-amberWarm-light/70 border border-amberWarm-border p-6 sm:p-8 text-center space-y-3">
+      <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-amberWarm">Unable to Load Trip Data</p>
+      <h2 id="trip-data-error-title" class="font-serif text-xl font-medium text-ink">Could not fetch hotel planner files</h2>
+      <p id="trip-data-error-detail" class="text-xs text-inkSoft max-w-lg mx-auto"></p>
+      <div class="pt-1">
+        <button type="button" id="trip-data-retry-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">
+          ↻ Retry Loading
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOTEL PICKER                                                -->
+    <!-- =================================================================== -->
+    <div id="picker-view" class="hidden">
+
+      <!-- SAVED FAMILY PICKS BAR (GOOGLE SHEET SYNC) -->
+      <section id="saved-picks-bar" class="relative overflow-hidden mt-6 p-4 rounded-2xl bg-pine-light/60 border border-pine-border transition-colors duration-200" aria-label="Saved Family Picks">
+        <!-- Indeterminate Top Progress Bar while Syncing -->
+        <div id="sheet-sync-progress" class="hidden absolute top-0 left-0 right-0 h-1 bg-amberWarm-border/60 overflow-hidden">
+          <div class="sync-progress-bar h-full bg-amberWarm rounded-full"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] uppercase tracking-[0.13em] font-semibold text-pine whitespace-nowrap">Family Picks · Google Sheet</span>
+              <span id="sheet-sync-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm text-white shadow-xs">
+                <svg class="w-3 h-3 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span>Syncing…</span>
+              </span>
+              <span id="active-saved-pick-badge" class="hidden px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-white text-pine border border-pine-border"></span>
+            </div>
+            <p id="saved-picks-status" class="text-xs text-inkSoft mt-1">
+              Checking Google Sheet for saved picks…
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div id="saved-picks-buttons" class="flex flex-wrap items-center gap-2"></div>
+            <button type="button" id="sheet-refresh-btn" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/90 hover:bg-white text-inkSoft hover:text-ink border border-stoneLine transition-colors cursor-pointer" title="Refresh from Google Sheet" aria-label="Refresh from Google Sheet">
+              <svg id="sheet-refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 1: ROOMING MODE TOGGLE + FX RATE STRIP -->
+      <section class="py-7 sm:py-8 border-b border-stoneLine" aria-labelledby="rooming-heading">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.14em] text-inkMuted font-medium">Step 1 · Rooming Setup</p>
+            <h2 id="rooming-heading" class="font-serif text-xl sm:text-2xl font-medium text-ink mt-0.5 leading-snug">
+              Choose Sister’s rooming preference
+            </h2>
+          </div>
+          <span id="mode-diff-pill" class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine">
+            Calculating mode difference…
+          </span>
+        </div>
+
+        <!-- 2 Mode Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Rooming Mode">
+          <button type="button" id="mode-btn-M1" data-mode="M1" role="radio" aria-checked="true" class="mode-card text-left p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-pine">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">
+                  <span>Mode 1 · Default</span>
+                </span>
+                <h3 class="font-serif text-lg sm:text-xl font-medium text-ink mt-1 leading-snug">
+                  Hybrid: Parents + Sister, or Solo Where Cheaper
+                </h3>
+              </div>
+              <span class="mode-radio-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-1"></span>
+            </div>
+            <p id="mode-M1-desc" class="mt-2 text-xs sm:text-[13px] text-inkSoft leading-relaxed">
+              Sister shares the 3-pax room with Parents (<strong class="font-medium text-ink">3+2</strong>) on most stops, and gets her <strong class="font-medium text-ink">own solo room (2+2+1)</strong> where cheaper or built-in.
+            </p>
+          </button>
+
+          <button type="button" id="mode-btn-M2" data-mode="M2" role="radio" aria-checked="false" class="mode-card text-left p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-pine">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-semibold text-inkMuted">
+                  <span>Mode 2 · Always 3+2</span>
+                </span>
+                <h3 class="font-serif text-lg sm:text-xl font-medium text-ink mt-1 leading-snug">
+                  All 3+2: Sister Always Shares or Connects with Parents
+                </h3>
+              </div>
+              <span class="mode-radio-dot w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-1"></span>
+            </div>
+            <p class="mt-2 text-xs sm:text-[13px] text-inkSoft leading-relaxed">
+              Every stop puts Parents + Sister in a <strong class="font-medium text-ink">3-pax room or connecting rooms</strong> and the 2 Brothers in a separate 2-pax room (no bunk beds). Pure solo-only options with no triple or connecting rooms are hidden.
+            </p>
+          </button>
+        </div>
+
+        <!-- FX RATE SELECTOR STRIP -->
+        <div id="fx-section" class="mt-4 p-4 rounded-2xl bg-sand/70 border border-stoneLine scroll-mt-24 lg:scroll-mt-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-inkMuted whitespace-nowrap">Exchange Rate</span>
+              <div class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-stoneLine">
+                <label for="fx-input" class="text-xs font-medium text-inkSoft whitespace-nowrap">1 SGD =</label>
+                <input type="text" id="fx-input" value="123.92" inputmode="decimal" autocomplete="off" class="w-20 text-sm font-semibold text-ink text-right bg-transparent focus:outline-none tabular-nums" />
+                <span class="text-xs font-medium text-inkMuted whitespace-nowrap">JPY</span>
+              </div>
+              <span id="fx-status-note" class="text-[11px] text-inkMuted whitespace-nowrap">Fetching live rate…</span>
+              <a href="https://www.google.com/finance/quote/SGD-JPY" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-pine hover:underline underline-offset-2 whitespace-nowrap" title="Compare against Google Finance">
+                Google Finance ↗
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-inkMuted mr-1 whitespace-nowrap">Quick test:</span>
+              <button type="button" id="fx-live-btn" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-pine-light text-pine border border-pine-border hover:bg-pine hover:text-white transition-colors cursor-pointer tabular-nums whitespace-nowrap" title="Use latest live SGD → JPY rate">
+                Live (¥—)
+              </button>
+              <button type="button" data-fx="110" class="fx-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums whitespace-nowrap">¥110</button>
+              <button type="button" data-fx="115" class="fx-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums whitespace-nowrap">¥115</button>
+              <button type="button" data-fx="123.92" class="fx-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums whitespace-nowrap">¥123.92</button>
+              <button type="button" data-fx="130" class="fx-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums whitespace-nowrap">¥130</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: 3 ONE-CLICK PRESET VIBES -->
+      <section class="py-7 sm:py-8 border-b border-stoneLine" aria-labelledby="presets-heading">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.14em] text-inkMuted font-medium">Step 2 · Quick Starting Vibes</p>
+            <h2 id="presets-heading" class="font-serif text-xl sm:text-2xl font-medium text-ink mt-0.5 leading-snug">
+              Tap a preset, then tweak any stop below
+            </h2>
+          </div>
+          <span id="custom-mix-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amberWarm-light text-amberWarm border border-amberWarm-border self-start sm:self-auto">
+            Custom Mix Active
+          </span>
+        </div>
+
+        <div id="presets-container" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- DESKTOP 2-COL WORKSPACE: LEFT = 7 STOPS | RIGHT = STICKY LIVE RECEIPT -->
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_430px] lg:gap-7 xl:gap-8 lg:items-start">
+
+        <!-- LEFT COLUMN: ALL 7 STOPS ORDERED OCT 15 -> OCT 31 -->
+        <section class="py-8 sm:py-10 min-w-0" aria-labelledby="route-heading">
+          <div class="mb-6">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-inkMuted font-medium">Step 3 · Customize Along The Route</p>
+            <h2 id="route-heading" class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5 leading-snug">
+              Seven stops, sixteen nights
+            </h2>
+            <p class="text-xs sm:text-sm text-inkSoft mt-1 leading-relaxed">
+              Tap any option to make it your <strong class="font-medium text-ink">Selected Base</strong> — every other option at that stop immediately shows how much cheaper or pricier it is compared to your pick.
+            </p>
+          </div>
+
+          <div id="stops-container" class="space-y-6"></div>
+
+          <!-- Final departure leg -->
+          <div class="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-sand/70 border border-stoneLine/80 text-xs text-inkSoft">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-stoneLine text-inkMuted shrink-0">✈</span>
+            <span><strong class="font-medium text-ink">Oct 31</strong> · Depart Haneda for Singapore</span>
+          </div>
+        </section>
+
+        <!-- RIGHT RAIL (Desktop Only): DEDICATED LIVE RECEIPT + QUICK LAUNCHERS -->
+        <aside class="hidden lg:block lg:sticky lg:top-6 py-8 sm:py-10" aria-label="Live Trip Companion">
+          <div class="rounded-2xl bg-white border border-stoneLine shadow-[0_4px_22px_rgba(30,33,31,0.06)] overflow-hidden flex flex-col max-h-[calc(100vh-3rem)]">
+
+            <!-- Pinned Rail Top Summary & Primary Save / Secondary Share -->
+            <div class="px-4 py-4 bg-sand/65 border-b border-stoneLine shrink-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Your 16-Night Hotels</span>
+                <a href="#fx-section" id="rail-fx-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine transition-colors tabular-nums" title="Change exchange rate">
+                  1 SGD = ¥123.92
+                </a>
+              </div>
+
+              <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="rail-hotel-total" class="font-serif text-3xl font-semibold text-ink tabular-nums leading-none">S$—</span>
+                  <span class="text-xs text-inkSoft whitespace-nowrap">/ sib</span>
+                </div>
+                <span id="rail-per-night" class="text-xs text-inkMuted tabular-nums whitespace-nowrap">~S$— / night</span>
+              </div>
+
+              <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-inkSoft">
+                  Est. Full Trip: <strong id="rail-full-trip" class="font-semibold text-ink tabular-nums">S$—</strong>
+                </span>
+                <span id="rail-solo-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-plum-light text-plum border border-plum-border whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-plum"></span>
+                  <span id="rail-solo-text">Solo: —/16 nt</span>
+                </span>
+              </div>
+
+              <!-- Hidden Takinoya Cost-Share Split Box (Desktop Rail) -->
+              <div id="sim-rail-split" class="hidden mt-2.5 p-2.5 rounded-xl bg-amberWarm-light/90 border border-amberWarm-border text-[11px] space-y-1"></div>
+
+              <div id="rail-vs-baseline" class="mt-1.5 text-[11px] font-medium text-inkMuted">
+                Matches Comfort Baseline hotel total
+              </div>
+
+              <!-- Prominent Save CTA + Secondary Share / Copy / .txt / JSON Row -->
+              <div class="mt-3 pt-3 border-t border-stoneLine/80 space-y-2">
+                <button type="button" id="rail-save-sheet-btn" class="open-save-sheet-trigger w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white shadow-xs transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                  </svg>
+                  <span>Save Picks to Google Sheet</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="rail-share-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Share</span>
+                  </button>
+                  <button type="button" id="rail-copy-btn" class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer" title="Copy formatted selection summary">
+                    Copy
+                  </button>
+                  <button type="button" id="rail-preview-btn" class="px-2 py-1.5 rounded-xl text-[11.5px] font-medium text-inkSoft hover:text-ink hover:bg-white/70 transition-colors cursor-pointer" title="Preview or download .txt">
+                    .txt
+                  </button>
+                  <button type="button" data-json-mode="current" class="open-json-export-trigger px-2 py-1.5 rounded-xl text-[11.5px] font-medium text-inkSoft hover:text-ink hover:bg-white/70 transition-colors cursor-pointer" title="Export compact JSON (selected &amp; unselected)">
+                    JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dedicated Map Explorer Launch Bar (Bed Guide button auto-injected below it by picker_module.js) -->
+            <div class="px-4 py-2.5 bg-paper border-b border-stoneLine shrink-0">
+              <button type="button" id="rail-open-map-btn" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-pine-light/60 border border-stoneLine hover:border-pine-border transition-colors cursor-pointer group">
+                <span class="inline-flex items-center gap-2 text-xs font-medium text-ink">
+                  <svg class="w-3.5 h-3.5 text-maple shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Tokyo &amp; Route Map Explorer</span>
+                </span>
+                <span class="text-[11px] font-medium text-pine group-hover:translate-x-0.5 transition-transform">Open →</span>
+              </button>
+            </div>
+
+            <!-- Scrollable Live Receipt & Formula Body -->
+            <div class="flex-1 overflow-y-auto rail-scroll p-4 space-y-4">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="rail-mode-pill" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-paper text-ink border border-stoneLine">Mode 1 · Hybrid</span>
+                <span id="rail-vibe-pill" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-pine-light text-pine border border-pine-border">The Comfort Baseline</span>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] font-semibold text-inkMuted mb-1.5">
+                  <span>Your 7 Stops</span>
+                  <span>Tap to jump</span>
+                </div>
+                <div id="rail-stop-list" class="divide-y divide-stoneLine/70 border border-stoneLine rounded-xl bg-paper/50 overflow-hidden"></div>
+              </div>
+
+              <div class="rounded-xl bg-paper border border-stoneLine p-3.5 text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] uppercase tracking-[0.12em] font-semibold text-maple">Full Trip Formula</span>
+                  <a href="#breakdown-section" class="text-[11px] font-medium text-pine hover:underline underline-offset-2">Full details ↓</a>
+                </div>
+                <div class="space-y-1.5 text-[11.5px]">
+                  <div class="flex justify-between gap-2">
+                    <span class="text-inkSoft">Hotels (16 nights)</span>
+                    <strong id="rail-bd-hotels" class="text-ink tabular-nums">S$—</strong>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-inkSoft">Flights (est.)</span>
+                    <span class="text-ink tabular-nums">S$1,400</span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-inkSoft">Meals &amp; Spend (17d net)</span>
+                    <strong id="rail-bd-meals" class="text-ink tabular-nums">S$—</strong>
+                  </div>
+                  <div class="pl-2.5 border-l-2 border-stoneLine space-y-0.5 text-[10.5px] text-inkMuted">
+                    <div class="flex justify-between gap-2">
+                      <span>Gross (S$100 × 17d)</span>
+                      <span class="tabular-nums">S$1,700</span>
+                    </div>
+                    <div class="flex justify-between gap-2 text-pine">
+                      <span id="rail-bd-bf-label">Hotel breakfasts</span>
+                      <span id="rail-bd-bf-val" class="tabular-nums">−S$0</span>
+                    </div>
+                    <div class="flex justify-between gap-2 text-pine">
+                      <span id="rail-bd-hb-label">Half-board dinners</span>
+                      <span id="rail-bd-hb-val" class="tabular-nums">−S$0</span>
+                    </div>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-inkSoft">Rental Car</span>
+                    <span class="text-pine tabular-nums">S$0</span>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-stoneLine flex items-baseline justify-between">
+                  <span class="font-semibold text-ink">Est. Full Trip</span>
+                  <span id="rail-bd-total" class="font-serif text-lg font-semibold text-ink tabular-nums">S$—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- STEP 4: BOTTOM "YOUR CURRENT SELECTION" + FULL BREAKDOWN + EXPORT -->
+      <section id="summary-section" class="pt-4 pb-10 scroll-mt-24 lg:scroll-mt-6" aria-labelledby="summary-heading">
+        <div class="rounded-2xl bg-white border border-stoneLine shadow-[0_2px_16px_rgba(30,33,31,0.04)] overflow-hidden">
+          <div class="px-5 sm:px-7 py-5 sm:py-6 bg-sand/70 border-b border-stoneLine flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.14em] text-maple font-semibold">Your Current Selection</p>
+              <h2 id="summary-heading" class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5 leading-snug">
+                16-Night Trip Summary
+              </h2>
+              <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span id="summary-mode-pill" class="px-2.5 py-0.5 rounded-full bg-white text-ink border border-stoneLine font-medium">Mode 1 · Hybrid</span>
+                <span id="summary-vibe-pill" class="px-2.5 py-0.5 rounded-full bg-pine-light text-pine border border-pine-border font-medium">The Comfort Baseline</span>
+                <span id="summary-solo-breakdown" class="px-2.5 py-0.5 rounded-full bg-plum-light text-plum border border-plum-border font-medium">Sister solo room: — of 16 nights</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="summary-save-sheet-btn" class="open-save-sheet-trigger inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pine hover:bg-pine-dark text-white shadow-xs transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span>Save My Picks</span>
+              </button>
+              <button type="button" id="btn-share-native" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Share</span>
+              </button>
+              <button type="button" id="btn-copy-summary" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer">
+                <span>Copy Text</span>
+              </button>
+              <button type="button" id="btn-open-export-modal" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-inkSoft hover:text-ink hover:bg-white/80 transition-colors cursor-pointer">
+                <span>Preview / .txt</span>
+              </button>
+              <button type="button" data-json-mode="current" class="open-json-export-trigger inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-inkSoft hover:text-ink hover:bg-white/80 transition-colors cursor-pointer">
+                <span>Export JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="summary-rows" class="divide-y divide-stoneLine/80 px-5 sm:px-7"></div>
+
+          <!-- FULL TRIP COST & MEALS/SPENDING BREAKDOWN -->
+          <div id="breakdown-section" class="px-5 sm:px-7 py-6 bg-paper border-t border-stoneLine scroll-mt-24 lg:scroll-mt-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7 space-y-3">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-maple font-semibold">Est. Full Trip Breakdown (Per Sibling)</p>
+                  <p class="text-xs text-inkSoft mt-0.5">
+                    Meals &amp; spending automatically adjusts whenever you toggle hotel breakfasts or half-board stays.
+                  </p>
+                </div>
+
+                <div class="rounded-xl bg-white border border-stoneLine divide-y divide-stoneLine/70 text-xs sm:text-[13px]">
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-medium text-ink">Hotels (16 nights)</div>
+                      <div id="bd-hotel-sub" class="text-[11px] text-inkMuted">Siblings’ room pool ÷ 3 siblings</div>
+                    </div>
+                    <div id="bd-hotel-val" class="font-serif text-lg font-semibold text-ink tabular-nums shrink-0">S$—</div>
+                  </div>
+
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-medium text-ink">Flights (SG ↔ Japan + CTS domestic)</div>
+                      <div class="text-[11px] text-inkMuted">Estimated return international &amp; domestic airfare</div>
+                    </div>
+                    <div class="font-serif text-lg font-medium text-ink tabular-nums shrink-0">S$1,400</div>
+                  </div>
+
+                  <div class="px-4 py-3 space-y-2">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <div class="font-medium text-ink">Meals &amp; Personal Spending (17 days net)</div>
+                        <div class="text-[11px] text-inkMuted">Shared meals split equally by headcount</div>
+                      </div>
+                      <div id="bd-meals-val" class="font-serif text-lg font-semibold text-ink tabular-nums shrink-0">S$—</div>
+                    </div>
+                    <div class="pl-3 border-l-2 border-stoneLine space-y-1 text-[11.5px] text-inkSoft">
+                      <div class="flex justify-between gap-2">
+                        <span>Gross daily budget (S$100/day × 17 trip days)</span>
+                        <span class="tabular-nums font-medium text-ink">S$1,700</span>
+                      </div>
+                      <div class="flex justify-between gap-2 text-pine">
+                        <span id="bd-bf-label">Less hotel breakfasts covered</span>
+                        <span id="bd-bf-val" class="tabular-nums font-medium">−S$0</span>
+                      </div>
+                      <div class="flex justify-between gap-2 text-pine">
+                        <span id="bd-hb-label">Less half-board dinners covered</span>
+                        <span id="bd-hb-val" class="tabular-nums font-medium">−S$0</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-medium text-ink">Rental Car (Hokkaido road trip)</div>
+                      <div class="text-[11px] text-inkMuted">No contribution required from siblings</div>
+                    </div>
+                    <div class="font-serif text-base font-medium text-pine tabular-nums shrink-0">S$0</div>
+                  </div>
+
+                  <div class="px-4 py-3.5 bg-sand/60 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-semibold text-ink">Est. Full Trip Total (Per Sibling)</div>
+                      <div id="bd-fx-caption" class="text-[11px] text-inkMuted">At 1 SGD = ¥123.92 JPY · excl. variable personal items</div>
+                    </div>
+                    <div id="bd-full-total" class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums shrink-0">S$—</div>
+                  </div>
+
+                  <!-- Hidden Takinoya Cost-Share Split Row (Bottom Breakdown) -->
+                  <div id="sim-bd-split" class="hidden px-4 py-3.5 bg-amberWarm-light/70 space-y-1.5 text-xs"></div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 space-y-3">
+                <div class="rounded-xl bg-white border border-stoneLine p-4">
+                  <div class="text-[11px] uppercase tracking-[0.12em] font-semibold text-inkMuted mb-2.5">
+                    Variable · Your Own Budget
+                  </div>
+                  <ul class="space-y-2 text-xs text-inkSoft">
+                    <li class="flex items-start justify-between gap-2">
+                      <span><strong class="font-medium text-ink">Attractions</strong> — your own admission &amp; ropeway tickets</span>
+                      <span class="px-2 py-0.5 rounded-md bg-sand text-inkMuted text-[10.5px] shrink-0">Variable</span>
+                    </li>
+                    <li class="flex items-start justify-between gap-2">
+                      <span><strong class="font-medium text-ink">Personal Transport</strong> — only if travelling separately</span>
+                      <span class="px-2 py-0.5 rounded-md bg-sand text-inkMuted text-[10.5px] shrink-0">Variable</span>
+                    </li>
+                    <li class="flex items-start justify-between gap-2">
+                      <span><strong class="font-medium text-ink">Travel Insurance</strong> — your own policy</span>
+                      <span class="px-2 py-0.5 rounded-md bg-sand text-inkMuted text-[10.5px] shrink-0">Variable</span>
+                    </li>
+                    <li class="flex items-start justify-between gap-2">
+                      <span><strong class="font-medium text-ink">SIM / eSIM</strong> — your own mobile data plan</span>
+                      <span class="px-2 py-0.5 rounded-md bg-sand text-inkMuted text-[10.5px] shrink-0">Variable</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="rounded-xl bg-sand/55 border border-stoneLine p-4 text-[11.5px] text-inkSoft space-y-1.5">
+                  <div class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-inkMuted">Formula Parameters</div>
+                  <div class="flex justify-between"><span>Siblings splitting sibling pool</span><strong class="text-ink">3 siblings</strong></div>
+                  <div class="flex justify-between"><span>Trip length (16 hotel nights + 1)</span><strong class="text-ink">17 days</strong></div>
+                  <div class="flex justify-between"><span>Gross daily food &amp; spend</span><strong class="text-ink">S$100 / day</strong></div>
+                  <div class="flex justify-between"><span>Hotel breakfast credit</span><strong class="text-ink">S$12 / morning</strong></div>
+                  <div class="flex justify-between"><span>Half-board dinner credit</span><strong class="text-ink">S$25 / night</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: EXPLORE ALL HOTELS DIRECTORY -->
+      <section id="directory-section" class="pt-6 pb-10 border-t border-stoneLine" aria-labelledby="directory-heading">
+        <div class="mb-5">
+          <p class="text-[11px] uppercase tracking-[0.14em] text-inkMuted font-medium">Reference Directory</p>
+          <h2 id="directory-heading" class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5 leading-snug">
+            Explore All 11 Hotels
+          </h2>
+          <p class="text-xs sm:text-sm text-inkSoft mt-1">
+            Official property pages and Google Maps pins across all seven stops.
+          </p>
+        </div>
+
+        <div id="directory-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: COMPARE (BROTHER VS. SISTER)                                -->
+    <!-- =================================================================== -->
+    <div id="compare-view" class="hidden pt-7 sm:pt-8 space-y-6"></div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: RATE RESEARCH & AUDIT (Mounted dynamically by audit_module) -->
+    <!-- =================================================================== -->
+    <div id="audit-view" class="hidden pt-7 sm:pt-8 space-y-8"></div>
+
+    <!-- FOOTER FOOTNOTE -->
+    <footer class="pt-6 border-t border-stoneLine">
+      <p id="footer-footnote" class="text-xs text-inkMuted leading-relaxed">
+        All figures are per-sibling SGD estimates (FX: 1 SGD = 123.92 JPY) using free-member Official/JAPANiCAN 2027 proxy rates with free cancellation and standard daily cleaning. Excludes parents' rooms and onsite local/onsen taxes. Mid-Oct Hokkaido foliage may add ~10–15% when actual dates open.
+      </p>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: EXPORT / PREVIEW / DOWNLOAD .TXT                             -->
+  <!-- ===================================================================== -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="bg-paper border border-stoneLine rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-sand/70 border-b border-stoneLine flex items-center justify-between gap-3">
+        <div>
+          <h3 id="export-modal-title" class="font-serif text-xl font-medium text-ink">Share Your Hotel Picks</h3>
+          <p class="text-xs text-inkSoft mt-0.5">Ready to paste into Messages, WhatsApp, or Telegram — or download as a .txt file.</p>
+        </div>
+        <button type="button" id="close-export-modal" class="w-8 h-8 rounded-full hover:bg-white text-inkSoft hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close modal">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto">
+        <textarea id="export-textarea" readonly rows="14" class="w-full p-3.5 rounded-xl bg-white border border-stoneLine font-mono text-xs text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-pine"></textarea>
+      </div>
+      <div class="px-5 py-3.5 bg-sand/50 border-t border-stoneLine flex flex-wrap items-center justify-between gap-2">
+        <button type="button" data-json-mode="current" class="open-json-export-trigger px-3 py-2 rounded-xl text-xs font-medium text-pine hover:bg-pine-light/60 transition-colors cursor-pointer">
+          { } Compact JSON
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="modal-download-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer">
+            Download .txt
+          </button>
+          <button type="button" id="modal-copy-btn" class="px-4 py-2 rounded-xl text-xs font-medium bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">
+            Copy to Clipboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SAVE PICKS TO GOOGLE SHEET (BROTHER / SISTER / ★ FINAL)      -->
+  <!-- ===================================================================== -->
+  <div id="save-sheet-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="save-sheet-modal-title">
+    <div class="bg-paper border border-stoneLine rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-sand/70 border-b border-stoneLine flex items-center justify-between gap-3">
+        <div>
+          <h3 id="save-sheet-modal-title" class="font-serif text-xl font-medium text-ink">Save Picks to Google Sheet</h3>
+          <p class="text-xs text-inkSoft mt-0.5">Upload your current selections so everyone can view and compare.</p>
+        </div>
+        <button type="button" id="close-save-sheet-modal" class="w-8 h-8 rounded-full hover:bg-white text-inkSoft hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Quick Name Selector (Brother, Sister, or ★ Final) -->
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.12em] font-semibold text-inkMuted mb-2">Save under</label>
+          <div class="grid grid-cols-3 gap-2" id="sheet-name-pills">
+            <button type="button" data-sheet-name="Brother" class="sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pine text-white border border-pine transition-colors cursor-pointer">Brother</button>
+            <button type="button" data-sheet-name="Sister" class="sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine transition-colors cursor-pointer">Sister</button>
+            <button type="button" data-sheet-name="Final" class="sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amberWarm-light/60 text-amberWarm hover:bg-amberWarm-light border border-amberWarm-border transition-colors cursor-pointer">★ Final</button>
+          </div>
+          <input type="hidden" id="sheet-name-input" value="Brother" />
+          <p class="text-[11px] text-inkMuted mt-2">Re-submitting overwrites that row in the shared Google Sheet. Use <strong>★ Final</strong> to lock in the agreed trip plan.</p>
+        </div>
+
+        <!-- Optional Note -->
+        <div>
+          <label for="sheet-note-input" class="block text-[11px] uppercase tracking-[0.12em] font-semibold text-inkMuted mb-1.5">Optional note</label>
+          <input type="text" id="sheet-note-input" maxlength="120" placeholder="e.g. Prefer Takinoya + Twin beds in Tokyo" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stoneLine text-xs sm:text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:ring-2 focus:ring-pine" />
+        </div>
+
+        <div id="save-sheet-feedback" class="hidden text-xs rounded-xl px-3.5 py-2.5"></div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-sand/50 border-t border-stoneLine flex items-center justify-end gap-2">
+        <button type="button" id="cancel-save-sheet-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-inkSoft hover:text-ink cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirm-save-sheet-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">
+          <span>Upload Picks</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SPLIT-SCREEN MAP EXPLORER (SVG POSITION MAP + GOOGLE MAPS)   -->
+  <!-- ===================================================================== -->
+  <div id="map-modal" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+    <div class="bg-paper border border-stoneLine rounded-2xl w-full max-w-6xl h-[92vh] sm:h-[88vh] shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- Modal Top Controls Bar -->
+      <div class="px-4 sm:px-5 py-3 bg-sand/80 border-b border-stoneLine flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h3 id="map-modal-title" class="font-serif text-lg sm:text-xl font-medium text-ink">Map Explorer</h3>
+          <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine" role="tablist" aria-label="Map region">
+            <button type="button" id="tab-map-tokyo" role="tab" aria-selected="true" class="map-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-paper transition-colors cursor-pointer whitespace-nowrap">Tokyo (Stop 7)</button>
+            <button type="button" id="tab-map-route" role="tab" aria-selected="false" class="map-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer whitespace-nowrap">All 7 Stops</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Mode Switcher -->
+          <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine" role="group" aria-label="Map pane layout">
+            <button type="button" data-pane-mode="split" class="map-pane-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-pine text-white transition-colors cursor-pointer whitespace-nowrap">Split View</button>
+            <button type="button" data-pane-mode="svg" class="map-pane-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer whitespace-nowrap">All Pins Map</button>
+            <button type="button" data-pane-mode="gmaps" class="map-pane-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Google Maps</button>
+          </div>
+
+          <!-- Street vs Area Zoom Toggle -->
+          <div id="map-zoom-group" class="hidden sm:inline-flex p-0.5 rounded-xl bg-white border border-stoneLine" role="group" aria-label="Google Maps zoom level">
+            <button type="button" data-map-zoom="16" class="map-zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sand text-ink transition-colors cursor-pointer whitespace-nowrap">Street</button>
+            <button type="button" data-map-zoom="14" class="map-zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Area</button>
+          </div>
+
+          <button type="button" id="close-map-modal" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-stoneLine text-inkSoft hover:text-ink flex items-center justify-center cursor-pointer transition-colors" aria-label="Close map explorer">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Split Body: Left Selector List | Right Map Workspace -->
+      <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- Left Sidebar: Hotel / Stop Cards -->
+        <div class="lg:w-[330px] xl:w-[360px] shrink-0 border-b lg:border-b-0 lg:border-r border-stoneLine bg-paper/90 flex flex-col max-h-[34vh] lg:max-h-none">
+          <div class="px-3.5 py-2.5 bg-sand/50 border-b border-stoneLine space-y-2 shrink-0">
+            <div id="map-selector-label" class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-inkMuted">
+              Stop 7 · Tap to pin &amp; select
+            </div>
+            <div id="map-tokyo-quick-config" class="hidden flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div id="map-selector-cards" class="flex-1 overflow-y-auto rail-scroll p-3 space-y-2"></div>
+        </div>
+
+        <!-- Right Map Workspace -->
+        <div class="flex-1 min-w-0 min-h-0 flex flex-col bg-white overflow-hidden">
+          <!-- Selected Pin Legend Bar -->
+          <div id="map-legend" class="px-4 py-2 bg-paper border-b border-stoneLine flex items-center justify-between gap-3 text-xs shrink-0"></div>
+
+          <!-- Editorial SVG Relative Position Map -->
+          <div id="svg-map-wrap" class="relative flex-[46] min-h-[190px] bg-paper border-b border-stoneLine overflow-hidden flex flex-col">
+            <div id="svg-map-stage" class="flex-1 min-h-0 w-full flex items-center justify-center p-1.5"></div>
+            <div id="svg-map-footer" class="px-3.5 py-1.5 bg-sand/60 border-t border-stoneLine/80 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-inkSoft shrink-0"></div>
+          </div>
+
+          <!-- Keyless Live Google Maps Embed -->
+          <div id="gmaps-embed-wrap" class="relative flex-[54] min-h-[205px] bg-sand/40">
+            <iframe id="gmaps-iframe" title="Google Maps view of selected hotel" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: COMPACT JSON EXPORT (SELECTED & UNSELECTED OPTIONS)          -->
+  <!-- ===================================================================== -->
+  <div id="json-export-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="bg-paper border border-stoneLine rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-sand/70 border-b border-stoneLine flex items-center justify-between gap-3">
+        <div>
+          <h3 id="json-modal-title" class="font-serif text-xl font-medium text-ink">Compact JSON Export</h3>
+          <p class="text-xs text-inkSoft mt-0.5">Token-efficient snapshot of selected &amp; unselected options across all stops.</p>
+        </div>
+        <button type="button" id="close-json-modal" class="w-8 h-8 rounded-full hover:bg-white text-inkSoft hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="px-5 pt-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex p-0.5 rounded-xl bg-sand border border-stoneLine" role="tablist" aria-label="JSON export scope">
+          <button type="button" data-json-scope="current" class="json-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-paper transition-colors cursor-pointer">Current Picks</button>
+          <button type="button" data-json-scope="compare" class="json-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer">Brother vs. Sister</button>
+        </div>
+        <span id="json-token-badge" class="text-[11px] font-medium text-inkMuted tabular-nums">~0 tokens</span>
+      </div>
+
+      <div class="p-5 overflow-y-auto">
+        <textarea id="json-export-textarea" readonly rows="15" class="w-full p-3.5 rounded-xl bg-white border border-stoneLine font-mono text-[11.5px] text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-pine"></textarea>
+      </div>
+
+      <div class="px-5 py-3.5 bg-sand/50 border-t border-stoneLine flex flex-wrap items-center justify-end gap-2">
+        <button type="button" id="json-download-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-paper text-ink border border-stoneLine transition-colors cursor-pointer">
+          Download .json
+        </button>
+        <button type="button" id="json-copy-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">
+          Copy JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HIDDEN EPHEMERAL TAKINOYA COST-ABSORPTION SIMULATOR (Shift + S)       -->
+  <!-- ===================================================================== -->
+  <div id="takinoya-sim-drawer" class="hidden fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] z-50 rounded-2xl bg-paper border-2 border-amberWarm-border shadow-2xl overflow-hidden">
+    <div class="px-4 py-2.5 bg-amberWarm-light border-b border-amberWarm-border flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded-md bg-amberWarm text-white text-[10px] font-semibold uppercase tracking-wider shrink-0">Sim</span>
+        <span class="text-xs font-semibold text-ink truncate">Takinoya Cost Absorption</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-[10px] text-inkMuted hidden sm:inline">Shift+S</span>
+        <button type="button" id="takinoya-sim-close" class="w-6 h-6 rounded-full hover:bg-white/80 text-inkSoft hover:text-ink flex items-center justify-center text-xs cursor-pointer" aria-label="Hide simulator">✕</button>
+      </div>
+    </div>
+
+    <div class="p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-inkSoft">Brothers absorb Sister’s Takinoya jump:</span>
+        <strong id="takinoya-sim-pct-label" class="font-serif text-lg font-semibold text-amberWarm tabular-nums">0%</strong>
+      </div>
+
+      <input type="range" id="takinoya-sim-slider" min="0" max="100" step="5" value="0" class="w-full accent-[#9A6324] cursor-pointer" />
+
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-sim-pct="0" class="sim-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amberWarm text-white border border-amberWarm cursor-pointer transition-colors">0% Even</button>
+        <button type="button" data-sim-pct="50" class="sim-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine cursor-pointer transition-colors">50% Split</button>
+        <button type="button" data-sim-pct="100" class="sim-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine cursor-pointer transition-colors">100% Cover</button>
+      </div>
+
+      <div id="takinoya-sim-readout" class="rounded-xl bg-white border border-stoneLine p-3 space-y-1.5 text-[11.5px]">
+        <div class="text-inkMuted">Calculating Takinoya vs. Tamanoyu jump…</div>
+      </div>
+
+      <p class="text-[10.5px] text-inkMuted leading-snug">
+        Local simulation only — resets on reload and is never saved to Google Sheets or included in Share/JSON exports.
+      </p>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-full bg-ink text-paper text-xs font-medium shadow-lg text-center max-w-[90vw]">
+    Copied to clipboard
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOOTSTRAPPER: picker_module.js + LIVE FX + GOOGLE SHEET + COMPARE     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const PICKER_MODULE_URL = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/picker_module.js';
+      const LIVE_FX_PRIMARY_URL = 'https://api.frankfurter.dev/v2/rate/sgd/jpy';
+      const LIVE_FX_FALLBACK_URL = 'https://open.er-api.com/v6/latest/SGD';
+
+      // Google Apps Script Web App URL (loaded privately via #api=<exec-url> and saved in localStorage; never committed to public git)
+      const SHEET_API_STORAGE_KEY = 'hokkaido_picker_sheet_api_url_v1';
+      function resolveGoogleSheetApiUrl() {
+        const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        const queryParams = new URLSearchParams(window.location.search);
+        const incoming = (hashParams.get('api') || queryParams.get('api') || '').trim();
+        if (incoming) {
+          try { window.localStorage.setItem(SHEET_API_STORAGE_KEY, incoming); } catch (_) {}
+          try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+          return incoming;
+        }
+        try {
+          return (window.localStorage.getItem(SHEET_API_STORAGE_KEY) || '').trim();
+        } catch (_) {
+          return '';
+        }
+      }
+      let GOOGLE_SHEET_API_URL = resolveGoogleSheetApiUrl();
+      window.addEventListener('hashchange', function () {
+        const nextUrl = resolveGoogleSheetApiUrl();
+        if (nextUrl && nextUrl !== GOOGLE_SHEET_API_URL) {
+          GOOGLE_SHEET_API_URL = nextUrl;
+          fetchSheetPicks(true);
+        }
+      });
+
+      let liveFxRate = null;
+      let liveFxDate = '';
+      let savedFamilyEntries = [];
+      let activeSavedPickId = null;
+      let isSheetSyncing = false;
+      let isCompareViewActive = false;
+
+      const compareState = {
+        diffOnly: false,
+        compromiseChoices: {}, // { [stopId]: 'brother' | 'sister' }
+      };
+
+      const takinoyaSim = {
+        visible: false,
+        pct: 0, // 0..100
+      };
+
+      function stripFences(raw) {
+        return String(raw || '')
+          .replace(/^\s*```[a-zA-Z]*\r?\n/, '')
+          .replace(/\r?\n```\s*$/, '');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatFxRate(val) {
+        return Number(val).toFixed(2);
+      }
+
+      function formatSgd(val, decimals) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 'S$—';
+        const d = typeof decimals === 'number' ? decimals : (Math.abs(num - Math.round(num)) > 0.005 ? 2 : 0);
+        return 'S$' + num.toLocaleString('en-SG', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function formatDeltaSgd(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || Math.abs(num) < 0.5) return 'Same cost';
+        const sign = num > 0 ? '+' : '−';
+        return sign + 'S$' + Math.round(Math.abs(num)).toLocaleString('en-SG');
+      }
+
+      function formatShortDate(isoDate) {
+        if (!isoDate) return '';
+        const parsed = new Date(isoDate + (String(isoDate).length <= 10 ? 'T00:00:00' : ''));
+        if (Number.isNaN(parsed.getTime())) return String(isoDate);
+        return parsed.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
+      }
+
+      function formatShortTimestamp(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return '';
+        const parsed = new Date(str);
+        if (!Number.isNaN(parsed.getTime())) {
+          return parsed.toLocaleString('en-SG', {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          });
+        }
+        return str.length > 20 ? str.slice(0, 20) + '…' : str;
+      }
+
+      function normalizeSavedEntries(rawEntries) {
+        if (!Array.isArray(rawEntries)) return [];
+        return rawEntries.map(function (item) {
+          return {
+            id: String(item.id || item.name || '').trim().toLowerCase(),
+            name: String(item.name || '').trim(),
+            updated: formatShortTimestamp(item.updated),
+            note: String(item.note || '').trim(),
+            picks: String(item.picks || '').trim(),
+          };
+        });
+      }
+
+      function getCurrentFxRate() {
+        const input = document.getElementById('fx-input');
+        const val = input ? parseFloat(input.value) : NaN;
+        if (Number.isFinite(val) && val > 50 && val < 300) return val;
+        return liveFxRate || 123.92;
+      }
+
+      function parseSgdText(text) {
+        const match = String(text || '').replace(/,/g, '').match(/S\$\s*(\d+(?:\.\d+)?)/i);
+        return match ? parseFloat(match[1]) : NaN;
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function () {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          });
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Promise.resolve();
+      }
+
+      function showLocalToast(msg) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showLocalToast._timer);
+        showLocalToast._timer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2600);
+      }
+
+      // =====================================================================
+      // LIVE FX RATE (Frankfurter v2 -> ExchangeRate-API fallback)
+      // =====================================================================
+      function updateLiveFxUi() {
+        const fxInput = document.getElementById('fx-input');
+        const liveBtn = document.getElementById('fx-live-btn');
+        const statusNote = document.getElementById('fx-status-note');
+        if (!fxInput || !liveBtn || liveFxRate === null) return;
+
+        const currentVal = parseFloat(fxInput.value);
+        const isLiveActive = Number.isFinite(currentVal) && Math.abs(currentVal - liveFxRate) < 0.005;
+
+        liveBtn.classList.remove('hidden');
+        liveBtn.textContent = 'Live (¥' + formatFxRate(liveFxRate) + ')';
+
+        if (isLiveActive) {
+          liveBtn.classList.add('bg-pine', 'text-white', 'border-pine');
+          liveBtn.classList.remove('bg-pine-light', 'text-pine', 'border-pine-border');
+          if (statusNote) {
+            statusNote.textContent = liveFxDate ? 'Live rate · ' + formatShortDate(liveFxDate) : 'Live mid-market rate';
+          }
+        } else {
+          liveBtn.classList.remove('bg-pine', 'text-white', 'border-pine');
+          liveBtn.classList.add('bg-pine-light', 'text-pine', 'border-pine-border');
+        }
+      }
+
+      function applyFxRateToPlanner(rate) {
+        const fxInput = document.getElementById('fx-input');
+        if (!fxInput || !Number.isFinite(rate)) return;
+        fxInput.value = formatFxRate(rate);
+        fxInput.dispatchEvent(new Event('input', { bubbles: true }));
+        fxInput.dispatchEvent(new Event('change', { bubbles: true }));
+        updateLiveFxUi();
+        if (isCompareViewActive) renderCompareView();
+        updateTakinoyaSimDisplays();
+      }
+
+      async function fetchLiveSgdJpy() {
+        const statusNote = document.getElementById('fx-status-note');
+        let rate = null;
+        let dateStr = '';
+
+        try {
+          const res = await fetch(LIVE_FX_PRIMARY_URL, { cache: 'no-cache' });
+          if (res.ok) {
+            const data = await res.json();
+            if (typeof data.rate === 'number') {
+              rate = data.rate;
+              dateStr = data.date || '';
+            } else if (data.rates && typeof data.rates.JPY === 'number') {
+              rate = data.rates.JPY;
+              dateStr = data.date || '';
+            }
+          }
+        } catch (_) {
+          // Fall through to backup endpoint
+        }
+
+        if (rate === null) {
+          try {
+            const res = await fetch(LIVE_FX_FALLBACK_URL, { cache: 'no-cache' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.rates && typeof data.rates.JPY === 'number') {
+                rate = data.rates.JPY;
+                dateStr = data.time_last_update_utc || '';
+              }
+            }
+          } catch (_) {
+            // Stay on reference rate 123.92
+          }
+        }
+
+        if (rate !== null && rate > 50 && rate < 300) {
+          liveFxRate = Math.round(rate * 100) / 100;
+          liveFxDate = dateStr;
+          const fxInput = document.getElementById('fx-input');
+          const currentVal = fxInput ? parseFloat(fxInput.value) : 123.92;
+          if (!Number.isFinite(currentVal) || Math.abs(currentVal - 123.92) < 0.005) {
+            applyFxRateToPlanner(liveFxRate);
+          } else {
+            updateLiveFxUi();
+          }
+        } else if (statusNote) {
+          statusNote.textContent = 'Reference rate';
+        }
+      }
+
+      function wireFxListeners() {
+        const liveBtn = document.getElementById('fx-live-btn');
+        const fxInput = document.getElementById('fx-input');
+
+        if (liveBtn) {
+          liveBtn.addEventListener('click', function () {
+            if (liveFxRate !== null) applyFxRateToPlanner(liveFxRate);
+          });
+        }
+
+        if (fxInput) {
+          fxInput.addEventListener('input', function () {
+            setTimeout(function () {
+              updateLiveFxUi();
+              if (isCompareViewActive) renderCompareView();
+              updateTakinoyaSimDisplays();
+            }, 25);
+          });
+          fxInput.addEventListener('change', function () {
+            setTimeout(function () {
+              updateLiveFxUi();
+              if (isCompareViewActive) renderCompareView();
+              updateTakinoyaSimDisplays();
+            }, 25);
+          });
+        }
+
+        document.querySelectorAll('.fx-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setTimeout(function () {
+              updateLiveFxUi();
+              if (isCompareViewActive) renderCompareView();
+              updateTakinoyaSimDisplays();
+            }, 25);
+          });
+        });
+      }
+
+      // =====================================================================
+      // GOOGLE SHEET SYNC (SAVE & LOAD PURE JSON STATE)
+      // =====================================================================
+      function setSheetSyncingState(syncing) {
+        isSheetSyncing = Boolean(syncing);
+        const bar = document.getElementById('saved-picks-bar');
+        const progress = document.getElementById('sheet-sync-progress');
+        const syncBadge = document.getElementById('sheet-sync-badge');
+        const refreshIcon = document.getElementById('sheet-refresh-icon');
+        const refreshBtn = document.getElementById('sheet-refresh-btn');
+        const statusEl = document.getElementById('saved-picks-status');
+        const btnWrap = document.getElementById('saved-picks-buttons');
+
+        if (bar) {
+          if (isSheetSyncing) {
+            bar.classList.remove('bg-pine-light/60', 'border-pine-border');
+            bar.classList.add('bg-amberWarm-light/75', 'border-amberWarm-border');
+          } else {
+            bar.classList.remove('bg-amberWarm-light/75', 'border-amberWarm-border');
+            bar.classList.add('bg-pine-light/60', 'border-pine-border');
+          }
+        }
+        if (progress) progress.classList.toggle('hidden', !isSheetSyncing);
+        if (syncBadge) syncBadge.classList.toggle('hidden', !isSheetSyncing);
+        if (refreshIcon) refreshIcon.classList.toggle('animate-spin', isSheetSyncing);
+        if (refreshBtn) {
+          refreshBtn.disabled = isSheetSyncing;
+          refreshBtn.classList.toggle('opacity-60', isSheetSyncing);
+        }
+        if (btnWrap) {
+          btnWrap.classList.toggle('opacity-50', isSheetSyncing && savedFamilyEntries.length > 0);
+          btnWrap.classList.toggle('pointer-events-none', isSheetSyncing);
+        }
+        if (isSheetSyncing && statusEl) {
+          statusEl.textContent = savedFamilyEntries.length > 0
+            ? 'Refreshing saved picks from Google Sheet…'
+            : 'Connecting to Google Sheet to check for saved picks…';
+        }
+      }
+
+      function renderSavedPicksBar() {
+        const statusEl = document.getElementById('saved-picks-status');
+        const btnWrap = document.getElementById('saved-picks-buttons');
+        const activeBadge = document.getElementById('active-saved-pick-badge');
+        if (!statusEl || !btnWrap) return;
+
+        btnWrap.innerHTML = '';
+
+        if (!GOOGLE_SHEET_API_URL) {
+          statusEl.textContent = 'Open with your #api=<exec-url> link once (or tap Connect Sheet) to sync family picks.';
+          if (activeBadge) activeBadge.classList.add('hidden');
+          const connectBtn = document.createElement('button');
+          connectBtn.type = 'button';
+          connectBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-paper text-pine border border-pine-border transition-colors cursor-pointer';
+          connectBtn.textContent = 'Connect Sheet';
+          connectBtn.addEventListener('click', function () {
+            const pasted = window.prompt('Paste your Google Apps Script /exec Web App URL:');
+            const cleaned = String(pasted || '').trim();
+            if (!cleaned) return;
+            GOOGLE_SHEET_API_URL = cleaned;
+            try { window.localStorage.setItem(SHEET_API_STORAGE_KEY, cleaned); } catch (_) {}
+            fetchSheetPicks(true);
+          });
+          btnWrap.appendChild(connectBtn);
+          return;
+        }
+
+        const activeEntry = savedFamilyEntries.find(function (e) {
+          return e.id === activeSavedPickId;
+        });
+        if (activeBadge) {
+          if (activeEntry && !isSheetSyncing) {
+            activeBadge.textContent = activeEntry.id === 'final'
+              ? 'Viewing ★ Final picks'
+              : 'Viewing ' + activeEntry.name + '’s picks';
+            activeBadge.className = activeEntry.id === 'final'
+              ? 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border'
+              : 'px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-white text-pine border border-pine-border';
+            activeBadge.classList.remove('hidden');
+          } else {
+            activeBadge.classList.add('hidden');
+          }
+        }
+
+        if (isSheetSyncing && savedFamilyEntries.length === 0) {
+          const loadingPill = document.createElement('span');
+          loadingPill.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/90 text-amberWarm border border-amberWarm-border animate-pulse';
+          loadingPill.innerHTML =
+            '<svg class="w-3.5 h-3.5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">' +
+              '<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>' +
+              '<path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>' +
+            '</svg>' +
+            '<span>Checking Google Sheet…</span>';
+          btnWrap.appendChild(loadingPill);
+          return;
+        }
+
+        if (savedFamilyEntries.length === 0) {
+          statusEl.textContent = 'No picks saved yet. Select hotels below and tap Save Picks.';
+          return;
+        }
+
+        if (!isSheetSyncing) {
+          statusEl.textContent = 'Tap a sibling (or ★ Final) to load their saved choices into the planner.';
+        }
+
+        // Pin "Final" first so the locked-in plan is immediately visible
+        const sortedEntries = savedFamilyEntries.slice().sort(function (a, b) {
+          if (a.id === 'final' && b.id !== 'final') return -1;
+          if (b.id === 'final' && a.id !== 'final') return 1;
+          return 0;
+        });
+
+        sortedEntries.forEach(function (entry) {
+          const isFinal = entry.id === 'final';
+          const isActive = activeSavedPickId === entry.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (isFinal) {
+            btn.className = isActive
+              ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amberWarm text-white border border-amberWarm shadow-xs transition-colors cursor-pointer'
+              : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amberWarm-light hover:bg-amberWarm text-amberWarm hover:text-white border border-amberWarm-border transition-colors cursor-pointer';
+          } else {
+            btn.className = isActive
+              ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-ink text-paper border border-ink transition-colors cursor-pointer'
+              : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-paper text-ink border border-stoneLine hover:border-pine-border transition-colors cursor-pointer';
+          }
+          if (entry.note) btn.title = entry.note;
+
+          const label = document.createElement('span');
+          label.textContent = isFinal ? '★ Final Picks' : 'Load ' + entry.name + '’s Picks';
+          btn.appendChild(label);
+
+          if (entry.updated) {
+            const meta = document.createElement('span');
+            meta.className = isActive
+              ? 'text-[10.5px] text-white/80 font-normal'
+              : (isFinal ? 'text-[10.5px] opacity-80 font-normal' : 'text-[10.5px] text-inkMuted font-normal');
+            meta.textContent = '· ' + entry.updated;
+            btn.appendChild(meta);
+          }
+
+          btn.addEventListener('click', function () {
+            applySavedFamilyEntry(entry);
+          });
+          btnWrap.appendChild(btn);
+        });
+      }
+
+      function captureCurrentStateJson() {
+        if (!window.HokkaidoPickerModule || typeof window.HokkaidoPickerModule.getState !== 'function') {
+          throw new Error('Update picker_module.js with getState() to save picks.');
+        }
+        return JSON.stringify(window.HokkaidoPickerModule.getState());
+      }
+
+      function applySavedFamilyEntry(entry) {
+        if (!entry || !entry.picks) return;
+        if (!window.HokkaidoPickerModule || typeof window.HokkaidoPickerModule.applyState !== 'function') {
+          showLocalToast('Update picker_module.js with applyState() to load saved picks.');
+          return;
+        }
+        try {
+          const parsedState = JSON.parse(entry.picks);
+          window.HokkaidoPickerModule.applyState(parsedState);
+          activeSavedPickId = entry.id;
+          renderSavedPicksBar();
+          setTimeout(function () {
+            updateLiveFxUi();
+            updateTakinoyaSimDisplays();
+          }, 50);
+          const loadedLabel = entry.id === 'final' ? 'Loaded ★ Final picks' : 'Loaded ' + entry.name + '’s picks';
+          showLocalToast(loadedLabel + (entry.note ? ' — ' + entry.note : ''));
+        } catch (err) {
+          showLocalToast('Could not read ' + entry.name + '’s saved data.');
+        }
+      }
+
+      async function fetchSheetPicks(showToastOnDone) {
+        if (!GOOGLE_SHEET_API_URL) {
+          renderSavedPicksBar();
+          updateCompareTabBadge();
+          return;
+        }
+
+        setSheetSyncingState(true);
+        renderSavedPicksBar();
+
+        try {
+          const res = await fetch(GOOGLE_SHEET_API_URL, { cache: 'no-cache' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Sheet fetch error');
+          savedFamilyEntries = normalizeSavedEntries(data.entries);
+          setSheetSyncingState(false);
+          renderSavedPicksBar();
+          updateCompareTabBadge();
+          if (isCompareViewActive) renderCompareView();
+          if (showToastOnDone) showLocalToast('Synced with Google Sheet');
+        } catch (err) {
+          setSheetSyncingState(false);
+          const statusEl = document.getElementById('saved-picks-status');
+          if (statusEl) statusEl.textContent = 'Could not reach Google Sheet. Tap ↻ to retry.';
+          renderSavedPicksBar();
+          if (showToastOnDone) showLocalToast('Could not sync with Google Sheet');
+        }
+      }
+
+      async function submitToGoogleSheet(name, note, customStateObj) {
+        if (!GOOGLE_SHEET_API_URL) {
+          throw new Error('Google Sheet Web App URL is not configured.');
+        }
+        const picksJson = customStateObj ? JSON.stringify(customStateObj) : captureCurrentStateJson();
+        const res = await fetch(GOOGLE_SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name: name,
+            note: note,
+            picks: picksJson,
+          }),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Save failed');
+
+        if (data.entry) {
+          const normalized = normalizeSavedEntries([data.entry])[0];
+          const idx = savedFamilyEntries.findIndex(function (e) {
+            return e.id === normalized.id;
+          });
+          if (idx >= 0) savedFamilyEntries[idx] = normalized;
+          else savedFamilyEntries.push(normalized);
+          activeSavedPickId = normalized.id;
+          renderSavedPicksBar();
+          updateCompareTabBadge();
+          if (isCompareViewActive) renderCompareView();
+        } else {
+          await fetchSheetPicks(false);
+        }
+        return data;
+      }
+
+      // =====================================================================
+      // COMPARE TAB (BROTHER VS. SISTER + COMPROMISE BUILDER)
+      // =====================================================================
+      function findSiblingEntry(targetId) {
+        const key = String(targetId || '').toLowerCase();
+        return savedFamilyEntries.find(function (e) {
+          return e.id === key || e.name.toLowerCase() === key;
+        }) || null;
+      }
+
+      function safeParseEntryState(entry) {
+        if (!entry || !entry.picks) return null;
+        try {
+          return JSON.parse(entry.picks);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function evaluateSiblingEntry(entry, fxOverride) {
+        const raw = safeParseEntryState(entry);
+        if (!raw) return null;
+        if (!window.HokkaidoPickerModule || typeof window.HokkaidoPickerModule.evaluateState !== 'function') {
+          return null;
+        }
+        try {
+          return window.HokkaidoPickerModule.evaluateState(raw, fxOverride);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function updateCompareTabBadge() {
+        const badge = document.getElementById('compare-count-badge');
+        if (!badge) return;
+
+        const bEntry = findSiblingEntry('brother');
+        const sEntry = findSiblingEntry('sister');
+        const count = (bEntry ? 1 : 0) + (sEntry ? 1 : 0);
+
+        if (count < 2) {
+          badge.textContent = count + '/2';
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-white/90 text-inkSoft border border-stoneLine tabular-nums';
+          return;
+        }
+
+        const fx = getCurrentFxRate();
+        const bEval = evaluateSiblingEntry(bEntry, fx);
+        const sEval = evaluateSiblingEntry(sEntry, fx);
+        if (!bEval || !sEval || !Array.isArray(bEval.stops) || !Array.isArray(sEval.stops)) {
+          badge.textContent = '2/2';
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums';
+          return;
+        }
+
+        let splits = 0;
+        bEval.stops.forEach(function (bs, i) {
+          const ss = sEval.stops[i];
+          if (ss && bs.optionKey !== ss.optionKey) splits++;
+        });
+
+        if (splits === 0) {
+          badge.textContent = bEval.stops.length + '/' + bEval.stops.length + ' match';
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums';
+        } else {
+          badge.textContent = splits + (splits === 1 ? ' split' : ' splits');
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums';
+        }
+      }
+
+      function buildCompromiseState(bRaw, sRaw, bEval, sEval) {
+        const merged = JSON.parse(JSON.stringify(bRaw || {}));
+        merged.fx = getCurrentFxRate();
+        if (Object.prototype.hasOwnProperty.call(merged, 'fxRate')) {
+          merged.fxRate = merged.fx;
+        }
+
+        const mapKeys = ['picks', 'selections', 'stops'];
+        let targetKey = null;
+        for (let i = 0; i < mapKeys.length; i++) {
+          const k = mapKeys[i];
+          if (merged && merged[k] && typeof merged[k] === 'object' && sRaw && sRaw[k]) {
+            targetKey = k;
+            break;
+          }
+        }
+
+        if (targetKey && bEval && Array.isArray(bEval.stops)) {
+          bEval.stops.forEach(function (bs) {
+            const stopKey = String(bs.stopId);
+            const choice = compareState.compromiseChoices[stopKey];
+            if (choice === 'sister' && sRaw) {
+              if (Object.prototype.hasOwnProperty.call(sRaw[targetKey], stopKey)) {
+                merged[targetKey][stopKey] = JSON.parse(JSON.stringify(sRaw[targetKey][stopKey]));
+              }
+              if (merged.stops && sRaw.stops && Object.prototype.hasOwnProperty.call(sRaw.stops, stopKey)) {
+                merged.stops[stopKey] = JSON.parse(JSON.stringify(sRaw.stops[stopKey]));
+              }
+              if (stopKey === '7') {
+                const sPick7 = sRaw.picks && sRaw.picks['7'];
+                const sStop7 = sRaw.stops && sRaw.stops['7'];
+                const sisterBeds = (sPick7 && typeof sPick7 === 'object' && sPick7.beds)
+                  || sRaw.stop7Beds
+                  || (sStop7 && sStop7.beds);
+                const sisterMeal = (sPick7 && typeof sPick7 === 'object' && sPick7.meal)
+                  || sRaw.stop7Meal
+                  || (sStop7 && sStop7.meal);
+                if (sisterBeds) merged.stop7Beds = sisterBeds;
+                if (sisterMeal) merged.stop7Meal = sisterMeal;
+              }
+            }
+          });
+        }
+        return merged;
+      }
+
+      function setCompareTabActive(active) {
+        isCompareViewActive = Boolean(active);
+        const compareTab = document.getElementById('view-tab-compare');
+        const pickerTab = document.getElementById('view-tab-picker');
+        const auditTab = document.getElementById('view-tab-audit');
+        const compareView = document.getElementById('compare-view');
+        const pickerView = document.getElementById('picker-view');
+        const auditView = document.getElementById('audit-view');
+        const mobilePicker = document.getElementById('mobile-sticky-picker');
+        const mobileAudit = document.getElementById('mobile-sticky-audit');
+        const mobileCompare = document.getElementById('mobile-sticky-compare');
+
+        if (isCompareViewActive) {
+          if (pickerView) pickerView.classList.add('hidden');
+          if (auditView) auditView.classList.add('hidden');
+          if (compareView) compareView.classList.remove('hidden');
+
+          if (mobilePicker) mobilePicker.classList.add('hidden');
+          if (mobileAudit) mobileAudit.classList.add('hidden');
+          if (mobileCompare) mobileCompare.classList.remove('hidden');
+
+          if (compareTab) {
+            compareTab.setAttribute('aria-selected', 'true');
+            compareTab.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold bg-ink text-paper shadow-xs transition-all cursor-pointer whitespace-nowrap';
+          }
+          [pickerTab, auditTab].forEach(function (t) {
+            if (!t) return;
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'view-switch-trigger inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink transition-all cursor-pointer whitespace-nowrap';
+          });
+          renderCompareView();
+        } else {
+          if (compareView) compareView.classList.add('hidden');
+          if (mobileCompare) mobileCompare.classList.add('hidden');
+          if (compareTab) {
+            compareTab.setAttribute('aria-selected', 'false');
+            compareTab.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink transition-all cursor-pointer whitespace-nowrap';
+          }
+        }
+      }
+
+      function renderCompareView() {
+        const container = document.getElementById('compare-view');
+        if (!container) return;
+
+        const bEntry = findSiblingEntry('brother');
+        const sEntry = findSiblingEntry('sister');
+        const fx = getCurrentFxRate();
+
+        if (!bEntry || !sEntry) {
+          const missing = !bEntry && !sEntry ? 'Brother and Sister' : (!bEntry ? 'Brother' : 'Sister');
+          const readyEntry = bEntry || sEntry;
+          container.innerHTML =
+            '<div class="rounded-2xl bg-white border border-stoneLine p-7 sm:p-10 text-center space-y-4">' +
+              '<p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Brother vs. Sister</p>' +
+              '<h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink">Waiting for ' + escapeHtml(missing) + ' to save picks</h2>' +
+              '<p class="text-xs sm:text-sm text-inkSoft max-w-md mx-auto leading-relaxed">' +
+                'Once both Brother and Sister save their hotel picks to the Google Sheet, this tab will automatically show their agreed stops, split stops, and exact SGD cost differences.' +
+              '</p>' +
+              '<div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">' +
+                (readyEntry
+                  ? '<button type="button" id="compare-preview-ready-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer">Load ' + escapeHtml(readyEntry.name) + '’s Picks in Hotels →</button>'
+                  : '') +
+                '<button type="button" id="compare-empty-refresh-btn" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-white hover:bg-sand text-ink border border-stoneLine transition-colors cursor-pointer">↻ Refresh Google Sheet</button>' +
+              '</div>' +
+            '</div>';
+
+          const previewBtn = document.getElementById('compare-preview-ready-btn');
+          if (previewBtn && readyEntry) {
+            previewBtn.addEventListener('click', function () {
+              const pickerTab = document.getElementById('view-tab-picker');
+              setCompareTabActive(false);
+              if (pickerTab) pickerTab.click();
+              applySavedFamilyEntry(readyEntry);
+            });
+          }
+          const refreshBtn = document.getElementById('compare-empty-refresh-btn');
+          if (refreshBtn) {
+            refreshBtn.addEventListener('click', function () { fetchSheetPicks(true); });
+          }
+          return;
+        }
+
+        if (window.HokkaidoPickerModule && typeof window.HokkaidoPickerModule.isReady === 'function' && !window.HokkaidoPickerModule.isReady()) {
+          container.innerHTML =
+            '<div class="rounded-2xl bg-white border border-stoneLine p-6 text-center space-y-2">' +
+              '<p class="text-xs font-medium text-inkSoft">Loading hotel rates to compare Brother vs. Sister…</p>' +
+            '</div>';
+          return;
+        }
+
+        const bRawState = safeParseEntryState(bEntry);
+        const sRawState = safeParseEntryState(sEntry);
+        const bEval = evaluateSiblingEntry(bEntry, fx);
+        const sEval = evaluateSiblingEntry(sEntry, fx);
+
+        if (!bEval || !sEval || !Array.isArray(bEval.stops) || !Array.isArray(sEval.stops)) {
+          container.innerHTML =
+            '<div class="rounded-2xl bg-amberWarm-light/70 border border-amberWarm-border p-6 text-center space-y-2">' +
+              '<h2 class="font-serif text-xl font-medium text-ink">Compare helper unavailable</h2>' +
+              '<p class="text-xs text-inkSoft max-w-md mx-auto">Make sure <code>picker_module.js</code> exposes <code>window.HokkaidoPickerModule.evaluateState(state, fxOverride)</code>.</p>' +
+            '</div>';
+          return;
+        }
+
+        const totalStops = bEval.stops.length;
+        const pairs = bEval.stops.map(function (bs, i) {
+          const ss = sEval.stops[i] || bs;
+          return {
+            index: i + 1,
+            b: bs,
+            s: ss,
+            isSplit: bs.optionKey !== ss.optionKey,
+          };
+        });
+
+        const splitPairs = pairs.filter(function (p) { return p.isSplit; });
+        const agreedCount = totalStops - splitPairs.length;
+        const fullTripDiff = sEval.fullTripSgd - bEval.fullTripSgd;
+
+        const mobileSub = document.getElementById('mobile-compare-sticky-sub');
+        if (mobileSub) {
+          mobileSub.textContent = agreedCount + '/' + totalStops + ' match · ' + splitPairs.length + (splitPairs.length === 1 ? ' split' : ' splits');
+        }
+
+        const headlineBadge = splitPairs.length === 0
+          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border">Unanimous · ' + totalStops + '/' + totalStops + ' match</span>'
+          : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">' + agreedCount + ' of ' + totalStops + ' agreed · ' + splitPairs.length + (splitPairs.length === 1 ? ' stop' : ' stops') + ' to decide</span>';
+
+        const simActive = takinoyaSim.visible && takinoyaSim.pct > 0;
+        const jumpPerSib = simActive ? computeTakinoyaJumpPerSib(fx) : 0;
+
+        function buildSimLinesForEval(ev, isBrotherCard) {
+          if (!simActive || jumpPerSib <= 0 || !evalHasTakinoya(ev)) return '';
+          const sisSave = jumpPerSib * (takinoyaSim.pct / 100);
+          const broAdd = sisSave / 2;
+          const baseBroFull = ev.brotherFullTripSgd != null ? ev.brotherFullTripSgd : ev.fullTripSgd;
+          const baseSisFull = ev.sisterFullTripSgd != null ? ev.sisterFullTripSgd : ev.fullTripSgd;
+          const adjTotal = isBrotherCard ? (baseBroFull + broAdd) : (baseSisFull - sisSave);
+          return (
+            '<div class="mt-2 pt-2 border-t border-amberWarm-border/70 text-[11px] text-amberWarm flex items-center justify-between gap-2">' +
+              '<span>Takinoya Sim (' + takinoyaSim.pct + '%)</span>' +
+              '<strong class="tabular-nums">' +
+                (isBrotherCard
+                  ? 'Each Bro: ' + formatSgd(adjTotal) + ' (+' + formatSgd(broAdd) + ')'
+                  : 'Sister: ' + formatSgd(adjTotal) + ' (−' + formatSgd(sisSave) + ')') +
+              '</strong>' +
+            '</div>'
+          );
+        }
+
+        function renderEvalTotalsBlock(ev) {
+          const hasSplit = Boolean(
+            ev.hasSplitShares ||
+            (ev.brotherHotelTotalSgd != null && ev.sisterHotelTotalSgd != null && ev.brotherHotelTotalSgd !== ev.sisterHotelTotalSgd)
+          );
+          if (hasSplit) {
+            return (
+              '<div class="flex items-baseline justify-between gap-2 pt-1">' +
+                '<div>' +
+                  '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">16-Night Hotels (Twin Split)</div>' +
+                  '<div class="font-serif text-xl font-semibold text-ink tabular-nums leading-tight mt-0.5">Bros: ' + formatSgd(ev.brotherHotelTotalSgd) + ' <span class="font-sans text-[11px] font-normal text-inkMuted">ea</span></div>' +
+                  '<div class="font-serif text-lg font-semibold text-plum tabular-nums leading-tight">Sister: ' + formatSgd(ev.sisterHotelTotalSgd) + '</div>' +
+                '</div>' +
+                '<div class="text-right">' +
+                  '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Est. Full Trip</div>' +
+                  '<div class="text-xs text-inkSoft mt-1 tabular-nums">Bros: <strong class="text-ink">' + formatSgd(ev.brotherFullTripSgd) + '</strong></div>' +
+                  '<div class="text-xs text-plum tabular-nums">Sister: <strong>' + formatSgd(ev.sisterFullTripSgd) + '</strong></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="flex items-baseline justify-between gap-2 pt-1">' +
+              '<div><div class="text-[10.5px] uppercase tracking-wider text-inkMuted">16-Night Hotels</div><div class="font-serif text-3xl font-semibold text-ink tabular-nums">' + formatSgd(ev.hotelTotalSgd) + '</div></div>' +
+              '<div class="text-right"><div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Est. Full Trip</div><div class="font-serif text-xl font-semibold text-ink tabular-nums">' + formatSgd(ev.fullTripSgd) + '</div></div>' +
+            '</div>'
+          );
+        }
+
+        function renderStopPriceBlock(stopObj, compact) {
+          const isSplit = Boolean(
+            stopObj.isTwinAbsorbSplit &&
+            stopObj.brotherSgd != null &&
+            stopObj.sisterSgd != null &&
+            stopObj.brotherSgd !== stopObj.sisterSgd
+          );
+          if (isSplit) {
+            return (
+              '<div class="text-right tabular-nums leading-tight">' +
+                '<div class="font-serif ' + (compact ? 'text-sm' : 'text-base') + ' font-semibold text-ink">Bros ' + formatSgd(stopObj.brotherSgd) + ' <span class="font-sans text-[10px] font-normal text-inkMuted">ea</span></div>' +
+                '<div class="font-serif ' + (compact ? 'text-xs' : 'text-sm') + ' font-semibold text-plum">Sis ' + formatSgd(stopObj.sisterSgd) + '</div>' +
+              '</div>'
+            );
+          }
+          return '<span class="font-serif text-lg font-semibold text-ink tabular-nums">' + formatSgd(stopObj.perSiblingSgd) + '</span>';
+        }
+
+        const decidedSplitsCount = splitPairs.filter(function (p) {
+          return Boolean(compareState.compromiseChoices[p.b.stopId]);
+        }).length;
+
+        let compromiseSimHtml = '';
+        if (simActive && bRawState && sRawState && splitPairs.length > 0) {
+          const merged = buildCompromiseState(bRawState, sRawState, bEval, sEval);
+          try {
+            const compEval = window.HokkaidoPickerModule.evaluateState(merged, fx);
+            if (compEval && evalHasTakinoya(compEval) && jumpPerSib > 0) {
+              const sisSave = jumpPerSib * (takinoyaSim.pct / 100);
+              const broAdd = sisSave / 2;
+              const cBroFull = compEval.brotherFullTripSgd != null ? compEval.brotherFullTripSgd : compEval.fullTripSgd;
+              const cSisFull = compEval.sisterFullTripSgd != null ? compEval.sisterFullTripSgd : compEval.fullTripSgd;
+              compromiseSimHtml =
+                '<div class="mt-2 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl bg-amberWarm-light border border-amberWarm-border text-[11px] text-amberWarm font-medium tabular-nums">' +
+                  '<span>Compromise + ' + takinoyaSim.pct + '% Sim:</span>' +
+                  '<span>Sister <strong>' + formatSgd(cSisFull - sisSave) + '</strong> (−' + formatSgd(sisSave) + ')</span>' +
+                  '<span>Each Bro <strong>' + formatSgd(cBroFull + broAdd) + '</strong> (+' + formatSgd(broAdd) + ')</span>' +
+                '</div>';
+            }
+          } catch (_) {}
+        }
+
+        const visiblePairs = compareState.diffOnly ? splitPairs : pairs;
+        const stopsHtml = visiblePairs.length === 0
+          ? '<div class="rounded-2xl bg-pine-light/40 border border-pine-border p-6 text-center text-xs sm:text-sm text-pine font-medium">No split stops — Brother and Sister agreed on every stop!</div>'
+          : visiblePairs.map(function (pair) {
+              const bs = pair.b;
+              const ss = pair.s;
+              if (!pair.isSplit) {
+                return (
+                  '<div class="rounded-2xl bg-white border border-pine-border/80 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<div class="flex flex-wrap items-center gap-2">' +
+                        '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">Agreed</span>' +
+                        '<span class="text-xs font-semibold text-ink">Stop ' + pair.index + ' · ' + escapeHtml(bs.city) + '</span>' +
+                        '<span class="text-[11px] text-inkMuted">' + escapeHtml(bs.dates) + '</span>' +
+                      '</div>' +
+                      '<div class="text-xs sm:text-[13px] text-inkSoft mt-1">' +
+                        '<strong class="font-medium text-ink">' + escapeHtml(bs.hotelName) + '</strong>' +
+                        (bs.optionLabel ? ' · ' + escapeHtml(bs.optionLabel) : '') +
+                        (bs.mealLabel ? ' · ' + escapeHtml(bs.mealLabel) : '') +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="text-left sm:text-right shrink-0">' +
+                      renderStopPriceBlock(bs, false) +
+                      '<div class="text-[10.5px] text-inkMuted">' + escapeHtml(bs.roomingLabel || '') + '</div>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }
+
+              const delta = ss.perSiblingSgd - bs.perSiblingSgd;
+              const choice = compareState.compromiseChoices[bs.stopId] || '';
+              return (
+                '<div class="rounded-2xl bg-white border-2 border-amberWarm-border overflow-hidden shadow-[0_2px_12px_rgba(30,33,31,0.04)]">' +
+                  '<div class="px-4 sm:px-5 py-2.5 bg-amberWarm-light/70 border-b border-amberWarm-border flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm text-white">Split Decision</span>' +
+                      '<span class="text-xs sm:text-sm font-semibold text-ink">Stop ' + pair.index + ' · ' + escapeHtml(bs.city) + '</span>' +
+                      '<span class="text-[11px] text-inkSoft">' + escapeHtml(bs.dates) + '</span>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-semibold text-amberWarm tabular-nums">Sister vs. Brother: ' + escapeHtml(formatDeltaSgd(delta)) + ' / sib</span>' +
+                  '</div>' +
+                  '<div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-stoneLine">' +
+                    '<div class="p-4 flex flex-col justify-between gap-3 ' + (choice === 'brother' ? 'bg-pine-light/45' : '') + '">' +
+                      '<div>' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                          '<span class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-pine">Brother’s Pick</span>' +
+                          renderStopPriceBlock(bs, true) +
+                        '</div>' +
+                        '<div class="font-serif text-base font-medium text-ink mt-1">' + escapeHtml(bs.hotelName) + '</div>' +
+                        '<div class="text-xs text-inkSoft mt-0.5">' + escapeHtml([bs.optionLabel, bs.mealLabel, bs.roomingLabel].filter(Boolean).join(' · ')) + '</div>' +
+                      '</div>' +
+                      '<button type="button" data-comp-stop="' + escapeHtml(bs.stopId) + '" data-comp-pick="brother" class="compare-pick-btn self-start px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
+                        (choice === 'brother'
+                          ? 'bg-pine text-white border border-pine'
+                          : 'bg-paper hover:bg-pine-light text-ink border border-stoneLine') + '">' +
+                        (choice === 'brother' ? '✓ Selected for Compromise' : 'Use Brother’s') +
+                      '</button>' +
+                    '</div>' +
+                    '<div class="p-4 flex flex-col justify-between gap-3 ' + (choice === 'sister' ? 'bg-plum-light/55' : '') + '">' +
+                      '<div>' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                          '<span class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-plum">Sister’s Pick</span>' +
+                          renderStopPriceBlock(ss, true) +
+                        '</div>' +
+                        '<div class="font-serif text-base font-medium text-ink mt-1">' + escapeHtml(ss.hotelName) + '</div>' +
+                        '<div class="text-xs text-inkSoft mt-0.5">' + escapeHtml([ss.optionLabel, ss.mealLabel, ss.roomingLabel].filter(Boolean).join(' · ')) + '</div>' +
+                      '</div>' +
+                      '<button type="button" data-comp-stop="' + escapeHtml(bs.stopId) + '" data-comp-pick="sister" class="compare-pick-btn self-start px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
+                        (choice === 'sister'
+                          ? 'bg-plum text-white border border-plum'
+                          : 'bg-paper hover:bg-plum-light text-ink border border-stoneLine') + '">' +
+                        (choice === 'sister' ? '✓ Selected for Compromise' : 'Use Sister’s') +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        const compromiseBarHtml = splitPairs.length > 0
+          ? '<div class="rounded-2xl bg-sand/80 border border-stoneLine p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+              '<div>' +
+                '<div class="text-[11px] uppercase tracking-[0.12em] font-semibold text-maple">Compromise Builder</div>' +
+                '<p class="text-xs sm:text-sm text-ink mt-0.5">' +
+                  (decidedSplitsCount === 0
+                    ? 'Tap “Use Brother’s” or “Use Sister’s” on the split stops above to assemble a final compromise.'
+                    : 'Resolved <strong>' + decidedSplitsCount + ' of ' + splitPairs.length + '</strong> split stops (unpicked stops default to Brother’s).') +
+                '</p>' +
+                compromiseSimHtml +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" id="compare-save-final-btn" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amberWarm hover:bg-amberWarm/90 text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap">★ Save Compromise as Final</button>' +
+                '<button type="button" id="compare-apply-compromise-btn" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer whitespace-nowrap">Open in Hotels Tab →</button>' +
+              '</div>' +
+            '</div>'
+          : '<div class="rounded-2xl bg-pine-light/45 border border-pine-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div>' +
+                '<div class="text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">Unanimous Match</div>' +
+                '<p class="text-xs sm:text-sm text-ink mt-0.5">Brother and Sister agreed on all ' + totalStops + ' stops. Lock this in as the Final trip plan?</p>' +
+              '</div>' +
+              '<button type="button" id="compare-save-final-btn" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amberWarm hover:bg-amberWarm/90 text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap">★ Save Agreed Picks as Final</button>' +
+            '</div>';
+
+        const finalEntry = findSiblingEntry('final');
+        const finalBannerHtml = finalEntry
+          ? '<div class="rounded-2xl bg-amberWarm-light/70 border border-amberWarm-border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm text-white">★ Final Locked</span>' +
+                '<span class="text-ink">Final picks saved' + (finalEntry.updated ? ' · ' + escapeHtml(finalEntry.updated) : '') + (finalEntry.note ? ' — “' + escapeHtml(finalEntry.note) + '”' : '') + '</span>' +
+              '</div>' +
+              '<button type="button" data-load-sibling="final" class="compare-load-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-sand text-amberWarm border border-amberWarm-border transition-colors cursor-pointer">Load Final in Hotels →</button>' +
+            '</div>'
+          : '';
+
+        const bHasSplit = Boolean(bEval.hasSplitShares || (bEval.brotherHotelTotalSgd != null && bEval.sisterHotelTotalSgd != null && bEval.brotherHotelTotalSgd !== bEval.sisterHotelTotalSgd));
+        const sHasSplit = Boolean(sEval.hasSplitShares || (sEval.brotherHotelTotalSgd != null && sEval.sisterHotelTotalSgd != null && sEval.brotherHotelTotalSgd !== sEval.sisterHotelTotalSgd));
+
+        container.innerHTML =
+          '<div class="flex flex-col md:flex-row md:items-end justify-between gap-3">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<p class="text-[11px] uppercase tracking-[0.14em] text-maple font-semibold">Head-to-Head</p>' +
+                headlineBadge +
+              '</div>' +
+              '<h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Brother vs. Sister</h2>' +
+              '<p class="text-xs sm:text-sm text-inkSoft mt-1">Both itineraries evaluated side-by-side at <strong class="font-medium text-ink tabular-nums">1 SGD = ¥' + formatFxRate(fx) + '</strong> (' + escapeHtml(formatDeltaSgd(fullTripDiff)) + ' full-trip gap).</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              '<button type="button" id="compare-diff-toggle" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ' +
+                (compareState.diffOnly
+                  ? 'bg-ink text-paper border-ink'
+                  : 'bg-white hover:bg-sand text-ink border-stoneLine') + '">' +
+                (compareState.diffOnly ? 'Showing Splits Only (' + splitPairs.length + ')' : 'Show Differences Only') +
+              '</button>' +
+              '<button type="button" id="compare-json-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-sand text-ink border border-stoneLine transition-colors cursor-pointer">{ } JSON</button>' +
+              '<button type="button" id="compare-refresh-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-sand text-ink border border-stoneLine transition-colors cursor-pointer">↻ Refresh</button>' +
+            '</div>' +
+          '</div>' +
+
+          finalBannerHtml +
+
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            '<div class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">Brother</span>' +
+                  '<div class="text-[11px] text-inkMuted mt-0.5">' + (bEntry.updated ? 'Saved ' + escapeHtml(bEntry.updated) : 'Saved') + '</div>' +
+                '</div>' +
+                '<button type="button" data-load-sibling="brother" class="compare-load-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-paper hover:bg-sand text-ink border border-stoneLine cursor-pointer">Load in Hotels</button>' +
+              '</div>' +
+              renderEvalTotalsBlock(bEval) +
+              '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-sand text-ink border border-stoneLine font-medium">' + escapeHtml(bEval.modeLabel || bEval.mode) + '</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-plum-light text-plum border border-plum-border font-medium">Sister solo: ' + bEval.soloNights + '/16 nt</span>' +
+                (bHasSplit ? '<span class="px-2.5 py-0.5 rounded-full bg-amberWarm-light text-amberWarm border border-amberWarm-border font-medium">Bros Absorb Twin</span>' : '') +
+              '</div>' +
+              (bEntry.note ? '<p class="text-xs text-inkSoft bg-paper rounded-xl px-3 py-2 border border-stoneLine/70">“' + escapeHtml(bEntry.note) + '”</p>' : '') +
+              buildSimLinesForEval(bEval, true) +
+            '</div>' +
+
+            '<div class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-plum">Sister</span>' +
+                  '<div class="text-[11px] text-inkMuted mt-0.5">' + (sEntry.updated ? 'Saved ' + escapeHtml(sEntry.updated) : 'Saved') + '</div>' +
+                '</div>' +
+                '<button type="button" data-load-sibling="sister" class="compare-load-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-paper hover:bg-sand text-ink border border-stoneLine cursor-pointer">Load in Hotels</button>' +
+              '</div>' +
+              renderEvalTotalsBlock(sEval) +
+              '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-sand text-ink border border-stoneLine font-medium">' + escapeHtml(sEval.modeLabel || sEval.mode) + '</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-plum-light text-plum border border-plum-border font-medium">Sister solo: ' + sEval.soloNights + '/16 nt</span>' +
+                (sHasSplit ? '<span class="px-2.5 py-0.5 rounded-full bg-amberWarm-light text-amberWarm border border-amberWarm-border font-medium">Bros Absorb Twin</span>' : '') +
+              '</div>' +
+              (sEntry.note ? '<p class="text-xs text-inkSoft bg-paper rounded-xl px-3 py-2 border border-stoneLine/70">“' + escapeHtml(sEntry.note) + '”</p>' : '') +
+              buildSimLinesForEval(sEval, false) +
+            '</div>' +
+          '</div>' +
+
+          '<div class="space-y-3">' + stopsHtml + '</div>' +
+          compromiseBarHtml;
+
+        // Wire Compare interactions
+        const diffBtn = document.getElementById('compare-diff-toggle');
+        if (diffBtn) {
+          diffBtn.addEventListener('click', function () {
+            compareState.diffOnly = !compareState.diffOnly;
+            renderCompareView();
+          });
+        }
+
+        const jsonBtn = document.getElementById('compare-json-btn');
+        if (jsonBtn) {
+          jsonBtn.addEventListener('click', function () {
+            openJsonExportModal('compare');
+          });
+        }
+
+        const refreshBtn = document.getElementById('compare-refresh-btn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', function () {
+            fetchSheetPicks(true);
+          });
+        }
+
+        container.querySelectorAll('.compare-load-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = findSiblingEntry(btn.getAttribute('data-load-sibling'));
+            if (!target) return;
+            const pickerTab = document.getElementById('view-tab-picker');
+            setCompareTabActive(false);
+            if (pickerTab) pickerTab.click();
+            applySavedFamilyEntry(target);
+          });
+        });
+
+        container.querySelectorAll('.compare-pick-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const stopId = btn.getAttribute('data-comp-stop');
+            const pick = btn.getAttribute('data-comp-pick');
+            if (!stopId || !pick) return;
+            compareState.compromiseChoices[stopId] = pick;
+            renderCompareView();
+          });
+        });
+
+        const applyCompromiseBtn = document.getElementById('compare-apply-compromise-btn');
+        if (applyCompromiseBtn && bRawState && sRawState) {
+          applyCompromiseBtn.addEventListener('click', function () {
+            if (!window.HokkaidoPickerModule || typeof window.HokkaidoPickerModule.applyState !== 'function') return;
+            const merged = buildCompromiseState(bRawState, sRawState, bEval, sEval);
+            const pickerTab = document.getElementById('view-tab-picker');
+            setCompareTabActive(false);
+            if (pickerTab) pickerTab.click();
+            window.HokkaidoPickerModule.applyState(merged);
+            activeSavedPickId = null;
+            renderSavedPicksBar();
+            showLocalToast('Compromise loaded into Hotels tab!');
+          });
+        }
+
+        const saveFinalBtn = document.getElementById('compare-save-final-btn');
+        if (saveFinalBtn && bRawState && sRawState) {
+          saveFinalBtn.addEventListener('click', async function () {
+            const merged = buildCompromiseState(bRawState, sRawState, bEval, sEval);
+            const originalText = saveFinalBtn.textContent;
+            saveFinalBtn.disabled = true;
+            saveFinalBtn.textContent = 'Saving Final…';
+            try {
+              await submitToGoogleSheet('Final', 'Locked from Compare tab', merged);
+              showLocalToast('★ Final picks saved to Google Sheet!');
+            } catch (err) {
+              showLocalToast(err && err.message ? err.message : 'Could not save Final picks.');
+            } finally {
+              saveFinalBtn.disabled = false;
+              saveFinalBtn.textContent = originalText;
+            }
+          });
+        }
+      }
+
+      // =====================================================================
+      // COMPACT JSON EXPORT MODAL (SELECTED & UNSELECTED OPTIONS)
+      // =====================================================================
+      function formatCompactOptLine(opt) {
+        if (!opt) return '';
+        const parts = [];
+        if (opt.id) parts.push(opt.id);
+        if (opt.label) parts.push(opt.label);
+        if (opt.modeTag) parts.push('[' + opt.modeTag + ']');
+
+        const hasTwinSplit = (
+          Number.isFinite(Number(opt.brotherSgd)) &&
+          Number.isFinite(Number(opt.sisterSgd)) &&
+          Number(opt.brotherSgd) !== Number(opt.sisterSgd)
+        );
+        if (hasTwinSplit) {
+          let splitStr = 'Sister ' + formatSgd(opt.sisterSgd) + ' · Bros ' + formatSgd(opt.brotherSgd) + ' ea';
+          if (Number.isFinite(Number(opt.poolSgd))) {
+            splitStr += ' (Pool ' + formatSgd(opt.poolSgd, 0) + ')';
+          }
+          parts.push(splitStr);
+        } else if (Number.isFinite(Number(opt.sgd))) {
+          parts.push('S$' + Math.round(Number(opt.sgd)));
+        }
+        return parts.join(' | ');
+      }
+
+      function buildCompactJsonPayload(scope) {
+        const fx = getCurrentFxRate();
+        const mod = window.HokkaidoPickerModule;
+        const hasExporter = mod && typeof mod.exportOptionsJson === 'function';
+
+        if (scope === 'compare') {
+          const bEntry = findSiblingEntry('brother');
+          const sEntry = findSiblingEntry('sister');
+          if (!bEntry || !sEntry) {
+            return { error: 'Both Brother and Sister need to save their picks to Google Sheet first.' };
+          }
+          if (!hasExporter) {
+            return {
+              note: 'Add exportOptionsJson(state, fxOverride) to picker_module.js for full unselected options.',
+              fx: fx,
+              brotherRaw: safeParseEntryState(bEntry),
+              sisterRaw: safeParseEntryState(sEntry),
+            };
+          }
+
+          const bData = mod.exportOptionsJson(safeParseEntryState(bEntry), fx);
+          const sData = mod.exportOptionsJson(safeParseEntryState(sEntry), fx);
+
+          const stops = (bData.stops || []).map(function (bStop, idx) {
+            const sStop = (sData.stops && sData.stops[idx]) || bStop;
+            const bKey = bStop.selected && bStop.selected.optionKey;
+            const sKey = sStop.selected && sStop.selected.optionKey;
+            const agreed = bKey && sKey && bKey === sKey;
+
+            const isOptTwinSplit = function (opt) {
+              return Boolean(
+                opt &&
+                Number.isFinite(Number(opt.brotherSgd)) &&
+                Number.isFinite(Number(opt.sisterSgd)) &&
+                Number(opt.brotherSgd) !== Number(opt.sisterSgd)
+              );
+            };
+
+            const optDedupKey = function (opt) {
+              const base = (opt && (opt.optionKey || opt.id || opt.label)) || '';
+              return base + (isOptTwinSplit(opt) ? '|bro-twin' : '');
+            };
+
+            const seen = new Set();
+            if (bStop.selected) seen.add(optDedupKey(bStop.selected));
+            if (sStop.selected) seen.add(optDedupKey(sStop.selected));
+
+            const notSelected = [];
+            const allAlts = [].concat(bStop.notSelected || [], sStop.notSelected || []);
+            allAlts.forEach(function (opt) {
+              const k = optDedupKey(opt);
+              if (!k || seen.has(k)) return;
+              seen.add(k);
+              notSelected.push(formatCompactOptLine(opt));
+            });
+
+            if (agreed && isOptTwinSplit(bStop.selected) === isOptTwinSplit(sStop.selected)) {
+              return {
+                stop: bStop.stop,
+                status: 'AGREED',
+                selectedBoth: formatCompactOptLine(bStop.selected),
+                notSelected: notSelected,
+              };
+            }
+            return {
+              stop: bStop.stop,
+              status: agreed ? 'AGREED (COST RULE DIFFERS)' : 'SPLIT',
+              selectedBrother: formatCompactOptLine(bStop.selected),
+              selectedSister: formatCompactOptLine(sStop.selected),
+              notSelected: notSelected,
+            };
+          });
+
+          const buildSideSummary = function (sideData, entry) {
+            const obj = { mode: sideData.mode, totalsSgd: sideData.totalsSgd, note: entry.note || '' };
+            if (sideData.mode === 'M2' && typeof sideData.brothersAbsorbTokyoTwin === 'boolean') {
+              obj.brothersAbsorbTokyoTwin = sideData.brothersAbsorbTokyoTwin;
+            }
+            return obj;
+          };
+
+          return {
+            trip: 'Hokkaido + Tokyo 2027 (Oct 15-31, 16nt)',
+            scope: 'brother_vs_sister',
+            fx: fx,
+            brother: buildSideSummary(bData, bEntry),
+            sister: buildSideSummary(sData, sEntry),
+            stops: stops,
+          };
+        }
+
+        // Scope: 'current'
+        if (!hasExporter) {
+          return {
+            note: 'Add exportOptionsJson(state, fxOverride) to picker_module.js for full unselected options.',
+            fx: fx,
+            currentState: mod && typeof mod.getState === 'function' ? mod.getState() : null,
+          };
+        }
+
+        const curState = mod && typeof mod.getState === 'function' ? mod.getState() : null;
+        const curData = mod.exportOptionsJson(curState, fx);
+        const payload = {
+          trip: 'Hokkaido + Tokyo 2027 (Oct 15-31, 16nt)',
+          scope: 'current_picks',
+          mode: curData.mode,
+          fx: curData.fx,
+        };
+        if (curData.mode === 'M2' && typeof curData.brothersAbsorbTokyoTwin === 'boolean') {
+          payload.brothersAbsorbTokyoTwin = curData.brothersAbsorbTokyoTwin;
+        }
+        payload.totalsSgd = curData.totalsSgd;
+        payload.stops = (curData.stops || []).map(function (st) {
+          return {
+            stop: st.stop,
+            selected: formatCompactOptLine(st.selected),
+            notSelected: (st.notSelected || []).map(formatCompactOptLine),
+          };
+        });
+        return payload;
+      }
+
+      let currentJsonScope = 'current';
+
+      function renderJsonExportContent(scope) {
+        currentJsonScope = scope || 'current';
+        const textarea = document.getElementById('json-export-textarea');
+        const tokenBadge = document.getElementById('json-token-badge');
+        const scopeBtns = document.querySelectorAll('.json-scope-btn');
+
+        scopeBtns.forEach(function (btn) {
+          const isMatch = btn.getAttribute('data-json-scope') === currentJsonScope;
+          btn.className = isMatch
+            ? 'json-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-paper transition-colors cursor-pointer'
+            : 'json-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-inkSoft hover:text-ink transition-colors cursor-pointer';
+        });
+
+        let jsonStr = '';
+        try {
+          jsonStr = JSON.stringify(buildCompactJsonPayload(currentJsonScope), null, 2);
+        } catch (err) {
+          jsonStr = JSON.stringify({ error: err && err.message ? err.message : 'Export failed' }, null, 2);
+        }
+
+        if (textarea) textarea.value = jsonStr;
+        if (tokenBadge) {
+          const estTokens = Math.max(1, Math.round(jsonStr.length / 4));
+          tokenBadge.textContent = '~' + estTokens.toLocaleString('en-SG') + ' tokens · ' + jsonStr.length.toLocaleString('en-SG') + ' chars';
+        }
+      }
+
+      function openJsonExportModal(scope) {
+        const modal = document.getElementById('json-export-modal');
+        const exportModal = document.getElementById('export-modal');
+        if (exportModal) exportModal.classList.add('hidden');
+        if (!modal) return;
+        renderJsonExportContent(scope || 'current');
+        modal.classList.remove('hidden');
+      }
+
+      function wireJsonExportModal() {
+        const modal = document.getElementById('json-export-modal');
+        const closeBtn = document.getElementById('close-json-modal');
+        const copyBtn = document.getElementById('json-copy-btn');
+        const dlBtn = document.getElementById('json-download-btn');
+        const textarea = document.getElementById('json-export-textarea');
+
+        document.querySelectorAll('.open-json-export-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openJsonExportModal(btn.getAttribute('data-json-mode') || 'current');
+          });
+        });
+
+        document.querySelectorAll('.json-scope-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            renderJsonExportContent(btn.getAttribute('data-json-scope') || 'current');
+          });
+        });
+
+        function closeModal() {
+          if (modal) modal.classList.add('hidden');
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+          });
+        }
+
+        if (copyBtn && textarea) {
+          copyBtn.addEventListener('click', function () {
+            copyTextFallback(textarea.value).then(function () {
+              showLocalToast('Compact JSON copied to clipboard');
+            });
+          });
+        }
+
+        if (dlBtn && textarea) {
+          dlBtn.addEventListener('click', function () {
+            const blob = new Blob([textarea.value], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'hokkaido-tokyo-2027-' + currentJsonScope + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          });
+        }
+      }
+
+      // =====================================================================
+      // HIDDEN EPHEMERAL TAKINOYA COST-ABSORPTION SIMULATOR (Shift + S)
+      // =====================================================================
+      function evalHasTakinoya(ev) {
+        if (!ev || !Array.isArray(ev.stops)) return false;
+        return ev.stops.some(function (st) {
+          const name = String(st.hotelName || '').toLowerCase();
+          return name.indexOf('takinoya') !== -1 && name.indexOf('tamanoyu') === -1;
+        });
+      }
+
+      function computeTakinoyaJumpPerSib(fx) {
+        const mod = window.HokkaidoPickerModule;
+        if (mod && typeof mod.exportOptionsJson === 'function') {
+          try {
+            const st = typeof mod.getState === 'function' ? mod.getState() : null;
+            const data = mod.exportOptionsJson(st, fx);
+            const nobStop = (data.stops || []).find(function (s) {
+              return /noboribetsu/i.test(String(s.stop || ''));
+            });
+            if (nobStop) {
+              const all = [nobStop.selected].concat(nobStop.notSelected || []).filter(Boolean);
+              const tak = all.find(function (o) {
+                const lbl = String(o.label || '').toLowerCase();
+                return lbl.indexOf('takinoya') !== -1 && lbl.indexOf('tamanoyu') === -1;
+              });
+              const tam = all.find(function (o) {
+                const lbl = String(o.label || '').toLowerCase();
+                return lbl.indexOf('tamanoyu') !== -1 && (lbl.indexOf('std') !== -1 || lbl.indexOf('standard') !== -1);
+              }) || all.find(function (o) {
+                return String(o.label || '').toLowerCase().indexOf('tamanoyu') !== -1;
+              });
+              if (tak && tam && Number.isFinite(Number(tak.sgd)) && Number.isFinite(Number(tam.sgd))) {
+                return Math.max(0, Number(tak.sgd) - Number(tam.sgd));
+              }
+            }
+          } catch (_) {}
+        }
+        // Fallback: 267 SGD at reference FX scaled by current FX
+        return Math.round((267 * (123.92 / (fx || 123.92))) * 100) / 100;
+      }
+
+      function isCurrentSelectionTakinoya() {
+        const mod = window.HokkaidoPickerModule;
+        if (mod && typeof mod.getState === 'function' && typeof mod.evaluateState === 'function') {
+          try {
+            const ev = mod.evaluateState(mod.getState(), getCurrentFxRate());
+            return evalHasTakinoya(ev);
+          } catch (_) {}
+        }
+        const railList = document.getElementById('rail-stop-list');
+        if (railList) {
+          const txt = railList.textContent.toLowerCase();
+          return txt.indexOf('takinoya') !== -1 && txt.indexOf('tamanoyu') === -1;
+        }
+        return false;
+      }
+
+      function updateTakinoyaSimDisplays() {
+        const drawer = document.getElementById('takinoya-sim-drawer');
+        const pctLabel = document.getElementById('takinoya-sim-pct-label');
+        const readout = document.getElementById('takinoya-sim-readout');
+        const mobileSplit = document.getElementById('sim-mobile-split');
+        const railSplit = document.getElementById('sim-rail-split');
+        const bdSplit = document.getElementById('sim-bd-split');
+
+        if (drawer) drawer.classList.toggle('hidden', !takinoyaSim.visible);
+        if (pctLabel) pctLabel.textContent = takinoyaSim.pct + '%';
+
+        document.querySelectorAll('.sim-preset-btn').forEach(function (btn) {
+          const val = Number(btn.getAttribute('data-sim-pct'));
+          const active = val === takinoyaSim.pct;
+          btn.className = active
+            ? 'sim-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amberWarm text-white border border-amberWarm cursor-pointer transition-colors'
+            : 'sim-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine cursor-pointer transition-colors';
+        });
+
+        const fx = getCurrentFxRate();
+        const jump = computeTakinoyaJumpPerSib(fx);
+        const hasTak = isCurrentSelectionTakinoya();
+        const activeSplit = takinoyaSim.visible && takinoyaSim.pct > 0 && hasTak && jump > 0;
+
+        // Read accurate separate Brother & Sister full-trip totals via evaluateState() so Tokyo Twin split stacks cleanly
+        let baseBroFull = NaN;
+        let baseSisFull = NaN;
+        const mod = window.HokkaidoPickerModule;
+        if (mod && typeof mod.getState === 'function' && typeof mod.evaluateState === 'function') {
+          try {
+            const liveEval = mod.evaluateState(mod.getState(), fx);
+            if (liveEval) {
+              baseBroFull = liveEval.brotherFullTripSgd != null ? liveEval.brotherFullTripSgd : liveEval.fullTripSgd;
+              baseSisFull = liveEval.sisterFullTripSgd != null ? liveEval.sisterFullTripSgd : liveEval.fullTripSgd;
+            }
+          } catch (_) {}
+        }
+        if (!Number.isFinite(baseBroFull) || !Number.isFinite(baseSisFull)) {
+          const domFull = parseSgdText(
+            (document.getElementById('bd-full-total') && document.getElementById('bd-full-total').textContent) ||
+            (document.getElementById('rail-full-trip') && document.getElementById('rail-full-trip').textContent)
+          );
+          baseBroFull = domFull;
+          baseSisFull = domFull;
+        }
+
+        const sisOffset = jump * (takinoyaSim.pct / 100);
+        const broAdd = sisOffset / 2;
+
+        if (readout) {
+          if (!hasTak) {
+            readout.innerHTML =
+              '<div class="text-inkSoft">Takinoya is <strong>not currently selected</strong> on the Hotels tab.</div>' +
+              '<div class="text-[10.5px] text-inkMuted">Noboribetsu jump (Takinoya vs. Tamanoyu): ~' + formatSgd(jump) + ' / sib at ¥' + formatFxRate(fx) + '.</div>';
+          } else {
+            const sisFull = Number.isFinite(baseSisFull) ? formatSgd(baseSisFull - sisOffset) : '—';
+            const broFull = Number.isFinite(baseBroFull) ? formatSgd(baseBroFull + broAdd) : '—';
+            readout.innerHTML =
+              '<div class="flex justify-between text-inkSoft"><span>Noboribetsu jump (per sib)</span><strong class="text-ink tabular-nums">' + formatSgd(jump) + '</strong></div>' +
+              '<div class="flex justify-between text-plum"><span>Sister full trip (−' + formatSgd(sisOffset) + ')</span><strong class="tabular-nums">' + sisFull + '</strong></div>' +
+              '<div class="flex justify-between text-pine"><span>Each Brother (+' + formatSgd(broAdd) + ')</span><strong class="tabular-nums">' + broFull + '</strong></div>';
+          }
+        }
+
+        if (!activeSplit || !Number.isFinite(baseSisFull) || !Number.isFinite(baseBroFull)) {
+          if (mobileSplit) mobileSplit.classList.add('hidden');
+          if (railSplit) railSplit.classList.add('hidden');
+          if (bdSplit) bdSplit.classList.add('hidden');
+          return;
+        }
+
+        const sisFullStr = formatSgd(baseSisFull - sisOffset);
+        const broFullStr = formatSgd(baseBroFull + broAdd);
+
+        if (mobileSplit) {
+          mobileSplit.classList.remove('hidden');
+          mobileSplit.textContent = 'Sim ' + takinoyaSim.pct + '% · Sister ' + sisFullStr + ' (−' + formatSgd(sisOffset) + ') · Each Bro ' + broFullStr + ' (+' + formatSgd(broAdd) + ')';
+        }
+
+        if (railSplit) {
+          railSplit.classList.remove('hidden');
+          railSplit.innerHTML =
+            '<div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-semibold text-amberWarm">' +
+              '<span>Takinoya Absorption · ' + takinoyaSim.pct + '%</span>' +
+              '<span class="tabular-nums">Jump ' + formatSgd(jump) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between text-plum">' +
+              '<span>Sister (−' + formatSgd(sisOffset) + ')</span>' +
+              '<strong class="tabular-nums">' + sisFullStr + '</strong>' +
+            '</div>' +
+            '<div class="flex items-center justify-between text-pine">' +
+              '<span>Each Brother (+' + formatSgd(broAdd) + ')</span>' +
+              '<strong class="tabular-nums">' + broFullStr + '</strong>' +
+            '</div>';
+        }
+
+        if (bdSplit) {
+          bdSplit.classList.remove('hidden');
+          bdSplit.innerHTML =
+            '<div class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-amberWarm">Simulated Takinoya Split (' + takinoyaSim.pct + '% Absorbed by 2 Brothers)</div>' +
+            '<div class="flex items-center justify-between gap-2 text-plum">' +
+              '<span>Sister’s Est. Full Trip (offset −' + formatSgd(sisOffset) + ')</span>' +
+              '<strong class="font-serif text-base font-semibold tabular-nums">' + sisFullStr + '</strong>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 text-pine">' +
+              '<span>Each Brother’s Est. Full Trip (+' + formatSgd(broAdd) + ' each)</span>' +
+              '<strong class="font-serif text-base font-semibold tabular-nums">' + broFullStr + '</strong>' +
+            '</div>';
+        }
+      }
+
+      function initTakinoyaSim() {
+        const slider = document.getElementById('takinoya-sim-slider');
+        const closeBtn = document.getElementById('takinoya-sim-close');
+
+        document.addEventListener('keydown', function (e) {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'S' || e.key === 's')) {
+            e.preventDefault();
+            takinoyaSim.visible = !takinoyaSim.visible;
+            updateTakinoyaSimDisplays();
+            if (isCompareViewActive) renderCompareView();
+          }
+        });
+
+        if (slider) {
+          slider.addEventListener('input', function () {
+            takinoyaSim.pct = Number(slider.value) || 0;
+            updateTakinoyaSimDisplays();
+            if (isCompareViewActive) renderCompareView();
+          });
+        }
+
+        document.querySelectorAll('.sim-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const val = Number(btn.getAttribute('data-sim-pct')) || 0;
+            takinoyaSim.pct = val;
+            if (slider) slider.value = String(val);
+            updateTakinoyaSimDisplays();
+            if (isCompareViewActive) renderCompareView();
+          });
+        });
+
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            takinoyaSim.visible = false;
+            updateTakinoyaSimDisplays();
+            if (isCompareViewActive) renderCompareView();
+          });
+        }
+
+        const watchTarget = document.getElementById('bd-full-total');
+        if (watchTarget && typeof MutationObserver !== 'undefined') {
+          const observer = new MutationObserver(function () {
+            if (takinoyaSim.visible) updateTakinoyaSimDisplays();
+          });
+          observer.observe(watchTarget, { childList: true, characterData: true, subtree: true });
+        }
+      }
+
+      // =====================================================================
+      // SAVE MODAL + VIEW SWITCHING WIRING
+      // =====================================================================
+      function wireGoogleSheetUi() {
+        const modal = document.getElementById('save-sheet-modal');
+        const closeBtn = document.getElementById('close-save-sheet-modal');
+        const cancelBtn = document.getElementById('cancel-save-sheet-btn');
+        const confirmBtn = document.getElementById('confirm-save-sheet-btn');
+        const nameInput = document.getElementById('sheet-name-input');
+        const noteInput = document.getElementById('sheet-note-input');
+        const feedbackEl = document.getElementById('save-sheet-feedback');
+        const refreshBtn = document.getElementById('sheet-refresh-btn');
+        const namePills = document.querySelectorAll('.sheet-name-pill');
+
+        function setFeedback(type, msg) {
+          if (!feedbackEl) return;
+          if (!msg) {
+            feedbackEl.classList.add('hidden');
+            feedbackEl.textContent = '';
+            return;
+          }
+          feedbackEl.className = 'text-xs rounded-xl px-3.5 py-2.5 border ' + (
+            type === 'error'
+              ? 'bg-amberWarm-light text-amberWarm border-amberWarm-border'
+              : 'bg-pine-light text-pine border-pine-border'
+          );
+          feedbackEl.textContent = msg;
+          feedbackEl.classList.remove('hidden');
+        }
+
+        function syncPillStyles(selectedName) {
+          namePills.forEach(function (pill) {
+            const pillName = pill.getAttribute('data-sheet-name');
+            const matches = pillName === selectedName;
+            if (pillName === 'Final') {
+              pill.className = matches
+                ? 'sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amberWarm text-white border border-amberWarm shadow-xs transition-colors cursor-pointer'
+                : 'sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amberWarm-light/60 text-amberWarm hover:bg-amberWarm-light border border-amberWarm-border transition-colors cursor-pointer';
+            } else {
+              pill.className = matches
+                ? 'sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pine text-white border border-pine transition-colors cursor-pointer'
+                : 'sheet-name-pill px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine transition-colors cursor-pointer';
+            }
+          });
+        }
+
+        function openModal() {
+          if (!modal) return;
+          setFeedback('', '');
+          if (nameInput && !nameInput.value) nameInput.value = 'Brother';
+          syncPillStyles(nameInput ? nameInput.value : 'Brother');
+          modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+          if (modal) modal.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.open-save-sheet-trigger').forEach(function (btn) {
+          btn.addEventListener('click', openModal);
+        });
+
+        namePills.forEach(function (pill) {
+          pill.addEventListener('click', function () {
+            const val = pill.getAttribute('data-sheet-name') || 'Brother';
+            if (nameInput) nameInput.value = val;
+            syncPillStyles(val);
+          });
+        });
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        if (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+          });
+        }
+
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', function () {
+            fetchSheetPicks(true);
+          });
+        }
+
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', async function () {
+            const name = nameInput ? nameInput.value.trim() : 'Brother';
+            const note = noteInput ? noteInput.value.trim() : '';
+            if (!name) {
+              setFeedback('error', 'Please select Brother, Sister, or Final.');
+              return;
+            }
+
+            const originalText = confirmBtn.textContent;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Saving…';
+            setFeedback('', '');
+
+            try {
+              await submitToGoogleSheet(name, note);
+              const savedText = name === 'Final'
+                ? 'Saved ★ Final picks to the Google Sheet!'
+                : 'Saved ' + name + '’s picks to the Google Sheet!';
+              setFeedback('success', savedText);
+              showLocalToast(savedText);
+              if (noteInput) noteInput.value = '';
+              setTimeout(closeModal, 900);
+            } catch (err) {
+              setFeedback('error', err && err.message ? err.message : 'Could not save to Google Sheet.');
+            } finally {
+              confirmBtn.disabled = false;
+              confirmBtn.textContent = originalText;
+            }
+          });
+        }
+      }
+
+      function wireViewSwitching() {
+        const compareTab = document.getElementById('view-tab-compare');
+        const mobileBack = document.getElementById('mobile-compare-back-btn');
+
+        if (compareTab) {
+          compareTab.addEventListener('click', function () {
+            setCompareTabActive(true);
+          });
+        }
+
+        if (mobileBack) {
+          mobileBack.addEventListener('click', function () {
+            const pickerTab = document.getElementById('view-tab-picker');
+            setCompareTabActive(false);
+            if (pickerTab) pickerTab.click();
+          });
+        }
+
+        document.querySelectorAll('.view-switch-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (isCompareViewActive) setCompareTabActive(false);
+          });
+        });
+
+        window.addEventListener('hokkaido-picker-ready', function () {
+          updateCompareTabBadge();
+          if (isCompareViewActive) renderCompareView();
+          if (takinoyaSim.visible) updateTakinoyaSimDisplays();
+        });
+      }
+
+      // =====================================================================
+      // BOOTSTRAPPER
+      // =====================================================================
+      async function bootPickerModule() {
+        const loadingEl = document.getElementById('trip-data-loading');
+        const errorEl = document.getElementById('trip-data-error');
+        const titleEl = document.getElementById('trip-data-error-title');
+        const detailEl = document.getElementById('trip-data-error-detail');
+
+        if (loadingEl) loadingEl.classList.remove('hidden');
+        if (errorEl) errorEl.classList.add('hidden');
+
+        try {
+          if (!window.HokkaidoPickerModule) {
+            let code = null;
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              try {
+                const localRes = await fetch('./picker_module.js', { cache: 'no-cache' });
+                if (localRes.ok) {
+                  code = stripFences(await localRes.text());
+                  window.__LOCAL_DATA_BASE__ = '.';
+                }
+              } catch (_) {}
+            }
+            if (!code) {
+              const res = await fetch(PICKER_MODULE_URL, { cache: 'no-cache' });
+              if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
+              code = stripFences(await res.text());
+            }
+            const script = document.createElement('script');
+            script.textContent = code;
+            document.head.appendChild(script);
+          }
+
+          if (!window.HokkaidoPickerModule || typeof window.HokkaidoPickerModule.init !== 'function') {
+            throw new Error('picker_module.js loaded, but HokkaidoPickerModule.init was not found.');
+          }
+
+          window.HokkaidoPickerModule.init();
+          if (isCompareViewActive) renderCompareView();
+          fetchLiveSgdJpy();
+          fetchSheetPicks(false);
+        } catch (err) {
+          if (loadingEl) loadingEl.classList.add('hidden');
+          if (errorEl) errorEl.classList.remove('hidden');
+          if (titleEl) titleEl.textContent = 'Could not load picker_module.js from GitHub';
+          if (detailEl) {
+            detailEl.textContent = (err && err.message ? err.message : 'Network error') +
+              ' — make sure picker_module.js is uploaded to the main branch of surfs1973/download_center.';
+          }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        wireFxListeners();
+        wireGoogleSheetUi();
+        wireViewSwitching();
+        wireJsonExportModal();
+        initTakinoyaSim();
+
+        const retryBtn = document.getElementById('trip-data-retry-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            if (!window.HokkaidoPickerModule) bootPickerModule();
+          });
+        }
+        bootPickerModule();
+      });
+    })();
+  </script>
+</body>
+</html>```
