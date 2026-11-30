@@ -300,10 +300,17 @@
                     const isLiveOff = !isBookedRm && rm.LiveOfficialPriceApplied;
                     const priceHeaderLabel = Number(rm.ActualJPY) > 0
                       ? 'Actual JPY'
-                      : (isManualLock ? 'Custom Est. JPY (Locked)' : (isLiveOff ? 'Live Official JPY' : 'Est. Benchmark JPY'));
+                      : (isManualLock ? 'Custom Est. JPY (Locked)' : (isLiveOff ? '● Live Official JPY' : 'Estimate JPY (Closed)'));
                     const priceHeaderCls = Number(rm.ActualJPY) > 0
                       ? 'text-pine font-semibold'
                       : (isManualLock ? 'text-plum font-semibold' : (isLiveOff ? 'text-pine font-semibold' : 'text-inkMuted'));
+                    const priceSubLine = Number(rm.ActualJPY) > 0
+                      ? ''
+                      : (rm.LiveOfficialPriceLabel
+                        ? `<div class="text-[10px] ${isManualLock ? 'text-plum' : 'text-pine'} truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>`
+                        : (rm.EstimateSource
+                          ? `<div class="text-[10px] text-inkMuted truncate mt-0.5" title="${C.escHtml(`Estimate source: ${rm.EstimateSource}`)}">Source: ${C.escHtml(rm.EstimateSource)}</div>`
+                          : ''));
 
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
@@ -340,10 +347,10 @@
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Booking Ref</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5 truncate">${C.escHtml(rm.BookingRef || 'Not booked yet')}</div>
                           </div>
-                          <div title="${C.escHtml(rm.LiveOfficialPriceLabel || '')}">
+                          <div title="${C.escHtml(rm.LiveOfficialPriceLabel || rm.EstimateSource || '')}">
                             <div class="text-[10px] uppercase tracking-wider ${priceHeaderCls}">${priceHeaderLabel}</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5">${C.formatJpy(effJPY)} <span class="text-inkMuted font-normal">(${C.formatSgd(effSGD)})</span></div>
-                            ${!Number(rm.ActualJPY) && rm.LiveOfficialPriceLabel ? `<div class="text-[10px] ${isManualLock ? 'text-plum' : 'text-pine'} truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>` : ''}
+                            ${priceSubLine}
                           </div>
                           <div>
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Payment</div>

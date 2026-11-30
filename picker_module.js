@@ -11,10 +11,20 @@
   // ===================================================================
   // GITHUB HOSTED MODULE & DATA ENDPOINTS
   // ===================================================================
-  const TRIP_DATA_URL = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/trip_data_2027.json';
-  const AUDIT_MODULE_URL = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/audit_module.js';
+  const LOCAL_DATA_BASE = (typeof global.__LOCAL_DATA_BASE__ === 'string' && global.__LOCAL_DATA_BASE__)
+    ? global.__LOCAL_DATA_BASE__.replace(/\/+$/, '')
+    : '';
+  const TRIP_DATA_URL = LOCAL_DATA_BASE
+    ? `${LOCAL_DATA_BASE}/trip_data_2027.json`
+    : 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/trip_data_2027.json';
+  const BOOKING_WINDOWS_URL = LOCAL_DATA_BASE
+    ? `${LOCAL_DATA_BASE}/booking_windows_2027.json`
+    : 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json';
+  const AUDIT_MODULE_URL = LOCAL_DATA_BASE
+    ? `${LOCAL_DATA_BASE}/audit_module.js`
+    : 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/audit_module.js';
 
-  // Runtime data hydrated from trip_data_2027.json
+  // Runtime data hydrated from trip_data_2027.json + booking_windows_2027.json
   let CONFIG = {
     defaultFxRate: 123.92,
     totalNights: 16,
@@ -23,12 +33,22 @@
     dailySpendGrossSgd: 100,
     breakfastValueSgd: 12,
     halfBoardDinnerValueSgd: 25,
+    bookingWindowsUrl: BOOKING_WINDOWS_URL,
     auditDataUrl: 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/all_scraped_rates_2027.json',
     hokkaidoDriveGmapsUrl: 'https://www.google.com/maps/dir/New+Chitose+Airport/La+Vista+Furano+Hills/Noboribetsu+Onsenkyo+Takinoya/The+Lake+View+Toya+Nonokaze+Resort/TOKYU+STAY+Hakodate-Asaichi+Akari+no+Yu',
   };
   let STOPS = [];
   let PRESETS = [];
   let DIRECTORY = [];
+  let BOOKING_WINDOWS = null;
+  let BOOKING_WINDOWS_BY_CODE = {};
+  let LIVE_SYNC_META = {
+    loaded: false,
+    failed: false,
+    generatedAtJst: '',
+    probeDateJst: '',
+    openCodes: [],
+  };
 
   // ===================================================================
   // APPLICATION STATE
@@ -2034,6 +2054,400 @@
   }
 
   // ===================================================================
+  // LIVE OFFICIAL RATE SYNC ENGINE (booking_windows_2027.json)
+  // ===================================================================
+  function formatShortProbeDate(isoOrJst) {
+    const raw = String(isoOrJst || '').trim();
+    if (!raw) return '';
+    const m = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return raw;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mon = months[Math.max(0, Math.min(11, Number(m[2]) - 1))];
+    return `${Number(m[3])} ${mon}`;
+  }
+
+  function findLiveDoubleOption2p(roomOptions2p) {
+    if (!Array.isArray(roomOptions2p) || roomOptions2p.length === 0) return null;
+    const doubles = roomOptions2p
+      .filter((r) => r && Number(r.total_jpy) > 0 && /double/i.test(String(r.name || '')) && !/twin|semi-?double/i.test(String(r.name || '')))
+      .sort((a, b) => Number(a.total_jpy) - Number(b.total_jpy));
+    if (doubles.length > 0) return doubles[0];
+    const semiDoubles = roomOptions2p
+      .filter((r) => r && Number(r.total_jpy) > 0 && /double/i.test(String(r.name || '')) && !/twin/i.test(String(r.name || '')))
+      .sort((a, b) => Number(a.total_jpy) - Number(b.total_jpy));
+    return semiDoubles[0] || null;
+  }
+
+  function resolveRawFieldForMode(val, mode) {
+    if (val && typeof val === 'object' && !Array.isArray(val) && ('M1' in val || 'M2' in val)) {
+      return val[mode] !== undefined ? val[mode] : (val.M1 !== undefined ? val.M1 : val.M2);
+    }
+    return val;
+  }
+
+  function inferFallbackEstimateSource(opt, mode) {
+    const explicit = resolveRawFieldForMode(opt && opt.estimateSource, mode);
+    if (explicit) return String(explicit);
+    const note = String(resolveRawFieldForMode(opt && opt.mathNote, mode) || '');
+    const head = note.split(':')[0] || '';
+    if (head && head.length <= 95) return head.trim();
+    return 'Proxy / benchmark estimate';
+  }
+
+  function buildLiveMathNoteText({ channelLabel, dates, probedAt, room2p, live2p, room3p, live3p, liveSibJpy, estJpy, estSource }) {
+    const third3p = Math.round(live3p / 3);
+    const pool = Math.round(live2p + live3p / 3);
+    const probeBit = probedAt ? ` · probed ${probedAt}` : '';
+    const r2 = room2p ? `${room2p} ` : '';
+    const r3 = room3p ? `${room3p} ` : '';
+    const estRef = (estJpy && Math.abs(liveSibJpy - estJpy) >= 1)
+      ? ` (Prior estimate: ¥${Math.round(estJpy).toLocaleString('en-SG')}/sib from ${estSource}.)`
+      : ` (Matches prior ${estSource} benchmark.)`;
+    return `Live Official (${channelLabel}, ${dates}, 2027${probeBit}): Brothers ${r2}¥${Math.round(live2p).toLocaleString('en-SG')} + 1/3 of Parents+Sister ${r3}(¥${Math.round(live3p).toLocaleString('en-SG')} ÷ 3 = ¥${third3p.toLocaleString('en-SG')}) = ¥${pool.toLocaleString('en-SG')} sibling pool ÷ 3 = ¥${Math.round(liveSibJpy).toLocaleString('en-SG')}/sib.${estRef}`;
+  }
+
+  function setModeField(obj, key, mode, nextValue) {
+    const cur = obj[key];
+    if (cur && typeof cur === 'object' && !Array.isArray(cur) && ('M1' in cur || 'M2' in cur)) {
+      obj[key] = { ...cur, [mode]: nextValue };
+    } else {
+      obj[key] = { M1: cur, M2: cur, [mode]: nextValue };
+    }
+  }
+
+  function hydrateLivePricingFromBookingWindows(stops, bwJson) {
+    BOOKING_WINDOWS = bwJson || null;
+    BOOKING_WINDOWS_BY_CODE = {};
+    const openCodes = [];
+
+    if (bwJson && Array.isArray(bwJson.hotels)) {
+      bwJson.hotels.forEach((h) => {
+        if (!h || !h.code) return;
+        const channels = Array.isArray(h.channels) ? h.channels : [];
+        const off = channels.find((c) => c && (c.channel_type === 'official' || /official/i.test(String(c.channel || '')))) || channels[0] || null;
+        BOOKING_WINDOWS_BY_CODE[h.code] = {
+          hotelObj: h,
+          official: off,
+          generatedAtJst: bwJson.generated_at_jst || '',
+          probeDateJst: bwJson.probe_date_jst || '',
+        };
+        if (off && off.probe_state === 'VERIFIED_OPEN' && Number(off.matched_total_2p_jpy) > 0 && Number(off.matched_total_3p_jpy) > 0) {
+          openCodes.push(h.code);
+        }
+      });
+    }
+
+    LIVE_SYNC_META = {
+      loaded: Boolean(bwJson && Array.isArray(bwJson.hotels)),
+      failed: !bwJson,
+      generatedAtJst: (bwJson && bwJson.generated_at_jst) || '',
+      probeDateJst: (bwJson && bwJson.probe_date_jst) || '',
+      openCodes,
+    };
+
+    const makeEstimateMeta = (estSource, bwEntry, reason) => {
+      const off = bwEntry && bwEntry.official;
+      const isClosed = Boolean(off && off.probe_state === 'CLOSED');
+      const inf = (off && off.inferred_window) || {};
+      return {
+        status: 'estimate',
+        label: 'Estimate',
+        source: estSource,
+        probedAt: (bwEntry && bwEntry.generatedAtJst) || LIVE_SYNC_META.generatedAtJst || '',
+        probeDate: (bwEntry && bwEntry.probeDateJst) || LIVE_SYNC_META.probeDateJst || '',
+        windowClosed: isClosed,
+        lastBookableDate: (off && off.last_bookable_date) || '',
+        earliestOpenSgt: inf.earliest_open_sgt || '',
+        reason: reason || (isClosed ? 'Booking window not open yet' : ''),
+      };
+    };
+
+    (stops || []).forEach((stop) => {
+      (stop.options || []).forEach((opt) => {
+        const bwEntry = BOOKING_WINDOWS_BY_CODE[opt.id] || null;
+        const off = bwEntry && bwEntry.official;
+        const isLiveOpen = Boolean(
+          off &&
+          off.probe_state === 'VERIFIED_OPEN' &&
+          Number(off.matched_total_2p_jpy) > 0 &&
+          Number(off.matched_total_3p_jpy) > 0
+        );
+        const channelLabel = (off && (off.channel_label || off.channel)) || 'Official Site';
+
+        if (opt.variants && typeof opt.variants === 'object') {
+          Object.keys(opt.variants).forEach((vKey) => {
+            const v = opt.variants[vKey];
+            if (!v) return;
+            const origM1 = getOptionJpy(v, 'M1');
+            const origM2 = getOptionJpy(v, 'M2');
+            v.estimateJpy = { M1: origM1, M2: origM2 };
+            v.jpy = { M1: origM1, M2: origM2 };
+
+            const estSrcM1 = inferFallbackEstimateSource(v, 'M1') || inferFallbackEstimateSource(opt, 'M1');
+            const estSrcM2 = inferFallbackEstimateSource(v, 'M2') || inferFallbackEstimateSource(opt, 'M2');
+            const isBfVariant = vKey.endsWith('_bf');
+
+            v.priceMeta = {
+              M1: makeEstimateMeta(estSrcM1, bwEntry, isBfVariant ? 'Breakfast plan not live-probed' : ''),
+              M2: makeEstimateMeta(estSrcM2, bwEntry, isBfVariant ? 'Breakfast plan not live-probed' : ''),
+            };
+
+            if (isLiveOpen && !isBfVariant) {
+              const live3p = Number(off.matched_total_3p_jpy);
+              const live3pLabel = off.matched_room_label_3p || '3p Official room';
+              let live2p = 0;
+              let live2pLabel = '';
+
+              if (vKey === 'twin_ro') {
+                live2p = Number(off.matched_total_2p_jpy);
+                live2pLabel = off.matched_room_label_2p || 'Twin (2p)';
+              } else if (vKey === 'double_ro') {
+                const dblOpt = findLiveDoubleOption2p(off.room_options_2p);
+                if (dblOpt) {
+                  live2p = Number(dblOpt.total_jpy);
+                  live2pLabel = `${dblOpt.name}${dblOpt.plan_note ? ` (${dblOpt.plan_note})` : ''}`;
+                }
+              }
+
+              if (live2p > 0 && live3p > 0) {
+                const liveSibJpy = Math.round((live2p + live3p / 3) / 3);
+                ['M1', 'M2'].forEach((m) => {
+                  if (isOptionSolo(opt, m)) {
+                    v.priceMeta[m] = makeEstimateMeta(m === 'M1' ? estSrcM1 : estSrcM2, bwEntry, 'Solo 1p rate not live-probed');
+                    return;
+                  }
+                  const origModeJpy = m === 'M1' ? origM1 : origM2;
+                  const origModeSrc = m === 'M1' ? estSrcM1 : estSrcM2;
+                  v.jpy[m] = liveSibJpy;
+                  v.priceMeta[m] = {
+                    status: 'live',
+                    label: 'Live Rate',
+                    source: channelLabel,
+                    probedAt: bwEntry.generatedAtJst || '',
+                    probeDate: bwEntry.probeDateJst || '',
+                    live2pJpy: live2p,
+                    live3pJpy: live3p,
+                    room2p: live2pLabel,
+                    room3p: live3pLabel,
+                    estimateJpy: origModeJpy,
+                    estimateSource: origModeSrc,
+                    deltaVsEstJpy: liveSibJpy - origModeJpy,
+                  };
+                  setModeField(v, 'mathNote', m, buildLiveMathNoteText({
+                    channelLabel,
+                    dates: stop.dates,
+                    probedAt: bwEntry.generatedAtJst,
+                    room2p: live2pLabel,
+                    live2p,
+                    room3p: live3pLabel,
+                    live3p,
+                    liveSibJpy,
+                    estJpy: origModeJpy,
+                    estSource: origModeSrc,
+                  }));
+                });
+              }
+            }
+          });
+
+          // Mirror default variant (twin_ro) onto top-level option fields for consistency
+          const defVar = opt.variants.twin_ro || Object.values(opt.variants)[0];
+          if (defVar) {
+            opt.jpy = { ...defVar.jpy };
+            opt.priceMeta = { ...defVar.priceMeta };
+            opt.estimateJpy = { ...defVar.estimateJpy };
+          }
+          return;
+        }
+
+        // Non-variant options (Stops 1–6)
+        const origM1 = getOptionJpy(opt, 'M1');
+        const origM2 = getOptionJpy(opt, 'M2');
+        opt.estimateJpy = { M1: origM1, M2: origM2 };
+        opt.jpy = { M1: origM1, M2: origM2 };
+        const estSrcM1 = inferFallbackEstimateSource(opt, 'M1');
+        const estSrcM2 = inferFallbackEstimateSource(opt, 'M2');
+
+        opt.priceMeta = {
+          M1: makeEstimateMeta(estSrcM1, bwEntry),
+          M2: makeEstimateMeta(estSrcM2, bwEntry),
+        };
+
+        if (isLiveOpen) {
+          const live2p = Number(off.matched_total_2p_jpy);
+          const live3p = Number(off.matched_total_3p_jpy);
+          const live2pLabel = off.matched_room_label_2p || '2p Official room';
+          const live3pLabel = off.matched_room_label_3p || '3p Official room';
+          const liveSibJpy = Math.round((live2p + live3p / 3) / 3);
+
+          ['M1', 'M2'].forEach((m) => {
+            if (isOptionSolo(opt, m)) {
+              opt.priceMeta[m] = makeEstimateMeta(m === 'M1' ? estSrcM1 : estSrcM2, bwEntry, 'Solo 1p rate not live-probed');
+              return;
+            }
+            const origModeJpy = m === 'M1' ? origM1 : origM2;
+            const origModeSrc = m === 'M1' ? estSrcM1 : estSrcM2;
+            opt.jpy[m] = liveSibJpy;
+            opt.priceMeta[m] = {
+              status: 'live',
+              label: 'Live Rate',
+              source: channelLabel,
+              probedAt: bwEntry.generatedAtJst || '',
+              probeDate: bwEntry.probeDateJst || '',
+              live2pJpy: live2p,
+              live3pJpy: live3p,
+              room2p: live2pLabel,
+              room3p: live3pLabel,
+              estimateJpy: origModeJpy,
+              estimateSource: origModeSrc,
+              deltaVsEstJpy: liveSibJpy - origModeJpy,
+            };
+            setModeField(opt, 'mathNote', m, buildLiveMathNoteText({
+              channelLabel,
+              dates: stop.dates,
+              probedAt: bwEntry.generatedAtJst,
+              room2p: live2pLabel,
+              live2p,
+              room3p: live3pLabel,
+              live3p,
+              liveSibJpy,
+              estJpy: origModeJpy,
+              estSource: origModeSrc,
+            }));
+          });
+
+          // Keep dynamic descriptions aligned with live scraped room facts
+          if (opt.id === '2A_BF') {
+            opt.proxyFootnote = `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Free cancel until 1 day prior; excludes Furano accommodation tax.`;
+          } else if (opt.id === '5A' && opt.priceMeta.M2 && opt.priceMeta.M2.status === 'live') {
+            const m1EstJpy = opt.jpy.M1;
+            const diffToken = m1EstJpy > liveSibJpy
+              ? `saves −{{diff:${m1EstJpy}-${liveSibJpy}}}/sib vs. Hybrid`
+              : `+{{diff:${liveSibJpy}-${m1EstJpy}}}/sib vs. Hybrid`;
+            setModeField(opt, 'roomBreakdown', 'M2', `Parents + Sister: 33 m² Corner Twin (Official Member −10%) · Brothers: 19 m² Standard Twin (Official Member −10%) · ${diffToken}`);
+            setModeField(opt, 'highlight', 'M2', `1 min to Morning Market, top-floor open-air bay bath, washer-dryer in both rooms & ${diffToken}.`);
+            setModeField(opt, 'proxyFootnote', 'M2', `Live ${stop.dates}, 2027 ${channelLabel} Member (−10%) rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Free cancellation, daily refresh; excludes local tax.`);
+          } else if (opt.id === '6A') {
+            if (/sold out/i.test(live2pLabel)) {
+              opt.roomBreakdown = `Parents + Sister: 31 m² Scenic Hollywood Triple (Official) · Brothers: ${live2pLabel}`;
+            }
+            opt.proxyFootnote = `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Excludes onsite Hokkaido + Sapporo accommodation tax.`;
+          }
+        }
+      });
+    });
+  }
+
+  function getOptionPriceMeta(opt, mode = state.mode) {
+    if (!opt) {
+      return { status: 'estimate', label: 'Estimate', source: 'Benchmark estimate' };
+    }
+    const pm = opt.priceMeta;
+    if (pm && typeof pm === 'object' && ('M1' in pm || 'M2' in pm)) {
+      return pm[mode] || pm.M1 || pm.M2;
+    }
+    if (pm && pm.status) return pm;
+    return {
+      status: 'estimate',
+      label: 'Estimate',
+      source: inferFallbackEstimateSource(opt, mode),
+    };
+  }
+
+  function getSelectedLiveCounts(picks = state.picks, mode = state.mode, bedsOverride = state.stop7Beds, mealOverride = state.stop7Meal) {
+    let liveCount = 0;
+    let estCount = 0;
+    STOPS.forEach((stop) => {
+      const opt = getSelectedOptionForStop(stop, mode, picks, bedsOverride, mealOverride);
+      const meta = getOptionPriceMeta(opt, mode);
+      if (meta.status === 'live') liveCount += 1;
+      else estCount += 1;
+    });
+    return { liveCount, estCount, totalStops: STOPS.length };
+  }
+
+  function renderPriceStatusBadgeHtml(meta, fx = state.fxRate, compact = false) {
+    if (!meta) return '';
+    if (meta.status === 'live') {
+      const shortDate = formatShortProbeDate(meta.probeDate || meta.probedAt);
+      const deltaSgd = Number.isFinite(meta.deltaVsEstJpy)
+        ? (Math.round((meta.estimateJpy + meta.deltaVsEstJpy) / fx) - Math.round(meta.estimateJpy / fx))
+        : 0;
+      const deltaBit = Math.abs(deltaSgd) >= 2
+        ? `<span class="${deltaSgd > 0 ? 'text-amberWarm' : 'text-pine'} font-medium tabular-nums">· ${deltaSgd > 0 ? '+' : '−'}${formatSgd(Math.abs(deltaSgd))} vs proxy</span>`
+        : '';
+      if (compact) {
+        return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border" title="${escapeHtml(`${meta.source}${meta.probedAt ? ` · probed ${meta.probedAt}` : ''}`)}"><span class="w-1.5 h-1.5 rounded-full bg-pine"></span>Live Rate</span>`;
+      }
+      return `
+        <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-snug">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">
+            <span class="w-1.5 h-1.5 rounded-full bg-pine"></span>Live Rate
+          </span>
+          <span class="text-inkSoft">${escapeHtml(meta.source)}${shortDate ? ` · ${escapeHtml(shortDate)}` : ''}</span>
+          ${deltaBit}
+        </div>
+      `;
+    }
+
+    const closedHint = meta.windowClosed && meta.earliestOpenSgt
+      ? ` · Opens ~${formatShortProbeDate(meta.earliestOpenSgt) || meta.earliestOpenSgt}`
+      : (meta.windowClosed ? ' · Window closed' : '');
+    if (compact) {
+      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-sand text-inkSoft border border-stoneLine" title="${escapeHtml(`Estimate · Source: ${meta.source}`)}">Est. · ${escapeHtml(meta.source)}</span>`;
+    }
+    return `
+      <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-snug">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-inkSoft border border-stoneLine">Estimate</span>
+        <span class="text-inkMuted">Source: <span class="text-inkSoft font-medium">${escapeHtml(meta.source)}</span>${escapeHtml(closedHint)}</span>
+      </div>
+    `;
+  }
+
+  function ensureLiveSyncBanner() {
+    const stopsContainer = document.getElementById('stops-container');
+    if (!stopsContainer || !stopsContainer.parentElement) return null;
+    let banner = document.getElementById('live-rates-sync-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'live-rates-sync-banner';
+      banner.className = 'mb-5 px-4 py-3 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+      stopsContainer.parentElement.insertBefore(banner, stopsContainer);
+    }
+    return banner;
+  }
+
+  function renderLiveSyncBanner() {
+    const banner = ensureLiveSyncBanner();
+    if (!banner) return;
+    const counts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
+
+    if (LIVE_SYNC_META.loaded) {
+      banner.className = 'mb-5 px-4 py-3 rounded-2xl bg-pine-light/45 border border-pine-border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-pine text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>Live Rates Synced
+          </span>
+          <span class="text-ink">
+            <strong class="font-semibold text-pine">${counts.liveCount} of ${counts.totalStops}</strong> selected stops on live Oct 2027 Official rates ·
+            <strong class="font-semibold text-inkSoft">${counts.estCount}</strong> ${counts.estCount === 1 ? 'estimate' : 'estimates'} (with source shown)
+          </span>
+        </div>
+        <span class="text-[11px] text-inkMuted tabular-nums shrink-0">Nightly probe: ${escapeHtml(LIVE_SYNC_META.generatedAtJst || LIVE_SYNC_META.probeDateJst || 'synced')}</span>
+      `;
+    } else {
+      banner.className = 'mb-5 px-4 py-3 rounded-2xl bg-sand/70 border border-stoneLine text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-white text-inkSoft border border-stoneLine">Estimates Only</span>
+          <span class="text-inkSoft">Live probe file unavailable right now — showing proxy/snapshot estimates with their sources.</span>
+        </div>
+      `;
+    }
+  }
+
+  // ===================================================================
   // REMOTE DATA & AUDIT MODULE LOADERS (GITHUB RAW FETCH)
   // ===================================================================
   async function loadTripData() {
@@ -2045,7 +2459,12 @@
     errorEl.classList.add('hidden');
 
     try {
-      const res = await fetch(TRIP_DATA_URL, { cache: 'no-cache' });
+      const tripPromise = fetch(TRIP_DATA_URL, { cache: 'no-cache' });
+      const bwPromise = fetch(BOOKING_WINDOWS_URL, { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+
+      const [res, bwJson] = await Promise.all([tripPromise, bwPromise]);
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
       const rawText = stripCodeFences(await res.text());
       const data = JSON.parse(rawText);
@@ -2058,6 +2477,10 @@
       STOPS = data.stops;
       PRESETS = data.presets;
       DIRECTORY = Array.isArray(data.directory) ? data.directory : [];
+
+      // Overlay live Oct 2027 Official prices from nightly booking_windows_2027.json
+      hydrateLivePricingFromBookingWindows(STOPS, bwJson);
+
       state.fxRate = CONFIG.defaultFxRate;
       state.dataLoaded = true;
 
@@ -2090,7 +2513,11 @@
 
       if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         global.dispatchEvent(new CustomEvent('hokkaido-picker-ready', {
-          detail: { stopsCount: STOPS.length },
+          detail: {
+            stopsCount: STOPS.length,
+            liveSyncLoaded: LIVE_SYNC_META.loaded,
+            liveOpenCodes: LIVE_SYNC_META.openCodes,
+          },
         }));
       }
 
@@ -2799,8 +3226,12 @@
         : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white text-inkSoft hover:text-ink border border-stoneLine transition-colors tabular-nums';
     }
 
+    const liveCounts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
+    const liveNote = LIVE_SYNC_META.loaded
+      ? `Open Oct 2027 hotels auto-sync nightly from Official sites (${liveCounts.liveCount}/${liveCounts.totalStops} selected stops live as of ${LIVE_SYNC_META.generatedAtJst || LIVE_SYNC_META.probeDateJst}); closed/unprobed options use labeled proxy or snapshot estimates.`
+      : 'Using free-member Official/JAPANiCAN 2027 proxy rates with free cancellation and standard daily cleaning.';
     document.getElementById('footer-footnote').textContent =
-      `All figures are per-sibling SGD estimates (FX: 1 SGD = ${formatFx(state.fxRate)} JPY) using free-member Official/JAPANiCAN 2027 proxy rates with free cancellation and standard daily cleaning. Excludes parents' rooms and onsite local/onsen taxes. Mid-Oct Hokkaido foliage may add ~10–15% when actual dates open.`;
+      `All figures are per-sibling SGD estimates (FX: 1 SGD = ${formatFx(state.fxRate)} JPY). ${liveNote} Excludes parents' rooms and onsite local/onsen taxes. Mid-Oct Hokkaido foliage may add ~10–15% when remaining windows open.`;
   }
 
   function renderPresets() {
@@ -2933,6 +3364,7 @@
         ${visibleOptions.map((rawOpt) => {
           const opt = resolveOptionData(stop, rawOpt);
           const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+          const priceMeta = getOptionPriceMeta(opt, state.mode);
           const optJpy = share.equalJpy;
           const headerPrice = share.isSplit
             ? `Sister ${formatSgdExact(share.sisterSgd)} (${formatJpy(share.sisterJpy)}) · Each Brother ${formatSgdExact(share.brotherSgd)} (${formatJpy(share.brotherJpy)}) · Pool ${formatSgd(share.poolSgd)}`
@@ -2942,7 +3374,10 @@
             : '';
           return `
             <div class="pb-2 last:pb-0 border-b last:border-b-0 border-stoneLine/70">
-              <div class="font-semibold text-ink">${opt.id} · ${opt.name} — ${headerPrice}</div>
+              <div class="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
+                <span>${opt.id} · ${opt.name} — ${headerPrice}</span>
+                ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, true)}
+              </div>
               <div class="mt-0.5 leading-relaxed">${resolveField(opt.mathNote, state.mode)}</div>
               ${splitMathLine}
               <div class="mt-0.5 text-[11px] text-inkMuted">${resolveField(opt.proxyFootnote, state.mode)}</div>
@@ -3086,6 +3521,7 @@
 
   function renderStops() {
     const container = document.getElementById('stops-container');
+    renderLiveSyncBanner();
 
     container.innerHTML = STOPS.map((stop) => {
       const lockedNow = isStopLockedForMode(stop, state.mode);
@@ -3100,6 +3536,7 @@
         const opt = resolveOptionData(stop, stop.options[0]);
         const sgd = jpyToSgd(getOptionJpy(opt, state.mode));
         const solo = isOptionSolo(opt, state.mode);
+        const priceMeta = getOptionPriceMeta(opt, state.mode);
         const badgeText = resolveField(opt.roomBadge, state.mode);
         const breakdownText = resolveField(opt.roomBreakdown, state.mode);
         const highlightText = opt.highlight ? resolveField(opt.highlight, state.mode) : resolveField(opt.tradeOffs, state.mode)[0];
@@ -3119,6 +3556,7 @@
                   </div>
                   <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink mt-2 leading-snug">${opt.name}</h3>
                   <p class="text-xs text-inkSoft mt-1 leading-relaxed">${highlightText}</p>
+                  ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, false)}
                 </div>
                 <div class="sm:text-right shrink-0">
                   <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums leading-none">${formatSgd(sgd)}</div>
@@ -3157,6 +3595,7 @@
         const opt = resolveOptionData(stop, rawOpt);
         const isSelected = pickedId === opt.id;
         const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+        const priceMeta = getOptionPriceMeta(opt, state.mode);
         const sgd = share.equalSgd;
         const diffVsSelected = sgd - selectedSgd;
         const solo = isOptionSolo(opt, state.mode);
@@ -3234,6 +3673,8 @@
                 </div>
                 ${priceBlockHtml}
               </div>
+
+              ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, false)}
 
               ${warningBadgeText ? `<div class="mt-2"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">⚠ ${escapeHtml(warningBadgeText)}</span></div>` : ''}
 
@@ -3410,10 +3851,13 @@
     const stopsList = totals.soloStopNames.length > 0 ? ` (${totals.soloStopNames.join(', ')})` : ' (always shares 3-pax room w/ Parents)';
     document.getElementById('summary-solo-breakdown').textContent = `Sister solo room: ${totals.soloNights} of ${CONFIG.totalNights} nights${stopsList}`;
 
+    const liveCounts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
+
     document.getElementById('summary-rows').innerHTML = STOPS.map((stop) => {
       const lockedNow = isStopLockedForMode(stop, state.mode);
       const opt = getSelectedOptionForStop(stop, state.mode);
       const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+      const priceMeta = getOptionPriceMeta(opt, state.mode);
       const solo = isOptionSolo(opt, state.mode);
       const isConnM2 = state.mode === 'M2' && isOptionConnecting(opt);
       const breakdown = resolveField(opt.roomBreakdown, state.mode);
@@ -3443,6 +3887,7 @@
               ${lockedNow ? '<span class="px-1.5 py-0.5 rounded bg-sand text-inkSoft font-medium">Locked</span>' : ''}
               ${isConnM2 ? '<span class="px-1.5 py-0.5 rounded bg-pine-light text-pine font-medium">Connecting (3+2)</span>' : (solo ? '<span class="px-1.5 py-0.5 rounded bg-plum-light text-plum font-medium">Sister Solo</span>' : '')}
               ${share.isSplit ? '<span class="px-1.5 py-0.5 rounded bg-amberWarm-light text-amberWarm font-medium">Bros Absorb Twin</span>' : ''}
+              ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, true)}
             </div>
             <div class="font-serif text-base sm:text-lg font-medium text-ink mt-0.5">${opt.name}</div>
             <div class="text-xs text-inkSoft mt-0.5">${breakdown}</div>
@@ -3455,13 +3900,14 @@
     // Full Trip Breakdown Card
     const bdHotelValEl = document.getElementById('bd-hotel-val');
     const bdFullTotalEl = document.getElementById('bd-full-total');
+    const liveCoverageBit = ` · ${liveCounts.liveCount}/${liveCounts.totalStops} stops live, ${liveCounts.estCount} est.`;
     if (hasSplit) {
       bdHotelValEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink">Bros: ${formatSgdExact(totals.brotherHotelSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></div><div class="text-plum text-base">Sister: ${formatSgdExact(totals.sisterHotelSgd)}</div></div>`;
-      document.getElementById('bd-hotel-sub').textContent = `Total pool ${formatSgd(totals.poolHotelSgd)} · Bros absorb Tokyo Twin upgrade (~S$${totals.brotherPerNightSgd} / ~S$${totals.sisterPerNightSgd} per night)`;
+      document.getElementById('bd-hotel-sub').textContent = `Total pool ${formatSgd(totals.poolHotelSgd)} · Bros absorb Tokyo Twin upgrade (~S$${totals.brotherPerNightSgd} / ~S$${totals.sisterPerNightSgd} per night)${liveCoverageBit}`;
       bdFullTotalEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink text-xl sm:text-2xl">Bros: ${formatSgdExact(totals.brotherFullTripSgd)} <span class="font-sans text-xs font-normal text-inkMuted">ea</span></div><div class="text-plum text-lg sm:text-xl">Sister: ${formatSgdExact(totals.sisterFullTripSgd)}</div></div>`;
     } else {
       bdHotelValEl.textContent = formatSgd(totals.hotelSgd);
-      document.getElementById('bd-hotel-sub').textContent = `Siblings’ room pool ÷ 3 siblings · ~S$${totals.perNightSgd}/night`;
+      document.getElementById('bd-hotel-sub').textContent = `Siblings’ room pool ÷ 3 siblings · ~S$${totals.perNightSgd}/night${liveCoverageBit}`;
       bdFullTotalEl.textContent = formatSgd(totals.fullTripSgd);
     }
     document.getElementById('bd-meals-val').textContent = formatSgd(totals.mealsNetSgd);
@@ -3518,9 +3964,13 @@
         const lockedNow = isStopLockedForMode(stop, state.mode);
         const opt = getSelectedOptionForStop(stop, state.mode);
         const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+        const priceMeta = getOptionPriceMeta(opt, state.mode);
         const solo = isOptionSolo(opt, state.mode);
         const isConnM2 = state.mode === 'M2' && isOptionConnecting(opt);
         const shortCity = stop.city.split(' ')[0];
+        const railPriceTag = priceMeta.status === 'live'
+          ? '<span class="inline-flex items-center gap-0.5 text-pine font-semibold" title="Live Official rate">● Live</span>'
+          : `<span class="text-inkMuted" title="${escapeHtml(`Estimate · ${priceMeta.source}`)}">Est.</span>`;
 
         const railStopPrice = share.isSplit
           ? `<span class="text-right shrink-0 leading-tight"><span class="block font-serif text-xs font-semibold text-ink tabular-nums">B ${formatSgdExact(share.brotherSgd)}</span><span class="block font-serif text-[11px] font-semibold text-plum tabular-nums">S ${formatSgdExact(share.sisterSgd)}</span></span>`
@@ -3534,7 +3984,9 @@
                 <div class="text-xs font-medium text-ink truncate">${opt.shortName}</div>
                 <div class="text-[10.5px] text-inkMuted flex items-center gap-1.5">
                   <span>${shortCity} · ${stop.nights}N</span>
-                  ${isConnM2 ? '<span class="inline-flex items-center gap-1 text-pine font-medium">Connecting (3+2)</span>' : (solo ? '<span class="inline-flex items-center gap-1 text-plum font-medium"><span class="w-1.5 h-1.5 rounded-full bg-plum"></span>Solo</span>' : '')}
+                  <span>·</span>
+                  ${railPriceTag}
+                  ${isConnM2 ? '<span class="inline-flex items-center gap-1 text-pine font-medium">· Connecting</span>' : (solo ? '<span class="inline-flex items-center gap-1 text-plum font-medium"><span class="w-1.5 h-1.5 rounded-full bg-plum"></span>Solo</span>' : '')}
                   ${lockedNow ? '<span class="text-pine">· Locked</span>' : ''}
                 </div>
               </div>
@@ -3654,6 +4106,7 @@
     const mealLabel = state.stop7Meal === 'bf' ? 'With Breakfast (3m)' : 'Room Only';
     const stop7Obj = STOPS.find((s) => s.id === 7);
 
+    const liveCounts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
     const lines = [
       'HOKKAIDO + TOKYO 2027 — HOTEL PICKS (Oct 15–31, 2027)',
       `Rooming Mode: ${modeTitle}`,
@@ -3661,6 +4114,7 @@
       ...(stop7Obj && stop7Obj.hasStopConfigurator ? [`Tokyo Setup: ${bedsLabel} · ${mealLabel}`] : []),
       ...(state.mode === 'M2' ? [`Tokyo Twin Split: ${state.brothersAbsorbTokyoTwin ? 'Brothers absorb Double → Twin upgrade' : 'Equal ÷ 3 siblings'}`] : []),
       `Exchange Rate: 1 SGD = ¥${formatFx(state.fxRate)} JPY`,
+      `Rate Sync: ${liveCounts.liveCount}/${liveCounts.totalStops} stops live Official · ${liveCounts.estCount} estimates${LIVE_SYNC_META.generatedAtJst ? ` (probed ${LIVE_SYNC_META.generatedAtJst})` : ''}`,
       '',
       '--- 7 STOPS (PER-SIBLING SGD) ---',
     ];
@@ -3668,11 +4122,15 @@
     STOPS.forEach((stop) => {
       const opt = getSelectedOptionForStop(stop, state.mode);
       const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+      const priceMeta = getOptionPriceMeta(opt, state.mode);
       const breakdown = resolveField(opt.roomBreakdown, state.mode);
       const priceText = share.isSplit
         ? `Bros ${formatSgdExact(share.brotherSgd)} ea / Sister ${formatSgdExact(share.sisterSgd)} (Pool ${formatSgd(share.poolSgd)})`
         : `${formatSgd(share.equalSgd)}/sib`;
-      lines.push(`Stop ${stop.id} · ${stop.city} (${stop.dates}, ${stop.nights}N): [${opt.id}] ${opt.name} — ${priceText} [${opt.mealTag}]`);
+      const rateTag = priceMeta.status === 'live'
+        ? `Live Rate · ${priceMeta.source}`
+        : `Estimate · ${priceMeta.source}`;
+      lines.push(`Stop ${stop.id} · ${stop.city} (${stop.dates}, ${stop.nights}N): [${opt.id}] ${opt.name} — ${priceText} [${opt.mealTag} · ${rateTag}]`);
       lines.push(`   Rooms: ${breakdown}`);
     });
 
@@ -3937,6 +4395,7 @@
     const evaluatedStops = STOPS.map((stop) => {
       const opt = getSelectedOptionForStop(stop, norm.mode, norm.picks, norm.stop7Beds, norm.stop7Meal);
       const share = getStopSiblingShares(stop, opt, norm.mode, norm.fx, norm.stop7Beds, norm.stop7Meal, norm.brothersAbsorbTokyoTwin);
+      const priceMeta = getOptionPriceMeta(opt, norm.mode);
       const roomingLabel = getOptionRoomingLabel(opt, norm.mode);
       const roomingKey = norm.mode === 'M2' && isOptionConnecting(opt)
         ? 'connecting-3+2'
@@ -3968,16 +4427,23 @@
         sisterSgd: share.sisterSgd,
         poolSgd: share.poolSgd,
         isTwinAbsorbSplit: share.isSplit,
+        priceStatus: priceMeta.status,
+        priceSource: priceMeta.source,
+        probedAt: priceMeta.probedAt || '',
       };
     });
 
     const hasSplitShares = totals.brotherHotelSgd !== totals.sisterHotelSgd;
+    const liveStopsCount = evaluatedStops.filter((s) => s.priceStatus === 'live').length;
     return {
       mode: norm.mode,
       modeLabel: norm.mode === 'M2' ? 'Mode 2 · Always 3+2' : 'Mode 1 · Hybrid',
       fx: norm.fx,
       brothersAbsorbTokyoTwin: norm.brothersAbsorbTokyoTwin,
       hasSplitShares,
+      liveStopsCount,
+      estimateStopsCount: evaluatedStops.length - liveStopsCount,
+      liveProbedAtJst: LIVE_SYNC_META.generatedAtJst || '',
       hotelTotalSgd: totals.hotelSgd,
       brotherHotelTotalSgd: totals.brotherHotelSgd,
       sisterHotelTotalSgd: totals.sisterHotelSgd,
@@ -4033,6 +4499,7 @@
         meal || norm.stop7Meal,
         norm.brothersAbsorbTokyoTwin
       );
+      const priceMeta = getOptionPriceMeta(opt, effectiveMode);
       const roomingLabel = getOptionRoomingLabel(opt, effectiveMode);
       const roomingKey = effectiveMode === 'M2' && isOptionConnecting(opt)
         ? 'connecting-3+2'
@@ -4063,7 +4530,15 @@
           : `${opt.name} · ${roomingLabel}`;
       }
 
-      const entry = { id, optionKey, label, sgd };
+      const rateLabel = priceMeta.status === 'live' ? `Live: ${priceMeta.source}` : `Est: ${priceMeta.source}`;
+      const entry = {
+        id,
+        optionKey,
+        label: `${label} · ${rateLabel}`,
+        sgd,
+        priceStatus: priceMeta.status,
+        priceSource: priceMeta.source,
+      };
       if (share.isSplit) {
         entry.brotherSgd = share.brotherSgd;
         entry.sisterSgd = share.sisterSgd;
@@ -4157,6 +4632,7 @@
     return {
       mode: norm.mode,
       fx: norm.fx,
+      liveProbedAtJst: LIVE_SYNC_META.generatedAtJst || '',
       brothersAbsorbTokyoTwin: norm.brothersAbsorbTokyoTwin,
       costSplitRule: (norm.mode === 'M2' && norm.brothersAbsorbTokyoTwin)
         ? 'M2 Tokyo Twin upgrade absorbed 50/50 by 2 brothers (Sister pays matching Double rate)'

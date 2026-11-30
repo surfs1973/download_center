@@ -113,7 +113,8 @@
       "mealPlan": "Room Only",
       "onsiteTaxEstJPY": 7682,
       "parentNote": "Prime Ginza 6–7 chome location (3 min to Ginza Station). Standard Triple with 3 real 110 cm beds.",
-      "specialRequests": "Request adjacent/same-floor rooms; standard daily cleaning; store luggage on Oct 28 arrival (~12:00)."
+      "specialRequests": "Request adjacent/same-floor rooms; standard daily cleaning; store luggage on Oct 28 arrival (~12:00).",
+      "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)"
     },
     "7C": {
       "code": "7C",
@@ -138,7 +139,8 @@
       "mealPlan": "Room Only",
       "onsiteTaxEstJPY": 9268,
       "parentNote": "Ginza 3-chome (2 min to Ginza Station). Connecting rooms with internal door & 2 private bathrooms!",
-      "specialRequests": "Confirm connecting door unlocked; place blue door tag for daily cleaning; luggage drop Oct 28."
+      "specialRequests": "Confirm connecting door unlocked; place blue door tag for daily cleaning; luggage drop Oct 28.",
+      "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
     }
   },
   "hotelBookings": [
@@ -179,7 +181,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY",
       "ParentNote": "Directly inside Haneda Terminal 2 departure lobby — step right out to check in for our 08:00 ANA flight to Sapporo.",
-      "Notes": "Tokyo 3% accommodation tax (effective Apr 2027) applies onsite."
+      "Notes": "Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.",
+      "EstimateSource": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)"
     },
     {
       "BookingKey": "S1_BROTHERS",
@@ -218,7 +221,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=2&room_count=1&locale=en&currency=JPY",
       "ParentNote": "Inside Haneda Terminal 2.",
-      "Notes": ""
+      "Notes": "",
+      "EstimateSource": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)"
     },
     {
       "BookingKey": "S2_PARENTS",
@@ -257,7 +261,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
       "ParentNote": "9F rooftop natural onsen + 3 free private family baths, free late-night Yonaki Soba ramen, and Hokkaido seafood breakfast buffet.",
-      "Notes": "Check Official Dormy vs JAPANiCAN live Oct 2027 rate."
+      "Notes": "Check Official Dormy vs JAPANiCAN live Oct 2027 rate.",
+      "EstimateSource": "Official Dormy Hotels (Apr 10–12, 2027 proxy)"
     },
     {
       "BookingKey": "S2_BROTHERS",
@@ -296,7 +301,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
       "ParentNote": "Same hotel as Parents+Sister.",
-      "Notes": ""
+      "Notes": "",
+      "EstimateSource": "Official Dormy Hotels (Apr 10–12, 2027 proxy)"
     },
     {
       "BookingKey": "S3_PARENTS",
@@ -335,7 +341,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
       "ParentNote": "Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.",
-      "Notes": "Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite."
+      "Notes": "Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.",
+      "EstimateSource": "JAPANiCAN (Apr 12–14, 2027 proxy)"
     },
     {
       "BookingKey": "S3_BROTHERS",
@@ -374,7 +381,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
       "ParentNote": "Same cozy 24-room ryokan.",
-      "Notes": "Toggle FallbackUsed if booked regular room (using public bath)."
+      "Notes": "Toggle FallbackUsed if booked regular room (using public bath).",
+      "EstimateSource": "JAPANiCAN (Apr 12–14, 2027 proxy)"
     },
     {
       "BookingKey": "S4_PARENTS",
@@ -413,7 +421,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=3&room_count=1&locale=en&currency=JPY",
       "ParentNote": "Spacious 56 m² Club Lake-View room with panoramic Lake Toya views, 9F rooftop infinity onsen, Le Vent buffet dinner, and nightly lakeside fireworks (20:45).",
-      "Notes": "Excludes onsite Toyako/Hokkaido tax + ¥100/pax/nt bathing tax."
+      "Notes": "Excludes onsite Toyako/Hokkaido tax + ¥100/pax/nt bathing tax.",
+      "EstimateSource": "Official Noguchi Kanko (May 12–14, 2027 proxy)"
     },
     {
       "BookingKey": "S4_BROTHERS",
@@ -452,7 +461,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY",
       "ParentNote": "56 m² Nonokaze Club Deluxe Twin.",
-      "Notes": ""
+      "Notes": "",
+      "EstimateSource": "Official Noguchi Kanko (May 12–14, 2027 proxy)"
     },
     {
       "BookingKey": "S5_PARENTS",
@@ -491,7 +501,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
       "ParentNote": "Right beside Hakodate Morning Market & 4 min walk to JR Hakodate Station. Includes in-room washer-dryer and top-floor rooftop open-air onsen.",
-      "Notes": "Rental car returned on Oct 22 upon arrival in Hakodate."
+      "Notes": "Rental car returned on Oct 22 upon arrival in Hakodate.",
+      "EstimateSource": "JAPANiCAN (May 14–17, 2027 proxy)"
     },
     {
       "BookingKey": "S5_BROTHERS",
@@ -530,7 +541,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
       "ParentNote": "19 m² Standard Twin with washer-dryer.",
-      "Notes": "Book 2+ Nights Member Rate (-10%) on Official."
+      "Notes": "Book 2+ Nights Member Rate (-10%) on Official.",
+      "EstimateSource": "Official Tokyu Stay (May 14–17, 2027 proxy)"
     },
     {
       "BookingKey": "S6_PARENTS",
@@ -569,7 +581,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=3&children=0&rooms=1&currency=JPY",
       "ParentNote": "Brand-new stylish hotel (opened Dec 2025) connected directly to Sapporo underground walkway, just 4 min walk to JR Sapporo Station.",
-      "Notes": "Excludes onsite Hokkaido + Sapporo accommodation tax."
+      "Notes": "Excludes onsite Hokkaido + Sapporo accommodation tax.",
+      "EstimateSource": "Official Gate Hotel (Apr 19–22, 2027 proxy)"
     },
     {
       "BookingKey": "S6_BROTHERS",
@@ -608,7 +621,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY",
       "ParentNote": "26 m² Essential Twin.",
-      "Notes": ""
+      "Notes": "",
+      "EstimateSource": "JAPANiCAN (Apr 19–22, 2027 proxy)"
     },
     {
       "BookingKey": "S7_PARENTS",
@@ -647,7 +661,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
       "ParentNote": "Prime Ginza 6–7 chome location (3 min to Ginza Station). Standard Triple with 3 real 110 cm beds.",
-      "Notes": "Pending Sister decision on 7C Sotetsu Fresa Connecting (use 1-click Stop 7 swapper anytime)."
+      "Notes": "Pending Sister decision on 7C Sotetsu Fresa Connecting (use 1-click Stop 7 swapper anytime).",
+      "EstimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)"
     },
     {
       "BookingKey": "S7_BROTHERS",
@@ -686,7 +701,8 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1",
       "ParentNote": "23 m² Standard Twin.",
-      "Notes": "Matching Double benchmark: ¥92,760 (Twin premium ¥24,780 split by Brothers)."
+      "Notes": "Matching Double benchmark: ¥92,760 (Twin premium ¥24,780 split by Brothers).",
+      "EstimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)"
     }
   ],
   "flightsTransport": [

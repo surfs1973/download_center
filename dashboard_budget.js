@@ -255,20 +255,23 @@
                                   const stPlanMy = C.round2(st.plannedMeSGD + st.plannedParentsSGD);
                                   const stDiff = C.round2(stMy - stPlanMy);
                                   const srcMeta = st.priceSource === 'booked'
-                                    ? { label: 'Booked', cls: 'bg-pine text-white' }
+                                    ? { label: 'Booked', cls: 'bg-pine text-white', sub: '' }
                                     : st.priceSource === 'partial_booked'
-                                      ? { label: '1/2 Booked', cls: 'bg-pine-light text-pine border border-pine-border' }
+                                      ? { label: '1/2 Booked', cls: 'bg-pine-light text-pine border border-pine-border', sub: '' }
                                       : st.priceSource === 'manual'
-                                        ? { label: 'Custom Est.', cls: 'bg-plum-light text-plum border border-plum-border' }
+                                        ? { label: 'Custom Est.', cls: 'bg-plum-light text-plum border border-plum-border', sub: st.livePriceLabel || 'Custom locked estimate' }
                                         : st.priceSource === 'live_official'
-                                          ? { label: 'Live Official', cls: 'bg-pine-light text-pine border border-pine-border' }
-                                          : { label: 'Est. (Closed)', cls: 'bg-sand text-inkSoft border border-stoneLine' };
+                                          ? { label: '● Live Official', cls: 'bg-pine-light text-pine border border-pine-border', sub: st.liveProbedAt ? `Probed ${st.liveProbedAt}` : '' }
+                                          : { label: 'Est. (Closed)', cls: 'bg-sand text-inkSoft border border-stoneLine', sub: st.estimateSource ? `Source: ${st.estimateSource}` : '' };
                                   return `
                                     <tr>
                                       <td class="py-1.5 px-2.5">
-                                        <span class="font-semibold text-ink">Stop ${st.stopId}: ${C.escHtml(st.city)}</span>
-                                        <span class="text-inkMuted"> · ${C.escHtml(st.hotelName)}</span>
-                                        <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${srcMeta.cls}">${srcMeta.label}</span>
+                                        <div>
+                                          <span class="font-semibold text-ink">Stop ${st.stopId}: ${C.escHtml(st.city)}</span>
+                                          <span class="text-inkMuted"> · ${C.escHtml(st.hotelName)}</span>
+                                          <span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${srcMeta.cls}" title="${C.escHtml(st.livePriceLabel || st.estimateSource || '')}">${srcMeta.label}</span>
+                                        </div>
+                                        ${srcMeta.sub ? `<div class="text-[10px] text-inkMuted mt-0.5">${C.escHtml(srcMeta.sub)}</div>` : ''}
                                       </td>
                                       <td class="py-1.5 px-2 text-right text-inkMuted">${C.formatJpy(st.plannedTotalJPY)}</td>
                                       <td class="py-1.5 px-2 text-right font-medium ${st.hasActual ? 'text-pine' : 'text-ink'}">${C.formatJpy(st.actualOrProjJPY)}</td>

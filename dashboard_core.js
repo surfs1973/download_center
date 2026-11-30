@@ -74,6 +74,7 @@
       brothersDoubleBenchmarkJPY: 92760,
       mealPlan: 'Room Only',
       onsiteTaxEstJPY: 7682, // 3% Tokyo accommodation tax from Apr 2027 on room total
+      estimateSource: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
       parentNote: 'Prime Ginza 6–7 chome location (3 min to Ginza Station). Standard Triple with 3 real 110 cm beds.',
       specialRequests: 'Request adjacent/same-floor rooms; standard daily cleaning; store luggage on Oct 28 arrival (~12:00).',
     },
@@ -99,9 +100,27 @@
       brothersDoubleBenchmarkJPY: 96256,
       mealPlan: 'Room Only',
       onsiteTaxEstJPY: 9268, // ~3% Tokyo accommodation tax from Apr 2027
+      estimateSource: 'Official Sotetsu Hotels (Apr 22–25, 2027 proxy)',
       parentNote: 'Ginza 3-chome (2 min to Ginza Station). Connecting rooms with internal door & 2 private bathrooms!',
       specialRequests: 'Confirm connecting door unlocked; place blue door tag for daily cleaning; luggage drop Oct 28.',
     },
+  };
+
+  const DEFAULT_ESTIMATE_SOURCES = {
+    S1_PARENTS: 'Official Tokyu Hotels (Apr 9–10, 2027 proxy)',
+    S1_BROTHERS: 'Official Tokyu Hotels (Apr 9–10, 2027 proxy)',
+    S2_PARENTS: 'Official Dormy Hotels (Apr 10–12, 2027 proxy)',
+    S2_BROTHERS: 'Official Dormy Hotels (Apr 10–12, 2027 proxy)',
+    S3_PARENTS: 'JAPANiCAN (Apr 12–14, 2027 proxy)',
+    S3_BROTHERS: 'JAPANiCAN (Apr 12–14, 2027 proxy)',
+    S4_PARENTS: 'Official Noguchi Kanko (May 12–14, 2027 proxy)',
+    S4_BROTHERS: 'Official Noguchi Kanko (May 12–14, 2027 proxy)',
+    S5_PARENTS: 'JAPANiCAN (May 14–17, 2027 proxy)',
+    S5_BROTHERS: 'Official Tokyu Stay (May 14–17, 2027 proxy)',
+    S6_PARENTS: 'Official Gate Hotel (Apr 19–22, 2027 proxy)',
+    S6_BROTHERS: 'JAPANiCAN (Apr 19–22, 2027 proxy)',
+    S7_PARENTS: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
+    S7_BROTHERS: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
   };
 
   // =========================================================================
@@ -312,6 +331,11 @@
       ParentNote: '23 m² Standard Twin.', Notes: 'Matching Double benchmark: ¥92,760 (Twin premium ¥24,780 split by Brothers).',
     },
   ];
+  DEFAULT_HOTEL_BOOKINGS.forEach((row) => {
+    if (!row.EstimateSource && DEFAULT_ESTIMATE_SOURCES[row.BookingKey]) {
+      row.EstimateSource = DEFAULT_ESTIMATE_SOURCES[row.BookingKey];
+    }
+  });
 
   // =========================================================================
   // PRE-SEEDED FLIGHTS (EXACT SQ/ANA MULTI-CITY) + SELF-DRIVE + HOKUTO TRAIN
@@ -607,11 +631,22 @@
             ? 'manual'
             : ((pRow.LiveOfficialPriceApplied || bRow.LiveOfficialPriceApplied) ? 'live_official' : 'benchmark')));
 
+      const pEstSrc = pRow.EstimateSource || DEFAULT_ESTIMATE_SOURCES[pRow.BookingKey] || '';
+      const bEstSrc = bRow.EstimateSource || DEFAULT_ESTIMATE_SOURCES[bRow.BookingKey] || '';
+      const stopEstimateSource = (pEstSrc && bEstSrc && pEstSrc !== bEstSrc)
+        ? `${pEstSrc} / ${bEstSrc}`
+        : (pEstSrc || bEstSrc || pRow.Channel || '');
+      const stopLiveLabel = [pRow.LiveOfficialPriceLabel, bRow.LiveOfficialPriceLabel].filter(Boolean).join(' · ');
+      const stopLiveProbedAt = pRow.LiveOfficialProbedAt || bRow.LiveOfficialProbedAt || '';
+
       stops.push({
         stopId: sid,
         city: s.city,
         hotelName: s.hotelName,
         priceSource: stopPriceSource,
+        estimateSource: stopEstimateSource,
+        livePriceLabel: stopLiveLabel,
+        liveProbedAt: stopLiveProbedAt,
         plannedParentsRoomJPY: pPlanJPY,
         plannedBrothersRoomJPY: bPlanJPY,
         actualParentsRoomJPY: pHasActual ? pEffJPY : 0,
@@ -1438,6 +1473,8 @@
         return Object.assign({}, row, {
           HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
           PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
+          CatalogBenchmarkJPY: p.parentsPlannedJPY,
+          EstimateSource: p.estimateSource || row.EstimateSource || '',
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
           OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
@@ -1447,7 +1484,10 @@
         return Object.assign({}, row, {
           HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
           PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
+          CatalogBenchmarkJPY: p.brothersPlannedJPY,
           DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
+          CatalogDoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
+          EstimateSource: p.estimateSource || row.EstimateSource || '',
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
           OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
@@ -1574,6 +1614,12 @@
     hotelBookings.forEach((row) => {
       if (!row) return;
       if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
+      if (row.StopID === 7 && !row.CatalogDoubleBenchmarkJPY && toNum(row.DoubleBenchmarkJPY, 0) > 0) {
+        row.CatalogDoubleBenchmarkJPY = toNum(row.DoubleBenchmarkJPY, 0);
+      }
+      if (!row.EstimateSource && DEFAULT_ESTIMATE_SOURCES[row.BookingKey]) {
+        row.EstimateSource = DEFAULT_ESTIMATE_SOURCES[row.BookingKey];
+      }
       const hasActual = toNum(row.ActualJPY, 0) > 0;
       if (hasActual || isBooked(row.Status)) {
         row.LiveOfficialPriceApplied = false;
@@ -1607,6 +1653,12 @@
           : (isParents ? off.matchedRoomLabel3p : off.matchedRoomLabel2p);
         if (liveJPY && liveJPY > 0) {
           row.PlannedJPY = liveJPY;
+          if (!isParents && Number(row.StopID) === 7 && Array.isArray(off.roomOptions2p) && off.roomOptions2p.length) {
+            const liveDbl = off.roomOptions2p
+              .filter((o) => o && toNum(o.total_jpy, 0) > 0 && /double/i.test(String(o.name || '')) && !/twin|semi-?double/i.test(String(o.name || '')))
+              .sort((a, b) => toNum(a.total_jpy, 0) - toNum(b.total_jpy, 0))[0];
+            if (liveDbl) row.DoubleBenchmarkJPY = toNum(liveDbl.total_jpy, row.DoubleBenchmarkJPY);
+          }
           row.LiveOfficialPriceApplied = true;
           row.PriceSource = 'live_official';
           row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
@@ -1618,6 +1670,9 @@
 
       if (row.LiveOfficialPriceApplied || row.PriceSource === 'manual') {
         row.PlannedJPY = row.CatalogBenchmarkJPY;
+        if (!isParents && Number(row.StopID) === 7 && row.CatalogDoubleBenchmarkJPY) {
+          row.DoubleBenchmarkJPY = row.CatalogDoubleBenchmarkJPY;
+        }
       }
       row.LiveOfficialPriceApplied = false;
       row.PriceSource = 'benchmark';
@@ -1783,7 +1838,7 @@
       baseHotels,
       (cloudData && cloudData.hotelBookings) || [],
       'BookingKey',
-      ['City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote']
+      ['City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote', 'EstimateSource']
     );
 
     const baseTransport = JSON.parse(JSON.stringify(cat.flightsTransport || DEFAULT_FLIGHTS_TRANSPORT));

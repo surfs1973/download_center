@@ -1005,6 +1005,7 @@
               HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
               PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
               CatalogBenchmarkJPY: p.parentsPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
+              EstimateSource: p.estimateSource || '',
               Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
               FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
               OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
@@ -1015,10 +1016,16 @@
               HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
               PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
               CatalogBenchmarkJPY: p.brothersPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
-              DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY, Channel: p.channel, MemberAccount: p.memberAccount,
+              DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY, CatalogDoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
+              EstimateSource: p.estimateSource || '',
+              Channel: p.channel, MemberAccount: p.memberAccount,
               CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime, FreeCancelCutoff: p.freeCancelRule,
               OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
             });
+          }
+          if (app.state.bookingWindows) {
+            const ov = C.parseRoomOverrides(app.state.settings.hotelRoomOverridesJSON);
+            C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, code, ov);
           }
           persistLocalAndCloud({
             action: 'batchUpsert',
