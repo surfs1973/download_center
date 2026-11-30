@@ -306,6 +306,9 @@
       function renderActiveTab() {
         const validTabs = ['hotels', 'transport', 'itinerary', 'budget', 'readiness'];
         if (!validTabs.includes(app.ui.activeTab)) app.ui.activeTab = 'hotels';
+        if (app.state.bookingWindows) {
+          C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, app.state.settings.stop7ActiveCode);
+        }
 
         document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === app.ui.activeTab;
@@ -821,6 +824,7 @@
             Object.assign(pRow, {
               HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
               PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
+              CatalogBenchmarkJPY: p.parentsPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
               Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
               FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
               OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
@@ -830,6 +834,7 @@
             Object.assign(bRow, {
               HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
               PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
+              CatalogBenchmarkJPY: p.brothersPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
               DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY, Channel: p.channel, MemberAccount: p.memberAccount,
               CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime, FreeCancelCutoff: p.freeCancelRule,
               OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),

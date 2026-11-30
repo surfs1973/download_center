@@ -123,8 +123,8 @@
     const openJST = (off && off.earliestOpenJST) || '';
     const uiHint = (off && off.uiHint) || '';
 
-    const lowPrice3p = (off && off.probeState === 'VERIFIED_OPEN' && off.prices3pJPY && off.prices3pJPY.length) ? off.prices3pJPY[0] : null;
-    const lowPrice2p = (off && off.probeState === 'VERIFIED_OPEN' && off.prices2pJPY && off.prices2pJPY.length) ? off.prices2pJPY[0] : null;
+    const liveTot3p = (off && off.probeState === 'VERIFIED_OPEN' && off.matchedTotal3pJPY) ? off.matchedTotal3pJPY : null;
+    const liveTot2p = (off && off.probeState === 'VERIFIED_OPEN' && off.matchedTotal2pJPY) ? off.matchedTotal2pJPY : null;
 
     return `
       <div class="px-4 sm:px-6 py-3.5 bg-paper/90 border-b border-stoneLine space-y-3">
@@ -135,7 +135,7 @@
             ${maxDate ? `<span class="text-inkSoft">Max date scraped: <code class="px-1.5 py-0.5 rounded bg-white border border-stoneLine text-ink font-semibold text-[11px] tabular-nums">${C.escHtml(maxDate)}</code></span>` : ''}
             ${!allBooked && offState === 'CLOSED' && openSGT ? `<span class="text-maple font-semibold tabular-nums">Est. opens: ${C.escHtml(openSGT)}${openJST && openJST !== openSGT ? ` <span class="text-inkMuted font-normal">(${C.escHtml(openJST)})</span>` : ''}</span>` : ''}
             ${ruleLabel && offState !== 'VERIFIED_OPEN' ? `<span class="text-inkMuted text-[11px]">· ${C.escHtml(ruleLabel)}</span>` : ''}
-            ${(lowPrice3p || lowPrice2p) ? `<span class="text-pine text-[11px] font-medium tabular-nums">· Live Official from ${lowPrice2p ? `2p ${C.formatJpy(lowPrice2p)}` : ''}${lowPrice2p && lowPrice3p ? ' / ' : ''}${lowPrice3p ? `3p ${C.formatJpy(lowPrice3p)}` : ''}</span>` : ''}
+            ${(liveTot3p || liveTot2p) ? `<span class="text-pine text-[11px] font-medium tabular-nums" title="${C.escHtml([off.matchedRoomLabel3p, off.matchedRoomLabel2p].filter(Boolean).join(' · '))}">· Live Official stay total: ${liveTot3p ? `3p ${C.formatJpy(liveTot3p)}` : ''}${liveTot3p && liveTot2p ? ' / ' : ''}${liveTot2p ? `2p ${C.formatJpy(liveTot2p)}` : ''}</span>` : ''}
           </div>
           ${probe && probe.probedAtJST ? `<span class="text-[10.5px] text-inkMuted tabular-nums shrink-0">Selenium verified ${C.escHtml(probe.probedAtJST)}</span>` : ''}
         </div>
@@ -317,9 +317,10 @@
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Booking Ref</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5 truncate">${C.escHtml(rm.BookingRef || 'Not booked yet')}</div>
                           </div>
-                          <div>
-                            <div class="text-[10px] uppercase tracking-wider text-inkMuted">${Number(rm.ActualJPY) > 0 ? 'Actual JPY' : 'Planned JPY'}</div>
+                          <div title="${C.escHtml(rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) ? (rm.LiveOfficialPriceLabel || 'Auto-synced from Official website') : '')}">
+                            <div class="text-[10px] uppercase tracking-wider ${rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) ? 'text-pine font-semibold' : 'text-inkMuted'}">${Number(rm.ActualJPY) > 0 ? 'Actual JPY' : (rm.LiveOfficialPriceApplied ? 'Live Official JPY' : 'Est. Benchmark JPY')}</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5">${C.formatJpy(effJPY)} <span class="text-inkMuted font-normal">(${C.formatSgd(effSGD)})</span></div>
+                            ${rm.LiveOfficialPriceApplied && !Number(rm.ActualJPY) && rm.LiveOfficialPriceLabel ? `<div class="text-[10px] text-pine truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>` : ''}
                           </div>
                           <div>
                             <div class="text-[10px] uppercase tracking-wider text-inkMuted">Payment</div>

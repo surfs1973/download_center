@@ -1433,6 +1433,10 @@
       earliestOpenDateJST: inf.earliest_open_date_jst || '',
       prices2pJPY: Array.isArray(ch.target_prices_2p_jpy) ? ch.target_prices_2p_jpy : [],
       prices3pJPY: Array.isArray(ch.target_prices_3p_jpy) ? ch.target_prices_3p_jpy : [],
+      matchedTotal2pJPY: toNum(ch.matched_total_2p_jpy, 0) || null,
+      matchedRoomLabel2p: ch.matched_room_label_2p || '',
+      matchedTotal3pJPY: toNum(ch.matched_total_3p_jpy, 0) || null,
+      matchedRoomLabel3p: ch.matched_room_label_3p || '',
       url2p: ch.booking_url_2p || '',
       url3p: ch.booking_url_3p || '',
     };
@@ -1471,6 +1475,48 @@
     if (!primary) return null;
     primary.alternate = alternate;
     return primary;
+  }
+
+  /**
+   * Automatically syncs unbooked hotel rooms' PlannedJPY (Expected Spend) to the live
+   * room-matched Official website stay total whenever that stop's Oct 2027 Official window
+   * is VERIFIED_OPEN in booking_windows_2027.json.
+   * Never overwrites booked rooms or rooms with ActualJPY entered.
+   */
+  function applyLiveOfficialPricesToUnbooked(hotelBookings, bwJson, stop7ActiveCode) {
+    if (!Array.isArray(hotelBookings) || !bwJson || !Array.isArray(bwJson.hotels)) return hotelBookings;
+    const isBooked = (st) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(st || ''));
+    hotelBookings.forEach((row) => {
+      if (!row) return;
+      const hasActual = toNum(row.ActualJPY, 0) > 0;
+      if (hasActual || isBooked(row.Status)) {
+        row.LiveOfficialPriceApplied = false;
+        return;
+      }
+      const probe = getStopProbeData(bwJson, row.StopID, stop7ActiveCode);
+      const off = probe && probe.official;
+      const isParents = String(row.RoomGroup || '').toLowerCase().includes('parent');
+      const liveJPY = (off && off.probeState === 'VERIFIED_OPEN')
+        ? (isParents ? off.matchedTotal3pJPY : off.matchedTotal2pJPY)
+        : null;
+      const liveLbl = (off && off.probeState === 'VERIFIED_OPEN')
+        ? (isParents ? off.matchedRoomLabel3p : off.matchedRoomLabel2p)
+        : '';
+      if (liveJPY && liveJPY > 0) {
+        if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
+        row.PlannedJPY = liveJPY;
+        row.LiveOfficialPriceApplied = true;
+        row.LiveOfficialPriceLabel = liveLbl || 'Live Official stay total';
+        row.LiveOfficialProbedAt = probe.probedAtJST || '';
+      } else {
+        if (row.LiveOfficialPriceApplied && row.CatalogBenchmarkJPY) {
+          row.PlannedJPY = row.CatalogBenchmarkJPY;
+        }
+        row.LiveOfficialPriceApplied = false;
+        row.LiveOfficialPriceLabel = '';
+      }
+    });
+    return hotelBookings;
   }
 
   function buildUpcomingWindowsSummary(state, bwJson) {
@@ -1855,6 +1901,7 @@
     applyStop7PresetToHotels,
     normalizeProbeChannel,
     getStopProbeData,
+    applyLiveOfficialPricesToUnbooked,
     buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,
     mergeParentsCatalogAndCloud,
