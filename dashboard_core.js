@@ -33,7 +33,6 @@
     spreadsheetId: DEFAULT_SPREADSHEET_ID,
     confirmationsFolderId: DEFAULT_CONFIRMATIONS_FOLDER_ID,
     wanderlogShareUrl: '',
-    googleMyMapsEmbedUrl: '',
   };
 
   // =========================================================================
@@ -1191,7 +1190,6 @@
         parent1Name: s.parent1Name,
         parent2Name: s.parent2Name,
         stop7ActiveCode: s.stop7ActiveCode,
-        googleMyMapsEmbedUrl: s.googleMyMapsEmbedUrl,
         wanderlogShareUrl: s.wanderlogShareUrl,
       },
       hotels: (fullState.hotelBookings || []).map((h) => {

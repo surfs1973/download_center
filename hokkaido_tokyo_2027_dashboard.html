@@ -76,10 +76,11 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="hdr-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine" title="Google Sheet cloud sync status">
-          <span id="hdr-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amberWarm"></span>
-          <span id="hdr-sync-txt">Local Mode</span>
-        </span>
+        <button type="button" data-action="sync-cloud" id="hdr-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine hover:border-ink/40 transition-colors cursor-pointer" title="Click to sync with Google Sheet">
+          <span id="hdr-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amberWarm shrink-0"></span>
+          <span id="hdr-sync-spin" class="hidden w-3 h-3 rounded-full border-2 border-amberWarm border-t-transparent animate-spin shrink-0"></span>
+          <span id="hdr-sync-txt" class="hidden sm:inline">Local Mode</span>
+        </button>
         <button type="button" data-action="open-settings" id="hdr-fx-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine hover:bg-sand tabular-nums cursor-pointer" title="FX Rate & Settings">
           ¥123.57
         </button>
@@ -103,7 +104,10 @@
           <button type="button" data-tab="readiness" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">5. Readiness</button>
         </nav>
         <div class="hidden lg:flex items-center gap-2 shrink-0 text-[11px] text-inkMuted">
-          <button type="button" data-action="sync-cloud" class="px-2.5 py-1 rounded-full bg-white border border-stoneLine hover:bg-sand text-ink font-medium cursor-pointer">↻ Sync Sheet</button>
+          <button type="button" id="btn-sync-cloud" data-action="sync-cloud" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stoneLine hover:bg-sand text-ink font-medium cursor-pointer transition-colors disabled:opacity-75 disabled:cursor-wait">
+            <span id="btn-sync-icon" class="inline-block leading-none">↻</span>
+            <span id="btn-sync-txt">Sync Sheet</span>
+          </button>
           <a href="hokkaido_tokyo_2027_parents.html" class="px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold hover:opacity-90">Parents View (No Costs) ↗</a>
         </div>
       </div>
@@ -198,18 +202,25 @@
           showHotelBreakdown: false,
           checklistPhase: 'All',
           checklistOwner: 'all_filter',
+          syncInFlightCount: 0,
+          syncKind: '',
         },
       };
       window.TripMasterApp = app;
 
       let toastTimer = null;
-      function showToast(msg) {
+      function showToast(msg, opts) {
         const el = document.getElementById('app-toast');
         if (!el) return;
-        el.textContent = msg;
+        const o = opts || {};
+        el.innerHTML = o.spinning
+          ? `<span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full border-2 border-paper border-t-transparent animate-spin shrink-0"></span><span>${C.escHtml(msg)}</span></span>`
+          : C.escHtml(msg);
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+        if (!o.persist) {
+          toastTimer = setTimeout(() => el.classList.add('hidden'), o.duration || 3200);
+        }
       }
 
       function openModal(title, bodyHtml) {
@@ -222,17 +233,32 @@
         document.getElementById('app-modal').classList.add('hidden');
       }
 
+      function beginSyncIndicator(kind) {
+        app.ui.syncInFlightCount = (app.ui.syncInFlightCount || 0) + 1;
+        app.ui.syncKind = kind || 'pull';
+        updateHeader();
+      }
+
+      function endSyncIndicator() {
+        app.ui.syncInFlightCount = Math.max(0, (app.ui.syncInFlightCount || 0) - 1);
+        if (app.ui.syncInFlightCount === 0) app.ui.syncKind = '';
+        updateHeader();
+      }
+
       function persistLocalAndCloud(cloudPayload) {
         C.saveLocalState(app.state);
         if (cloudPayload && app.state.settings.apiUrl) {
+          beginSyncIndicator('push');
           C.apiPost(app.state.settings.apiUrl, cloudPayload)
             .then(() => {
               app.state.cloudConnected = true;
               app.state.lastSyncedAt = new Date().toLocaleTimeString();
-              updateHeader();
             })
             .catch((err) => {
               showToast('Saved locally (Cloud sync error: ' + err.message + ')');
+            })
+            .finally(() => {
+              endSyncIndicator();
             });
         }
       }
@@ -251,18 +277,50 @@
         const fxEl = document.getElementById('hdr-fx-pill');
         if (fxEl) fxEl.textContent = `¥${C.toNum(app.state.settings.fxRate, 123.57).toFixed(2)}`;
 
+        const isSyncing = (app.ui.syncInFlightCount || 0) > 0;
+        const isPush = app.ui.syncKind === 'push';
+
+        const pill = document.getElementById('hdr-sync-pill');
         const dot = document.getElementById('hdr-sync-dot');
+        const spin = document.getElementById('hdr-sync-spin');
         const txt = document.getElementById('hdr-sync-txt');
         if (dot && txt) {
-          if (app.state.cloudConnected) {
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-pine';
-            txt.textContent = app.state.lastSyncedAt ? `Synced ${app.state.lastSyncedAt}` : 'Sheet Synced';
-          } else if (app.state.settings.apiUrl) {
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-amberWarm animate-pulse';
-            txt.textContent = 'Connecting…';
+          if (isSyncing) {
+            dot.classList.add('hidden');
+            if (spin) spin.classList.remove('hidden');
+            if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border transition-colors cursor-wait';
+            txt.textContent = isPush ? 'Saving to Sheet…' : 'Syncing Sheet…';
           } else {
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-inkMuted';
-            txt.textContent = 'Local (Set Sheet URL in ⚙)';
+            dot.classList.remove('hidden');
+            if (spin) spin.classList.add('hidden');
+            if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine hover:border-ink/40 transition-colors cursor-pointer';
+            if (app.state.cloudConnected) {
+              dot.className = 'w-1.5 h-1.5 rounded-full bg-pine shrink-0';
+              txt.textContent = app.state.lastSyncedAt ? `Synced ${app.state.lastSyncedAt}` : 'Sheet Synced';
+            } else if (app.state.settings.apiUrl) {
+              dot.className = 'w-1.5 h-1.5 rounded-full bg-amberWarm animate-pulse shrink-0';
+              txt.textContent = 'Connecting…';
+            } else {
+              dot.className = 'w-1.5 h-1.5 rounded-full bg-inkMuted shrink-0';
+              txt.textContent = 'Local (Set Sheet URL in ⚙)';
+            }
+          }
+        }
+
+        const btn = document.getElementById('btn-sync-cloud');
+        const btnIcon = document.getElementById('btn-sync-icon');
+        const btnTxt = document.getElementById('btn-sync-txt');
+        if (btn && btnIcon && btnTxt) {
+          if (isSyncing) {
+            btn.disabled = !isPush;
+            btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberWarm-light border border-amberWarm-border text-amberWarm font-semibold transition-colors disabled:opacity-80 disabled:cursor-wait';
+            btnIcon.className = 'inline-block leading-none animate-spin';
+            btnTxt.textContent = isPush ? 'Saving…' : 'Syncing…';
+          } else {
+            btn.disabled = false;
+            btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stoneLine hover:bg-sand text-ink font-medium cursor-pointer transition-colors disabled:opacity-75 disabled:cursor-wait';
+            btnIcon.className = 'inline-block leading-none';
+            btnTxt.textContent = 'Sync Sheet';
           }
         }
       }
@@ -806,6 +864,7 @@
         if (act === 'toggle-hotel-breakdown') { app.ui.showHotelBreakdown = !app.ui.showHotelBreakdown; return renderActiveTab(); }
 
         if (act === 'sync-cloud') {
+          if (app.ui.syncInFlightCount > 0 && app.ui.syncKind === 'pull') return;
           if (!app.state.settings.apiUrl) {
             showToast('Paste your deployed Apps Script /exec URL in Settings first.');
             return showSettingsModal();
@@ -1112,17 +1171,20 @@
       async function pullFromCloud(showMsg) {
         const activeApiUrl = app.state.settings.apiUrl;
         if (!activeApiUrl) return;
+        beginSyncIndicator('pull');
+        if (showMsg) showToast('Syncing with Google Sheet…', { persist: true, spinning: true });
         try {
           const data = await C.apiGet(activeApiUrl, 'bootstrap');
           C.mergeCatalogWithCloud(app.state, data, app.catalog);
           app.state.cloudConnected = true;
           app.state.lastSyncedAt = new Date().toLocaleTimeString();
           C.saveLocalState(app.state);
+          endSyncIndicator();
           renderActiveTab();
-          if (showMsg) showToast('Synced with Trip Master Google Sheet!');
+          if (showMsg) showToast('✓ Synced with Trip Master Google Sheet!');
         } catch (err) {
           app.state.cloudConnected = false;
-          updateHeader();
+          endSyncIndicator();
           if (showMsg) showToast('Could not reach Apps Script: ' + err.message);
         }
       }
