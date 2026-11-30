@@ -779,24 +779,36 @@
         const row = (app.state.flightsTransport || []).find((t) => t.LegID === legId);
         if (!row) return;
         const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
-        openModal(`Edit Transport · ${row.LegID}`, `
+        const isCar = row.Type === 'RentalCar';
+        openModal(`Edit ${isCar ? 'Rental Car' : (row.Type === 'Train' ? 'Train' : 'Flight Leg')} · ${row.LegID}`, `
           <form id="trn-form" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block sm:col-span-2"><span class="text-inkSoft">${isCar ? 'Rental Company / Vendor' : 'Carrier / Operator'}</span><input name="CarrierOrVendor" value="${C.escHtml(row.CarrierOrVendor)}" placeholder="e.g. Nissan Rent a Car / Toyota JP / ORIX / JR Rent-A-Car" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
               <label class="block"><span class="text-inkSoft">PNR / Booking Ref</span><input name="PNR" value="${C.escHtml(row.PNR)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
               <label class="block"><span class="text-inkSoft">Status</span>
                 <select name="Status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
                   ${['Waiting', 'WindowOpen', 'Booked', 'Confirmed'].map((st) => `<option value="${st}" ${row.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
               </label>
-              <label class="block"><span class="text-inkSoft">Flight / Car Model</span><input name="FlightOrModel" value="${C.escHtml(row.FlightOrModel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">${isCar ? 'Vehicle Class / Model (e.g. Noah / Serena / Alphard)' : 'Flight # / Train Model'}</span><input name="FlightOrModel" value="${C.escHtml(row.FlightOrModel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">${isCar ? 'Pickup Time' : 'Departure Time'}</span><input name="DepTime" value="${C.escHtml(row.DepTime)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">${isCar ? 'Drop-off Time' : 'Arrival Time'}</span><input name="ArrTime" value="${C.escHtml(row.ArrTime)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">${isCar ? 'Pickup Branch' : 'Departure Terminal / Station'}</span><input name="TerminalOrPickup" value="${C.escHtml(row.TerminalOrPickup)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">${isCar ? 'Drop-off Branch (e.g. Hakodate Sta.)' : 'Arrival Terminal / Station'}</span><input name="Dropoff" value="${C.escHtml(row.Dropoff)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block"><span class="text-inkSoft">Cost Currency</span>
+                <select name="CostCurrency" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="JPY" ${String(row.CostCurrency || '').toUpperCase() === 'JPY' ? 'selected' : ''}>JPY (¥)</option>
+                  <option value="SGD" ${String(row.CostCurrency || '').toUpperCase() !== 'JPY' ? 'selected' : ''}>SGD (S$)</option>
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Cost Amount</span><input name="CostAmount" type="number" step="0.01" value="${C.escHtml(row.CostAmount)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Mode of Payment</span>
                 <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
                   ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${row.PaymentMode === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
                 </select>
               </label>
-              <label class="block"><span class="text-inkSoft">Cost Amount (${C.escHtml(row.CostCurrency || 'SGD')})</span><input name="CostAmount" type="number" step="0.01" value="${C.escHtml(row.CostAmount)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Baggage / Luggage Notes</span><input name="BaggageOrLuggage" value="${C.escHtml(row.BaggageOrLuggage)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
-              <label class="block sm:col-span-2"><span class="text-inkSoft">Seats / Options (ETC, HEP, Winter Tires)</span><input name="SeatOrOptions" value="${C.escHtml(row.SeatOrOptions)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Seats / Options (ETC, HEP, Winter Tires, Child Seats)</span><input name="SeatOrOptions" value="${C.escHtml(row.SeatOrOptions)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
               <label class="block sm:col-span-2"><span class="text-inkSoft">Notes</span><textarea name="Notes" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(row.Notes)}</textarea></label>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -808,7 +820,7 @@
         document.getElementById('trn-form').addEventListener('submit', (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
-          ['PNR', 'Status', 'FlightOrModel', 'PaymentMode', 'BaggageOrLuggage', 'SeatOrOptions', 'Notes'].forEach((k) => { row[k] = fd.get(k); });
+          ['CarrierOrVendor', 'PNR', 'Status', 'FlightOrModel', 'DepTime', 'ArrTime', 'TerminalOrPickup', 'Dropoff', 'CostCurrency', 'PaymentMode', 'BaggageOrLuggage', 'SeatOrOptions', 'Notes'].forEach((k) => { row[k] = fd.get(k); });
           row.CostAmount = Number(fd.get('CostAmount') || 0);
           const fx = C.toNum(app.state.settings.fxRate, 123.57);
           row.CostSGD = String(row.CostCurrency).toUpperCase() === 'JPY' ? C.round2(row.CostAmount / fx) : C.round2(row.CostAmount);
@@ -816,6 +828,66 @@
           closeModal();
           renderActiveTab();
           showToast(`Updated ${row.LegID}`);
+        });
+      }
+
+      function showEditMultiCityModal() {
+        const flights = (app.state.flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight');
+        const flt1 = flights.find((f) => f.LegID === 'FLT_1') || flights[0];
+        if (!flt1) return;
+        const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+        const curTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 4198.5;
+        openModal('Edit Singapore Airlines Multi-City Ticket (All 4 Legs)', `
+          <form id="multicity-form" class="space-y-3 text-xs">
+            <div class="rounded-xl bg-sand/70 border border-stoneLine p-3 text-inkSoft">
+              Updates your shared <strong>PNR</strong> and <strong>Status</strong> across all 4 multi-city legs (<code>FLT_1–FLT_4</code>), and stores the total <strong>3-sibling ticket fare</strong> (parents buy their own tickets) on <code>FLT_1</code>.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="text-inkSoft">Multi-City PNR / Booking Ref</span><input name="PNR" value="${C.escHtml(flt1.PNR)}" placeholder="e.g. ABC123" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono uppercase" /></label>
+              <label class="block"><span class="text-inkSoft">Booking Status</span>
+                <select name="Status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${['Waiting', 'WindowOpen', 'Booked', 'Confirmed'].map((st) => `<option value="${st}" ${flt1.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block"><span class="text-inkSoft">Total Fare for 3 Siblings (SGD)</span><input name="TotalSGD" type="number" step="0.01" value="${C.escHtml(curTotalSGD)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">Mode of Payment</span>
+                <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${flt1.PaymentMode === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Notes</span><textarea name="Notes" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(flt1.Notes)}</textarea></label>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Multi-City Ticket</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('multicity-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const pnr = String(fd.get('PNR') || '').trim().toUpperCase();
+          const status = fd.get('Status');
+          const payMode = fd.get('PaymentMode');
+          const totalSGD = C.round2(Number(fd.get('TotalSGD') || 0));
+          const notes = String(fd.get('Notes') || '').trim();
+          const batchItems = [];
+          flights.forEach((f) => {
+            f.PNR = pnr;
+            f.Status = status;
+            f.PaymentMode = payMode;
+            if (f.LegID === 'FLT_1') {
+              f.CostCurrency = 'SGD';
+              f.CostAmount = totalSGD;
+              f.CostSGD = totalSGD;
+              f.Notes = notes;
+            }
+            batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f });
+          });
+          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
+          closeModal();
+          renderActiveTab();
+          showToast('Saved Singapore Airlines Multi-City ticket across all 4 legs!');
         });
       }
 
@@ -861,6 +933,20 @@
         if (act === 'open-wanderlog-import') return showWanderlogImportModal();
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
+        if (act === 'edit-multicity-flights') return showEditMultiCityModal();
+        if (act === 'select-car-vendor') {
+          const prov = (C.CAR_RENTAL_PROVIDERS || []).find((p) => p.id === actEl.dataset.provider);
+          const carRow = (app.state.flightsTransport || []).find((t) => t.LegID === 'CAR_1' || t.Type === 'RentalCar');
+          if (!prov || !carRow) return;
+          carRow.CarrierOrVendor = prov.vendorName;
+          carRow.FlightOrModel = `${prov.models} — 5 adults + 6 suitcases`;
+          carRow.TerminalOrPickup = prov.pickup;
+          carRow.Dropoff = prov.dropoff;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: carRow.LegID, row: carRow });
+          renderActiveTab();
+          showToast(`Selected ${prov.shortName} (${prov.hakodateWalk})`);
+          return;
+        }
         if (act === 'toggle-hotel-breakdown') { app.ui.showHotelBreakdown = !app.ui.showHotelBreakdown; return renderActiveTab(); }
 
         if (act === 'sync-cloud') {

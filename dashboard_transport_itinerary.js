@@ -21,6 +21,7 @@
     const C = global.TripDashboardCore;
     const rows = app.state.flightsTransport || [];
     const flights = rows.filter((r) => r.Type === 'IntlFlight' || r.Type === 'DomFlight');
+    const flt1 = flights.find((f) => f.LegID === 'FLT_1') || flights[0] || {};
     const car = rows.find((r) => r.Type === 'RentalCar') || {};
     const train = rows.find((r) => r.Type === 'Train') || {};
     const bw = app.state.bookingWindows || {};
@@ -30,6 +31,10 @@
     const carLiveSGD = String(car.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.round2(C.toNum(car.CostAmount, 115000) / fx) : C.toNum(car.CostSGD, 930);
     const trnLiveSGD = String(train.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.round2(C.toNum(train.CostAmount, 48850) / fx) : C.toNum(train.CostSGD, 395);
     const isBooked = (st) => ['Booked', 'Confirmed'].includes(String(st || ''));
+    const carProviders = C.CAR_RENTAL_PROVIDERS || [];
+    const curVendorLow = String(car.CarrierOrVendor || '').toLowerCase();
+    const activeProviderId = (carProviders.find((p) => curVendorLow.includes(p.id) || (p.id === 'jr' && curVendorLow.includes('ekiren'))) || {}).id || '';
+    const fltTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 4198.5;
 
     container.innerHTML = `
       <div class="space-y-6">
@@ -37,31 +42,56 @@
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 2 · Air, Road &amp; Rail Logistics</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Flights, Self-Drive &amp; Train Hub</h2>
-            <p class="text-sm text-inkSoft mt-1">Your exact SQ + ANA multi-city schedule, 7-day Hokkaido MPV road-trip plan (CTS → Hakodate), and Limited Express Hokuto train — with live official booking windows.</p>
+            <p class="text-sm text-inkSoft mt-1">Single Singapore Airlines multi-city ticket (4 non-stop legs), flexible 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases), and Limited Express Hokuto train.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">
-              Multi-City Fare: S$1,399.50 / adult · Parents Self-Paid
+              SQ Multi-City: ${C.formatSgd(fltTotalSGD)} (3 Siblings) · Parents Self-Paid
             </span>
           </div>
         </div>
 
         <!-- Multi-City Flight Itinerary Summary Banner -->
         <div id="transport-flights" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Singapore Airlines + ANA · Multi-City Economy Value (4 Non-Stop Legs)</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(flights[0] && flights[0].Status) ? 'bg-pine text-white' : 'bg-amberWarm text-white'}">${isBooked(flights[0] && flights[0].Status) ? '✓ Booked' : '● Window Open Now'}</span>
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Single Multi-City Ticket · Singapore Airlines Website (4 Non-Stop Legs)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(flt1.Status) ? 'bg-pine text-white' : 'bg-amberWarm text-white'}">${isBooked(flt1.Status) ? '✓ Booked' : '● Window Open Now'}</span>
               </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Singapore ⇄ Tokyo (Haneda) ⇄ Sapporo (CTS)</h3>
+              <p class="text-xs text-inkSoft mt-0.5">Book all 4 legs together as one <strong>Multi-City itinerary on singaporeair.com</strong> (SQ 634 + ANA NH 53 + ANA NH 54 + SQ 633 under a single PNR).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a href="https://www.singaporeair.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
-                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>Singapore Airlines ↗
+              <a href="https://www.singaporeair.com/en_UK/sg/plan-travel/yourbooking/book-flights/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
+                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>SQ Multi-City Booking ↗
               </a>
-              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft text-[11px]">KrisFlyer: 1,647 mi × 2 SQ legs</span>
-              <span class="px-2.5 py-1 rounded-lg bg-sand text-inkSoft text-[11px]">Change S$70 + diff · Cancel S$200</span>
+              <button type="button" data-action="edit-multicity-flights" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
+                Edit Multi-City Ticket
+              </button>
+            </div>
+          </div>
+
+          <!-- Unified Multi-City Ticket Summary Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
+            <div>
+              <span class="text-inkMuted block text-[10px] uppercase">Shared Multi-City PNR</span>
+              <strong class="font-mono text-ink text-sm">${C.escHtml(flt1.PNR || 'Pending booking')}</strong>
+            </div>
+            <div>
+              <span class="text-inkMuted block text-[10px] uppercase">3 Siblings Fare (Parents Self-Paid)</span>
+              <strong class="text-ink tabular-nums">${C.formatSgd(fltTotalSGD)}</strong> <span class="text-inkMuted">(${C.formatSgd(fltTotalSGD / 3)}/pax)</span>
+            </div>
+            <div>
+              <span class="text-inkMuted block text-[10px] uppercase">Fare Rules &amp; Miles</span>
+              <span class="text-ink font-medium">3,294 KrisFlyer mi/pax</span> · <span class="text-inkSoft">Chg S$70 / Cancel S$200</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white hover:bg-sand border border-stoneLine cursor-pointer">
+                📎 Upload Multi-City E-Ticket
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml" data-action="upload-transport-file" data-id="${C.escHtml(flt1.LegID || 'FLT_1')}" class="hidden" />
+              </label>
+              ${flt1.AttachmentURL ? `<a href="${C.escHtml(flt1.AttachmentURL)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-pine hover:underline">📄 View Ticket ↗</a>` : ''}
             </div>
           </div>
 
@@ -77,7 +107,7 @@
                     <h4 class="font-serif text-lg font-medium text-ink mt-1">${C.escHtml(f.Route)}</h4>
                     <div class="text-xs font-semibold text-pine">${C.escHtml(f.FlightOrModel)}</div>
                   </div>
-                  <button type="button" data-action="edit-transport" data-id="${C.escHtml(f.LegID)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit</button>
+                  <button type="button" data-action="edit-transport" data-id="${C.escHtml(f.LegID)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit Leg</button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 text-xs bg-white rounded-lg p-2.5 border border-stoneLine/70">
@@ -94,49 +124,75 @@
                 </div>
 
                 <div class="space-y-1 text-xs text-inkSoft">
-                  <div><strong class="text-ink">PNR / Booking Ref:</strong> <span class="font-mono text-ink">${C.escHtml(f.PNR || 'Pending booking')}</span></div>
+                  <div><strong class="text-ink">PNR:</strong> <span class="font-mono text-ink">${C.escHtml(f.PNR || flt1.PNR || 'Pending booking')}</span></div>
                   <div><strong class="text-ink">Baggage:</strong> ${C.escHtml(f.BaggageOrLuggage)}</div>
                   <div><strong class="text-ink">Seats &amp; Miles:</strong> ${C.escHtml(f.SeatOrOptions)}</div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stoneLine/60">
-                  <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sand border border-stoneLine cursor-pointer">
-                    📎 Upload E-Ticket to Drive
-                    <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml" data-action="upload-transport-file" data-id="${C.escHtml(f.LegID)}" class="hidden" />
-                  </label>
-                  ${f.AttachmentURL ? `<a href="${C.escHtml(f.AttachmentURL)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-pine hover:underline">📄 View Ticket ↗</a>` : ''}
                 </div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- Hokkaido Self-Drive Hub (CTS -> Hakodate) -->
+        <!-- Hokkaido Self-Drive Hub (CTS -> Hakodate Station · Flexible Multi-Vendor Comparison) -->
         <div id="transport-car" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 7 Days / 6 Nights (Oct 16 – 22)</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(car.Status) ? 'bg-pine text-white' : 'bg-sand text-inkSoft border border-stoneLine'} tabular-nums">
-                  ${isBooked(car.Status) ? '✓ Booked' : `Opens ${C.escHtml(rc.earliest_open_sgt || '2027-04-15 23:00 SGT')}`}
+                  ${isBooked(car.Status) ? '✓ Booked' : `Opens ${C.escHtml(rc.earliest_open_sgt || '2027-04-15 23:00 SGT')} (~6 mo prior)`}
                 </span>
               </div>
-              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Toyota Rent a Car (JP Website · 20% Off)')}</h3>
-              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.Route)}${rc.rule_label ? ` · ${C.escHtml(rc.rule_label)}` : ''}</p>
+              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Hokkaido 8-Seater MPV (CTS → Hakodate Station)')}</h3>
+              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '8-Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases)')}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <a href="${C.escHtml(rc.url || 'https://rent.toyota.co.jp/')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pine-dark">
-                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>Toyota JP Site (20% Off) ↗
-              </a>
-              <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit Car Booking</button>
+              <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
+                Edit Car / Vendor / Price
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Vendor Hakodate Station Comparison & Quick-Select Grid -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-ink">Compare Official Providers with Hakodate Station Drop-Off <span class="text-inkMuted font-normal">(CTS pickup → drop within 1–3 min walk of JR Hakodate Station &amp; TOKYU STAY)</span></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              ${carProviders.map((p) => {
+                const isActive = activeProviderId === p.id;
+                return `
+                  <div class="rounded-xl p-3.5 border flex flex-col justify-between gap-2.5 transition-colors ${isActive ? 'bg-pine-light/40 border-pine shadow-xs' : 'bg-paper border-stoneLine'}">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-1.5">
+                        <span class="font-semibold text-ink text-[13px]">${C.escHtml(p.shortName)}</span>
+                        ${isActive
+                          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Active Pick</span>'
+                          : `<button type="button" data-action="select-car-vendor" data-provider="${C.escHtml(p.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer">Select</button>`
+                        }
+                      </div>
+                      <div class="text-[11px] font-medium text-pine">${C.escHtml(p.hakodateWalk)}</div>
+                      <div class="text-[11px] text-ink">${C.escHtml(p.models)}</div>
+                      <div class="text-[10.5px] text-inkSoft">${C.escHtml(p.perk)}</div>
+                      <div class="text-[10.5px] text-inkMuted tabular-nums">Window: ${C.escHtml(p.windowLabel)}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stoneLine/60">
+                      <a href="${C.escHtml(p.officialUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white">
+                        <span class="px-1 rounded text-[8.5px] uppercase bg-white/20">Official</span>Check ↗
+                      </a>
+                      ${p.altUrl ? `<a href="${C.escHtml(p.altUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sand text-inkSoft border border-stoneLine">${C.escHtml(p.altLabel || 'Branch')} ↗</a>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
 
           <!-- 4 Critical Self-Drive Readiness Checks -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
-              <div class="font-semibold text-ink">🚐 5 Adults + 5 Suitcases</div>
-              <p class="text-inkSoft mt-1">Book <strong>W3/W4 8-seater MPV</strong> (Noah / Voxy / Alphard) with folded 3rd row. Never book a 5-seat SUV!</p>
+              <div class="font-semibold text-ink">🚐 5 Adults + 6 Suitcases</div>
+              <p class="text-inkSoft mt-1">Target <strong>8-seater MPV</strong> (<strong>Noah / Voxy / Serena / Alphard</strong>) with 3rd row folded down for 6 large cases. Avoid 5-seat SUVs!</p>
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
               <div class="font-semibold text-ink">🛣️ ETC Card + 7-Day HEP</div>
@@ -148,16 +204,23 @@
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
               <div class="font-semibold text-ink">🪪 1949 Geneva IDP</div>
-              <p class="text-inkSoft mt-1">Mandatory for every driver alongside physical SG licence. Rental window opens <strong>Apr 16, 2027 (6 mo prior)</strong>.</p>
+              <p class="text-inkSoft mt-1">Mandatory for every driver alongside physical SG licence. Most JP rental windows open <strong>Apr 16, 2027 (6 mo prior)</strong>.</p>
             </div>
           </div>
 
           <!-- Car Booking Summary Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
             <div><span class="text-inkMuted block text-[10px] uppercase">Pickup</span><strong>${C.escHtml(car.DepTime)}</strong><br/>${C.escHtml(car.TerminalOrPickup)}</div>
-            <div><span class="text-inkMuted block text-[10px] uppercase">Drop-off (One-Way)</span><strong>${C.escHtml(car.ArrTime)}</strong><br/>${C.escHtml(car.Dropoff)}</div>
+            <div><span class="text-inkMuted block text-[10px] uppercase">Drop-off (Hakodate Sta.)</span><strong>${C.escHtml(car.ArrTime)}</strong><br/>${C.escHtml(car.Dropoff)}</div>
             <div><span class="text-inkMuted block text-[10px] uppercase">Confirmation #</span><strong class="font-mono">${C.escHtml(car.PNR || 'Opens Apr 16, 2027')}</strong></div>
-            <div><span class="text-inkMuted block text-[10px] uppercase">Est. Cost (100% Covered by Me)</span><strong>${C.formatJpy(car.CostAmount || 115000)}</strong> (${C.formatSgd(carLiveSGD)})</div>
+            <div><span class="text-inkMuted block text-[10px] uppercase">Est. Cost (100% Covered by Me)</span><strong>${String(car.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.formatJpy(car.CostAmount || 115000) : C.formatSgd(car.CostAmount || 0)}</strong> (${C.formatSgd(carLiveSGD)})</div>
+            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+              <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white hover:bg-sand border border-stoneLine cursor-pointer">
+                📎 Upload Car Voucher
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml" data-action="upload-transport-file" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="hidden" />
+              </label>
+              ${car.AttachmentURL ? `<a href="${C.escHtml(car.AttachmentURL)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-pine hover:underline">📄 View Voucher ↗</a>` : ''}
+            </div>
           </div>
 
           <!-- Drive Legs + MapCodes Table -->
