@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-11-30 23:43 JST",
-  "probe_date_jst": "2026-11-30",
-  "elapsed_sec": 438.9,
+  "generated_at_jst": "2026-12-01 01:17 JST",
+  "probe_date_jst": "2026-12-01",
+  "elapsed_sec": 344.0,
   "hotels": [
     {
       "stop_id": 1,
@@ -32,11 +32,11 @@
           "last_bookable_date": "2027-08-31",
           "inferred_window": {
             "rule_type": "monthly_batch",
-            "rule_label": "Monthly batch (~9 mo ahead, 1st of month)",
-            "lead_days": 274,
-            "earliest_open_date_jst": "2027-01-01",
-            "earliest_open_jst": "2027-01-01 00:00 JST",
-            "earliest_open_sgt": "2026-12-31 23:00 SGT"
+            "rule_label": "Monthly batch (~8 mo ahead, 1st of month)",
+            "lead_days": 273,
+            "earliest_open_date_jst": "2027-02-01",
+            "earliest_open_jst": "2027-02-01 00:00 JST",
+            "earliest_open_sgt": "2027-01-31 23:00 SGT"
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [
@@ -45,6 +45,10 @@
             25440,
             27030
           ],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [
             "triple"
@@ -61,7 +65,7 @@
               "note": "redirected_away"
             },
             {
-              "date": "2027-04-09",
+              "date": "2027-04-10",
               "open": true,
               "date_echo": true,
               "prices": [
@@ -69,7 +73,7 @@
                 28746,
                 30166
               ],
-              "note": "rooms=15 prices=[27150, 28746, 30166, 31940]"
+              "note": "rooms=14 prices=[27150, 28746, 30166, 31940]"
             },
             {
               "date": "2027-07-12",
@@ -153,11 +157,7 @@
               "prices": [],
               "note": "redirected_away"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -174,8 +174,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 319,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 318,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -195,7 +195,14 @@
             86142,
             87900
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "standard twin",
+            "twin"
+          ],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn=2027-10-15&los=1&adults=2&rooms=1&currencyCode=JPY",
           "booking_url_3p": "https://www.japanican.com/hotel/japan/tokyo/haneda-excel-hotel-tokyu?checkIn=2027-10-15&los=1&adults=3&rooms=1&currencyCode=JPY",
@@ -212,11 +219,7 @@
               ],
               "note": "prices=[58800, 60000, 64680, 65268] (some room types sold out)"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -240,6 +243,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00000894/?adc=1&cid=20271015&cod=20271016&ppc=2&rc=1",
@@ -251,11 +258,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -289,8 +292,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 320,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 319,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -308,7 +311,13 @@
             27180,
             29610
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": 81900,
+          "matched_room_label_2p": "Hollywood Twin 18 m² (BF) · 2N Official total",
+          "matched_total_3p_jpy": 137970,
+          "matched_room_label_3p": "Deluxe Twin 36 m² (BF) · 2N Official total",
+          "matched_room_kw_2p": [
+            "hollywood twin"
+          ],
           "matched_room_kw_3p": [
             "deluxe twin"
           ],
@@ -327,11 +336,7 @@
               ],
               "note": "prices=[17550, 17775, 20700, 22860]"
             }
-          ],
-          "matched_total_3p_jpy": 137970,
-          "matched_room_label_3p": "Deluxe Twin 36 m² (BF) · 2N Official total",
-          "matched_total_2p_jpy": 81900,
-          "matched_room_label_2p": "Hollywood Twin 18 m² (BF) · 2N Official total"
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -348,8 +353,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 320,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 319,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -369,7 +374,13 @@
             75117,
             76650
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "hollywood twin"
+          ],
           "matched_room_kw_3p": [
             "deluxe twin"
           ],
@@ -388,11 +399,7 @@
               ],
               "note": "prices=[38122, 38710, 38900, 39500]"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -416,6 +423,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00081906/?adc=1&cid=20271016&cod=20271018&ppc=2&rc=1",
@@ -427,11 +438,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -464,11 +471,11 @@
           "last_bookable_date": "2027-04-30",
           "inferred_window": {
             "rule_type": "monthly_batch",
-            "rule_label": "Monthly batch (~5 mo ahead, 1st of month) (Official 489pro プラン期間 ～2027-04-30)",
-            "lead_days": 151,
-            "earliest_open_date_jst": "2027-05-01",
-            "earliest_open_jst": "2027-05-01 00:00 JST",
-            "earliest_open_sgt": "2027-04-30 23:00 SGT"
+            "rule_label": "Monthly batch (~4 mo ahead, 1st of month) (Official 489pro プラン期間 ～2027-04-30)",
+            "lead_days": 150,
+            "earliest_open_date_jst": "2027-06-01",
+            "earliest_open_jst": "2027-06-01 00:00 JST",
+            "earliest_open_sgt": "2027-05-31 23:00 SGT"
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
@@ -492,11 +499,7 @@
               "open": false,
               "note": "489pro plan period max=2027-04-30, ensuite=True, fallback=True"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -513,8 +516,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 322,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 321,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -526,7 +529,13 @@
             51744,
             52800
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "japanese-style"
+          ],
           "matched_room_kw_3p": [
             "bath"
           ],
@@ -544,11 +553,7 @@
               ],
               "note": "prices=[36652, 37400] (some room types sold out)"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -572,6 +577,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=2&rc=1",
@@ -583,11 +592,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -617,7 +622,7 @@
           "ui_hint": "",
           "open_now_2p": false,
           "open_now_3p": false,
-          "last_bookable_date": "2027-09-07",
+          "last_bookable_date": "2027-09-08",
           "inferred_window": {
             "rule_type": "rolling_days",
             "rule_label": "Rolling ~281 days (~9.2 mo ahead)",
@@ -631,6 +636,10 @@
             225930,
             528000
           ],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY",
@@ -645,25 +654,50 @@
               "note": "redirected_away"
             },
             {
-              "date": "2027-04-09",
+              "date": "2027-04-10",
               "open": false,
               "date_echo": true,
               "prices": [],
               "note": "redirected_away"
             },
             {
-              "date": "2027-05-09",
+              "date": "2027-05-10",
               "open": true,
               "date_echo": true,
               "prices": [
-                169290,
-                178200,
-                198550
+                167200,
+                176000,
+                196460
               ],
-              "note": "rooms=9 prices=[169290, 178200, 198550, 209000]"
+              "note": "rooms=9 prices=[167200, 176000, 196460, 206800]"
             },
             {
-              "date": "2027-07-29",
+              "date": "2027-07-30",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                248710,
+                261800,
+                269610
+              ],
+              "note": "rooms=11 prices=[248710, 261800, 269610, 283800]"
+            },
+            {
+              "date": "2027-09-09",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-09-10",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "redirected_away"
+            },
+            {
+              "date": "2027-08-19",
               "open": true,
               "date_echo": true,
               "prices": [
@@ -674,60 +708,25 @@
               "note": "rooms=12 prices=[242440, 255200, 263340, 277200]"
             },
             {
-              "date": "2027-09-08",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "redirected_away"
-            },
-            {
-              "date": "2027-09-09",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "redirected_away"
-            },
-            {
-              "date": "2027-08-18",
+              "date": "2027-08-29",
               "open": true,
               "date_echo": true,
               "prices": [
-                200640,
-                211200,
-                221540
+                177650,
+                187000,
+                219450
               ],
-              "note": "rooms=12 prices=[200640, 211200, 221540, 233200]"
+              "note": "rooms=10 prices=[177650, 187000, 219450, 227810]"
             },
             {
-              "date": "2027-08-28",
+              "date": "2027-09-03",
               "open": true,
               "date_echo": true,
               "prices": [
-                51424,
-                52800,
+                147814,
                 319200
               ],
-              "note": "rooms=? prices=[51424, 52800, 319200]"
-            },
-            {
-              "date": "2027-09-02",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                142204,
-                352000
-              ],
-              "note": "rooms=? prices=[142204, 352000]"
-            },
-            {
-              "date": "2027-09-05",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                142204,
-                308400
-              ],
-              "note": "rooms=? prices=[142204, 308400]"
+              "note": "rooms=? prices=[147814, 319200]"
             },
             {
               "date": "2027-09-06",
@@ -748,12 +747,18 @@
                 308400
               ],
               "note": "rooms=? prices=[139400, 308400]"
+            },
+            {
+              "date": "2027-09-08",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                139400,
+                308400
+              ],
+              "note": "rooms=? prices=[139400, 308400]"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -777,6 +782,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.japanican.com/hotel/japan/toyako/the-lake-view-toya-nonokaze-resort?checkIn=2027-10-20&los=2&adults=2&rooms=1&currencyCode=JPY",
@@ -791,38 +800,34 @@
               "note": "no_prices"
             },
             {
-              "date": "2027-04-09",
+              "date": "2027-04-10",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-05-09",
+              "date": "2027-05-10",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-06-08",
+              "date": "2027-06-09",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-03-19",
+              "date": "2027-03-20",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -846,6 +851,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00001876/?adc=1&cid=20271020&cod=20271022&ppc=2&rc=1",
@@ -857,11 +866,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -895,8 +900,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 326,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 325,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -916,7 +921,14 @@
             105708,
             109155
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": 53460,
+          "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10%)",
+          "matched_total_3p_jpy": 93069,
+          "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10%)",
+          "matched_room_kw_2p": [
+            "standard twin",
+            "19"
+          ],
           "matched_room_kw_3p": [
             "corner",
             "33"
@@ -936,11 +948,7 @@
               ],
               "note": "prices=[47790, 48852, 50446, 53100]"
             }
-          ],
-          "matched_total_3p_jpy": 93069,
-          "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10%)",
-          "matched_total_2p_jpy": 53460,
-          "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10%)"
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -957,8 +965,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 326,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 325,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -976,7 +984,14 @@
             44590,
             45500
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "standard twin",
+            "19"
+          ],
           "matched_room_kw_3p": [
             "corner",
             "33"
@@ -996,11 +1011,7 @@
               ],
               "note": "prices=[17346, 17700, 18306, 18680] (some room types sold out)"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1024,6 +1035,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00082033/?adc=1&cid=20271022&cod=20271025&ppc=2&rc=1",
@@ -1035,11 +1050,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -1073,8 +1084,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 329,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 328,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1094,8 +1105,13 @@
             102096,
             103902
           ],
+          "matched_total_2p_jpy": 103962,
+          "matched_room_label_2p": "Classy Twin Room (Essential Twin sold out · RO Member)",
+          "matched_total_3p_jpy": 96483,
+          "matched_room_label_3p": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
           "matched_room_kw_2p": [
-            "essential"
+            "essential",
+            "twin"
           ],
           "matched_room_kw_3p": [
             "scenic",
@@ -1116,11 +1132,7 @@
               ],
               "note": "prices=[80038, 82514, 84692, 87314]"
             }
-          ],
-          "matched_total_3p_jpy": 96483,
-          "matched_room_label_3p": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
-          "matched_total_2p_jpy": 103962,
-          "matched_room_label_2p": "Classy Twin Room (Essential Twin sold out · RO Member)"
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -1137,8 +1149,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 329,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 328,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1158,7 +1170,14 @@
             39348,
             40151
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "essential",
+            "twin"
+          ],
           "matched_room_kw_3p": [
             "scenic",
             "triple"
@@ -1178,11 +1197,7 @@
               ],
               "note": "prices=[27859, 28428, 29601, 30205] (some room types sold out)"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1206,6 +1221,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00003367/?adc=1&cid=20271025&cod=20271028&ppc=2&rc=1",
@@ -1217,11 +1236,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -1255,8 +1270,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 332,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 331,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1276,7 +1291,12 @@
             136197,
             138540
           ],
+          "matched_total_2p_jpy": 117540,
+          "matched_room_label_2p": "Standard Twin 23 m² (RO, Member 60d EB)",
+          "matched_total_3p_jpy": 138540,
+          "matched_room_label_3p": "Standard Triple 23 m² (RO, Member 60d EB)",
           "matched_room_kw_2p": [
+            "standard twin",
             "twin"
           ],
           "matched_room_kw_3p": [
@@ -1297,11 +1317,7 @@
               ],
               "note": "prices=[92760, 93700, 94560, 94800]"
             }
-          ],
-          "matched_total_3p_jpy": 138540,
-          "matched_room_label_3p": "Standard Triple 23 m² (RO, Member 60d EB)",
-          "matched_total_2p_jpy": 117540,
-          "matched_room_label_2p": "Standard Twin 23 m² (RO, Member 60d EB)"
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -1318,8 +1334,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 332,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 331,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1339,7 +1355,14 @@
             63533,
             64830
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "standard twin",
+            "twin"
+          ],
           "matched_room_kw_3p": [
             "triple"
           ],
@@ -1358,11 +1381,7 @@
               ],
               "note": "prices=[33777, 34466, 35574, 35979] (some room types sold out)"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1386,6 +1405,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00080283/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
@@ -1397,11 +1420,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     },
@@ -1434,14 +1453,18 @@
           "last_bookable_date": "2027-09-28",
           "inferred_window": {
             "rule_type": "monthly_batch",
-            "rule_label": "Monthly batch (~10 mo ahead, 1st of month)",
-            "lead_days": 302,
-            "earliest_open_date_jst": "2026-12-01",
-            "earliest_open_jst": "2026-12-01 00:00 JST",
-            "earliest_open_sgt": "2026-11-30 23:00 SGT"
+            "rule_label": "Monthly batch (~9 mo ahead, 1st of month)",
+            "lead_days": 301,
+            "earliest_open_date_jst": "2027-01-01",
+            "earliest_open_jst": "2027-01-01 00:00 JST",
+            "earliest_open_sgt": "2026-12-31 23:00 SGT"
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
@@ -1456,25 +1479,25 @@
               "note": "redirected_away"
             },
             {
-              "date": "2027-04-09",
+              "date": "2027-04-10",
               "open": true,
               "date_echo": true,
               "prices": [
-                122256,
-                135456
+                110736,
+                123936
               ],
-              "note": "rooms=3 prices=[122256, 135456]"
+              "note": "rooms=3 prices=[110736, 123936]"
             },
             {
-              "date": "2027-07-18",
+              "date": "2027-07-19",
               "open": true,
               "date_echo": true,
               "prices": [
-                47008,
-                54928,
-                60208
+                44912,
+                52480,
+                58112
               ],
-              "note": "rooms=2 prices=[47008, 54928, 60208, 68128]"
+              "note": "rooms=2 prices=[44912, 52480, 58112, 65680]"
             },
             {
               "date": "2027-09-07",
@@ -1546,11 +1569,7 @@
               "prices": [],
               "note": "redirected_away"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "JAPANiCAN",
@@ -1567,8 +1586,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 332,
-            "earliest_open_date_jst": "2026-11-30",
+            "lead_days": 331,
+            "earliest_open_date_jst": "2026-12-01",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1588,7 +1607,13 @@
             86396,
             88159
           ],
-          "matched_room_kw_2p": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
+          "matched_room_kw_2p": [
+            "twin"
+          ],
           "matched_room_kw_3p": [
             "connecting"
           ],
@@ -1607,11 +1632,7 @@
               ],
               "note": "prices=[31701, 32348, 33948, 34641]"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         },
         {
           "channel": "Ikyu (一休.com)",
@@ -1635,6 +1656,10 @@
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
+          "matched_total_2p_jpy": null,
+          "matched_room_label_2p": "",
+          "matched_total_3p_jpy": null,
+          "matched_room_label_3p": "",
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
           "booking_url_2p": "https://www.ikyu.com/00081372/?adc=1&cid=20271028&cod=20271031&ppc=2&rc=1",
@@ -1646,11 +1671,7 @@
               "open": false,
               "note": "waf_blocked_cloud_ip"
             }
-          ],
-          "matched_total_2p_jpy": null,
-          "matched_room_label_2p": "",
-          "matched_total_3p_jpy": null,
-          "matched_room_label_3p": ""
+          ]
         }
       ]
     }
