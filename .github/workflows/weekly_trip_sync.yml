@@ -1,9 +1,9 @@
-name: Weekly Hokkaido 2027 Trip Sync (Booking Windows + Wanderlog)
+name: Nightly Hokkaido 2027 Trip Sync (Booking Windows + Wanderlog)
 
 on:
   schedule:
-    # Runs every Monday at 06:00 SGT (07:00 JST / Sunday 22:00 UTC)
-    - cron: '0 22 * * 0'
+    # Runs nightly at 23:15 SGT (00:15 JST / 15:15 UTC) — 15 min after midnight JST hotel window drops
+    - cron: '15 15 * * *'
   workflow_dispatch:
     inputs:
       wanderlog_url:
@@ -57,6 +57,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(hokkaido-2027): weekly booking windows sync [skip ci]"
+            git commit -m "chore(hokkaido-2027): nightly booking windows sync [skip ci]"
             git push
           fi
