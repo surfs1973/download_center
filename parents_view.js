@@ -244,9 +244,8 @@
     const days = (data.itinerary || []).slice().sort((a, b) => Number(a.Day) - Number(b.Day));
     const activeDayNum = Number(ui.activeDay || 1);
     const activeDay = days.find((d) => Number(d.Day) === activeDayNum) || days[0] || {};
-    const myMapsUrl = data.settings.googleMyMapsEmbedUrl || '';
     const focusedQuery = ui.focusedQuery || `${activeDay.Location || 'Hokkaido'} Japan`;
-    const iframeSrc = (ui.mapMode === 'mymaps' && myMapsUrl) ? myMapsUrl : buildGoogleMapsEmbedUrl(focusedQuery);
+    const iframeSrc = buildGoogleMapsEmbedUrl(focusedQuery);
 
     container.innerHTML = `
       <div class="space-y-5">
@@ -315,21 +314,13 @@
             }).join('')}
           </div>
 
-          <div class="lg:col-span-5 lg:sticky lg:top-20">
-            <div class="rounded-3xl bg-white border border-stoneLine overflow-hidden shadow-xs">
-              <div class="px-4 py-3 bg-sand/70 border-b border-stoneLine flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Google Map</div>
-                  <div class="text-sm font-semibold text-ink truncate">${ui.mapMode === 'mymaps' && myMapsUrl ? 'Full Trip Map' : C.escHtml(focusedQuery)}</div>
-                </div>
-                ${myMapsUrl ? `
-                  <div class="inline-flex p-0.5 rounded-lg bg-white border border-stoneLine text-xs">
-                    <button type="button" data-action="map-mode" data-mode="gmaps" class="px-2.5 py-1 rounded-md font-semibold cursor-pointer ${ui.mapMode !== 'mymaps' ? 'bg-ink text-paper' : 'text-inkSoft'}">Stop</button>
-                    <button type="button" data-action="map-mode" data-mode="mymaps" class="px-2.5 py-1 rounded-md font-semibold cursor-pointer ${ui.mapMode === 'mymaps' ? 'bg-ink text-paper' : 'text-inkSoft'}">Full Map</button>
-                  </div>
-                ` : ''}
+          <div class="lg:col-span-5 lg:sticky lg:top-[8.75rem] self-start">
+            <div class="rounded-3xl bg-white border border-stoneLine overflow-hidden shadow-xs flex flex-col lg:max-h-[calc(100vh-9.75rem)]">
+              <div class="px-4 py-3 bg-sand/70 border-b border-stoneLine shrink-0">
+                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Google Maps</div>
+                <div class="text-sm font-semibold text-ink truncate">${C.escHtml(focusedQuery)}</div>
               </div>
-              <div class="w-full h-[460px] lg:h-[560px] bg-sand">
+              <div class="w-full h-[380px] lg:h-[min(500px,calc(100vh-14.5rem))] bg-sand">
                 <iframe src="${C.escHtml(iframeSrc)}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Trip Google Map"></iframe>
               </div>
             </div>

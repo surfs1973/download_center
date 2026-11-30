@@ -59,7 +59,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-hidden">
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-clip">
 
   <!-- STICKY TOP STATUS BAR -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine shadow-[0_1px_8px_rgba(30,33,31,0.04)]">
@@ -195,7 +195,6 @@
           radarFilter: 'ALL',
           radarCatFilter: 'ALL',
           activeItineraryDay: 1,
-          itineraryMapMode: 'gmaps',
           focusedMapQuery: 'Haneda Excel Hotel Tokyu Tokyo',
           expensePayFilter: 'ALL',
           checklistPhase: 'All',
@@ -470,14 +469,10 @@
             </div>
 
             <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
-              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Wanderlog &amp; Free Google My Maps Links</div>
+              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Wanderlog Link</div>
               <label class="block">
-                <span class="text-inkSoft">Brother’s Wanderlog Share URL (Optional)</span>
-                <input name="wanderlogShareUrl" value="${C.escHtml(s.wanderlogShareUrl || '')}" placeholder="https://wanderlog.com/view/..." class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine" />
-              </label>
-              <label class="block">
-                <span class="text-inkSoft">Google My Maps Embed URL (from Share → Embed on my site, $0 free)</span>
-                <input name="googleMyMapsEmbedUrl" value="${C.escHtml(s.googleMyMapsEmbedUrl || '')}" placeholder="https://www.google.com/maps/d/embed?mid=..." class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine" />
+                <span class="text-inkSoft">Wanderlog Share URL (Optional)</span>
+                <input name="wanderlogShareUrl" value="${C.escHtml(s.wanderlogShareUrl || '')}" placeholder="https://wanderlog.com/plan/.../shared" class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine" />
               </label>
             </div>
 
@@ -500,7 +495,6 @@
             brothersAbsorbTokyoTwin: fd.get('brothersAbsorbTokyoTwin') ? 'true' : 'false',
             apiUrl: fd.get('apiUrl').trim(),
             wanderlogShareUrl: fd.get('wanderlogShareUrl').trim(),
-            googleMyMapsEmbedUrl: fd.get('googleMyMapsEmbedUrl').trim(),
           };
           Object.assign(app.state.settings, next);
           persistLocalAndCloud({ action: 'saveSettings', settings: next });
@@ -778,11 +772,11 @@
       }
 
       function showWanderlogImportModal() {
-        openModal('Import from Wanderlog Free (No Pro Needed)', `
+        openModal('Import from Wanderlog', `
           <form id="wl-import-form" class="space-y-3 text-xs">
             <div class="rounded-xl bg-sand/70 border border-stoneLine p-3 text-inkSoft leading-relaxed">
-              <strong class="text-ink">Zero-friction Wanderlog Free workflow:</strong><br/>
-              1. Open your brother’s trip in Wanderlog web → click <strong>⋯ → Print this trip</strong> (or select/copy the itinerary days).<br/>
+              <strong class="text-ink">Quick Wanderlog import:</strong><br/>
+              1. Open your trip in Wanderlog web → click <strong>⋯ → Print this trip</strong> (or select/copy the itinerary days).<br/>
               2. Paste the copied text below — our parser automatically detects <strong>Days 1–17 / Oct 15–31</strong>, times, places, and notes and merges them into your Sheet (updating both this Dashboard &amp; the Parents view!).
             </div>
             <textarea name="rawText" rows="9" placeholder="Day 2 - Sat, Oct 16&#10;10:30 Toyota Rent a Car CTS&#10;14:30 La Vista Furano Hills&#10;16:15 Ningle Terrace — lit up at sunset&#10;&#10;Day 3 - Sun, Oct 17&#10;09:30 Shirogane Blue Pond" class="w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" required></textarea>
@@ -966,13 +960,7 @@
         }
 
         if (act === 'focus-map-stop') {
-          app.ui.itineraryMapMode = 'gmaps';
           app.ui.focusedMapQuery = actEl.dataset.query;
-          renderActiveTab();
-        }
-
-        if (act === 'set-map-mode') {
-          app.ui.itineraryMapMode = actEl.dataset.mode;
           renderActiveTab();
         }
 
@@ -1062,16 +1050,6 @@
             renderActiveTab();
             showToast(`Updated Day ${dn}`);
           });
-        }
-
-        if (act === 'export-kml') {
-          const kml = C.generateGoogleMyMapsKml(app.state.itinerary, app.state.settings.tripTitle);
-          const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'hokkaido_tokyo_2027_mymaps.kml';
-          a.click();
-          showToast('Downloaded KML — import at mymaps.google.com ($0 free)!');
         }
 
         if (act === 'copy-wanderlog-email') {

@@ -41,7 +41,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-hidden">
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-clip">
 
   <!-- WARM, CLEAN PARENTS-ONLY HEADER (ZERO COSTS / ZERO ADMIN CONTROLS) -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine">
@@ -104,7 +104,7 @@
 
       const C = window.TripDashboardCore;
       const P = window.ParentsView;
-      const ui = { activeTab: 'overview', activeDay: 1, focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo', mapMode: 'gmaps' };
+      const ui = { activeTab: 'overview', activeDay: 1, focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo' };
 
       const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
       const queryParams = new URLSearchParams(window.location.search);
@@ -159,12 +159,7 @@
           return render();
         }
         if (act === 'focus-stop') {
-          ui.mapMode = 'gmaps';
           ui.focusedQuery = actEl.dataset.query;
-          return render();
-        }
-        if (act === 'map-mode') {
-          ui.mapMode = actEl.dataset.mode;
           return render();
         }
       });
@@ -182,7 +177,6 @@
         if (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents') {
           try { localStorage.setItem(PARENTS_CACHE_KEY, JSON.stringify(safeData)); } catch (_) {}
         }
-        if (safeData.settings && safeData.settings.googleMyMapsEmbedUrl) ui.mapMode = 'mymaps';
         render();
       }
     })();

@@ -208,31 +208,23 @@
     const days = (app.state.itinerary || []).slice().sort((a, b) => Number(a.Day) - Number(b.Day));
     const activeDayNum = Number(app.ui.activeItineraryDay || 1);
     const activeDay = days.find((d) => Number(d.Day) === activeDayNum) || days[0] || {};
-    const mapMode = app.ui.itineraryMapMode || (app.state.settings.googleMyMapsEmbedUrl ? 'mymaps' : 'gmaps');
     const focusedQuery = app.ui.focusedMapQuery || (activeDay.Location ? `${activeDay.Location} Japan` : 'Hokkaido Japan');
-    const myMapsUrl = app.state.settings.googleMyMapsEmbedUrl || '';
     const wanderlogUrl = app.state.settings.wanderlogShareUrl || '';
-
-    const activeIframeSrc = (mapMode === 'mymaps' && myMapsUrl)
-      ? myMapsUrl
-      : buildGoogleMapsEmbedUrl(focusedQuery);
+    const activeIframeSrc = buildGoogleMapsEmbedUrl(focusedQuery);
 
     container.innerHTML = `
       <div class="space-y-5">
-        <!-- Header & Wanderlog Free Bridge Toolbar -->
+        <!-- Header & Wanderlog Bridge Toolbar -->
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · 17-Day Schedule · Mid/Late-Oct Sunsets (~16:30–16:50 JST)</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Itinerary, Timings &amp; Real Google Map</h2>
-            <p class="text-sm text-inkSoft mt-1">Click any day or place on the left to focus the real Google Map on the right ($0 API cost). Sync seamlessly with Brother’s free Wanderlog plan.</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Itinerary, Timings &amp; Map</h2>
+            <p class="text-sm text-inkSoft mt-1">Click any day or place on the left to focus Google Maps on the right. Syncs with your shared Wanderlog plan.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${wanderlogUrl ? `<a href="${C.escHtml(wanderlogUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stoneLine hover:bg-sand text-ink">Open Wanderlog ↗</a>` : ''}
             <button type="button" data-action="open-wanderlog-import" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
               ↓ Import from Wanderlog
-            </button>
-            <button type="button" data-action="export-kml" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stoneLine hover:bg-sand text-ink cursor-pointer" title="Bypass Wanderlog Pro paywall — import straight into free Google My Maps">
-              🗺 Export .KML (My Maps)
             </button>
             <button type="button" data-action="copy-wanderlog-email" class="px-3 py-1.5 rounded-full text-xs font-medium bg-sand hover:bg-stoneLine/60 text-inkSoft cursor-pointer" title="Copy bookings formatted for plans@wanderlog.com">
               ✉ Copy for plans@wanderlog.com
@@ -240,7 +232,7 @@
           </div>
         </div>
 
-        <!-- Split Screen: Left Day Accordion / Right Sticky Real Google Map -->
+        <!-- Split Screen: Left Day Accordion / Right Sticky Google Map -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- LEFT PANE (7 cols): Collapsible 17 Days -->
           <div class="lg:col-span-7 space-y-2.5">
@@ -277,7 +269,7 @@
                         </div>
                       ` : ''}
 
-                      <!-- Clickable Day Stops List (Focuses Real Google Map on Right!) -->
+                      <!-- Clickable Day Stops List (Focuses Google Map on Right) -->
                       <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
                           <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted">Stops on Day ${dNum} (click any pin to focus Google Map)</span>
@@ -321,45 +313,26 @@
             }).join('')}
           </div>
 
-          <!-- RIGHT PANE (5 cols): Sticky Real Google Map (Zero API Key, $0 Forever) -->
-          <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
-            <div class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-sm">
-              <div class="px-4 py-3 bg-sand/70 border-b border-stoneLine flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Real Google Maps · $0 Free Embed</div>
-                  <div class="text-xs font-semibold text-ink truncate">${mapMode === 'mymaps' && myMapsUrl ? 'Full Trip Multi-Pin Google My Maps' : C.escHtml(focusedQuery)}</div>
-                </div>
-                <div class="inline-flex p-0.5 rounded-lg bg-white border border-stoneLine text-[11px]">
-                  <button type="button" data-action="set-map-mode" data-mode="gmaps" class="px-2 py-1 rounded-md font-semibold cursor-pointer ${mapMode !== 'mymaps' ? 'bg-ink text-paper' : 'text-inkSoft'}">Focused Pin</button>
-                  <button type="button" data-action="set-map-mode" data-mode="mymaps" class="px-2 py-1 rounded-md font-semibold cursor-pointer ${mapMode === 'mymaps' ? 'bg-ink text-paper' : 'text-inkSoft'}">My Maps</button>
-                </div>
+          <!-- RIGHT PANE (5 cols): Sticky Focused Pin Google Map -->
+          <div class="lg:col-span-5 lg:sticky lg:top-[7.25rem] self-start">
+            <div class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-sm flex flex-col lg:max-h-[calc(100vh-8.25rem)]">
+              <div class="px-4 py-3 bg-sand/70 border-b border-stoneLine shrink-0">
+                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Google Maps</div>
+                <div class="text-xs font-semibold text-ink truncate">${C.escHtml(focusedQuery)}</div>
               </div>
 
-              ${mapMode === 'mymaps' && !myMapsUrl ? `
-                <div class="p-6 text-center space-y-3 bg-paper">
-                  <div class="font-serif text-lg text-ink">Free Multi-Pin Google My Maps</div>
-                  <p class="text-xs text-inkSoft leading-relaxed">
-                    Zero Google Places API fees &amp; zero Wanderlog Pro subscription needed:<br/>
-                    1. Click <strong>Export .KML (My Maps)</strong> above.<br/>
-                    2. Import the KML at <a href="https://www.google.com/mymaps" target="_blank" rel="noopener" class="text-pine underline font-semibold">mymaps.google.com ↗</a> (takes 10 seconds!).<br/>
-                    3. Click <em>Share → Embed on my site</em> and paste the embed URL in <strong>Settings</strong> to view all 17 days of pins right here!
-                  </p>
-                  <button type="button" data-action="open-settings" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine text-white cursor-pointer">Paste My Maps Embed URL in Settings</button>
-                </div>
-              ` : `
-                <div class="relative w-full h-[460px] lg:h-[580px] bg-sand">
-                  <iframe
-                    src="${C.escHtml(activeIframeSrc)}"
-                    class="w-full h-full border-0"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen
-                    title="Hokkaido + Tokyo 2027 Google Map"
-                  ></iframe>
-                </div>
-              `}
+              <div class="relative w-full h-[380px] lg:h-[min(500px,calc(100vh-14.5rem))] bg-sand">
+                <iframe
+                  src="${C.escHtml(activeIframeSrc)}"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                  title="Hokkaido + Tokyo 2027 Google Map"
+                ></iframe>
+              </div>
 
-              <div class="px-4 py-2.5 bg-paper border-t border-stoneLine flex items-center justify-between text-[11px] text-inkSoft">
+              <div class="px-4 py-2.5 bg-paper border-t border-stoneLine flex items-center justify-between text-[11px] text-inkSoft shrink-0">
                 <span>Day ${activeDayNum} · Sunset ${C.escHtml(activeDay.SunsetJST || '16:40 JST')}</span>
                 <a href="${C.escHtml(buildDayRouteUrl(activeDay))}" target="_blank" rel="noopener" class="font-semibold text-pine hover:underline">Open Full Route in Google Maps ↗</a>
               </div>
