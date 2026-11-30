@@ -51,6 +51,15 @@
     const b2 = ledger.siblings.bro2;
     const sis = ledger.siblings.sister;
     const hs = ledger.hotelSummary;
+    const pb = ledger.projectedBill || {};
+    const breakdown = ledger.projectedBreakdown || [];
+    const showHotelDetails = Boolean(app.ui && app.ui.showHotelBreakdown);
+    const delta = C.toNum(ms.projectedDeltaVsBaselineSGD, 0);
+    const deltaBadge = Math.abs(delta) < 0.01
+      ? `<span class="text-inkMuted">On baseline (${C.formatSgd(ms.plannedTrueTotalSGD)})</span>`
+      : delta < 0
+        ? `<span class="font-semibold text-pine">−${C.formatSgd(Math.abs(delta))} vs baseline</span>`
+        : `<span class="font-semibold text-maple">+${C.formatSgd(delta)} vs baseline</span>`;
     const expList = (app.state.expenses || []).slice().reverse();
     const payFilter = app.ui.expensePayFilter || 'ALL';
     const filteredExp = payFilter === 'ALL' ? expList : expList.filter((e) => e.PaymentMode === payFilter);
@@ -61,9 +70,9 @@
         <!-- Header & Quick Actions -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 5 · Canonical Mode 2 Split · Parents Always Covered by ${C.escHtml(s.meName)}</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Payment Modes &amp; Sibling Settlement</h2>
-            <p class="text-sm text-inkSoft mt-1">Dual trackers: your true spend (your share + ${C.escHtml(s.parent1Name)} &amp; ${C.escHtml(s.parent2Name)}) and exact amounts owed to you by ${C.escHtml(s.bro2Name)} &amp; ${C.escHtml(s.sisterName)}.</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 5 · Canonical Mode 2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Live Projected Bill &amp; Sibling Split</h2>
+            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you book hotels (Module 2), update flights/car/train (Module 3), or log attractions, local trains &amp; dining below.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="open-add-expense" class="px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
@@ -80,30 +89,32 @@
 
         <!-- DUAL HERO PANELS: PANEL A (MY TOTAL SPEND) + PANEL B (SIBLINGS OWE ME) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- PANEL A: MY TOTAL SPEND (MY OWN SHARE + PARENTS COVERAGE) -->
+          <!-- PANEL A: MY TOTAL SPEND (LIVE PROJECTED BILL + ACTUAL LOGGED) -->
           <section class="lg:col-span-6 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
               <div>
                 <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Tracker A · Personal &amp; Parents Coverage</span>
                 <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(s.meName)}’s Total Spend</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border">Parents Room = Always Mine</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">@ ¥${ledger.fx} / S$1</span>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
-                <div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Planned True Cost</div>
-                <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ms.plannedTrueTotalSGD)}</div>
-                <div class="text-[11px] text-inkSoft mt-1 space-y-0.5 tabular-nums">
-                  <div>My Share: <strong class="text-ink">${C.formatSgd(ms.plannedMyOwnSGD)}</strong></div>
-                  <div>Parents (${C.escHtml(s.parent1Name)}/${C.escHtml(s.parent2Name)} + Car): <strong class="text-ink">${C.formatSgd(ms.plannedParentsCovSGD)}</strong></div>
+                <div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Projected Total Bill</div>
+                <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ms.projectedTrueTotalSGD)}</div>
+                <div class="text-[10.5px] mt-0.5 tabular-nums">${deltaBadge}</div>
+                <div class="text-[11px] text-inkSoft mt-1.5 space-y-0.5 tabular-nums">
+                  <div>My Share (incl. Car): <strong class="text-ink">${C.formatSgd(ms.projectedMyOwnSGD)}</strong></div>
+                  <div>Parents (${C.escHtml(s.parent1Name)}/${C.escHtml(s.parent2Name)}): <strong class="text-ink">${C.formatSgd(ms.projectedParentsCovSGD)}</strong></div>
                 </div>
               </div>
 
               <div class="rounded-xl bg-pine-light/60 border border-pine-border p-3.5">
-                <div class="text-[10.5px] uppercase tracking-wider text-pine">Actual True Cost Logged</div>
+                <div class="text-[10.5px] uppercase tracking-wider text-pine">Actual Logged (Card/Cash)</div>
                 <div class="font-serif text-2xl font-semibold text-pine tabular-nums mt-1">${C.formatSgd(ms.actualTrueTotalSGD)}</div>
-                <div class="text-[11px] text-inkSoft mt-1 space-y-0.5 tabular-nums">
+                <div class="text-[10.5px] text-inkMuted mt-0.5 tabular-nums">Extras added to bill: <strong class="text-ink">${C.formatSgd(ms.projectedExtrasSGD)}</strong></div>
+                <div class="text-[11px] text-inkSoft mt-1.5 space-y-0.5 tabular-nums">
                   <div>My Share: <strong class="text-ink">${C.formatSgd(ms.actualMyOwnSGD)}</strong></div>
                   <div>Parents Coverage: <strong class="text-ink">${C.formatSgd(ms.actualParentsCovSGD)}</strong></div>
                 </div>
@@ -151,7 +162,7 @@
                     ${C.formatSgd(sib.netOwedToMeSGD)}
                   </div>
                   <div class="text-[11px] text-inkSoft space-y-0.5 tabular-nums">
-                    <div>Planned Full Trip: <strong class="text-ink">${C.formatSgd(sib.plannedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.plannedHotelSGD)})</span></div>
+                    <div>Projected Full Trip: <strong class="text-ink">${C.formatSgd(sib.projectedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.projectedHotelSGD)})</span></div>
                     <div>Logged Fair Share: <strong class="text-ink">${C.formatSgd(sib.actualFairShareSGD)}</strong></div>
                     <div>Paid Directly / Repaid: <strong class="text-pine">−${C.formatSgd(sib.paidDirectlySGD + sib.repaidToMeSGD)}</strong></div>
                   </div>
@@ -160,10 +171,130 @@
             </div>
 
             <div class="text-[11px] text-inkMuted bg-plum-light/50 border border-plum-border/60 rounded-xl px-3 py-2">
-              <strong>Canonical Mode 2 Rules Active:</strong> Parents’ 2/3 room share is strictly excluded from sibling splits. Stop 7 Tokyo Twin upgrade premium is absorbed 50/50 by <strong>${C.escHtml(s.meName)}</strong> &amp; <strong>${C.escHtml(s.bro2Name)}</strong> (${String(s.brothersAbsorbTokyoTwin) !== 'false' ? 'ON' : 'OFF'}).
+              <strong>Active Rules:</strong> Parents buy their own plane tickets (excluded from ${C.escHtml(s.meName)}’s bill). Car is 100% ${C.escHtml(s.meName)}. Parents’ 2/3 room &amp; tax share + JR Hokuto tickets roll into ${C.escHtml(s.meName)}. Stop 7 Tokyo Twin premium is split 50/50 by <strong>${C.escHtml(s.meName)}</strong> &amp; <strong>${C.escHtml(s.bro2Name)}</strong> (${String(s.brothersAbsorbTokyoTwin) !== 'false' ? 'ON' : 'OFF'}).
             </div>
           </section>
         </div>
+
+        <!-- LIVE PROJECTED BILL BREAKDOWN (FULL TRANSPARENCY TABLE) -->
+        <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3 shadow-xs">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-lg font-medium text-ink">Live Projected Bill Breakdown</h3>
+              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong> — hotels &amp; transport swap from estimate to actual as you book in Modules 2 &amp; 3; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
+            </div>
+            <button type="button" data-action="toggle-hotel-breakdown" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
+              ${showHotelDetails ? 'Hide 7-Stop Hotel Math ▲' : 'Show 7-Stop Hotel Math ▾'}
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs tabular-nums">
+              <thead>
+                <tr class="border-b border-stoneLine text-[10.5px] uppercase tracking-wider text-inkMuted">
+                  <th class="py-2 pr-3">Cost Component</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.meName)} Own</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.parent1Name)} + ${C.escHtml(s.parent2Name)}</th>
+                  <th class="py-2 pr-3 text-right text-pine">${C.escHtml(s.meName)}’s Bill</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.bro2Name)}</th>
+                  <th class="py-2 text-right">${C.escHtml(s.sisterName)}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stoneLine/70">
+                ${breakdown.map((row) => {
+                  const statusCls = row.isBooked
+                    ? 'bg-pine-light text-pine border border-pine-border'
+                    : row.id === 'train'
+                      ? 'bg-plum-light text-plum border border-plum-border'
+                      : 'bg-sand text-inkSoft border border-stoneLine';
+                  const rowDelta = Math.abs(row.deltaMyTotalSGD) >= 0.01
+                    ? `<div class="text-[10px] ${row.deltaMyTotalSGD < 0 ? 'text-pine' : 'text-maple'}">${row.deltaMyTotalSGD < 0 ? '−' : '+'}${C.formatSgd(Math.abs(row.deltaMyTotalSGD))} vs plan</div>`
+                    : '';
+                  return `
+                    <tr class="hover:bg-paper/60">
+                      <td class="py-2.5 pr-3">
+                        <div class="font-semibold text-ink flex items-center gap-2">
+                          <span>${C.escHtml(row.label)}</span>
+                          ${row.expandable ? `<button type="button" data-action="toggle-hotel-breakdown" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">${showHotelDetails ? 'Hide stops ▲' : '7 stops ▾'}</button>` : ''}
+                        </div>
+                        <div class="text-[10.5px] text-inkMuted">${C.escHtml(row.detail)} · <span class="text-inkSoft">${C.escHtml(row.splitRule)}</span></div>
+                      </td>
+                      <td class="py-2.5 pr-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${C.escHtml(row.status)}</span>
+                      </td>
+                      <td class="py-2.5 pr-3 text-right whitespace-nowrap text-ink">${C.formatSgd(row.meOwnSGD)}</td>
+                      <td class="py-2.5 pr-3 text-right whitespace-nowrap ${row.id === 'flights' ? 'text-inkMuted italic' : 'text-ink'}">${row.id === 'flights' ? 'Self-paid' : C.formatSgd(row.parentsCovSGD)}</td>
+                      <td class="py-2.5 pr-3 text-right whitespace-nowrap">
+                        <div class="font-semibold text-pine">${C.formatSgd(row.myTotalSGD)}</div>
+                        ${rowDelta}
+                      </td>
+                      <td class="py-2.5 pr-3 text-right whitespace-nowrap text-inkSoft">${C.formatSgd(row.bro2SGD)}</td>
+                      <td class="py-2.5 text-right whitespace-nowrap text-inkSoft">${C.formatSgd(row.sisterSGD)}</td>
+                    </tr>
+                    ${row.expandable && showHotelDetails ? `
+                      <tr class="bg-paper/80">
+                        <td colspan="7" class="p-3">
+                          <div class="rounded-xl bg-white border border-stoneLine overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-[11px] tabular-nums">
+                              <thead>
+                                <tr class="border-b border-stoneLine bg-sand/50 text-[10px] uppercase tracking-wider text-inkMuted">
+                                  <th class="py-1.5 px-2.5">Stop &amp; Hotel</th>
+                                  <th class="py-1.5 px-2 text-right">Planned JPY</th>
+                                  <th class="py-1.5 px-2 text-right">Actual / Proj JPY</th>
+                                  <th class="py-1.5 px-2 text-right">${C.escHtml(s.meName)} Own</th>
+                                  <th class="py-1.5 px-2 text-right">Parents</th>
+                                  <th class="py-1.5 px-2 text-right text-pine">${C.escHtml(s.meName)} Bill</th>
+                                  <th class="py-1.5 px-2 text-right">${C.escHtml(s.bro2Name)}</th>
+                                  <th class="py-1.5 px-2.5 text-right">${C.escHtml(s.sisterName)}</th>
+                                </tr>
+                              </thead>
+                              <tbody class="divide-y divide-stoneLine/60">
+                                ${hs.stops.map((st) => {
+                                  const stMy = C.round2(st.actualMeSGD + st.actualParentsSGD);
+                                  const stPlanMy = C.round2(st.plannedMeSGD + st.plannedParentsSGD);
+                                  const stDiff = C.round2(stMy - stPlanMy);
+                                  return `
+                                    <tr>
+                                      <td class="py-1.5 px-2.5">
+                                        <span class="font-semibold text-ink">Stop ${st.stopId}: ${C.escHtml(st.city)}</span>
+                                        <span class="text-inkMuted"> · ${C.escHtml(st.hotelName)}</span>
+                                        ${st.hasActual ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-pine-light text-pine text-[9.5px] font-semibold">Actual</span>` : ''}
+                                      </td>
+                                      <td class="py-1.5 px-2 text-right text-inkMuted">${C.formatJpy(st.plannedTotalJPY)}</td>
+                                      <td class="py-1.5 px-2 text-right font-medium ${st.hasActual ? 'text-pine' : 'text-ink'}">${C.formatJpy(st.actualOrProjJPY)}</td>
+                                      <td class="py-1.5 px-2 text-right">${C.formatSgd(st.actualMeSGD)}</td>
+                                      <td class="py-1.5 px-2 text-right">${C.formatSgd(st.actualParentsSGD)}</td>
+                                      <td class="py-1.5 px-2 text-right font-semibold text-pine">
+                                        ${C.formatSgd(stMy)}${Math.abs(stDiff) >= 0.01 ? ` <span class="text-[9.5px] ${stDiff < 0 ? 'text-pine' : 'text-maple'}">(${stDiff < 0 ? '−' : '+'}${C.formatSgd(Math.abs(stDiff))})</span>` : ''}
+                                      </td>
+                                      <td class="py-1.5 px-2 text-right text-inkSoft">${C.formatSgd(st.actualBro2SGD)}</td>
+                                      <td class="py-1.5 px-2.5 text-right text-inkSoft">${C.formatSgd(st.actualSisterSGD)}</td>
+                                    </tr>
+                                  `;
+                                }).join('')}
+                              </tbody>
+                            </table>
+                          </div>
+                        </td>
+                      </tr>
+                    ` : ''}
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="border-t-2 border-stoneLine bg-sand/40 font-semibold text-ink">
+                  <td class="py-2.5 pr-3" colspan="2">Total Live Projected Bill (excl. Parents’ Self-Paid Flights)</td>
+                  <td class="py-2.5 pr-3 text-right">${C.formatSgd(pb.meOwnSGD)}</td>
+                  <td class="py-2.5 pr-3 text-right">${C.formatSgd(pb.parentsCoverageSGD)}</td>
+                  <td class="py-2.5 pr-3 text-right text-pine text-sm">${C.formatSgd(pb.myTrueTotalSGD)}</td>
+                  <td class="py-2.5 pr-3 text-right">${C.formatSgd(pb.bro2SGD)}</td>
+                  <td class="py-2.5 text-right">${C.formatSgd(pb.sisterSGD)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
 
         <!-- PAYMENT MODES & CARD MONTHLY CAP TRACKER + FX LOCK-INS -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">

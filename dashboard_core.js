@@ -370,9 +370,9 @@
       FlightOrModel: 'Limited Express Hokuto (~3h 45m – 4h · Reserved Seats)', TerminalOrPickup: 'JR Hakodate Station (4 min walk from TOKYU STAY)',
       Dropoff: 'JR Sapporo Station (4 min walk to THE GATE HOTEL)', PNR: '', Status: 'Waiting',
       BaggageOrLuggage: 'Book oversized luggage / rear-row seats for 5 suitcases', SeatOrOptions: 'Reserve 1 month prior (Sep 25, 2027 10:00 JST / 09:00 SGT) on JR-EAST Train Reservation (Eki-net)',
-      PaidBy: 'me', PaymentMode: 'UOB Visa Signature', CostCurrency: 'JPY', CostAmount: 47200, CostSGD: 381.97,
+      PaidBy: 'me', PaymentMode: 'UOB Visa Signature', CostCurrency: 'JPY', CostAmount: 48850, CostSGD: 395.32,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Scenic coastal express train straight from Hakodate to Sapporo — sit back, enjoy ekiben lunch boxes, and no highway driving.',
-      Notes: 'Est. ¥9,440/adult × 5 = ¥47,200 (check Eki-net Tokudane 30–40% early discount!).',
+      Notes: 'Official JR Hokkaido fixed fare ¥9,770/adult (¥6,600 base + ¥3,170 reserved) × 5 = ¥48,850 (check Eki-net Tokudane early discount!).',
     },
   ];
 
@@ -467,6 +467,10 @@
     let totalActualBro2JPY = 0;
     let totalActualSisterJPY = 0;
     let totalOnsiteTaxJPY = 0;
+    let totalTaxParentsJPY = 0;
+    let totalTaxMeJPY = 0;
+    let totalTaxBro2JPY = 0;
+    let totalTaxSisterJPY = 0;
     let bookedRoomCount = 0;
     let totalRoomCount = (hotelBookings || []).length;
 
@@ -509,8 +513,17 @@
       if (isBookedStatus(pRow.Status)) bookedRoomCount++;
       if (isBookedStatus(bRow.Status)) bookedRoomCount++;
 
-      const stopTaxJPY = toNum(pRow.OnsiteTaxEstJPY, 0) + toNum(bRow.OnsiteTaxEstJPY, 0);
+      // On-site hotel taxes split using exact same Mode 2 room ownership (2/3 of 3-pax room -> Parents; rest -> 3 siblings)
+      const pTaxJPY = toNum(pRow.OnsiteTaxEstJPY, 0);
+      const bTaxJPY = toNum(bRow.OnsiteTaxEstJPY, 0);
+      const stopTaxJPY = pTaxJPY + bTaxJPY;
+      const stopTaxParentsJPY = (pTaxJPY * 2) / 3;
+      const stopTaxSibPoolJPY = pTaxJPY / 3 + bTaxJPY;
       totalOnsiteTaxJPY += stopTaxJPY;
+      totalTaxParentsJPY += stopTaxParentsJPY;
+      totalTaxMeJPY += stopTaxSibPoolJPY / 3;
+      totalTaxBro2JPY += stopTaxSibPoolJPY / 3;
+      totalTaxSisterJPY += stopTaxSibPoolJPY / 3;
 
       totalParentsCoverageJPY += planned.parentsCov;
       totalMeHotelJPY += planned.meShare;
@@ -526,6 +539,12 @@
         stopId: sid,
         city: s.city,
         hotelName: s.hotelName,
+        plannedParentsRoomJPY: pPlanJPY,
+        plannedBrothersRoomJPY: bPlanJPY,
+        actualParentsRoomJPY: pHasActual ? pEffJPY : 0,
+        actualBrothersRoomJPY: bHasActual ? bEffJPY : 0,
+        pHasActual,
+        bHasActual,
         plannedTotalJPY: pPlanJPY + bPlanJPY,
         actualOrProjJPY: pEffJPY + bEffJPY,
         hasActual: pHasActual || bHasActual,
@@ -534,14 +553,22 @@
         plannedBro2SGD: round2(planned.bro2Share / fx),
         plannedSisterSGD: round2(planned.sisShare / fx),
         plannedPoolSGD: round2(planned.siblingPool / fx),
+        plannedTotalSGD: round2((pPlanJPY + bPlanJPY) / fx),
         actualParentsSGD: round2(actual.parentsCov / fx),
         actualMeSGD: round2(actual.meShare / fx),
         actualBro2SGD: round2(actual.bro2Share / fx),
         actualSisterSGD: round2(actual.sisShare / fx),
-        isTokyoTwinSplit: planned.isTokyoTwinSplit,
+        actualOrProjTotalSGD: round2((pEffJPY + bEffJPY) / fx),
+        isTokyoTwinSplit: actual.isTokyoTwinSplit,
         onsiteTaxJPY: stopTaxJPY,
+        onsiteTaxSGD: round2(stopTaxJPY / fx),
       });
     });
+
+    const taxParentsSGD = round2(totalTaxParentsJPY / fx);
+    const taxMeSGD = round2(totalTaxMeJPY / fx);
+    const taxBro2SGD = round2(totalTaxBro2JPY / fx);
+    const taxSisterSGD = round2(totalTaxSisterJPY / fx);
 
     return {
       fx,
@@ -550,6 +577,14 @@
       totalRoomCount,
       onsiteTaxTotalJPY: totalOnsiteTaxJPY,
       onsiteTaxTotalSGD: round2(totalOnsiteTaxJPY / fx),
+      onsiteTax: {
+        totalJPY: totalOnsiteTaxJPY,
+        totalSGD: round2(totalOnsiteTaxJPY / fx),
+        parentsCoverageSGD: taxParentsSGD,
+        meShareSGD: taxMeSGD,
+        bro2ShareSGD: taxBro2SGD,
+        sisterShareSGD: taxSisterSGD,
+      },
       planned: {
         parentsCoverageSGD: round2(totalParentsCoverageJPY / fx),
         meShareSGD: round2(totalMeHotelJPY / fx),
@@ -650,25 +685,57 @@
     const settings = Object.assign({}, DEFAULT_SETTINGS, state.settings || {});
     const fx = toNum(settings.fxRate, 123.57) || 123.57;
     const hotelSummary = computePlannedHotels(state.hotelBookings || [], fx, settings.brothersAbsorbTokyoTwin);
+    const tax = hotelSummary.onsiteTax || { totalJPY: 0, totalSGD: 0, parentsCoverageSGD: 0, meShareSGD: 0, bro2ShareSGD: 0, sisterShareSGD: 0 };
 
-    // Planned non-hotel baselines from FlightsTransport (SQ/ANA S$1,399.50/adult × 5, Rental Car covered by Me, Hokuto Train ÷ 5)
-    const flightPerAdult = 1399.50;
+    const isBookedTransport = (row) => ['Booked', 'Confirmed'].includes(String((row && row.Status) || ''));
+    const resolveTransportSGD = (row, fallbackJPY) => {
+      const cur = String((row && row.CostCurrency) || 'JPY').toUpperCase();
+      const amt = toNum(row && row.CostAmount, 0);
+      const savedSgd = toNum(row && row.CostSGD, 0);
+      if (isBookedTransport(row) && savedSgd > 0) return round2(savedSgd);
+      if (cur === 'SGD') return round2(savedSgd > 0 ? savedSgd : amt);
+      const jpy = amt > 0 ? amt : fallbackJPY;
+      return round2(jpy / fx);
+    };
+
+    // Flights (SQ/ANA): Parents buy their own plane tickets (S$0 charged to ZY).
+    // Read dynamically from FLT_1 (5-adult baseline S$6,997.50 -> S$1,399.50/adult), fallback S$1,399.50.
+    const fltRow = (state.flightsTransport || []).find((t) => t.LegID === 'FLT_1') || {};
+    const fltTotal5Pax = resolveTransportSGD(fltRow, 0) || 6997.50;
+    const flightPerAdult = round2(fltTotal5Pax / 5);
+    const fltIsBooked = isBookedTransport(fltRow);
+    const baselineFlightPerAdult = 1399.50;
+
+    // Rental Car (CAR_1): 100% covered by Me (ZY Own, not Parents Coverage).
     const carRow = (state.flightsTransport || []).find((t) => t.LegID === 'CAR_1') || {};
-    const carEstSGD = toNum(carRow.CostSGD, 0) || round2(toNum(carRow.CostAmount, 115000) / fx);
-    const trnRow = (state.flightsTransport || []).find((t) => t.LegID === 'TRN_1') || {};
-    const trnPerAdultSGD = round2((toNum(trnRow.CostSGD, 0) || round2(toNum(trnRow.CostAmount, 47200) / fx)) / 5);
+    const carEstSGD = resolveTransportSGD(carRow, 115000);
+    const carBaselineSGD = round2(115000 / fx);
+    const carIsBooked = isBookedTransport(carRow);
 
+    // JR Limited Express Hokuto (TRN_1): Official JR Hokkaido fixed fare ¥9,770/adult × 5 = ¥48,850.
+    // Covered by Me (ZY Own + Parents' 2 tickets); siblings pay 1/5 each.
+    const trnRow = (state.flightsTransport || []).find((t) => t.LegID === 'TRN_1') || {};
+    const trnTotalSGD = resolveTransportSGD(trnRow, 48850);
+    const trnPerAdultSGD = round2(trnTotalSGD / 5);
+    const trnBaselinePerAdultSGD = round2((48850 / fx) / 5);
+    const trnIsBooked = isBookedTransport(trnRow);
+
+    // Original Planned Baseline (before any hotel ActualJPY shifts or added attractions/food/local transit)
     const plannedBaseline = {
-      meOwnSGD: round2(hotelSummary.planned.meShareSGD + flightPerAdult + trnPerAdultSGD),
-      parentsCoverageSGD: round2(hotelSummary.planned.parentsCoverageSGD + flightPerAdult * 2 + carEstSGD + trnPerAdultSGD * 2),
-      bro2SGD: round2(hotelSummary.planned.bro2ShareSGD + flightPerAdult + trnPerAdultSGD),
-      sisterSGD: round2(hotelSummary.planned.sisterShareSGD + flightPerAdult + trnPerAdultSGD),
+      meOwnSGD: round2(hotelSummary.planned.meShareSGD + tax.meShareSGD + baselineFlightPerAdult + carBaselineSGD + trnBaselinePerAdultSGD),
+      parentsCoverageSGD: round2(hotelSummary.planned.parentsCoverageSGD + tax.parentsCoverageSGD + trnBaselinePerAdultSGD * 2),
+      bro2SGD: round2(hotelSummary.planned.bro2ShareSGD + tax.bro2ShareSGD + baselineFlightPerAdult + trnBaselinePerAdultSGD),
+      sisterSGD: round2(hotelSummary.planned.sisterShareSGD + tax.sisterShareSGD + baselineFlightPerAdult + trnBaselinePerAdultSGD),
     };
     plannedBaseline.myTrueTotalSGD = round2(plannedBaseline.meOwnSGD + plannedBaseline.parentsCoverageSGD);
 
-    // Actual logged expenses
+    // Actual logged expenses (all non-cancelled expenses for Card Caps, Cash Flow, & Sibling PayNow ledger)
+    // Plus separate additive tracking for extras NOT already represented in Modules 2 & 3 baselines
+    const BASELINE_CATEGORIES = new Set(['hotel', 'flight', 'car', 'tax']);
     let actualMeOwn = 0, actualParentsCov = 0, actualBro2Fair = 0, actualSisterFair = 0;
     let paidByMe = 0, paidByBro2 = 0, paidBySister = 0, paidByParents = 0;
+    let extrasCount = 0, extrasMeOwn = 0, extrasParentsCov = 0, extrasBro2 = 0, extrasSister = 0, extrasTotal = 0;
+    const extrasByCategory = {};
     const byPaymentMode = {};
     const byPaymentModeMonth = {};
     const byCategory = {};
@@ -702,7 +769,137 @@
 
       const cat = String(exp.Category || 'Other');
       byCategory[cat] = round2((byCategory[cat] || 0) + alloc.amountSGD);
+
+      // Additive to Live Projected Bill if NOT already tracked in Modules 2 & 3 (avoid double-counting!)
+      const catLow = cat.toLowerCase();
+      const descLow = String(exp.Description || '').toLowerCase();
+      const isBaselineHokuto = catLow === 'train' && descLow.includes('hokuto');
+      const isBaselineOverlap = BASELINE_CATEGORIES.has(catLow) || isBaselineHokuto;
+      if (!isBaselineOverlap) {
+        extrasCount += 1;
+        extrasTotal = round2(extrasTotal + alloc.amountSGD);
+        extrasMeOwn = round2(extrasMeOwn + alloc.meShareSGD);
+        extrasParentsCov = round2(extrasParentsCov + alloc.parentsShareSGD);
+        extrasBro2 = round2(extrasBro2 + alloc.bro2ShareSGD);
+        extrasSister = round2(extrasSister + alloc.sisterShareSGD);
+        extrasByCategory[cat] = round2((extrasByCategory[cat] || 0) + alloc.myTotalLiabilitySGD);
+      }
     });
+
+    // Live Projected Breakdown (Single Source of Truth for Hero Cards, Breakdown Table, & Top KPI Strip)
+    const projHotelMyTotal = round2(hotelSummary.projected.meShareSGD + hotelSummary.projected.parentsCoverageSGD);
+    const planHotelMyTotal = round2(hotelSummary.planned.meShareSGD + hotelSummary.planned.parentsCoverageSGD);
+    const taxMyTotal = round2(tax.meShareSGD + tax.parentsCoverageSGD);
+    const trnParentsSGD = round2(trnPerAdultSGD * 2);
+    const trnMyTotal = round2(trnPerAdultSGD + trnParentsSGD);
+    const trnBaselineMyTotal = round2(trnBaselinePerAdultSGD * 3);
+    const extrasMyTotal = round2(extrasMeOwn + extrasParentsCov);
+
+    const projectedBreakdown = [
+      {
+        id: 'hotels',
+        label: 'Hotels (7 stops · 16 nights)',
+        detail: `${hotelSummary.bookedRoomCount}/${hotelSummary.totalRoomCount} rooms booked · swaps Planned → Actual JPY live`,
+        status: hotelSummary.bookedRoomCount === hotelSummary.totalRoomCount && hotelSummary.totalRoomCount > 0 ? 'All Booked' : (hotelSummary.bookedRoomCount > 0 ? `${hotelSummary.bookedRoomCount}/${hotelSummary.totalRoomCount} Booked` : 'Planned Est.'),
+        isBooked: hotelSummary.bookedRoomCount === hotelSummary.totalRoomCount && hotelSummary.totalRoomCount > 0,
+        splitRule: 'Mode 2 (Parents 2/3 of 3-pax room → Me)',
+        meOwnSGD: hotelSummary.projected.meShareSGD,
+        parentsCovSGD: hotelSummary.projected.parentsCoverageSGD,
+        myTotalSGD: projHotelMyTotal,
+        bro2SGD: hotelSummary.projected.bro2ShareSGD,
+        sisterSGD: hotelSummary.projected.sisterShareSGD,
+        tripTotalSGD: hotelSummary.projected.grandTotalSGD,
+        deltaMyTotalSGD: round2(projHotelMyTotal - planHotelMyTotal),
+        expandable: true,
+      },
+      {
+        id: 'taxes',
+        label: 'Hotel On-Site Bath & City Taxes',
+        detail: `¥${Math.round(tax.totalJPY).toLocaleString('en-US')} total across 7 stops (@ ¥${fx})`,
+        status: 'Included Est.',
+        isBooked: false,
+        splitRule: 'Mode 2 room tax split',
+        meOwnSGD: tax.meShareSGD,
+        parentsCovSGD: tax.parentsCoverageSGD,
+        myTotalSGD: taxMyTotal,
+        bro2SGD: tax.bro2ShareSGD,
+        sisterSGD: tax.sisterShareSGD,
+        tripTotalSGD: tax.totalSGD,
+        deltaMyTotalSGD: 0,
+      },
+      {
+        id: 'flights',
+        label: 'Flights (SIN ⇄ HND ⇄ CTS)',
+        detail: `${formatSgd(flightPerAdult)}/adult · Parents self-paid (S$0 on your bill)`,
+        status: fltIsBooked ? 'Booked' : 'Est. Fare',
+        isBooked: fltIsBooked,
+        splitRule: '1 ticket each · Parents self-paid',
+        meOwnSGD: flightPerAdult,
+        parentsCovSGD: 0,
+        myTotalSGD: flightPerAdult,
+        bro2SGD: flightPerAdult,
+        sisterSGD: flightPerAdult,
+        tripTotalSGD: round2(flightPerAdult * 3),
+        deltaMyTotalSGD: round2(flightPerAdult - baselineFlightPerAdult),
+      },
+      {
+        id: 'car',
+        label: 'Rental Car (7-day W3/W4 MPV)',
+        detail: `${String(carRow.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? `¥${Math.round(toNum(carRow.CostAmount, 115000)).toLocaleString('en-US')} @ ¥${fx}` : formatSgd(carEstSGD)} · CTS → Hakodate`,
+        status: carIsBooked ? 'Booked' : 'Est. Rate',
+        isBooked: carIsBooked,
+        splitRule: '100% covered by Me',
+        meOwnSGD: carEstSGD,
+        parentsCovSGD: 0,
+        myTotalSGD: carEstSGD,
+        bro2SGD: 0,
+        sisterSGD: 0,
+        tripTotalSGD: carEstSGD,
+        deltaMyTotalSGD: round2(carEstSGD - carBaselineSGD),
+      },
+      {
+        id: 'train',
+        label: 'JR Limited Express Hokuto',
+        detail: `Official fixed fare ¥9,770/adult × 5 = ¥${Math.round(toNum(trnRow.CostAmount, 48850)).toLocaleString('en-US')} (@ ¥${fx})`,
+        status: trnIsBooked ? 'Booked' : 'Fixed JR Fare',
+        isBooked: trnIsBooked,
+        splitRule: '÷ 5 adults (Me covers Own + Parents)',
+        meOwnSGD: trnPerAdultSGD,
+        parentsCovSGD: trnParentsSGD,
+        myTotalSGD: trnMyTotal,
+        bro2SGD: trnPerAdultSGD,
+        sisterSGD: trnPerAdultSGD,
+        tripTotalSGD: trnTotalSGD,
+        deltaMyTotalSGD: round2(trnMyTotal - trnBaselineMyTotal),
+      },
+      {
+        id: 'extras',
+        label: 'Attractions, Local Trains & Extras',
+        detail: extrasCount > 0 ? `${extrasCount} logged item${extrasCount === 1 ? '' : 's'} (excludes Hotel/Flight/Car/Tax/Hokuto to avoid double-counting)` : 'Log attractions, local trains, food, fuel/tolls to watch bill shift live',
+        status: extrasCount > 0 ? `${extrasCount} Logged` : 'S$0 Added',
+        isBooked: extrasCount > 0,
+        splitRule: 'Per logged expense split rule',
+        meOwnSGD: extrasMeOwn,
+        parentsCovSGD: extrasParentsCov,
+        myTotalSGD: extrasMyTotal,
+        bro2SGD: extrasBro2,
+        sisterSGD: extrasSister,
+        tripTotalSGD: extrasTotal,
+        deltaMyTotalSGD: extrasMyTotal,
+      },
+    ];
+
+    const projectedBill = {
+      meOwnSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.meOwnSGD, 0)),
+      parentsCoverageSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.parentsCovSGD, 0)),
+      extrasMyTotalSGD: extrasMyTotal,
+      extrasCount,
+      bro2SGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.bro2SGD, 0)),
+      sisterSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.sisterSGD, 0)),
+      tripTotalSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.tripTotalSGD, 0)),
+    };
+    projectedBill.myTrueTotalSGD = round2(projectedBill.meOwnSGD + projectedBill.parentsCoverageSGD);
+    projectedBill.deltaVsBaselineSGD = round2(projectedBill.myTrueTotalSGD - plannedBaseline.myTrueTotalSGD);
 
     // Settlements (repayments logged from Siblings -> Me, or Me -> Sibling)
     let bro2RepaidToMe = 0;
@@ -754,10 +951,18 @@
       fx,
       hotelSummary,
       plannedBaseline,
+      projectedBill,
+      projectedBreakdown,
+      extrasByCategory,
       mySpend: {
         plannedMyOwnSGD: plannedBaseline.meOwnSGD,
         plannedParentsCovSGD: plannedBaseline.parentsCoverageSGD,
         plannedTrueTotalSGD: plannedBaseline.myTrueTotalSGD,
+        projectedMyOwnSGD: projectedBill.meOwnSGD,
+        projectedParentsCovSGD: projectedBill.parentsCoverageSGD,
+        projectedExtrasSGD: projectedBill.extrasMyTotalSGD,
+        projectedTrueTotalSGD: projectedBill.myTrueTotalSGD,
+        projectedDeltaVsBaselineSGD: projectedBill.deltaVsBaselineSGD,
         actualMyOwnSGD: round2(actualMeOwn),
         actualParentsCovSGD: round2(actualParentsCov),
         actualTrueTotalSGD: myActualTrueTotal,
@@ -771,7 +976,9 @@
           id: 'bro2',
           name: settings.bro2Name,
           plannedTotalSGD: plannedBaseline.bro2SGD,
+          projectedTotalSGD: projectedBill.bro2SGD,
           plannedHotelSGD: hotelSummary.planned.bro2ShareSGD,
+          projectedHotelSGD: hotelSummary.projected.bro2ShareSGD,
           actualFairShareSGD: round2(actualBro2Fair),
           paidDirectlySGD: round2(paidByBro2),
           repaidToMeSGD: round2(bro2RepaidToMe),
@@ -781,7 +988,9 @@
           id: 'sister',
           name: settings.sisterName,
           plannedTotalSGD: plannedBaseline.sisterSGD,
+          projectedTotalSGD: projectedBill.sisterSGD,
           plannedHotelSGD: hotelSummary.planned.sisterShareSGD,
+          projectedHotelSGD: hotelSummary.projected.sisterShareSGD,
           actualFairShareSGD: round2(actualSisterFair),
           paidDirectlySGD: round2(paidBySister),
           repaidToMeSGD: round2(sisterRepaidToMe),

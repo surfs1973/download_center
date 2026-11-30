@@ -829,12 +829,12 @@
       "PaidBy": "me",
       "PaymentMode": "UOB Visa Signature",
       "CostCurrency": "JPY",
-      "CostAmount": 47200,
-      "CostSGD": 381.97,
+      "CostAmount": 48850,
+      "CostSGD": 395.32,
       "EmailTag": "",
       "AttachmentURL": "",
       "ParentNote": "Scenic coastal express train straight from Hakodate to Sapporo — sit back, enjoy ekiben lunch boxes, and no highway driving.",
-      "Notes": "Est. ¥9,440/adult × 5 = ¥47,200 (check Eki-net Tokudane 30–40% early discount!)."
+      "Notes": "Official JR Hokkaido fixed fare ¥9,770/adult (¥6,600 base + ¥3,170 reserved) × 5 = ¥48,850 (check Eki-net Tokudane early discount!)."
     }
   ],
   "itinerary": [

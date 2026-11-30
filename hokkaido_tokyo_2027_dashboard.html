@@ -197,6 +197,7 @@
           activeItineraryDay: 1,
           focusedMapQuery: 'Haneda Excel Hotel Tokyu Tokyo',
           expensePayFilter: 'ALL',
+          showHotelBreakdown: false,
           checklistPhase: 'All',
           checklistOwner: 'all_filter',
         },
@@ -396,9 +397,9 @@
             <div class="text-[11px] text-inkSoft mt-0.5 truncate">Hotels booked: ${bookedRooms}/${totalRooms} rooms</div>
           </div>
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
-            <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">${C.escHtml(s.meName)}’s Planned Total</div>
-            <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ledger.mySpend.plannedTrueTotalSGD)}</div>
-            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Logged actual: ${C.formatSgd(ledger.mySpend.actualTrueTotalSGD)}</div>
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">${C.escHtml(s.meName)}’s Projected Bill</div>
+            <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ledger.mySpend.projectedTrueTotalSGD)}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Logged: ${C.formatSgd(ledger.mySpend.actualTrueTotalSGD)} · Extras +${C.formatSgd(ledger.mySpend.projectedExtrasSGD)}</div>
           </div>
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
             <div class="text-[10px] uppercase tracking-wider font-semibold text-plum">Siblings Owe ${C.escHtml(s.meName)}</div>
@@ -605,17 +606,17 @@
               <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
               <label class="block"><span class="text-inkSoft">Category</span>
                 <select name="Category" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                  ${['Hotel', 'Flight', 'Car', 'Train', 'Food', 'Attraction', 'Tax', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
+                  ${['Attraction', 'Local Transit', 'Food', 'Fuel / Tolls', 'Train', 'Hotel', 'Flight', 'Car', 'Tax', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
                 </select>
               </label>
-              <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. SQ/ANA Multi-City Tickets (5 pax) or La Vista Furano Deposit" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. Mt. Hakodate Ropeway (5 pax), JR Rapid Airport, or La Vista Deposit" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
               <label class="block"><span class="text-inkSoft">Currency</span>
                 <select name="Currency" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
                   <option value="SGD">SGD (S$)</option>
                   <option value="JPY">JPY (¥)</option>
                 </select>
               </label>
-              <label class="block"><span class="text-inkSoft">Amount</span><input name="OriginalAmount" type="number" step="0.01" placeholder="e.g. 1399.50" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">Amount</span><input name="OriginalAmount" type="number" step="0.01" placeholder="e.g. 9000" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
               <label class="block"><span class="text-inkSoft font-semibold text-maple">Mode of Payment (Card / Cash) *</span>
                 <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-amberWarm-light/50 border border-amberWarm-border font-semibold" required>
                   ${modes.map((m) => `<option value="${C.escHtml(m.Label)}">${C.escHtml(m.Label)}</option>`).join('')}
@@ -635,6 +636,9 @@
               </label>
               <label class="block"><span class="text-inkSoft">FX Rate Used (if JPY; default ¥${s.fxRate})</span><input name="FXRateUsed" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Notes</span><input name="Notes" placeholder="Optional card promo / ref" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+            </div>
+            <div class="rounded-xl bg-sand/60 border border-stoneLine px-3 py-2 text-[11px] text-inkSoft">
+              <strong>Live Projected Bill:</strong> Attractions, Local Transit, Food, Fuel/Tolls &amp; extra trains add automatically to your Projected Bill. Hotel, Flight, Car, Tax &amp; JR Hokuto entries track your card caps &amp; sibling splits without double-counting Modules 2–3.
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
@@ -890,6 +894,7 @@
         if (act === 'open-wanderlog-import') return showWanderlogImportModal();
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
+        if (act === 'toggle-hotel-breakdown') { app.ui.showHotelBreakdown = !app.ui.showHotelBreakdown; return renderActiveTab(); }
 
         if (act === 'sync-cloud') {
           if (!app.state.settings.apiUrl) {
