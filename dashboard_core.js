@@ -298,7 +298,7 @@
       OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY',
       ParentNote: '26 m² Essential Twin.', Notes: '',
     },
-    // Stop 7 — Hotel Gracery Ginza (3N, Oct 28-31) [Swappable 1-click <-> 7C Sotetsu Fresa]
+    // Stop 7 — Hotel Gracery Ginza (3N, Oct 28-31) [Locked In]
     {
       BookingKey: 'S7_PARENTS', StopID: 7, RateKey: '7A_twin_ro', RatePax: '3p', City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
       HotelNameJP: STOP7_PRESETS['7A'].hotelNameJP, AddressJP: STOP7_PRESETS['7A'].addressJP,
@@ -311,7 +311,7 @@
       FreeCancelCutoff: '2027-10-26 23:59 JST', SpecialRequests: STOP7_PRESETS['7A'].specialRequests,
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1',
-      ParentNote: STOP7_PRESETS['7A'].parentNote, Notes: 'Pending Sister decision on 7C Sotetsu Fresa Connecting (use 1-click Stop 7 swapper anytime).',
+      ParentNote: STOP7_PRESETS['7A'].parentNote, Notes: 'Locked in: Hotel Gracery Ginza (Mode 2 · 3+2). Book via Official THE FUJITA MEMBERS.',
     },
     {
       BookingKey: 'S7_BROTHERS', StopID: 7, RateKey: '7A_twin_ro', RatePax: '2p', City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
@@ -486,7 +486,7 @@
     { TaskID: 'CHK_03', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free Noguchi Kanko N Point (-5% Stop 4 Nonokaze)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://book.noguchi-g.com/', Notes: 'Verified 5% off across both 2p & 3p Club rooms' },
     { TaskID: 'CHK_04', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free Tokyu Stay Member (-10% Stop 5 Hakodate)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.tokyustay.co.jp/en/', Notes: 'Beats JAPANiCAN by -¥5,000+ on Brothers room' },
     { TaskID: 'CHK_05', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free THE GATE HOTEL Member (-3% Stop 6 Sapporo)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.gate-hotel.jp/en/sapporo/', Notes: 'Needed for 90-day Early Bird 31 m² Triple' },
-    { TaskID: 'CHK_06', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free THE FUJITA MEMBERS (Stop 7A Gracery) & Sotetsu Club (7C)', Owner: 'me', DueDate: '2026-12-15', Status: 'Todo', LinkOrRef: 'https://en.gracery.com/ginza/', Notes: 'Gracery Oct 2027 is OPEN NOW; Sotetsu Club ready if Sister picks 7C' },
+    { TaskID: 'CHK_06', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free THE FUJITA MEMBERS (Stop 7A Gracery Ginza)', Owner: 'me', DueDate: '2026-12-15', Status: 'Todo', LinkOrRef: 'https://en.gracery.com/ginza/', Notes: 'Gracery Ginza Oct 2027 is OPEN NOW (locked-in Stop 7 hotel)' },
     { TaskID: 'CHK_07', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Create Toyota Rent a Car JP Account (20% off JP site) + Eki-net Account', Owner: 'me', DueDate: '2027-03-15', Status: 'Todo', LinkOrRef: 'https://rent.toyota.co.jp/', Notes: 'Car window opens Apr 16, 2027 (6 mo ahead); Eki-net for Hokuto train' },
     { TaskID: 'CHK_08', Phase: '6–12 Months', Category: 'Docs', Title: 'Check Passport Validity for All 5 Travelers (Valid past Apr 2028)', Owner: 'all', DueDate: '2027-03-01', Status: 'Todo', LinkOrRef: '', Notes: 'Ensure ≥6 months validity beyond Oct 31, 2027' },
     { TaskID: 'CHK_09', Phase: '6–12 Months', Category: 'Finance', Title: 'Confirm SQ 634 / NH 53 / NH 54 / SQ 633 Multi-City Booking & Seats', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.singaporeair.com/', Notes: 'Check NH 54 2-piece baggage weight limit & group seating' },

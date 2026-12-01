@@ -626,7 +626,7 @@
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1",
       "ParentNote": "Prime Ginza 6–7 chome location (3 min to Ginza Station). Standard Triple with 3 real 110 cm beds.",
-      "Notes": "Pending Sister decision on 7C Sotetsu Fresa Connecting (use 1-click Stop 7 swapper anytime).",
+      "Notes": "Locked in: Hotel Gracery Ginza (Mode 2 · 3+2). Book via Official THE FUJITA MEMBERS.",
       "RateKey": "7A_twin_ro",
       "RatePax": "3p"
     },
@@ -1189,12 +1189,12 @@
       "TaskID": "CHK_06",
       "Phase": "Pre-Booking Accounts",
       "Category": "Accounts",
-      "Title": "Register Free THE FUJITA MEMBERS (Stop 7A Gracery) & Sotetsu Club (7C)",
+      "Title": "Register Free THE FUJITA MEMBERS (Stop 7A Gracery Ginza)",
       "Owner": "me",
       "DueDate": "2026-12-15",
       "Status": "Todo",
       "LinkOrRef": "https://en.gracery.com/ginza/",
-      "Notes": "Gracery Oct 2027 is OPEN NOW; Sotetsu Club ready if Sister picks 7C"
+      "Notes": "Gracery Ginza Oct 2027 is OPEN NOW (locked-in Stop 7 hotel)"
     },
     {
       "TaskID": "CHK_07",

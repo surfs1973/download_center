@@ -354,9 +354,9 @@
             <div class="text-[11px] text-inkSoft mt-0.5 truncate">${C.escHtml(s.bro2Name)} ${C.formatSgd(ledger.siblings.bro2.netOwedToMeSGD)} · ${C.escHtml(s.sisterName)} ${C.formatSgd(ledger.siblings.sister.netOwedToMeSGD)}</div>
           </div>
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
-            <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop 7 Tokyo Pick</div>
-            <div class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 truncate">${s.stop7ActiveCode === '7C' ? '7C Sotetsu Fresa' : '7A Gracery Ginza'}</div>
-            <div class="text-[11px] text-inkSoft mt-0.5 truncate">${s.stop7ActiveCode === '7C' ? 'Connecting · 2 Baths' : 'Pending Sister on 7C'}</div>
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop 7 Tokyo · Locked</div>
+            <div class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 truncate">7A Gracery Ginza</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">All 7 hotels locked · Mode 2 (3+2)</div>
           </div>
         `;
       }
@@ -367,7 +367,7 @@
         C.applyLiveOfficialPricesToUnbooked(
           app.state.hotelBookings,
           app.state.bookingWindows,
-          app.state.settings.stop7ActiveCode,
+          '7A',
           C.parseRoomOverrides(app.state.settings)
         );
 
@@ -984,38 +984,6 @@
           return pullFromCloud(true);
         }
 
-        if (act === 'swap-stop7') {
-          const code = actEl.dataset.code;
-          const presetsMap = (app.catalog && app.catalog.stop7Presets) || C.STOP7_PRESETS;
-          const p = presetsMap[code];
-          if (!p) return;
-          app.state.settings.stop7ActiveCode = code;
-          // Clear any Stop 7 room-option overrides so the swapped hotel starts on its canonical target rooms
-          const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
-          delete nextOv.S7_PARENTS;
-          delete nextOv.S7_BROTHERS;
-          const ovJson = JSON.stringify(nextOv);
-          app.state.settings.hotelRoomOverridesJSON = ovJson;
-
-          app.state.hotelBookings = C.applyStop7PresetToHotels(app.state.hotelBookings, code, presetsMap, app.state.bookingWindows);
-          const pRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_PARENTS');
-          const bRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_BROTHERS');
-          if (app.state.bookingWindows) {
-            C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, code, nextOv);
-          }
-          persistLocalAndCloud({
-            action: 'batchUpsert',
-            items: [
-              { sheet: 'Settings', keyCol: 'Key', keyVal: 'stop7ActiveCode', row: { Key: 'stop7ActiveCode', Value: code } },
-              { sheet: 'Settings', keyCol: 'Key', keyVal: 'hotelRoomOverridesJSON', row: { Key: 'hotelRoomOverridesJSON', Value: ovJson } },
-              { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_PARENTS', row: pRow },
-              { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_BROTHERS', row: bRow },
-            ],
-          });
-          renderActiveTab();
-          showToast(`Switched Stop 7 to ${p.hotelName}!`);
-        }
-
         if (act === 'select-itinerary-day') {
           const dn = Number(actEl.dataset.day);
           app.ui.activeItineraryDay = dn;
@@ -1228,11 +1196,7 @@
             delete nextOv[rm.BookingKey];
             const catList = (app.catalog && app.catalog.hotelBookings) || C.DEFAULT_HOTEL_BOOKINGS;
             const defRow = catList.find((r) => r.BookingKey === rm.BookingKey);
-            if (rm.StopID === 7) {
-              const pMap = (app.catalog && app.catalog.stop7Presets) || C.STOP7_PRESETS;
-              const p7 = pMap[app.state.settings.stop7ActiveCode || '7A'];
-              if (p7) rm.RoomType = String(rm.RoomGroup).toLowerCase().includes('parent') ? p7.parentsRoomType : p7.brothersRoomType;
-            } else if (defRow && defRow.RoomType) {
+            if (defRow && defRow.RoomType) {
               rm.RoomType = defRow.RoomType;
             }
           } else {

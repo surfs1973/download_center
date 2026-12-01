@@ -184,7 +184,6 @@
     const bookings = app.state.hotelBookings || [];
     const fx = C.toNum(app.state.settings.fxRate, 123.57);
     const hotelSummary = C.computePlannedHotels(bookings, fx);
-    const activeStop7 = app.state.settings.stop7ActiveCode || '7A';
     const bw = app.state.bookingWindows || null;
     const windows = C.buildUpcomingWindowsSummary(app.state, bw);
     const fmtDelta = (sgdDiff) => {
@@ -232,13 +231,10 @@
             const primary = pair[0] || {};
             const stopEval = hotelSummary.stops.find((s) => s.stopId === sid) || {};
             const isStop3 = sid === 3;
-            const isStop7 = sid === 7;
             const parentsRoom = pair.find((r) => String(r.RoomGroup).toLowerCase().includes('parent'));
             const brothersRoom = pair.find((r) => !String(r.RoomGroup).toLowerCase().includes('parent'));
             const allBooked = pair.length > 0 && pair.every((r) => isRoomBooked(r.Status));
-            const probe = C.getStopProbeData(bw, sid, activeStop7);
-            const altProbe = probe && probe.alternate;
-            const altOff = altProbe && altProbe.official;
+            const probe = C.getStopProbeData(bw, sid, '7A');
 
             return `
               <section id="hotel-stop-${sid}" class="scroll-mt-32 rounded-2xl bg-white border ${!allBooked && probe && probe.official && probe.official.probeState === 'VERIFIED_OPEN' ? 'border-amberWarm/60 shadow-sm' : 'border-stoneLine shadow-[0_1px_6px_rgba(30,33,31,0.03)]'} overflow-hidden">
@@ -258,15 +254,6 @@
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
-                    ${isStop7 ? `
-                      <div class="flex flex-col items-end gap-1">
-                        <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine text-xs">
-                          <button type="button" data-action="swap-stop7" data-code="7A" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7A' ? 'bg-pine text-white' : 'text-inkSoft hover:text-ink'}">7A Gracery</button>
-                          <button type="button" data-action="swap-stop7" data-code="7C" class="px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer ${activeStop7 === '7C' ? 'bg-plum text-white' : 'text-inkSoft hover:text-ink'}">7C Sotetsu (2 Baths)</button>
-                        </div>
-                        ${altOff ? `<div class="text-[10.5px] text-inkMuted tabular-nums">${C.escHtml(altProbe.code)} ${C.escHtml(altOff.channelLabel)}: ${altOff.probeState === 'VERIFIED_OPEN' ? 'Open Now' : (altOff.lastBookableDate ? `max ${C.escHtml(altOff.lastBookableDate)} · est. ${C.escHtml(altOff.earliestOpenSGT || 'TBD')}` : 'Check directly')}</div>` : ''}
-                      </div>
-                    ` : ''}
                     <div class="text-right px-3 py-1.5 rounded-xl bg-white border border-stoneLine">
                       <div class="text-[10px] uppercase tracking-wider text-inkMuted">Stop Total (${stopEval.hasActual ? 'Actual/Proj' : 'Planned'})</div>
                       <div class="text-sm font-semibold text-ink tabular-nums">${C.formatJpy(stopEval.actualOrProjJPY || 0)} · ${C.formatSgd((stopEval.actualOrProjJPY || 0) / fx)}</div>
