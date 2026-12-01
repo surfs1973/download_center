@@ -328,7 +328,7 @@
       function renderKpiStrip() {
         const ledger = C.evaluateDualLedger(app.state);
         const s = app.state.settings;
-        const winItems = C.buildUpcomingWindowsSummary(app.state, app.state.bookingWindows);
+        const winItems = C.buildUpcomingWindowsSummary(app.state, app.state.bookingWindows, app.state.carRentalWindows);
         const openNowCount = winItems.filter((w) => w.probeState === 'VERIFIED_OPEN').length;
         const nextClosed = winItems.find((w) => w.probeState === 'CLOSED');
         const bookedRooms = ledger.hotelSummary.bookedRoomCount;
@@ -370,6 +370,9 @@
           '7A',
           C.parseRoomOverrides(app.state.settings)
         );
+        if (app.state.carRentalWindows) {
+          C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
+        }
 
         document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === app.ui.activeTab;
@@ -850,7 +853,13 @@
           row.CostAmount = Number(fd.get('CostAmount') || 0);
           const fx = C.toNum(app.state.settings.fxRate, 123.57);
           row.CostSGD = String(row.CostCurrency).toUpperCase() === 'JPY' ? C.round2(row.CostAmount / fx) : C.round2(row.CostAmount);
-          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: row.LegID, row });
+          const batchItems = [{ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: row.LegID, row }];
+          if (isCar && !['Booked', 'Confirmed'].includes(String(row.Status || ''))) {
+            const pickJson = JSON.stringify({ mode: 'manual', manualCostJPY: row.CostAmount });
+            app.state.settings.carRentalPickJSON = pickJson;
+            batchItems.unshift({ sheet: 'Settings', keyCol: 'Key', keyVal: 'carRentalPickJSON', row: { Key: 'carRentalPickJSON', Value: pickJson } });
+          }
+          persistLocalAndCloud(batchItems.length > 1 ? { action: 'batchUpsert', items: batchItems } : { action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: row.LegID, row });
           closeModal();
           renderActiveTab();
           showToast(`Updated ${row.LegID}`);
@@ -964,13 +973,25 @@
           const prov = (C.CAR_RENTAL_PROVIDERS || []).find((p) => p.id === actEl.dataset.provider);
           const carRow = (app.state.flightsTransport || []).find((t) => t.LegID === 'CAR_1' || t.Type === 'RentalCar');
           if (!prov || !carRow) return;
-          carRow.CarrierOrVendor = prov.vendorName;
-          carRow.FlightOrModel = `${prov.models} — 5 adults + 6 suitcases`;
-          carRow.TerminalOrPickup = prov.pickup;
-          carRow.Dropoff = prov.dropoff;
-          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: carRow.LegID, row: carRow });
+          const pickJson = JSON.stringify({ mode: 'variant', providerId: prov.id, variantKey: '' });
+          app.state.settings.carRentalPickJSON = pickJson;
+          if (app.state.carRentalWindows) {
+            C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
+          } else {
+            carRow.CarrierOrVendor = prov.vendorName;
+            carRow.FlightOrModel = `${prov.models} — 5 adults + 6 suitcases`;
+            carRow.TerminalOrPickup = prov.pickup;
+            carRow.Dropoff = prov.dropoff;
+          }
+          persistLocalAndCloud({
+            action: 'batchUpsert',
+            items: [
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'carRentalPickJSON', row: { Key: 'carRentalPickJSON', Value: pickJson } },
+              { sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: carRow.LegID, row: carRow },
+            ],
+          });
           renderActiveTab();
-          showToast(`Selected ${prov.shortName} (${prov.hakodateWalk})`);
+          showToast(`Selected ${prov.shortName} · ${C.formatJpy(carRow.CostAmount)} (${prov.hakodateWalk})`);
           return;
         }
         if (act === 'toggle-hotel-breakdown') { app.ui.showHotelBreakdown = !app.ui.showHotelBreakdown; return renderActiveTab(); }
@@ -1216,6 +1237,28 @@
           showToast(val === '__auto__' ? `${rm.HotelName}: Reset to auto target room` : `${rm.HotelName}: Picked ${val}`);
         }
 
+        if (act === 'pick-car-variant') {
+          const providerId = el.dataset.provider || '';
+          const variantKey = el.value || '';
+          if (!providerId || !variantKey) return;
+          const carRow = (app.state.flightsTransport || []).find((t) => t.LegID === 'CAR_1' || t.Type === 'RentalCar');
+          if (!carRow) return;
+          const pickJson = JSON.stringify({ mode: 'variant', providerId, variantKey });
+          app.state.settings.carRentalPickJSON = pickJson;
+          if (app.state.carRentalWindows) {
+            C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
+          }
+          persistLocalAndCloud({
+            action: 'batchUpsert',
+            items: [
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'carRentalPickJSON', row: { Key: 'carRentalPickJSON', Value: pickJson } },
+              { sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: carRow.LegID, row: carRow },
+            ],
+          });
+          renderActiveTab();
+          showToast(`Active car updated: ${carRow.CarActiveVariantName || carRow.CarrierOrVendor} (${C.formatJpy(carRow.CostAmount)})`);
+        }
+
         if (act === 'toggle-task-done') {
           const t = app.state.checklist.find((x) => x.TaskID === el.dataset.id);
           if (!t) return;
@@ -1295,9 +1338,10 @@
       // BOOT SEQUENCE
       async function boot() {
         renderActiveTab();
-        const [fxLive, bwJson, catalogJson] = await Promise.all([
+        const [fxLive, bwJson, carWinJson, catalogJson] = await Promise.all([
           C.fetchLiveFx(),
           C.fetchBookingWindowsJson(),
+          C.fetchCarRentalWindowsJson(),
           C.fetchTripCatalogJson(),
         ]);
         if (catalogJson) {
@@ -1309,6 +1353,10 @@
           app.state.liveFxSource = fxLive.source;
         }
         if (bwJson) seedRadarFromWindowsJson(bwJson);
+        if (carWinJson) {
+          app.state.carRentalWindows = carWinJson;
+          C.applyCarRentalSelectionToState(app.state.flightsTransport, carWinJson, app.state.settings);
+        }
         renderActiveTab();
         if (app.state.settings.apiUrl) pullFromCloud(false);
       }

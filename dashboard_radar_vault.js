@@ -185,7 +185,7 @@
     const fx = C.toNum(app.state.settings.fxRate, 123.57);
     const hotelSummary = C.computePlannedHotels(bookings, fx);
     const bw = app.state.bookingWindows || null;
-    const windows = C.buildUpcomingWindowsSummary(app.state, bw);
+    const windows = C.buildUpcomingWindowsSummary(app.state, bw, app.state.carRentalWindows);
     const fmtDelta = (sgdDiff) => {
       const v = C.round2(sgdDiff);
       if (Math.abs(v) < 0.01) return '±S$0';

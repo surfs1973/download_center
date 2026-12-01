@@ -1,0 +1,50 @@
+name: Nightly Hokkaido 2027 Car Rental Probe (EN vs JP)
+
+on:
+  schedule:
+    # Runs nightly at 23:45 SGT (00:45 JST / 15:45 UTC) — 30 min after the hotel booking-window probe
+    - cron: '45 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  car-rental-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout download_center
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Chrome & ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Install Python Selenium
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install selenium
+
+      - name: Run Dedicated Car Rental Probe (Toyota / ORIX / JR Ekiren / Nissan · EN + JP)
+        run: |
+          python3 probe_car_rentals.py --out car_rental_windows_2027.json --workers 2
+
+      - name: Commit & Push Updated Car Rental Windows JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add car_rental_windows_2027.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(hokkaido-2027): nightly car rental EN/JP sync [skip ci]"
+            git push
+          fi

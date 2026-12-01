@@ -13,16 +13,23 @@
   const DEFAULT_CONFIRMATIONS_FOLDER_ID = '1Pg1adqbTc4ICikaFmXL1EsZdXkDdcpbZ';
   const DEFAULT_API_URL = ''; // User pastes deployed Apps Script /exec URL in Settings (or updates here)
   const BOOKING_WINDOWS_URL = 'booking_windows_2027.json';
+  const CAR_RENTAL_WINDOWS_URL = 'car_rental_windows_2027.json';
   const STORAGE_KEY = 'hokkaido_2027_master_dashboard_v1';
 
-  // In Node.js unit-test mode, load the canonical SSOT rate registry synchronously
-  // so createDefaultState() hydrates directly from booking_windows_2027.json.rates with 0 duplicate prices.
+  // In Node.js unit-test mode, load the canonical SSOT rate registries synchronously
+  // so createDefaultState() hydrates directly from booking_windows_2027.json & car_rental_windows_2027.json.
   let NODE_SSOT_BW = null;
+  let NODE_SSOT_CAR = null;
   if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
     try {
       NODE_SSOT_BW = require('./booking_windows_2027.json');
     } catch (_) {
       NODE_SSOT_BW = null;
+    }
+    try {
+      NODE_SSOT_CAR = require('./car_rental_windows_2027.json');
+    } catch (_) {
+      NODE_SSOT_CAR = null;
     }
   }
 
@@ -1364,8 +1371,8 @@
         Date: t.Date,
         DepTime: t.DepTime,
         ArrTime: t.ArrTime,
-        CarrierOrVendor: stripCurrencyTokens(t.CarrierOrVendor).replace(/\(\s*JP Website[^)]*\)/i, '').trim(),
-        FlightOrModel: stripCurrencyTokens(t.FlightOrModel),
+        CarrierOrVendor: stripCurrencyTokens(t.CarrierOrVendor).replace(/\(\s*(?:JP|EN)\s+(?:Website|Official)[^)]*\)/i, '').trim(),
+        FlightOrModel: stripCurrencyTokens(t.FlightOrModel).replace(/\s*\[(?:JP|EN)[^\]]*\]/gi, '').trim(),
         TerminalOrPickup: t.TerminalOrPickup,
         Dropoff: t.Dropoff,
         Status: ['Booked', 'Confirmed'].includes(t.Status) ? 'Confirmed' : 'Planned',
@@ -1399,11 +1406,16 @@
     if (NODE_SSOT_BW) {
       applyLiveOfficialPricesToUnbooked(hotelBookings, NODE_SSOT_BW, DEFAULT_SETTINGS.stop7ActiveCode, {});
     }
+    const flightsTransport = JSON.parse(JSON.stringify(DEFAULT_FLIGHTS_TRANSPORT));
+    const settings = Object.assign({}, DEFAULT_SETTINGS);
+    if (NODE_SSOT_CAR) {
+      applyCarRentalSelectionToState(flightsTransport, NODE_SSOT_CAR, settings);
+    }
     return {
-      settings: Object.assign({}, DEFAULT_SETTINGS),
+      settings,
       bookingRadar: [],
       hotelBookings,
-      flightsTransport: JSON.parse(JSON.stringify(DEFAULT_FLIGHTS_TRANSPORT)),
+      flightsTransport,
       itinerary: JSON.parse(JSON.stringify(DEFAULT_ITINERARY)),
       expenses: [],
       settlements: [],
@@ -1412,6 +1424,7 @@
       paymentModes: JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES)),
       bookingWindows: NODE_SSOT_BW || null,
       bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
+      carRentalWindows: NODE_SSOT_CAR || null,
       liveFxSource: 'Baseline',
       cloudConnected: false,
       lastSyncedAt: null,
@@ -1477,6 +1490,20 @@
     const urls = [
       customUrl || BOOKING_WINDOWS_URL,
       'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json',
+    ];
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-cache' });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function fetchCarRentalWindowsJson(customUrl) {
+    const urls = [
+      customUrl || CAR_RENTAL_WINDOWS_URL,
+      'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/car_rental_windows_2027.json',
     ];
     for (const u of urls) {
       try {
@@ -1799,7 +1826,125 @@
 
   const hydrateHotelsFromRatesSSOT = applyLiveOfficialPricesToUnbooked;
 
-  function buildUpcomingWindowsSummary(state, bwJson) {
+  function parseCarRentalPick(settings) {
+    const raw = settings && settings.carRentalPickJSON;
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try {
+      const parsed = JSON.parse(String(raw));
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function getCarProviderVariants(provObj) {
+    if (!provObj || typeof provObj !== 'object') return [];
+    const out = [];
+    ['jp', 'en'].forEach((portal) => {
+      const p = provObj[portal];
+      if (!p || !Array.isArray(p.variants)) return;
+      p.variants.forEach((v) => {
+        if (!v || !v.key) return;
+        out.push(Object.assign({}, v, {
+          portal,
+          portalStatus: p.status || 'estimate',
+          proxyDates: p.proxyDates || '',
+          maxReturnDate: p.maxReturnDate || '',
+          earliestOpenSgt: p.earliestOpenSgt || '',
+          portalSource: p.source || '',
+          portalUrl: p.url || '',
+        }));
+      });
+    });
+    out.sort((a, b) => {
+      if (Boolean(a.available) !== Boolean(b.available)) return a.available ? -1 : 1;
+      return toNum(a.totalJpy, 9999999) - toNum(b.totalJpy, 9999999);
+    });
+    return out;
+  }
+
+  /**
+   * Hydrates CAR_1 in flightsTransport directly from car_rental_windows_2027.json (SSOT).
+   * Respects:
+   *   1. Booked / Confirmed status (never overwrites actual booked vendor/price)
+   *   2. User manual lock (`pick.mode === 'manual'`)
+   *   3. User-picked specific provider + EN/JP variant (`pick.mode === 'variant'`)
+   */
+  function applyCarRentalSelectionToState(flightsTransport, carWinJson, settings) {
+    if (!Array.isArray(flightsTransport) || !carWinJson || !carWinJson.providers) return flightsTransport;
+    const carRow = flightsTransport.find((r) => r && (r.LegID === 'CAR_1' || r.Type === 'RentalCar'));
+    if (!carRow) return flightsTransport;
+    const fx = toNum(settings && settings.fxRate, 123.57) || 123.57;
+    const isBooked = ['Booked', 'Confirmed'].includes(String(carRow.Status || ''));
+    const pick = parseCarRentalPick(settings);
+
+    carRow.CarWindowsProbedAt = carWinJson.generated_at_jst || '';
+
+    if (isBooked) {
+      carRow.CarPriceSource = 'booked';
+      return flightsTransport;
+    }
+    if (pick && pick.mode === 'manual') {
+      carRow.CarPriceSource = 'manual';
+      return flightsTransport;
+    }
+
+    const providersMap = carWinJson.providers || {};
+    const curVendorLow = String(carRow.CarrierOrVendor || '').toLowerCase();
+    let providerId = pick && pick.providerId && providersMap[pick.providerId] ? pick.providerId : '';
+    if (!providerId) {
+      const matched = CAR_RENTAL_PROVIDERS.find((p) => curVendorLow.includes(p.id) || (p.id === 'jr' && curVendorLow.includes('ekiren')));
+      providerId = (matched && providersMap[matched.id]) ? matched.id : 'toyota';
+    }
+    const provObj = providersMap[providerId] || providersMap.toyota || Object.values(providersMap)[0];
+    if (!provObj) return flightsTransport;
+
+    const allVars = getCarProviderVariants(provObj);
+    if (!allVars.length) return flightsTransport;
+
+    let chosen = null;
+    if (pick && pick.variantKey) {
+      chosen = allVars.find((v) => v.key === pick.variantKey) || null;
+    }
+    if (!chosen) {
+      // Default to cheapest available variant on the provider (preferring JP when cheaper)
+      chosen = allVars.find((v) => v.available) || allVars[0];
+    }
+    if (!chosen) return flightsTransport;
+
+    const meta = CAR_RENTAL_PROVIDERS.find((p) => p.id === provObj.id) || {};
+    const portalTag = chosen.portal === 'jp' ? 'JP Official' : 'EN Official';
+    carRow.CarrierOrVendor = `${provObj.name || meta.vendorName || providerId} (${portalTag})`;
+    carRow.FlightOrModel = `${chosen.name} · ${chosen.seats || '7–8 seats'} (5 adults + 6 suitcases · 2WD)`;
+    if (meta.pickup) carRow.TerminalOrPickup = meta.pickup;
+    if (meta.dropoff) carRow.Dropoff = meta.dropoff;
+    carRow.CostCurrency = 'JPY';
+    carRow.CostAmount = toNum(chosen.totalJpy, carRow.CostAmount || 115000);
+    carRow.CostSGD = round2(carRow.CostAmount / fx);
+    carRow.Status = chosen.portalStatus === 'live' ? 'WindowOpen' : 'Waiting';
+    carRow.CarPriceSource = chosen.portalStatus === 'live' ? 'live_official' : 'estimate';
+    carRow.CarActiveProviderId = provObj.id;
+    carRow.CarActivePortal = chosen.portal;
+    carRow.CarActiveVariantKey = chosen.key;
+    carRow.CarActiveVariantName = chosen.name;
+    carRow.CarProxyDates = chosen.proxyDates || '';
+    carRow.CarMaxReturnDate = chosen.maxReturnDate || '';
+    carRow.CarEarliestOpenSgt = chosen.earliestOpenSgt || '';
+    carRow.CarSourceLabel = chosen.portalSource || '';
+    carRow.CarBreakdown = {
+      baseJpy: toNum(chosen.baseJpy, 0),
+      modelFeeJpy: toNum(chosen.modelFeeJpy, 0),
+      oneWayFeeJpy: toNum(chosen.oneWayFeeJpy, 0),
+      coverageJpy: toNum(chosen.coverageJpy, 0),
+      etcCardJpy: toNum(chosen.etcCardJpy, 0),
+      totalJpy: toNum(chosen.totalJpy, 0),
+      note: chosen.note || '',
+    };
+    return flightsTransport;
+  }
+
+  function buildUpcomingWindowsSummary(state, bwJson, carWinJson) {
     const bookings = (state && state.hotelBookings) || [];
     const transport = (state && state.flightsTransport) || [];
     const stop7Code = (state && state.settings && state.settings.stop7ActiveCode) || '7A';
@@ -1856,20 +2001,29 @@
 
     const car1 = transport.find((t) => t.LegID === 'CAR_1') || {};
     const rc = (bwJson && bwJson.rental_car) || {};
-    const carOpenSGT = rc.earliest_open_sgt || '2027-04-15 23:00 SGT';
+    const carSSOT = carWinJson || (state && state.carRentalWindows) || NODE_SSOT_CAR;
     const carBooked = isTrnBooked(car1.Status);
     const carVendorStr = String(car1.CarrierOrVendor || '');
     const matchedCarProv = CAR_RENTAL_PROVIDERS.find((p) => carVendorStr.toLowerCase().includes(p.id) || (p.id === 'jr' && carVendorStr.toLowerCase().includes('ekiren')));
+    const activeProvId = car1.CarActiveProviderId || (matchedCarProv ? matchedCarProv.id : 'toyota');
+    const ssotProv = carSSOT && carSSOT.providers ? carSSOT.providers[activeProvId] : null;
+    const ssotPortal = ssotProv ? (ssotProv[car1.CarActivePortal || 'jp'] || ssotProv.jp || ssotProv.en) : null;
+    const anyLiveCar = carSSOT && carSSOT.providers && Object.values(carSSOT.providers).some((p) => p && p.status === 'live');
+    const activeCarLive = Boolean((ssotPortal && ssotPortal.status === 'live') || (ssotProv && ssotProv.status === 'live'));
+    const carOpenSGT = activeCarLive
+      ? 'OPEN NOW'
+      : ((ssotPortal && ssotPortal.earliestOpenSgt) || rc.earliest_open_sgt || '2027-04-15 23:00 SGT');
+    const carMaxDate = (ssotPortal && ssotPortal.maxReturnDate) || '6 mo prior';
     items.push({
       id: 'WIN_CAR',
       kind: 'car',
       shortLabel: `Car · ${matchedCarProv ? matchedCarProv.shortName : 'Hokkaido MPV'}`,
       title: car1.CarrierOrVendor || 'Hokkaido 8-Seater MPV (CTS → Hakodate Sta.)',
       allBooked: carBooked,
-      probeState: carBooked ? 'BOOKED' : (rc.status === 'OPEN_NOW' ? 'VERIFIED_OPEN' : 'CLOSED'),
-      maxDate: '6 mo prior',
-      openSGT: carBooked ? 'Booked' : carOpenSGT,
-      daysLeft: carBooked ? null : daysUntil(carOpenSGT),
+      probeState: carBooked ? 'BOOKED' : ((activeCarLive || rc.status === 'OPEN_NOW') ? 'VERIFIED_OPEN' : 'CLOSED'),
+      maxDate: carMaxDate,
+      openSGT: carBooked ? 'Booked' : (activeCarLive ? 'OPEN NOW' : (anyLiveCar ? `${carOpenSGT} (ORIX OPEN NOW)` : carOpenSGT)),
+      daysLeft: carBooked ? null : (activeCarLive ? 0 : daysUntil(carOpenSGT)),
       jumpTab: 'transport',
       jumpTarget: 'transport-car',
     });
@@ -2180,6 +2334,7 @@
     saveLocalState,
     fetchLiveFx,
     fetchBookingWindowsJson,
+    fetchCarRentalWindowsJson,
     fetchTripCatalogJson,
     applyStop7PresetToHotels,
     normalizeProbeChannel,
@@ -2187,6 +2342,9 @@
     parseRoomOverrides,
     applyLiveOfficialPricesToUnbooked,
     hydrateHotelsFromRatesSSOT,
+    parseCarRentalPick,
+    getCarProviderVariants,
+    applyCarRentalSelectionToState,
     buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,
     mergeParentsCatalogAndCloud,

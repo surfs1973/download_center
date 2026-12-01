@@ -32,8 +32,21 @@
     const trnLiveSGD = String(train.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.round2(C.toNum(train.CostAmount, 48850) / fx) : C.toNum(train.CostSGD, 395);
     const isBooked = (st) => ['Booked', 'Confirmed'].includes(String(st || ''));
     const carProviders = C.CAR_RENTAL_PROVIDERS || [];
+    const carWin = app.state.carRentalWindows || null;
+    const carWinProviders = (carWin && carWin.providers) || {};
     const curVendorLow = String(car.CarrierOrVendor || '').toLowerCase();
-    const activeProviderId = (carProviders.find((p) => curVendorLow.includes(p.id) || (p.id === 'jr' && curVendorLow.includes('ekiren'))) || {}).id || '';
+    const activeProviderId = car.CarActiveProviderId || (carProviders.find((p) => curVendorLow.includes(p.id) || (p.id === 'jr' && curVendorLow.includes('ekiren'))) || {}).id || '';
+    const activeVariantKey = car.CarActiveVariantKey || '';
+    const carBreakdown = car.CarBreakdown || null;
+    const carIsLive = car.CarPriceSource === 'live_official';
+    const carIsManual = car.CarPriceSource === 'manual';
+    const carStatusPill = isBooked(car.Status)
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Booked</span>'
+      : carIsManual
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-plum-light text-plum border border-plum-border">🔒 Custom Locked Estimate</span>'
+        : carIsLive
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">● LIVE Oct 16–22, 2027</span>'
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">Est. based on ${C.escHtml(car.CarProxyDates || '6 mo proxy')} · Opens ${C.escHtml(car.CarEarliestOpenSgt || rc.earliest_open_sgt || '2027-04-15 23:00 SGT')}</span>`;
     const fltTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 4198.5;
 
     container.innerHTML = `
@@ -42,7 +55,7 @@
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 2 · Air, Road &amp; Rail Logistics</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Flights, Self-Drive &amp; Train Hub</h2>
-            <p class="text-sm text-inkSoft mt-1">Single Singapore Airlines multi-city ticket (4 non-stop legs), flexible 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases), and Limited Express Hokuto train.</p>
+            <p class="text-sm text-inkSoft mt-1">Single Singapore Airlines multi-city ticket (4 non-stop legs), nightly-probed 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases · EN vs JP), and Limited Express Hokuto train.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">
@@ -133,18 +146,17 @@
           </div>
         </div>
 
-        <!-- Hokkaido Self-Drive Hub (CTS -> Hakodate Station · Flexible Multi-Vendor Comparison) -->
+        <!-- Hokkaido Self-Drive Hub (CTS -> Hakodate Station · Nightly EN vs JP Official Probe) -->
         <div id="transport-car" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 7 Days / 6 Nights (Oct 16 – 22)</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(car.Status) ? 'bg-pine text-white' : 'bg-sand text-inkSoft border border-stoneLine'} tabular-nums">
-                  ${isBooked(car.Status) ? '✓ Booked' : `Opens ${C.escHtml(rc.earliest_open_sgt || '2027-04-15 23:00 SGT')} (~6 mo prior)`}
-                </span>
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 6d 4.5h / 7 Billing Days (Oct 16 10:30 → Oct 22 15:00)</span>
+                ${carStatusPill}
+                ${carWin && carWin.generated_at_jst ? `<span class="text-[10.5px] text-inkMuted tabular-nums">Probed ${C.escHtml(carWin.generated_at_jst)}</span>` : ''}
               </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Hokkaido 8-Seater MPV (CTS → Hakodate Station)')}</h3>
-              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '8-Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases)')}</p>
+              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '7–8 Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases · 2WD)')}</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
@@ -153,34 +165,106 @@
             </div>
           </div>
 
-          <!-- 4-Vendor Hakodate Station Comparison & Quick-Select Grid -->
-          <div class="space-y-2">
+          <!-- 4-Vendor Hakodate Station Live EN vs JP Comparison & Interactive Variant Picker -->
+          <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-ink">Compare Official Providers with Hakodate Station Drop-Off <span class="text-inkMuted font-normal">(CTS pickup → drop within 1–3 min walk of JR Hakodate Station &amp; TOKYU STAY)</span></span>
+              <span class="font-semibold text-ink">Compare 4 Official Providers with Hakodate Station Drop-Off <span class="text-inkMuted font-normal">(All-in 2WD totals: Base + Model + One-Way + CDW &amp; NOC Full Cover + ETC · Excludes HEP &amp; Winter Tires)</span></span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               ${carProviders.map((p) => {
                 const isActive = activeProviderId === p.id;
+                const sp = carWinProviders[p.id] || null;
+                const jpP = sp && sp.jp ? sp.jp : null;
+                const enP = sp && sp.en ? sp.en : null;
+                const jpMin = jpP && jpP.cheapestTotalJpy ? jpP.cheapestTotalJpy : null;
+                const enMin = enP && enP.cheapestTotalJpy ? enP.cheapestTotalJpy : null;
+                const gapJpy = sp && sp.gaijinTaxGapJpy != null ? sp.gaijinTaxGapJpy : null;
+                const gapPct = sp && sp.gaijinTaxPct != null ? sp.gaijinTaxPct : null;
+                const isProvLive = sp && sp.status === 'live';
+                const maxRet = (jpP && jpP.maxReturnDate) || (enP && enP.maxReturnDate) || '';
+                const proxyDates = (jpP && jpP.proxyDates) || (enP && enP.proxyDates) || '';
+                const earliestOpen = (jpP && jpP.earliestOpenSgt) || (enP && enP.earliestOpenSgt) || p.windowLabel;
+                const allVars = sp ? C.getCarProviderVariants(sp) : [];
+                const jpUrl = (jpP && jpP.url) || p.officialUrl;
+                const enUrl = (enP && enP.url) || p.altUrl || p.officialUrl;
+
                 return `
-                  <div class="rounded-xl p-3.5 border flex flex-col justify-between gap-2.5 transition-colors ${isActive ? 'bg-pine-light/40 border-pine shadow-xs' : 'bg-paper border-stoneLine'}">
-                    <div class="space-y-1.5">
-                      <div class="flex items-center justify-between gap-1.5">
-                        <span class="font-semibold text-ink text-[13px]">${C.escHtml(p.shortName)}</span>
+                  <div class="rounded-xl p-4 border flex flex-col justify-between gap-3 transition-colors ${isActive ? 'bg-pine-light/40 border-pine shadow-xs' : 'bg-paper border-stoneLine'}">
+                    <div class="space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-semibold text-ink text-[13.5px]">${C.escHtml(sp ? sp.name : p.shortName)}</span>
+                            ${isProvLive
+                              ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-pine text-white">● LIVE Oct 2027</span>'
+                              : `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Est. (${C.escHtml(proxyDates || 'Proxy')})</span>`
+                            }
+                          </div>
+                          <div class="text-[11px] font-medium text-pine mt-0.5">${C.escHtml(p.hakodateWalk)} · <span class="text-inkMuted font-normal tabular-nums">Window max: ${C.escHtml(maxRet || p.windowLabel)}</span></div>
+                        </div>
                         ${isActive
-                          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Active Pick</span>'
-                          : `<button type="button" data-action="select-car-vendor" data-provider="${C.escHtml(p.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer">Select</button>`
+                          ? '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Active</span>'
+                          : `<button type="button" data-action="select-car-vendor" data-provider="${C.escHtml(p.id)}" class="shrink-0 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer">Select</button>`
                         }
                       </div>
-                      <div class="text-[11px] font-medium text-pine">${C.escHtml(p.hakodateWalk)}</div>
-                      <div class="text-[11px] text-ink">${C.escHtml(p.models)}</div>
-                      <div class="text-[10.5px] text-inkSoft">${C.escHtml(p.perk)}</div>
-                      <div class="text-[10.5px] text-inkMuted tabular-nums">Window: ${C.escHtml(p.windowLabel)}</div>
+
+                      <!-- EN vs JP Side-by-Side Cheapest All-In Comparison -->
+                      <div class="grid grid-cols-2 gap-2 text-[11.5px] bg-white rounded-lg p-2.5 border border-stoneLine/70">
+                        <div>
+                          <span class="text-[9.5px] uppercase tracking-wider font-semibold text-pine block">JP Official (Best)</span>
+                          ${jpMin
+                            ? `<div class="font-bold text-ink tabular-nums">${C.formatJpy(jpMin)} <span class="font-normal text-inkSoft">(${C.formatSgd(jpMin / fx)})</span></div>`
+                            : '<div class="text-inkMuted">No quote</div>'
+                          }
+                        </div>
+                        <div class="border-l border-stoneLine/70 pl-2.5">
+                          <span class="text-[9.5px] uppercase tracking-wider font-semibold text-inkMuted block">EN Official (Best)</span>
+                          ${enMin
+                            ? `<div class="font-semibold text-ink tabular-nums">${C.formatJpy(enMin)} <span class="font-normal text-inkSoft">(${C.formatSgd(enMin / fx)})</span></div>`
+                            : '<div class="text-inkMuted">No quote</div>'
+                          }
+                        </div>
+                      </div>
+
+                      ${gapJpy !== null && gapJpy > 0 ? `
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-maple/10 text-maple border border-maple/20 tabular-nums">
+                          EN vs JP Gaijin Tax: +${C.formatJpy(gapJpy)} (+${gapPct}%) · Book JP site to save!
+                        </div>
+                      ` : (gapJpy !== null && gapJpy <= 0 ? `
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
+                          EN &amp; JP Parity (${gapJpy === 0 ? '¥0 diff' : C.formatJpy(gapJpy)})
+                        </div>
+                      ` : '')}
+
+                      <!-- Interactive Variant Picker (Updates CAR_1 & Tab 4 Budget immediately!) -->
+                      ${allVars.length > 0 ? `
+                        <div class="pt-1">
+                          <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Pick Scraped Model / Year Variant (${allVars.length} probed · updates Budget)</label>
+                          <select data-action="pick-car-variant" data-provider="${C.escHtml(p.id)}" class="w-full px-2.5 py-1.5 rounded-lg text-[11px] bg-white border ${isActive ? 'border-pine font-medium' : 'border-stoneLine'} text-ink cursor-pointer">
+                            ${!isActive ? '<option value="">— Select a variant to activate ' + C.escHtml(p.shortName) + ' —</option>' : ''}
+                            ${allVars.map((v) => {
+                              const tag = v.portal === 'jp' ? '[JP]' : '[EN]';
+                              const sel = isActive && activeVariantKey === v.key ? 'selected' : '';
+                              const unav = !v.available ? ' (Sold Out)' : '';
+                              return `<option value="${C.escHtml(v.key)}" ${sel}>${tag} ${C.escHtml(v.name)} — ${C.formatJpy(v.totalJpy)} (${C.formatSgd(v.totalJpy / fx)})${unav}</option>`;
+                            }).join('')}
+                          </select>
+                        </div>
+                      ` : `<div class="text-[11px] text-inkSoft">${C.escHtml(p.models)}</div>`}
+
+                      <div class="text-[10.5px] text-inkMuted tabular-nums">
+                        ${isProvLive ? 'Booking window OPEN NOW for Oct 16–22, 2027' : `Est. Oct 2027 open: ${C.escHtml(earliestOpen)}`}
+                      </div>
                     </div>
+
                     <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stoneLine/60">
-                      <a href="${C.escHtml(p.officialUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white">
-                        <span class="px-1 rounded text-[8.5px] uppercase bg-white/20">Official</span>Check ↗
+                      <a href="${C.escHtml(jpUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white">
+                        <span class="px-1 rounded text-[8.5px] uppercase bg-white/20">JP</span>Official ↗
                       </a>
-                      ${p.altUrl ? `<a href="${C.escHtml(p.altUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sand text-inkSoft border border-stoneLine">${C.escHtml(p.altLabel || 'Branch')} ↗</a>` : ''}
+                      <a href="${C.escHtml(enUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sand text-ink border border-stoneLine">
+                        <span class="px-1 rounded text-[8.5px] uppercase bg-sand text-inkSoft">EN</span>Official ↗
+                      </a>
+                      ${p.altUrl && p.altUrl !== enUrl ? `<a href="${C.escHtml(p.altUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg text-[11px] font-medium text-inkSoft hover:text-ink">${C.escHtml(p.altLabel || 'Branch')} ↗</a>` : ''}
                     </div>
                   </div>
                 `;
@@ -188,23 +272,41 @@
             </div>
           </div>
 
-          <!-- 4 Critical Self-Drive Readiness Checks -->
+          <!-- Active CAR_1 Itemized Cost Breakdown (All-In 2WD + Separate HEP / Winter Tire Notes) -->
+          ${carBreakdown ? `
+            <div class="rounded-xl bg-pine-light/30 border border-pine-border p-3.5 text-xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-pine">Active Pick Breakdown · ${C.escHtml(car.CarActiveVariantName || car.FlightOrModel)}</span>
+                <span class="font-bold text-ink tabular-nums">${C.formatJpy(carBreakdown.totalJpy)} (${C.formatSgd(carBreakdown.totalJpy / fx)}) · 100% Covered by Me</span>
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-inkSoft tabular-nums">
+                <span>Base 7d (2WD): <strong class="text-ink">${C.formatJpy(carBreakdown.baseJpy)}</strong></span>
+                ${carBreakdown.modelFeeJpy > 0 ? `<span>Model Spec Fee: <strong class="text-ink">${C.formatJpy(carBreakdown.modelFeeJpy)}</strong></span>` : ''}
+                <span>CTS→Hakodate One-Way: <strong class="text-ink">${C.formatJpy(carBreakdown.oneWayFeeJpy)}</strong></span>
+                <span>Full Cover (CDW+NOC): <strong class="text-ink">${C.formatJpy(carBreakdown.coverageJpy)}</strong></span>
+                <span>ETC Card: <strong class="text-ink">${C.formatJpy(carBreakdown.etcCardJpy)}</strong></span>
+              </div>
+              <div class="text-[11px] text-inkMuted">${C.escHtml(car.CarSourceLabel || carBreakdown.note)}</div>
+            </div>
+          ` : ''}
+
+          <!-- 4 Critical Self-Drive Readiness Checks (HEP & Mid-Oct Winter Tires Surfaced Separately) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
-              <div class="font-semibold text-ink">🚐 5 Adults + 6 Suitcases</div>
-              <p class="text-inkSoft mt-1">Target <strong>8-seater MPV</strong> (<strong>Noah / Voxy / Serena / Alphard</strong>) with 3rd row folded down for 6 large cases. Avoid 5-seat SUVs!</p>
+              <div class="font-semibold text-ink">🚐 5 Adults + 6 Suitcases (2WD)</div>
+              <p class="text-inkSoft mt-1">Filtered strictly to <strong>7–10 seater MPVs</strong> (<strong>Noah / Voxy / Serena / Alphard / HiAce</strong>) with 3rd row folded. 2WD selected (no 4WD surcharge).</p>
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
-              <div class="font-semibold text-ink">🛣️ ETC Card + 7-Day HEP</div>
-              <p class="text-inkSoft mt-1">Reserve physical ETC card + <strong>Hokkaido Expressway Pass (7 days)</strong> — covers CTS → Furano → Noboribetsu → Toya → Hakodate tolls.</p>
+              <div class="font-semibold text-ink">🛣️ Excluded: 7-Day HEP (~¥9,700–¥10k)</div>
+              <p class="text-inkSoft mt-1"><strong>Not rolled into totals above.</strong> Paid at CTS counter with your ETC card — covers CTS → Furano → Noboribetsu → Toya → Hakodate expressways.</p>
             </div>
             <div class="rounded-xl bg-amberWarm-light/70 border border-amberWarm-border p-3">
-              <div class="font-semibold text-amberWarm">❄️ Mid/Late-Oct Winter Tires</div>
-              <p class="text-ink mt-1">Confirm <strong>studless snow tires</strong> at CTS pickup — early frost/snow is common on Furano/Biei &amp; Orofure Pass in mid-Oct!</p>
+              <div class="font-semibold text-amberWarm">❄️ Excluded: Mid-Oct Winter Tires</div>
+              <p class="text-ink mt-1"><strong>Not rolled into totals above.</strong> Confirm <strong>studless snow tires</strong> at CTS pickup (often ¥0–¥2,200/day pre-Nov 1) for Furano / Orofure Pass frost.</p>
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
-              <div class="font-semibold text-ink">🪪 1949 Geneva IDP</div>
-              <p class="text-inkSoft mt-1">Mandatory for every driver alongside physical SG licence. Most JP rental windows open <strong>Apr 16, 2027 (6 mo prior)</strong>.</p>
+              <div class="font-semibold text-ink">🪪 1949 Geneva IDP &amp; Booking Tip</div>
+              <p class="text-inkSoft mt-1">Mandatory for every driver + physical SG licence. <strong>ORIX is open now (12 mo ahead)</strong>; Toyota &amp; Nissan open 6 mo ahead (~Apr 2027).</p>
             </div>
           </div>
 
@@ -212,8 +314,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
             <div><span class="text-inkMuted block text-[10px] uppercase">Pickup</span><strong>${C.escHtml(car.DepTime)}</strong><br/>${C.escHtml(car.TerminalOrPickup)}</div>
             <div><span class="text-inkMuted block text-[10px] uppercase">Drop-off (Hakodate Sta.)</span><strong>${C.escHtml(car.ArrTime)}</strong><br/>${C.escHtml(car.Dropoff)}</div>
-            <div><span class="text-inkMuted block text-[10px] uppercase">Confirmation #</span><strong class="font-mono">${C.escHtml(car.PNR || 'Opens Apr 16, 2027')}</strong></div>
-            <div><span class="text-inkMuted block text-[10px] uppercase">Est. Cost (100% Covered by Me)</span><strong>${String(car.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.formatJpy(car.CostAmount || 115000) : C.formatSgd(car.CostAmount || 0)}</strong> (${C.formatSgd(carLiveSGD)})</div>
+            <div><span class="text-inkMuted block text-[10px] uppercase">Confirmation #</span><strong class="font-mono">${C.escHtml(car.PNR || (carIsLive ? 'Ready to Book!' : (car.CarEarliestOpenSgt || 'Opens ~Apr 2027')))}</strong></div>
+            <div><span class="text-inkMuted block text-[10px] uppercase">${carIsLive ? 'Live Quoted Total' : 'Est. Quoted Total'} (100% Me)</span><strong class="tabular-nums">${String(car.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? C.formatJpy(car.CostAmount || 115000) : C.formatSgd(car.CostAmount || 0)}</strong> (${C.formatSgd(carLiveSGD)})</div>
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
               <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white hover:bg-sand border border-stoneLine cursor-pointer">
                 📎 Upload Car Voucher
