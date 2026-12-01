@@ -2,8 +2,8 @@ name: Nightly Hokkaido 2027 Trip Sync (Booking Windows + Wanderlog)
 
 on:
   schedule:
-    # Runs nightly at 23:15 SGT (00:15 JST / 15:15 UTC) — 15 min after midnight JST hotel window drops
-    - cron: '15 15 * * *'
+    # Runs daily at 03:19 UTC (11:19 SGT / 12:19 JST) — off-peak GitHub Actions window & off-quarter-hour minute to avoid cron queue delays
+    - cron: '19 3 * * *'
   workflow_dispatch:
     inputs:
       wanderlog_url:

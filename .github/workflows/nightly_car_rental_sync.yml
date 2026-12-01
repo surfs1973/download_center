@@ -2,8 +2,8 @@ name: Nightly Hokkaido 2027 Car Rental Probe (EN vs JP)
 
 on:
   schedule:
-    # Runs nightly at 23:45 SGT (00:45 JST / 15:45 UTC) — 30 min after the hotel booking-window probe
-    - cron: '45 15 * * *'
+    # Runs daily at 03:49 UTC (11:49 SGT / 12:49 JST) — off-peak GitHub Actions window, staggered 30 min after hotel probe
+    - cron: '49 3 * * *'
   workflow_dispatch:
 
 permissions:
