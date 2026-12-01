@@ -48,6 +48,9 @@
           ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">● LIVE Oct 16–22, 2027</span>'
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">Est. based on ${C.escHtml(car.CarProxyDates || '6 mo proxy')} · Opens ${C.escHtml(car.CarEarliestOpenSgt || rc.earliest_open_sgt || '2027-04-15 23:00 SGT')}</span>`;
     const fltTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 4198.5;
+    const carHasProbe = !!(carWin && carWin.generated_at_jst);
+    const carProbeStamp = carHasProbe ? `Selenium probed: ${C.escHtml(carWin.generated_at_jst)}` : 'Loading live probe…';
+    const carHeaderProbeStamp = carHasProbe ? `Cars Selenium probed: ${C.escHtml(carWin.generated_at_jst)}` : 'Loading car probe…';
 
     container.innerHTML = `
       <div class="space-y-6">
@@ -57,9 +60,12 @@
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Flights, Self-Drive &amp; Train Hub</h2>
             <p class="text-sm text-inkSoft mt-1">Single Singapore Airlines multi-city ticket (4 non-stop legs), nightly-probed 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases · EN vs JP), and Limited Express Hokuto train.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">
               SQ Multi-City: ${C.formatSgd(fltTotalSGD)} (3 Siblings) · Parents Self-Paid
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
+              <span class="w-1.5 h-1.5 rounded-full ${carHasProbe ? 'bg-pine' : 'bg-amberWarm'}"></span>${carHeaderProbeStamp}
             </span>
           </div>
         </div>
@@ -153,12 +159,14 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-maple">Hokkaido Self-Drive · 6d 4.5h / 7 Billing Days (Oct 16 10:30 → Oct 22 15:00)</span>
                 ${carStatusPill}
-                ${carWin && carWin.generated_at_jst ? `<span class="text-[10.5px] text-inkMuted tabular-nums">Probed ${C.escHtml(carWin.generated_at_jst)}</span>` : ''}
               </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Hokkaido 8-Seater MPV (CTS → Hakodate Station)')}</h3>
               <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '7–8 Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases · 2WD)')}</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
+                <span class="w-1.5 h-1.5 rounded-full ${carHasProbe ? 'bg-pine' : 'bg-amberWarm'}"></span>${carProbeStamp}
+              </span>
               <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
                 Edit Car / Vendor / Price
               </button>
