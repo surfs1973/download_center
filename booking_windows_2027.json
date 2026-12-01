@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-12-01 04:05 JST",
+  "generated_at_jst": "2026-12-01 15:00 JST",
   "probe_date_jst": "2026-12-01",
-  "elapsed_sec": 557.5,
+  "elapsed_sec": 363.2,
   "hotels": [
     {
       "stop_id": 1,
@@ -1227,10 +1227,10 @@
               "date_echo": true,
               "prices": [
                 20000,
-                48620,
-                50000
+                50000,
+                242440
               ],
-              "note": "rooms=? prices=[20000, 48620, 50000, 52800]"
+              "note": "rooms=12 prices=[20000, 50000, 242440, 255200]"
             },
             {
               "date": "2027-08-29",
@@ -1238,10 +1238,10 @@
               "date_echo": true,
               "prices": [
                 20000,
-                48620,
-                50000
+                50000,
+                177650
               ],
-              "note": "rooms=? prices=[20000, 48620, 50000, 52800]"
+              "note": "rooms=10 prices=[20000, 50000, 177650, 187000]"
             },
             {
               "date": "2027-09-03",
@@ -2798,14 +2798,14 @@
           "ui_hint": "",
           "open_now_2p": false,
           "open_now_3p": false,
-          "last_bookable_date": "2027-04-28",
+          "last_bookable_date": "2027-05-29",
           "inferred_window": {
             "rule_type": "monthly_batch",
-            "rule_label": "Monthly batch (~4 mo ahead, 1st of month)",
-            "lead_days": 148,
-            "earliest_open_date_jst": "2027-06-01",
-            "earliest_open_jst": "2027-06-01 00:00 JST",
-            "earliest_open_sgt": "2027-05-31 23:00 SGT"
+            "rule_label": "Monthly batch (~5 mo ahead, 1st of month)",
+            "lead_days": 179,
+            "earliest_open_date_jst": "2027-05-01",
+            "earliest_open_jst": "2027-05-01 00:00 JST",
+            "earliest_open_sgt": "2027-04-30 23:00 SGT"
           },
           "target_prices_2p_jpy": [],
           "target_prices_3p_jpy": [],
@@ -2855,6 +2855,59 @@
             },
             {
               "date": "2027-05-29",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                51260,
+                53972,
+                60310
+              ],
+              "note": "prices=[51260, 53972, 60310, 63374]"
+            },
+            {
+              "date": "2027-06-23",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-24",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-10",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-11",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-04",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-05",
+              "open": false,
+              "date_echo": true,
+              "prices": [],
+              "note": "no_rooms_msg"
+            },
+            {
+              "date": "2027-06-01",
               "open": false,
               "date_echo": true,
               "prices": [],
@@ -2862,67 +2915,6 @@
             },
             {
               "date": "2027-05-30",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "no_rooms_msg"
-            },
-            {
-              "date": "2027-05-04",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "no_rooms_msg"
-            },
-            {
-              "date": "2027-05-05",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "no_rooms_msg"
-            },
-            {
-              "date": "2027-04-21",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                55298,
-                58222,
-                65060
-              ],
-              "note": "prices=[55298, 58222, 65060, 67412]"
-            },
-            {
-              "date": "2027-04-27",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                47224,
-                49722,
-                55560
-              ],
-              "note": "prices=[47224, 49722, 55560, 58500]"
-            },
-            {
-              "date": "2027-04-30",
-              "open": false,
-              "date_echo": true,
-              "prices": [],
-              "note": "no_rooms_msg"
-            },
-            {
-              "date": "2027-04-28",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                52876,
-                55672,
-                62210
-              ],
-              "note": "prices=[52876, 55672, 62210, 64990]"
-            },
-            {
-              "date": "2027-04-29",
               "open": false,
               "date_echo": true,
               "prices": [],
