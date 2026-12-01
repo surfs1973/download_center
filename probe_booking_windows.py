@@ -1584,12 +1584,479 @@ def push_radar_to_apps_script(api_url, payload):
         print("Apps Script sync response:", resp.read().decode("utf-8")[:200], flush=True)
 
 
+# =========================================================================
+# CANONICAL SINGLE-SOURCE-OF-TRUTH (SSOT) HOTEL RATES REGISTRY
+# =========================================================================
+# Verified proxy fallback rates (raw D=2p, T=3p, S=1p totals in JPY + onsite taxes).
+# Whenever the nightly Selenium probe finds live VERIFIED_OPEN Official rates for
+# Oct 15-31, 2027, build_canonical_rates_registry() overlays the live room totals
+# and full vacant room option menus automatically on top of these fallbacks.
+PROXY_FALLBACK_RATES = {
+    "1A": {
+        "hotelCode": "1A", "stopId": 1, "nights": 1, "meal": "ro", "tokyoTaxPct": 0.03,
+        "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 859, "2p": 815},
+        "rooms": {
+            "3p": {"defaultJpy": 28641, "defaultLabel": "29 m² Triple (2× 110 cm beds + 97 cm extra)"},
+            "2p": {"defaultJpy": 27150, "defaultLabel": "23 m² Standard Twin (2× 110 cm beds)"},
+        },
+    },
+    "1B": {
+        "hotelCode": "1A", "stopId": 1, "nights": 1, "meal": "ro", "tokyoTaxPct": 0.03,
+        "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+        "onsiteTaxJpy": {"2p": 815, "1p": 803},
+        "rooms": {
+            "2p": {"defaultJpy": 27150, "defaultLabel": "23 m² Standard Twin (2× 110 cm beds)"},
+            "1p": {"defaultJpy": 26753, "defaultLabel": "19 m² Excel Single (140 cm bed)"},
+        },
+    },
+    "2A_BF": {
+        "hotelCode": "2A_BF", "stopId": 2, "nights": 2, "meal": "bf", "tokyoTaxPct": 0.0,
+        "source": "Official Dormy Hotels (Apr 10–12, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 1800, "2p": 1200},
+        "rooms": {
+            "3p": {"defaultJpy": 122850, "defaultLabel": "37 m² Deluxe Twin (2× 120 cm + 100 cm extra · BF)"},
+            "2p": {"defaultJpy": 68400, "defaultLabel": "18 m² Hollywood Twin (2× 110 cm beds · BF)"},
+        },
+    },
+    "2A_RO": {
+        "hotelCode": "2A_RO", "stopId": 2, "nights": 2, "meal": "ro", "tokyoTaxPct": 0.0,
+        "source": "Official Dormy Hotels (Apr 10–12, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 1800, "2p": 1200},
+        "rooms": {
+            "3p": {"defaultJpy": 106650, "defaultLabel": "37 m² Deluxe Twin (2× 120 cm + 100 cm extra · RO)"},
+            "2p": {"defaultJpy": 57600, "defaultLabel": "18 m² Hollywood Twin (2× 110 cm beds · RO)"},
+        },
+    },
+    "2B_BF": {
+        "hotelCode": "2B", "stopId": 2, "nights": 2, "meal": "bf", "tokyoTaxPct": 0.0,
+        "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 600, "2p": 400, "1p": 200},
+        "rooms": {
+            "3p": {"defaultJpy": 69201, "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · BF)"},
+            "2p": {"defaultJpy": 38286, "defaultLabel": "22 m² Standard Twin (2× 120 cm · BF)"},
+            "1p": {"defaultJpy": 20853, "defaultLabel": "16 m² Casual Double (BF)"},
+        },
+    },
+    "2B_RO": {
+        "hotelCode": "2B", "stopId": 2, "nights": 2, "meal": "ro", "tokyoTaxPct": 0.0,
+        "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 600, "2p": 400, "1p": 200},
+        "rooms": {
+            "3p": {"defaultJpy": 57321, "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · RO)"},
+            "2p": {"defaultJpy": 30366, "defaultLabel": "22 m² Standard Twin (2× 120 cm · RO)"},
+            "1p": {"defaultJpy": 16893, "defaultLabel": "16 m² Casual Double (RO)"},
+        },
+    },
+    "3A": {
+        "hotelCode": "3A", "stopId": 3, "nights": 2, "meal": "hb", "tokyoTaxPct": 0.0,
+        "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
+        "onsiteTaxJpy": {"3p": 4800, "2p": 3200},
+        "rooms": {
+            "3p": {"defaultJpy": 232848, "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)"},
+            "2p": {"defaultJpy": 159544, "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)"},
+        },
+    },
+    "3B_STD": {
+        "hotelCode": "3B_STD", "stopId": 3, "nights": 2, "meal": "hb", "tokyoTaxPct": 0.0,
+        "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 3000, "2p": 2000},
+        "rooms": {
+            "3p": {"defaultJpy": 129360, "defaultLabel": "Priority 1: 3p Two-Room Jap-West (~40 m² w/ unit bath · Std Kaiseki)"},
+            "2p": {"defaultJpy": 90552, "defaultLabel": "Priority 2: 2p Two-Room Jap-West (~40 m² w/ bath · Std Kaiseki)"},
+        },
+    },
+    "3B_WAGYU": {
+        "hotelCode": "3B_STD", "stopId": 3, "nights": 2, "meal": "hb", "tokyoTaxPct": 0.0,
+        "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 3000, "2p": 2000},
+        "rooms": {
+            "3p": {"defaultJpy": 145530, "defaultLabel": "3p Two-Room Jap-West (~40 m² w/ unit bath · Wagyu Kaiseki)"},
+            "2p": {"defaultJpy": 101332, "defaultLabel": "2p Two-Room Jap-West (~40 m² w/ bath · Wagyu Kaiseki)"},
+        },
+    },
+    "4A": {
+        "hotelCode": "4A", "stopId": 4, "nights": 2, "meal": "hb", "tokyoTaxPct": 0.0,
+        "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 4800, "2p": 3200},
+        "rooms": {
+            "3p": {"defaultJpy": 169290, "defaultLabel": "56 m² Nonokaze Club Jap-West (Lake View · HB Buffet)"},
+            "2p": {"defaultJpy": 112860, "defaultLabel": "56 m² Nonokaze Club Deluxe Twin (Lake View · HB Buffet)"},
+        },
+    },
+    "4B": {
+        "hotelCode": "4A", "stopId": 4, "nights": 2, "meal": "hb", "tokyoTaxPct": 0.0,
+        "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 4800, "2p": 3200},
+        "rooms": {
+            "3p": {"defaultJpy": 169290, "defaultLabel": "56 m² Nonokaze Club Jap-West (Lake View · HB Buffet)"},
+            "2p": {"defaultJpy": 96140, "defaultLabel": "36.8 m² Spa Resort 7F Standard Twin (Lake View · HB Buffet)"},
+        },
+    },
+    "5A": {
+        "hotelCode": "5A", "stopId": 5, "nights": 3, "meal": "ro", "tokyoTaxPct": 0.0,
+        "source": "Official Tokyu Stay + JAPANiCAN (May 14–17, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 2700, "2p": 1800, "1p": 900},
+        "rooms": {
+            "3p": {"defaultJpy": 140238, "defaultLabel": "33 m² Corner Twin (3p, washer-dryer & kitchenette)"},
+            "2p": {"defaultJpy": 56538, "defaultLabel": "19 m² Standard Twin (washer-dryer & mini kitchen)"},
+            "1p": {"defaultJpy": 49896, "defaultLabel": "16 m² Comfort Double (washer-dryer)"},
+        },
+    },
+    "6A": {
+        "hotelCode": "6A", "stopId": 6, "nights": 3, "meal": "ro", "tokyoTaxPct": 0.0,
+        "source": "Official Gate Hotel + JAPANiCAN (Apr 19–22, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 2700, "2p": 1800},
+        "rooms": {
+            "3p": {"defaultJpy": 81645, "defaultLabel": "31 m² Scenic Hollywood Triple"},
+            "2p": {"defaultJpy": 67350, "defaultLabel": "26 m² Essential Twin (2 separate beds)"},
+        },
+    },
+    # ---- STOP 7: TOKYO (GINZA / HIBIYA / KYOBASHI) ----
+    "7A_twin_ro": {
+        "hotelCode": "7A", "stopId": 7, "nights": 3, "meal": "ro", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 RO snapshot)",
+        "onsiteTaxJpy": {"3p": 4156, "2p": 3526},
+        "rooms": {
+            "3p": {"defaultJpy": 138540, "defaultLabel": "23 m² Standard Triple (3× 110 cm beds · RO)"},
+            "2p": {"defaultJpy": 117540, "defaultLabel": "23 m² Standard Twin (2× 110 cm beds · RO)"},
+        },
+    },
+    "7A_twin_bf": {
+        "hotelCode": "7A", "stopId": 7, "nights": 3, "meal": "bf", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 BF snapshot)",
+        "onsiteTaxJpy": {"3p": 4776, "2p": 3940},
+        "rooms": {
+            "3p": {"defaultJpy": 159210, "defaultLabel": "23 m² Standard Triple (3× 110 cm beds · BF)"},
+            "2p": {"defaultJpy": 131340, "defaultLabel": "23 m² Standard Twin (2× 110 cm beds · BF)"},
+        },
+    },
+    "7A_double_ro": {
+        "hotelCode": "7A", "stopId": 7, "nights": 3, "meal": "ro", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 RO snapshot)",
+        "onsiteTaxJpy": {"3p": 4156, "2p": 2783},
+        "rooms": {
+            "3p": {"defaultJpy": 138540, "defaultLabel": "23 m² Standard Triple (3× 110 cm beds · RO)"},
+            "2p": {"defaultJpy": 92760, "defaultLabel": "15 m² Concept Flooring Double (140 cm · RO)"},
+        },
+    },
+    "7A_double_bf": {
+        "hotelCode": "7A", "stopId": 7, "nights": 3, "meal": "bf", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 BF snapshot)",
+        "onsiteTaxJpy": {"3p": 4776, "2p": 3195},
+        "rooms": {
+            "3p": {"defaultJpy": 159210, "defaultLabel": "23 m² Standard Triple (3× 110 cm beds · BF)"},
+            "2p": {"defaultJpy": 106500, "defaultLabel": "15 m² Concept Flooring Double (140 cm · BF)"},
+        },
+    },
+    "7B_twin_ro": {
+        "hotelCode": "7B", "stopId": 7, "nights": 3, "meal": "ro", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 5346, "2p": 3136},
+        "rooms": {
+            "3p": {"defaultJpy": 178200, "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)"},
+            "2p": {"defaultJpy": 104520, "defaultLabel": "17 m² Deluxe Twin (2 separate beds · RO)"},
+        },
+    },
+    "7B_twin_bf": {
+        "hotelCode": "7B", "stopId": 7, "nights": 3, "meal": "bf", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 5751, "2p": 3406},
+        "rooms": {
+            "3p": {"defaultJpy": 191700, "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)"},
+            "2p": {"defaultJpy": 113520, "defaultLabel": "17 m² Deluxe Twin (2 separate beds · BF)"},
+        },
+    },
+    "7B_double_ro": {
+        "hotelCode": "7B", "stopId": 7, "nights": 3, "meal": "ro", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 5346, "2p": 2731},
+        "rooms": {
+            "3p": {"defaultJpy": 178200, "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)"},
+            "2p": {"defaultJpy": 91020, "defaultLabel": "12 m² Standard Double (150 cm bed · RO)"},
+        },
+    },
+    "7B_double_bf": {
+        "hotelCode": "7B", "stopId": 7, "nights": 3, "meal": "bf", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 5751, "2p": 3001},
+        "rooms": {
+            "3p": {"defaultJpy": 191700, "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)"},
+            "2p": {"defaultJpy": 100020, "defaultLabel": "12 m² Standard Double (150 cm bed · BF)"},
+        },
+    },
+    "7C_twin_ro": {
+        "hotelCode": "7C", "stopId": 7, "nights": 3, "meal": "ro", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 6013, "2p": 3255, "1p": 2004},
+        "rooms": {
+            "3p": {"defaultJpy": 200448, "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)"},
+            "2p": {"defaultJpy": 108496, "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · RO)"},
+            "1p": {"defaultJpy": 66816, "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)"},
+        },
+    },
+    "7C_twin_bf": {
+        "hotelCode": "7C", "stopId": 7, "nights": 3, "meal": "bf", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 6607, "2p": 3651, "1p": 2202},
+        "rooms": {
+            "3p": {"defaultJpy": 220248, "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)"},
+            "2p": {"defaultJpy": 121696, "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · BF)"},
+            "1p": {"defaultJpy": 73416, "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)"},
+        },
+    },
+    "7C_double_ro": {
+        "hotelCode": "7C", "stopId": 7, "nights": 3, "meal": "ro", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 6013, "2p": 2888, "1p": 2004},
+        "rooms": {
+            "3p": {"defaultJpy": 200448, "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)"},
+            "2p": {"defaultJpy": 96256, "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · RO)"},
+            "1p": {"defaultJpy": 66816, "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)"},
+        },
+    },
+    "7C_double_bf": {
+        "hotelCode": "7C", "stopId": 7, "nights": 3, "meal": "bf", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"3p": 6607, "2p": 3284, "1p": 2202},
+        "rooms": {
+            "3p": {"defaultJpy": 220248, "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)"},
+            "2p": {"defaultJpy": 109456, "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · BF)"},
+            "1p": {"defaultJpy": 73416, "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)"},
+        },
+    },
+    "7D_twin_ro": {
+        "hotelCode": "7D", "stopId": 7, "nights": 3, "meal": "ro", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 3004, "1p": 2802},
+        "rooms": {
+            "2p": {"defaultJpy": 100118, "defaultLabel": "18.4 m² Economy Twin (RO · Member)"},
+            "1p": {"defaultJpy": 93415, "defaultLabel": "15 m² Inside Semi-Double (RO · Member)"},
+        },
+    },
+    "7D_twin_bf": {
+        "hotelCode": "7D", "stopId": 7, "nights": 3, "meal": "bf", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 3367, "1p": 2985},
+        "rooms": {
+            "2p": {"defaultJpy": 112232, "defaultLabel": "18.4 m² Economy Twin (BF · Member)"},
+            "1p": {"defaultJpy": 99484, "defaultLabel": "15 m² Inside Semi-Double (BF · Member)"},
+        },
+    },
+    "7D_double_ro": {
+        "hotelCode": "7D", "stopId": 7, "nights": 3, "meal": "ro", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 2802, "1p": 2802},
+        "rooms": {
+            "2p": {"defaultJpy": 93414, "defaultLabel": "15 m² Inside Semi-Double (RO · Member)"},
+            "1p": {"defaultJpy": 93415, "defaultLabel": "15 m² Inside Semi-Double (RO · Member)"},
+        },
+    },
+    "7D_double_bf": {
+        "hotelCode": "7D", "stopId": 7, "nights": 3, "meal": "bf", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 3166, "1p": 2985},
+        "rooms": {
+            "2p": {"defaultJpy": 105524, "defaultLabel": "15 m² Inside Semi-Double (BF · Member)"},
+            "1p": {"defaultJpy": 99484, "defaultLabel": "15 m² Inside Semi-Double (BF · Member)"},
+        },
+    },
+    "7E_twin_ro": {
+        "hotelCode": "7E", "stopId": 7, "nights": 3, "meal": "ro", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 6015, "1p": 3590},
+        "rooms": {
+            "2p": {"defaultJpy": 200508, "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · RO)"},
+            "1p": {"defaultJpy": 119658, "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · RO)"},
+        },
+    },
+    "7E_twin_bf": {
+        "hotelCode": "7E", "stopId": 7, "nights": 3, "meal": "bf", "beds": "twin", "tokyoTaxPct": 0.03,
+        "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+        "onsiteTaxJpy": {"2p": 6456, "1p": 3810},
+        "rooms": {
+            "2p": {"defaultJpy": 215190, "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · BF)"},
+            "1p": {"defaultJpy": 126999, "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · BF)"},
+        },
+    },
+    "7E_double_ro": {
+        "hotelCode": "7E", "stopId": 7, "nights": 3, "meal": "ro", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"2p": 1901, "1p": 1901},
+        "rooms": {
+            "2p": {"defaultJpy": 63374, "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)"},
+            "1p": {"defaultJpy": 63376, "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)"},
+        },
+    },
+    "7E_double_bf": {
+        "hotelCode": "7E", "stopId": 7, "nights": 3, "meal": "bf", "beds": "double", "tokyoTaxPct": 0.03,
+        "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+        "onsiteTaxJpy": {"2p": 2265, "1p": 2083},
+        "rooms": {
+            "2p": {"defaultJpy": 75486, "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)"},
+            "1p": {"defaultJpy": 69445, "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)"},
+        },
+    },
+}
+
+
+def _pick_double_option(options):
+    """Selects the cheapest genuine Double / Semi-Double room from live room_options_2p."""
+    doubles = [
+        o for o in (options or [])
+        if o.get("total_jpy") and "double" in (o.get("name") or "").lower()
+        and "twin" not in (o.get("name") or "").lower()
+    ]
+    if not doubles:
+        return None
+    doubles.sort(key=lambda o: o["total_jpy"])
+    return doubles[0]
+
+
+def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_jst):
+    """Builds the top-level SSOT `rates` map in booking_windows_2027.json.
+
+    Merges live VERIFIED_OPEN Official (or JAPANiCAN for 3A) probe results over
+    PROXY_FALLBACK_RATES so every app (Hotel Picker + Trip Master Dashboard) reads
+    raw D (2p), T (3p), S (1p), vacant room menus, and onsite taxes from one place.
+    """
+    by_code = {h.get("code"): h for h in (hotel_results or []) if h.get("code")}
+    rates = {}
+
+    for rate_key, fb in PROXY_FALLBACK_RATES.items():
+        h_code = fb["hotelCode"]
+        h_obj = by_code.get(h_code) or {}
+        chs = h_obj.get("channels") or []
+
+        # Choose authoritative live channel: Official first, or JAPANiCAN for 3A (no official scraper)
+        if h_code == "3A":
+            primary_ch = next((c for c in chs if c.get("channel") == "JAPANiCAN"), None)
+        else:
+            primary_ch = next((c for c in chs if "Official" in (c.get("channel") or "")), None) or (chs[0] if chs else None)
+
+        ch_name = (primary_ch or {}).get("channel") or ""
+        probe_state = (primary_ch or {}).get("probe_state") or ""
+        is_verified_open = probe_state == "VERIFIED_OPEN"
+        earliest_open = ((primary_ch or {}).get("inferred_window") or {}).get("earliest_open_sgt")
+        if is_verified_open:
+            earliest_open = "OPEN NOW"
+
+        # Determine whether to read BF fields or RO/default fields from primary_ch
+        use_bf_fields = (fb.get("meal") == "bf" and h_code in ("2B", "7A", "7B", "7C", "7D", "7E"))
+        beds_mode = fb.get("beds")  # 'twin' | 'double' | None
+        allow_live_overlay = is_verified_open and rate_key not in ("3B_WAGYU", "4B")
+
+        rooms_out = {}
+        live_pax_count = 0
+        total_pax_count = len(fb["rooms"])
+
+        for pax_key, fb_room in fb["rooms"].items():
+            # pax_key is '3p', '2p', or '1p'
+            suffix = f"{pax_key}_bf" if use_bf_fields else pax_key
+            live_total = None
+            live_label = ""
+            live_options = []
+
+            if allow_live_overlay and primary_ch:
+                raw_opts = primary_ch.get(f"room_options_{suffix}") or []
+                live_options = [
+                    {
+                        "name": str(o.get("name") or "").strip(),
+                        "total_jpy": int(o["total_jpy"]),
+                        "plan_note": str(o.get("plan_note") or "").strip(),
+                    }
+                    for o in raw_opts
+                    if o.get("total_jpy") and int(o["total_jpy"]) > 0
+                ]
+                if beds_mode == "double" and pax_key == "2p":
+                    dbl = _pick_double_option(live_options)
+                    if dbl:
+                        live_total = dbl["total_jpy"]
+                        live_label = f"{dbl['name']} ({'BF' if use_bf_fields else 'RO'}, Live Official)"
+                else:
+                    matched_val = primary_ch.get(f"matched_total_{suffix}_jpy")
+                    if matched_val and int(matched_val) > 0:
+                        live_total = int(matched_val)
+                        live_label = str(primary_ch.get(f"matched_room_label_{suffix}") or "").strip() or fb_room["defaultLabel"]
+
+            if live_total and live_total > 0:
+                live_pax_count += 1
+                room_source = f"{ch_name} · Live Oct 2027 ({probe_date_jst})"
+                rooms_out[pax_key] = {
+                    "defaultJpy": live_total,
+                    "defaultLabel": live_label or fb_room["defaultLabel"],
+                    "status": "live",
+                    "source": room_source,
+                    "options": live_options,
+                }
+            else:
+                rooms_out[pax_key] = {
+                    "defaultJpy": int(fb_room["defaultJpy"]),
+                    "defaultLabel": fb_room["defaultLabel"],
+                    "status": "estimate",
+                    "source": fb["source"],
+                    "options": [],
+                }
+
+        # Onsite taxes: recalculate Tokyo 3% from active room totals; keep Hokkaido fixed/tiered amounts
+        tokyo_pct = float(fb.get("tokyoTaxPct") or 0.0)
+        onsite_tax = {}
+        for pax_key, r_data in rooms_out.items():
+            if tokyo_pct > 0:
+                onsite_tax[pax_key] = int(r_data["defaultJpy"] * tokyo_pct + 0.5)
+            else:
+                onsite_tax[pax_key] = int(fb.get("onsiteTaxJpy", {}).get(pax_key, 0))
+
+        if live_pax_count == total_pax_count and total_pax_count > 0:
+            overall_status = "live"
+            overall_source = f"{ch_name} · Live Oct 2027 ({probe_date_jst})"
+        elif live_pax_count > 0:
+            overall_status = "partial"
+            overall_source = f"{ch_name} Live ({probe_date_jst}) + proxy fallback for closed/unlisted room"
+        else:
+            overall_status = "estimate"
+            overall_source = fb["source"]
+
+        rates[rate_key] = {
+            "rateKey": rate_key,
+            "hotelCode": h_code,
+            "stopId": fb["stopId"],
+            "nights": fb["nights"],
+            "meal": fb["meal"],
+            "status": overall_status,
+            "source": overall_source,
+            "probedAt": generated_at_jst if live_pax_count > 0 else "",
+            "windowClosed": not is_verified_open,
+            "earliestOpenSgt": earliest_open or "",
+            "tokyoTaxPct": tokyo_pct,
+            "onsiteTaxJpy": onsite_tax,
+            "rooms": rooms_out,
+        }
+
+    return rates
+
+
 def main():
     ap = argparse.ArgumentParser(description="Probe Official & OTA booking windows for Hokkaido + Tokyo 2027")
     ap.add_argument("--out", default=DEFAULT_OUT_PATH, help="Output path for booking_windows_2027.json")
     ap.add_argument("--workers", type=int, default=3, help="Parallel Chrome workers (use 2 on GitHub Actions)")
     ap.add_argument("--apps-script-url", default=os.environ.get("DASHBOARD_APPS_SCRIPT_URL", ""), help="Optional Apps Script /exec URL to push refreshed radar rows")
+    ap.add_argument("--rebuild-rates-only", action="store_true", help="Rebuild the canonical SSOT `rates` registry inside --out without running Selenium")
     args = ap.parse_args()
+
+    if args.rebuild_rates_only:
+        with open(args.out, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        gen_at = payload.get("generated_at_jst") or dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+        probe_date = payload.get("probe_date_jst") or TODAY_JST.isoformat()
+        payload["rates"] = build_canonical_rates_registry(payload.get("hotels", []), gen_at, probe_date)
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        live_cnt = sum(1 for r in payload["rates"].values() if r["status"] == "live")
+        partial_cnt = sum(1 for r in payload["rates"].values() if r["status"] == "partial")
+        est_cnt = sum(1 for r in payload["rates"].values() if r["status"] == "estimate")
+        print(f"Rebuilt SSOT rates in {args.out}: {len(payload['rates'])} keys ({live_cnt} live, {partial_cnt} partial, {est_cnt} estimate)", flush=True)
+        return
 
     t0 = time.time()
     print(f"Starting Official + OTA Selenium probe (Today JST: {TODAY_JST}, workers={args.workers})...", flush=True)
@@ -1614,11 +2081,14 @@ def main():
     finally:
         d_car.quit()
 
+    gen_at = dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+    probe_date = TODAY_JST.isoformat()
     payload = {
-        "generated_at_jst": dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M JST"),
-        "probe_date_jst": TODAY_JST.isoformat(),
+        "generated_at_jst": gen_at,
+        "probe_date_jst": probe_date,
         "elapsed_sec": round(time.time() - t0, 1),
         "hotels": hotel_results,
+        "rates": build_canonical_rates_registry(hotel_results, gen_at, probe_date),
         "rental_car": toyota_res,
         "flights": {
             "status": "OPEN_NOW",

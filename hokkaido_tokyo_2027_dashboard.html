@@ -406,10 +406,6 @@
                 <label class="block"><span class="text-inkSoft">Parent 2</span><input name="parent2Name" value="${C.escHtml(s.parent2Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
                 <label class="block"><span class="text-inkSoft">FX Rate (JPY per 1 SGD)</span><input name="fxRate" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
               </div>
-              <label class="flex items-center gap-2 pt-1 cursor-pointer">
-                <input type="checkbox" name="brothersAbsorbTokyoTwin" ${String(s.brothersAbsorbTokyoTwin) !== 'false' ? 'checked' : ''} class="accent-[#2E5A47]" />
-                <span><strong>Mode 2 Tokyo Twin Rule:</strong> 2 Brothers absorb Stop 7 Double → Twin upgrade premium 50/50</span>
-              </label>
             </div>
 
             <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
@@ -448,7 +444,6 @@
             parent1Name: fd.get('parent1Name').trim() || 'Dad',
             parent2Name: fd.get('parent2Name').trim() || 'Mum',
             fxRate: String(fd.get('fxRate') || '123.57'),
-            brothersAbsorbTokyoTwin: fd.get('brothersAbsorbTokyoTwin') ? 'true' : 'false',
             apiUrl: fd.get('apiUrl').trim(),
             wanderlogShareUrl: fd.get('wanderlogShareUrl').trim(),
           };
@@ -552,22 +547,18 @@
 
           if (fd.get('alsoLogExpense') && Number(rm.ActualJPY) > 0) {
             const isParents = String(rm.RoomGroup).toLowerCase().includes('parent');
-            const isStop7Twin = Number(rm.StopID) === 7 && !isParents && String(s.brothersAbsorbTokyoTwin) !== 'false';
             const fx = C.toNum(s.fxRate, 123.57);
-            const twinPremSGD = isStop7Twin && Number(rm.DoubleBenchmarkJPY) > 0
-              ? C.round2(Math.max(0, Number(rm.ActualJPY) - Number(rm.DoubleBenchmarkJPY)) / fx) : 0;
             const exp = {
               ExpenseID: 'EXP_' + Date.now(),
               Date: new Date().toISOString().slice(0, 10),
               Category: 'Hotel',
               LinkedRefID: rm.BookingKey,
               Description: `Stop ${rm.StopID} ${rm.HotelName} (${rm.RoomGroup})`,
-              SplitRule: isParents ? 'Hotel_ParentsAndSister_3p' : (isStop7Twin ? 'Hotel_Brothers_TokyoTwin' : 'Hotel_Brothers_2p'),
+              SplitRule: isParents ? 'Hotel_ParentsAndSister_3p' : 'Hotel_Brothers_2p',
               Currency: 'JPY',
               OriginalAmount: Number(rm.ActualJPY),
               FXRateUsed: fx,
               AmountSGD: C.round2(Number(rm.ActualJPY) / fx),
-              TwinPremiumSGD: twinPremSGD,
               PaidBy: 'me',
               PaymentMode: rm.PaymentMode || 'UOB Visa Signature',
               Status: 'Paid',
@@ -995,42 +986,28 @@
 
         if (act === 'swap-stop7') {
           const code = actEl.dataset.code;
-          const p = C.STOP7_PRESETS[code];
+          const presetsMap = (app.catalog && app.catalog.stop7Presets) || C.STOP7_PRESETS;
+          const p = presetsMap[code];
           if (!p) return;
           app.state.settings.stop7ActiveCode = code;
+          // Clear any Stop 7 room-option overrides so the swapped hotel starts on its canonical target rooms
+          const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
+          delete nextOv.S7_PARENTS;
+          delete nextOv.S7_BROTHERS;
+          const ovJson = JSON.stringify(nextOv);
+          app.state.settings.hotelRoomOverridesJSON = ovJson;
+
+          app.state.hotelBookings = C.applyStop7PresetToHotels(app.state.hotelBookings, code, presetsMap, app.state.bookingWindows);
           const pRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_PARENTS');
           const bRow = app.state.hotelBookings.find((r) => r.BookingKey === 'S7_BROTHERS');
-          if (pRow) {
-            Object.assign(pRow, {
-              HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
-              PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
-              CatalogBenchmarkJPY: p.parentsPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
-              EstimateSource: p.estimateSource || '',
-              Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
-              FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
-              OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
-            });
-          }
-          if (bRow) {
-            Object.assign(bRow, {
-              HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
-              PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
-              CatalogBenchmarkJPY: p.brothersPlannedJPY, LiveOfficialPriceApplied: false, LiveOfficialPriceLabel: '',
-              DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY, CatalogDoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
-              EstimateSource: p.estimateSource || '',
-              Channel: p.channel, MemberAccount: p.memberAccount,
-              CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime, FreeCancelCutoff: p.freeCancelRule,
-              OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
-            });
-          }
           if (app.state.bookingWindows) {
-            const ov = C.parseRoomOverrides(app.state.settings.hotelRoomOverridesJSON);
-            C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, code, ov);
+            C.applyLiveOfficialPricesToUnbooked(app.state.hotelBookings, app.state.bookingWindows, code, nextOv);
           }
           persistLocalAndCloud({
             action: 'batchUpsert',
             items: [
               { sheet: 'Settings', keyCol: 'Key', keyVal: 'stop7ActiveCode', row: { Key: 'stop7ActiveCode', Value: code } },
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'hotelRoomOverridesJSON', row: { Key: 'hotelRoomOverridesJSON', Value: ovJson } },
               { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_PARENTS', row: pRow },
               { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: 'S7_BROTHERS', row: bRow },
             ],
@@ -1249,6 +1226,15 @@
           const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
           if (val === '__auto__') {
             delete nextOv[rm.BookingKey];
+            const catList = (app.catalog && app.catalog.hotelBookings) || C.DEFAULT_HOTEL_BOOKINGS;
+            const defRow = catList.find((r) => r.BookingKey === rm.BookingKey);
+            if (rm.StopID === 7) {
+              const pMap = (app.catalog && app.catalog.stop7Presets) || C.STOP7_PRESETS;
+              const p7 = pMap[app.state.settings.stop7ActiveCode || '7A'];
+              if (p7) rm.RoomType = String(rm.RoomGroup).toLowerCase().includes('parent') ? p7.parentsRoomType : p7.brothersRoomType;
+            } else if (defRow && defRow.RoomType) {
+              rm.RoomType = defRow.RoomType;
+            }
           } else {
             nextOv[rm.BookingKey] = { mode: 'option', optionName: val };
             rm.RoomType = val;

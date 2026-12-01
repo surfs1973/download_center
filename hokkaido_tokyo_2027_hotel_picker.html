@@ -631,7 +631,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div class="lg:col-span-7 space-y-3">
                 <div>
-                  <p class="text-[11px] uppercase tracking-[0.14em] text-maple font-semibold">Est. Full Trip Breakdown (Per Sibling)</p>
+                  <p class="text-[11px] uppercase tracking-[0.14em] text-maple font-semibold">Est. Full Trip Breakdown (Brother vs. Sister)</p>
                   <p class="text-xs text-inkSoft mt-0.5">
                     Meals &amp; spending automatically adjusts whenever you toggle hotel breakfasts or half-board stays.
                   </p>
@@ -641,7 +641,7 @@
                   <div class="px-4 py-3 flex items-center justify-between gap-3">
                     <div>
                       <div class="font-medium text-ink">Hotels (16 nights)</div>
-                      <div id="bd-hotel-sub" class="text-[11px] text-inkMuted">Siblings’ room pool ÷ 3 siblings</div>
+                      <div id="bd-hotel-sub" class="text-[11px] text-inkMuted">Room-based occupancy split</div>
                     </div>
                     <div id="bd-hotel-val" class="font-serif text-lg font-semibold text-ink tabular-nums shrink-0">S$—</div>
                   </div>
@@ -688,8 +688,8 @@
 
                   <div class="px-4 py-3.5 bg-sand/60 flex items-center justify-between gap-3">
                     <div>
-                      <div class="font-semibold text-ink">Est. Full Trip Total (Per Sibling)</div>
-                      <div id="bd-fx-caption" class="text-[11px] text-inkMuted">At 1 SGD = ¥123.92 JPY · excl. variable personal items</div>
+                      <div class="font-semibold text-ink">Est. Full Trip Total (Brother vs. Sister)</div>
+                      <div id="bd-fx-caption" class="text-[11px] text-inkMuted">At 1 SGD = ¥123.57 JPY · excl. variable personal items</div>
                     </div>
                     <div id="bd-full-total" class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums shrink-0">S$—</div>
                   </div>
@@ -1774,7 +1774,8 @@
 
         const splitPairs = pairs.filter(function (p) { return p.isSplit; });
         const agreedCount = totalStops - splitPairs.length;
-        const fullTripDiff = sEval.fullTripSgd - bEval.fullTripSgd;
+        const broFullGap = (sEval.brotherFullTripSgd != null ? sEval.brotherFullTripSgd : sEval.fullTripSgd) - (bEval.brotherFullTripSgd != null ? bEval.brotherFullTripSgd : bEval.fullTripSgd);
+        const sisFullGap = (sEval.sisterFullTripSgd != null ? sEval.sisterFullTripSgd : sEval.fullTripSgd) - (bEval.sisterFullTripSgd != null ? bEval.sisterFullTripSgd : bEval.fullTripSgd);
 
         const mobileSub = document.getElementById('mobile-compare-sticky-sub');
         if (mobileSub) {
@@ -1800,58 +1801,43 @@
               '<span>Takinoya Sim (' + takinoyaSim.pct + '%)</span>' +
               '<strong class="tabular-nums">' +
                 (isBrotherCard
-                  ? 'Each Bro: ' + formatSgd(adjTotal) + ' (+' + formatSgd(broAdd) + ')'
-                  : 'Sister: ' + formatSgd(adjTotal) + ' (−' + formatSgd(sisSave) + ')') +
+                  ? 'Each Bro: ' + formatSgd(adjTotal, 0) + ' (+' + formatSgd(broAdd, 0) + ')'
+                  : 'Sister: ' + formatSgd(adjTotal, 0) + ' (−' + formatSgd(sisSave, 0) + ')') +
               '</strong>' +
             '</div>'
           );
         }
 
         function renderEvalTotalsBlock(ev) {
-          const hasSplit = Boolean(
-            ev.hasSplitShares ||
-            (ev.brotherHotelTotalSgd != null && ev.sisterHotelTotalSgd != null && ev.brotherHotelTotalSgd !== ev.sisterHotelTotalSgd)
-          );
-          if (hasSplit) {
-            return (
-              '<div class="flex items-baseline justify-between gap-2 pt-1">' +
-                '<div>' +
-                  '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">16-Night Hotels (Twin Split)</div>' +
-                  '<div class="font-serif text-xl font-semibold text-ink tabular-nums leading-tight mt-0.5">Bros: ' + formatSgd(ev.brotherHotelTotalSgd) + ' <span class="font-sans text-[11px] font-normal text-inkMuted">ea</span></div>' +
-                  '<div class="font-serif text-lg font-semibold text-plum tabular-nums leading-tight">Sister: ' + formatSgd(ev.sisterHotelTotalSgd) + '</div>' +
-                '</div>' +
-                '<div class="text-right">' +
-                  '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Est. Full Trip</div>' +
-                  '<div class="text-xs text-inkSoft mt-1 tabular-nums">Bros: <strong class="text-ink">' + formatSgd(ev.brotherFullTripSgd) + '</strong></div>' +
-                  '<div class="text-xs text-plum tabular-nums">Sister: <strong>' + formatSgd(ev.sisterFullTripSgd) + '</strong></div>' +
-                '</div>' +
-              '</div>'
-            );
-          }
+          const broHotel = ev.brotherHotelTotalSgd != null ? ev.brotherHotelTotalSgd : ev.hotelTotalSgd;
+          const sisHotel = ev.sisterHotelTotalSgd != null ? ev.sisterHotelTotalSgd : ev.hotelTotalSgd;
+          const broFull = ev.brotherFullTripSgd != null ? ev.brotherFullTripSgd : ev.fullTripSgd;
+          const sisFull = ev.sisterFullTripSgd != null ? ev.sisterFullTripSgd : ev.fullTripSgd;
           return (
             '<div class="flex items-baseline justify-between gap-2 pt-1">' +
-              '<div><div class="text-[10.5px] uppercase tracking-wider text-inkMuted">16-Night Hotels</div><div class="font-serif text-3xl font-semibold text-ink tabular-nums">' + formatSgd(ev.hotelTotalSgd) + '</div></div>' +
-              '<div class="text-right"><div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Est. Full Trip</div><div class="font-serif text-xl font-semibold text-ink tabular-nums">' + formatSgd(ev.fullTripSgd) + '</div></div>' +
+              '<div>' +
+                '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">16-Night Hotels (Room Split)</div>' +
+                '<div class="font-serif text-xl font-semibold text-ink tabular-nums leading-tight mt-0.5">Bros: ' + formatSgd(broHotel, 0) + ' <span class="font-sans text-[11px] font-normal text-inkMuted">ea</span></div>' +
+                '<div class="font-serif text-lg font-semibold text-plum tabular-nums leading-tight">Sister: ' + formatSgd(sisHotel, 0) + '</div>' +
+              '</div>' +
+              '<div class="text-right">' +
+                '<div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Est. Full Trip</div>' +
+                '<div class="text-xs text-inkSoft mt-1 tabular-nums">Bros: <strong class="text-ink">' + formatSgd(broFull, 0) + '</strong></div>' +
+                '<div class="text-xs text-plum tabular-nums">Sister: <strong>' + formatSgd(sisFull, 0) + '</strong></div>' +
+              '</div>' +
             '</div>'
           );
         }
 
         function renderStopPriceBlock(stopObj, compact) {
-          const isSplit = Boolean(
-            stopObj.isTwinAbsorbSplit &&
-            stopObj.brotherSgd != null &&
-            stopObj.sisterSgd != null &&
-            stopObj.brotherSgd !== stopObj.sisterSgd
+          const broVal = stopObj.brotherSgd != null ? stopObj.brotherSgd : stopObj.perSiblingSgd;
+          const sisVal = stopObj.sisterSgd != null ? stopObj.sisterSgd : stopObj.perSiblingSgd;
+          return (
+            '<div class="text-right tabular-nums leading-tight">' +
+              '<div class="font-serif ' + (compact ? 'text-sm' : 'text-base') + ' font-semibold text-ink">Bros ' + formatSgd(broVal, 0) + ' <span class="font-sans text-[10px] font-normal text-inkMuted">ea</span></div>' +
+              '<div class="font-serif ' + (compact ? 'text-xs' : 'text-sm') + ' font-semibold text-plum">Sis ' + formatSgd(sisVal, 0) + '</div>' +
+            '</div>'
           );
-          if (isSplit) {
-            return (
-              '<div class="text-right tabular-nums leading-tight">' +
-                '<div class="font-serif ' + (compact ? 'text-sm' : 'text-base') + ' font-semibold text-ink">Bros ' + formatSgd(stopObj.brotherSgd) + ' <span class="font-sans text-[10px] font-normal text-inkMuted">ea</span></div>' +
-                '<div class="font-serif ' + (compact ? 'text-xs' : 'text-sm') + ' font-semibold text-plum">Sis ' + formatSgd(stopObj.sisterSgd) + '</div>' +
-              '</div>'
-            );
-          }
-          return '<span class="font-serif text-lg font-semibold text-ink tabular-nums">' + formatSgd(stopObj.perSiblingSgd) + '</span>';
         }
 
         const decidedSplitsCount = splitPairs.filter(function (p) {
@@ -1871,8 +1857,8 @@
               compromiseSimHtml =
                 '<div class="mt-2 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl bg-amberWarm-light border border-amberWarm-border text-[11px] text-amberWarm font-medium tabular-nums">' +
                   '<span>Compromise + ' + takinoyaSim.pct + '% Sim:</span>' +
-                  '<span>Sister <strong>' + formatSgd(cSisFull - sisSave) + '</strong> (−' + formatSgd(sisSave) + ')</span>' +
-                  '<span>Each Bro <strong>' + formatSgd(cBroFull + broAdd) + '</strong> (+' + formatSgd(broAdd) + ')</span>' +
+                  '<span>Sister <strong>' + formatSgd(cSisFull - sisSave, 0) + '</strong> (−' + formatSgd(sisSave, 0) + ')</span>' +
+                  '<span>Each Bro <strong>' + formatSgd(cBroFull + broAdd, 0) + '</strong> (+' + formatSgd(broAdd, 0) + ')</span>' +
                 '</div>';
             }
           } catch (_) {}
@@ -1907,7 +1893,8 @@
                 );
               }
 
-              const delta = ss.perSiblingSgd - bs.perSiblingSgd;
+              const deltaBro = (ss.brotherSgd != null ? ss.brotherSgd : ss.perSiblingSgd) - (bs.brotherSgd != null ? bs.brotherSgd : bs.perSiblingSgd);
+              const deltaSis = (ss.sisterSgd != null ? ss.sisterSgd : ss.perSiblingSgd) - (bs.sisterSgd != null ? bs.sisterSgd : bs.perSiblingSgd);
               const choice = compareState.compromiseChoices[bs.stopId] || '';
               return (
                 '<div class="rounded-2xl bg-white border-2 border-amberWarm-border overflow-hidden shadow-[0_2px_12px_rgba(30,33,31,0.04)]">' +
@@ -1917,7 +1904,7 @@
                       '<span class="text-xs sm:text-sm font-semibold text-ink">Stop ' + pair.index + ' · ' + escapeHtml(bs.city) + '</span>' +
                       '<span class="text-[11px] text-inkSoft">' + escapeHtml(bs.dates) + '</span>' +
                     '</div>' +
-                    '<span class="text-[11px] font-semibold text-amberWarm tabular-nums">Sister vs. Brother: ' + escapeHtml(formatDeltaSgd(delta)) + ' / sib</span>' +
+                    '<span class="text-[11px] font-semibold text-amberWarm tabular-nums">Sister’s pick vs. Brother’s: Bros ' + escapeHtml(formatDeltaSgd(deltaBro)) + ' · Sis ' + escapeHtml(formatDeltaSgd(deltaSis)) + '</span>' +
                   '</div>' +
                   '<div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-stoneLine">' +
                     '<div class="p-4 flex flex-col justify-between gap-3 ' + (choice === 'brother' ? 'bg-pine-light/45' : '') + '">' +
@@ -1992,9 +1979,6 @@
             '</div>'
           : '';
 
-        const bHasSplit = Boolean(bEval.hasSplitShares || (bEval.brotherHotelTotalSgd != null && bEval.sisterHotelTotalSgd != null && bEval.brotherHotelTotalSgd !== bEval.sisterHotelTotalSgd));
-        const sHasSplit = Boolean(sEval.hasSplitShares || (sEval.brotherHotelTotalSgd != null && sEval.sisterHotelTotalSgd != null && sEval.brotherHotelTotalSgd !== sEval.sisterHotelTotalSgd));
-
         container.innerHTML =
           '<div class="flex flex-col md:flex-row md:items-end justify-between gap-3">' +
             '<div>' +
@@ -2003,7 +1987,7 @@
                 headlineBadge +
               '</div>' +
               '<h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Brother vs. Sister</h2>' +
-              '<p class="text-xs sm:text-sm text-inkSoft mt-1">Both itineraries evaluated side-by-side at <strong class="font-medium text-ink tabular-nums">1 SGD = ¥' + formatFxRate(fx) + '</strong> (' + escapeHtml(formatDeltaSgd(fullTripDiff)) + ' full-trip gap).</p>' +
+              '<p class="text-xs sm:text-sm text-inkSoft mt-1">Both itineraries evaluated side-by-side at <strong class="font-medium text-ink tabular-nums">1 SGD = ¥' + formatFxRate(fx) + '</strong> (Full-trip gap: Bros ' + escapeHtml(formatDeltaSgd(broFullGap)) + ' · Sis ' + escapeHtml(formatDeltaSgd(sisFullGap)) + ').</p>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
               '<button type="button" id="compare-diff-toggle" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ' +
@@ -2032,7 +2016,6 @@
               '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
                 '<span class="px-2.5 py-0.5 rounded-full bg-sand text-ink border border-stoneLine font-medium">' + escapeHtml(bEval.modeLabel || bEval.mode) + '</span>' +
                 '<span class="px-2.5 py-0.5 rounded-full bg-plum-light text-plum border border-plum-border font-medium">Sister solo: ' + bEval.soloNights + '/16 nt</span>' +
-                (bHasSplit ? '<span class="px-2.5 py-0.5 rounded-full bg-amberWarm-light text-amberWarm border border-amberWarm-border font-medium">Bros Absorb Twin</span>' : '') +
               '</div>' +
               (bEntry.note ? '<p class="text-xs text-inkSoft bg-paper rounded-xl px-3 py-2 border border-stoneLine/70">“' + escapeHtml(bEntry.note) + '”</p>' : '') +
               buildSimLinesForEval(bEval, true) +
@@ -2050,7 +2033,6 @@
               '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
                 '<span class="px-2.5 py-0.5 rounded-full bg-sand text-ink border border-stoneLine font-medium">' + escapeHtml(sEval.modeLabel || sEval.mode) + '</span>' +
                 '<span class="px-2.5 py-0.5 rounded-full bg-plum-light text-plum border border-plum-border font-medium">Sister solo: ' + sEval.soloNights + '/16 nt</span>' +
-                (sHasSplit ? '<span class="px-2.5 py-0.5 rounded-full bg-amberWarm-light text-amberWarm border border-amberWarm-border font-medium">Bros Absorb Twin</span>' : '') +
               '</div>' +
               (sEntry.note ? '<p class="text-xs text-inkSoft bg-paper rounded-xl px-3 py-2 border border-stoneLine/70">“' + escapeHtml(sEntry.note) + '”</p>' : '') +
               buildSimLinesForEval(sEval, false) +
@@ -2149,21 +2131,41 @@
         if (opt.label) parts.push(opt.label);
         if (opt.modeTag) parts.push('[' + opt.modeTag + ']');
 
-        const hasTwinSplit = (
-          Number.isFinite(Number(opt.brotherSgd)) &&
-          Number.isFinite(Number(opt.sisterSgd)) &&
-          Number(opt.brotherSgd) !== Number(opt.sisterSgd)
-        );
-        if (hasTwinSplit) {
-          let splitStr = 'Sister ' + formatSgd(opt.sisterSgd) + ' · Bros ' + formatSgd(opt.brotherSgd) + ' ea';
-          if (Number.isFinite(Number(opt.poolSgd))) {
-            splitStr += ' (Pool ' + formatSgd(opt.poolSgd, 0) + ')';
+        const sisVal = (opt.sister && Number.isFinite(Number(opt.sister.sgd))) ? Number(opt.sister.sgd) : Number(opt.sisterSgd);
+        const broVal = (opt.eachBrother && Number.isFinite(Number(opt.eachBrother.sgd))) ? Number(opt.eachBrother.sgd) : Number(opt.brotherSgd);
+        const poolVal = (opt.siblingPool && Number.isFinite(Number(opt.siblingPool.sgd))) ? Number(opt.siblingPool.sgd) : Number(opt.poolSgd);
+
+        if (Number.isFinite(sisVal) && Number.isFinite(broVal)) {
+          let splitStr = 'Sister ' + formatSgd(sisVal, 2) + ' · EachBro ' + formatSgd(broVal, 2);
+          if (Number.isFinite(poolVal)) {
+            splitStr += ' · Pool ' + formatSgd(poolVal, 2);
+          }
+          if (opt.parents && Number.isFinite(Number(opt.parents.sgd))) {
+            splitStr += ' · Parents ' + formatSgd(Number(opt.parents.sgd), 2);
+          }
+          if (opt.myTotal && Number.isFinite(Number(opt.myTotal.sgd))) {
+            splitStr += ' · MyTotal ' + formatSgd(Number(opt.myTotal.sgd), 2);
           }
           parts.push(splitStr);
         } else if (Number.isFinite(Number(opt.sgd))) {
           parts.push('S$' + Math.round(Number(opt.sgd)));
         }
         return parts.join(' | ');
+      }
+
+      function buildCompactOptBreakdown(opt) {
+        if (!opt) return null;
+        const out = {
+          id: opt.id,
+          label: formatCompactOptLine(opt),
+          rawRooms: opt.rawRooms || null,
+          sister: opt.sister || null,
+          eachBrother: opt.eachBrother || null,
+          siblingPool: opt.siblingPool || null,
+        };
+        if (opt.parents) out.parents = opt.parents;
+        if (opt.myTotal) out.myTotal = opt.myTotal;
+        return out;
       }
 
       function buildCompactJsonPayload(scope) {
@@ -2195,18 +2197,8 @@
             const sKey = sStop.selected && sStop.selected.optionKey;
             const agreed = bKey && sKey && bKey === sKey;
 
-            const isOptTwinSplit = function (opt) {
-              return Boolean(
-                opt &&
-                Number.isFinite(Number(opt.brotherSgd)) &&
-                Number.isFinite(Number(opt.sisterSgd)) &&
-                Number(opt.brotherSgd) !== Number(opt.sisterSgd)
-              );
-            };
-
             const optDedupKey = function (opt) {
-              const base = (opt && (opt.optionKey || opt.id || opt.label)) || '';
-              return base + (isOptTwinSplit(opt) ? '|bro-twin' : '');
+              return (opt && (opt.optionKey || opt.id || opt.label)) || '';
             };
 
             const seen = new Set();
@@ -2222,35 +2214,36 @@
               notSelected.push(formatCompactOptLine(opt));
             });
 
-            if (agreed && isOptTwinSplit(bStop.selected) === isOptTwinSplit(sStop.selected)) {
+            if (agreed) {
               return {
                 stop: bStop.stop,
                 status: 'AGREED',
                 selectedBoth: formatCompactOptLine(bStop.selected),
+                selectedBreakdown: buildCompactOptBreakdown(bStop.selected),
                 notSelected: notSelected,
               };
             }
             return {
               stop: bStop.stop,
-              status: agreed ? 'AGREED (COST RULE DIFFERS)' : 'SPLIT',
+              status: 'SPLIT',
               selectedBrother: formatCompactOptLine(bStop.selected),
+              brotherBreakdown: buildCompactOptBreakdown(bStop.selected),
               selectedSister: formatCompactOptLine(sStop.selected),
+              sisterBreakdown: buildCompactOptBreakdown(sStop.selected),
               notSelected: notSelected,
             };
           });
 
           const buildSideSummary = function (sideData, entry) {
-            const obj = { mode: sideData.mode, totalsSgd: sideData.totalsSgd, note: entry.note || '' };
-            if (sideData.mode === 'M2' && typeof sideData.brothersAbsorbTokyoTwin === 'boolean') {
-              obj.brothersAbsorbTokyoTwin = sideData.brothersAbsorbTokyoTwin;
-            }
-            return obj;
+            return { mode: sideData.mode, totalsSgd: sideData.totalsSgd, note: entry.note || '' };
           };
 
           return {
             trip: 'Hokkaido + Tokyo 2027 (Oct 15-31, 16nt)',
             scope: 'brother_vs_sister',
             fx: fx,
+            costSplitRule: bData.costSplitRule,
+            roundingRule: bData.roundingRule,
             brother: buildSideSummary(bData, bEntry),
             sister: buildSideSummary(sData, sEntry),
             stops: stops,
@@ -2273,18 +2266,18 @@
           scope: 'current_picks',
           mode: curData.mode,
           fx: curData.fx,
+          costSplitRule: curData.costSplitRule,
+          roundingRule: curData.roundingRule,
+          totalsSgd: curData.totalsSgd,
+          stops: (curData.stops || []).map(function (st) {
+            return {
+              stop: st.stop,
+              selected: formatCompactOptLine(st.selected),
+              selectedBreakdown: buildCompactOptBreakdown(st.selected),
+              notSelected: (st.notSelected || []).map(formatCompactOptLine),
+            };
+          }),
         };
-        if (curData.mode === 'M2' && typeof curData.brothersAbsorbTokyoTwin === 'boolean') {
-          payload.brothersAbsorbTokyoTwin = curData.brothersAbsorbTokyoTwin;
-        }
-        payload.totalsSgd = curData.totalsSgd;
-        payload.stops = (curData.stops || []).map(function (st) {
-          return {
-            stop: st.stop,
-            selected: formatCompactOptLine(st.selected),
-            notSelected: (st.notSelected || []).map(formatCompactOptLine),
-          };
-        });
         return payload;
       }
 
@@ -2411,14 +2404,16 @@
               }) || all.find(function (o) {
                 return String(o.label || '').toLowerCase().indexOf('tamanoyu') !== -1;
               });
-              if (tak && tam && Number.isFinite(Number(tak.sgd)) && Number.isFinite(Number(tam.sgd))) {
-                return Math.max(0, Number(tak.sgd) - Number(tam.sgd));
+              const takSis = tak && tak.sister && Number.isFinite(Number(tak.sister.sgd)) ? Number(tak.sister.sgd) : Number(tak && tak.sisterSgd);
+              const tamSis = tam && tam.sister && Number.isFinite(Number(tam.sister.sgd)) ? Number(tam.sister.sgd) : Number(tam && tam.sisterSgd);
+              if (Number.isFinite(takSis) && Number.isFinite(tamSis)) {
+                return Math.max(0, takSis - tamSis);
               }
             }
           } catch (_) {}
         }
-        // Fallback: 267 SGD at reference FX scaled by current FX
-        return Math.round((267 * (123.92 / (fx || 123.92))) * 100) / 100;
+        // Fallback: Sister's room-based jump at reference FX scaled by current FX
+        return Math.round((270 * (123.57 / (fx || 123.57))) * 100) / 100;
       }
 
       function isCurrentSelectionTakinoya() {
@@ -2461,7 +2456,7 @@
         const hasTak = isCurrentSelectionTakinoya();
         const activeSplit = takinoyaSim.visible && takinoyaSim.pct > 0 && hasTak && jump > 0;
 
-        // Read accurate separate Brother & Sister full-trip totals via evaluateState() so Tokyo Twin split stacks cleanly
+        // Read accurate separate Brother & Sister full-trip totals via evaluateState()
         let baseBroFull = NaN;
         let baseSisFull = NaN;
         const mod = window.HokkaidoPickerModule;
@@ -2490,14 +2485,14 @@
           if (!hasTak) {
             readout.innerHTML =
               '<div class="text-inkSoft">Takinoya is <strong>not currently selected</strong> on the Hotels tab.</div>' +
-              '<div class="text-[10.5px] text-inkMuted">Noboribetsu jump (Takinoya vs. Tamanoyu): ~' + formatSgd(jump) + ' / sib at ¥' + formatFxRate(fx) + '.</div>';
+              '<div class="text-[10.5px] text-inkMuted">Sister’s Noboribetsu jump (Takinoya vs. Tamanoyu): ~' + formatSgd(jump, 0) + ' at ¥' + formatFxRate(fx) + '.</div>';
           } else {
-            const sisFull = Number.isFinite(baseSisFull) ? formatSgd(baseSisFull - sisOffset) : '—';
-            const broFull = Number.isFinite(baseBroFull) ? formatSgd(baseBroFull + broAdd) : '—';
+            const sisFull = Number.isFinite(baseSisFull) ? formatSgd(baseSisFull - sisOffset, 0) : '—';
+            const broFull = Number.isFinite(baseBroFull) ? formatSgd(baseBroFull + broAdd, 0) : '—';
             readout.innerHTML =
-              '<div class="flex justify-between text-inkSoft"><span>Noboribetsu jump (per sib)</span><strong class="text-ink tabular-nums">' + formatSgd(jump) + '</strong></div>' +
-              '<div class="flex justify-between text-plum"><span>Sister full trip (−' + formatSgd(sisOffset) + ')</span><strong class="tabular-nums">' + sisFull + '</strong></div>' +
-              '<div class="flex justify-between text-pine"><span>Each Brother (+' + formatSgd(broAdd) + ')</span><strong class="tabular-nums">' + broFull + '</strong></div>';
+              '<div class="flex justify-between text-inkSoft"><span>Sister’s Noboribetsu jump</span><strong class="text-ink tabular-nums">' + formatSgd(jump, 0) + '</strong></div>' +
+              '<div class="flex justify-between text-plum"><span>Sister full trip (−' + formatSgd(sisOffset, 0) + ')</span><strong class="tabular-nums">' + sisFull + '</strong></div>' +
+              '<div class="flex justify-between text-pine"><span>Each Brother (+' + formatSgd(broAdd, 0) + ')</span><strong class="tabular-nums">' + broFull + '</strong></div>';
           }
         }
 
@@ -2508,12 +2503,12 @@
           return;
         }
 
-        const sisFullStr = formatSgd(baseSisFull - sisOffset);
-        const broFullStr = formatSgd(baseBroFull + broAdd);
+        const sisFullStr = formatSgd(baseSisFull - sisOffset, 0);
+        const broFullStr = formatSgd(baseBroFull + broAdd, 0);
 
         if (mobileSplit) {
           mobileSplit.classList.remove('hidden');
-          mobileSplit.textContent = 'Sim ' + takinoyaSim.pct + '% · Sister ' + sisFullStr + ' (−' + formatSgd(sisOffset) + ') · Each Bro ' + broFullStr + ' (+' + formatSgd(broAdd) + ')';
+          mobileSplit.textContent = 'Sim ' + takinoyaSim.pct + '% · Sister ' + sisFullStr + ' (−' + formatSgd(sisOffset, 0) + ') · Each Bro ' + broFullStr + ' (+' + formatSgd(broAdd, 0) + ')';
         }
 
         if (railSplit) {
@@ -2521,14 +2516,14 @@
           railSplit.innerHTML =
             '<div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-semibold text-amberWarm">' +
               '<span>Takinoya Absorption · ' + takinoyaSim.pct + '%</span>' +
-              '<span class="tabular-nums">Jump ' + formatSgd(jump) + '</span>' +
+              '<span class="tabular-nums">Jump ' + formatSgd(jump, 0) + '</span>' +
             '</div>' +
             '<div class="flex items-center justify-between text-plum">' +
-              '<span>Sister (−' + formatSgd(sisOffset) + ')</span>' +
+              '<span>Sister (−' + formatSgd(sisOffset, 0) + ')</span>' +
               '<strong class="tabular-nums">' + sisFullStr + '</strong>' +
             '</div>' +
             '<div class="flex items-center justify-between text-pine">' +
-              '<span>Each Brother (+' + formatSgd(broAdd) + ')</span>' +
+              '<span>Each Brother (+' + formatSgd(broAdd, 0) + ')</span>' +
               '<strong class="tabular-nums">' + broFullStr + '</strong>' +
             '</div>';
         }
@@ -2538,11 +2533,11 @@
           bdSplit.innerHTML =
             '<div class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-amberWarm">Simulated Takinoya Split (' + takinoyaSim.pct + '% Absorbed by 2 Brothers)</div>' +
             '<div class="flex items-center justify-between gap-2 text-plum">' +
-              '<span>Sister’s Est. Full Trip (offset −' + formatSgd(sisOffset) + ')</span>' +
+              '<span>Sister’s Est. Full Trip (offset −' + formatSgd(sisOffset, 0) + ')</span>' +
               '<strong class="font-serif text-base font-semibold tabular-nums">' + sisFullStr + '</strong>' +
             '</div>' +
             '<div class="flex items-center justify-between gap-2 text-pine">' +
-              '<span>Each Brother’s Est. Full Trip (+' + formatSgd(broAdd) + ' each)</span>' +
+              '<span>Each Brother’s Est. Full Trip (+' + formatSgd(broAdd, 0) + ' each)</span>' +
               '<strong class="font-serif text-base font-semibold tabular-nums">' + broFullStr + '</strong>' +
             '</div>';
         }

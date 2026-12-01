@@ -183,10 +183,15 @@
     const C = global.TripDashboardCore;
     const bookings = app.state.hotelBookings || [];
     const fx = C.toNum(app.state.settings.fxRate, 123.57);
-    const hotelSummary = C.computePlannedHotels(bookings, fx, app.state.settings.brothersAbsorbTokyoTwin);
+    const hotelSummary = C.computePlannedHotels(bookings, fx);
     const activeStop7 = app.state.settings.stop7ActiveCode || '7A';
     const bw = app.state.bookingWindows || null;
     const windows = C.buildUpcomingWindowsSummary(app.state, bw);
+    const fmtDelta = (sgdDiff) => {
+      const v = C.round2(sgdDiff);
+      if (Math.abs(v) < 0.01) return '±S$0';
+      return `${v > 0 ? '+' : '−'}S$${Math.abs(v).toFixed(2)}`;
+    };
 
     // Group by StopID 1..7
     const groups = {};
@@ -203,9 +208,9 @@
       <div class="space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 1 · 7 Stops · 14 Rooms (Strict Mode 2 · 3+2)</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 1 · 7 Stops · 14 Rooms (Strict Mode 2 · 3+2 · Room-Based Split)</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Hotels, Booking Windows &amp; Vault</h2>
-            <p class="text-sm text-inkSoft mt-1">Live Official vs. OTA booking windows, max dates scraped by Selenium, room confirmations, free-cancel cutoffs, and private Google Drive PDFs — all in one place.</p>
+            <p class="text-sm text-inkSoft mt-1">Live Official vs. OTA booking windows, room-type selector with live per-occupant SGD impact, confirmations, free-cancel cutoffs, and private Google Drive PDFs.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
@@ -265,6 +270,9 @@
                     <div class="text-right px-3 py-1.5 rounded-xl bg-white border border-stoneLine">
                       <div class="text-[10px] uppercase tracking-wider text-inkMuted">Stop Total (${stopEval.hasActual ? 'Actual/Proj' : 'Planned'})</div>
                       <div class="text-sm font-semibold text-ink tabular-nums">${C.formatJpy(stopEval.actualOrProjJPY || 0)} · ${C.formatSgd((stopEval.actualOrProjJPY || 0) / fx)}</div>
+                      <div class="text-[10.5px] text-inkSoft tabular-nums mt-0.5">
+                        My Total <strong class="text-pine">${C.formatSgd(stopEval.actualMyTotalSGD || 0)}</strong> · Bro <strong class="text-ink">${C.formatSgd(stopEval.actualBro2SGD || 0)}</strong> · Sis <strong class="text-plum">${C.formatSgd(stopEval.actualSisterSGD || 0)}</strong>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -293,9 +301,12 @@
                     const roomOfficialUrl = (isParents ? (off && off.url3p) : (off && off.url2p)) || rm.OfficialURL || '';
                     const roomOccLabel = isParents ? '3p' : '2p';
                     const isBookedRm = Number(rm.ActualJPY) > 0 || isRoomBooked(rm.Status);
-                    const roomOpts = (off && off.probeState === 'VERIFIED_OPEN')
+                    const ssotOpts = Array.isArray(rm.AvailableRoomOptions) ? rm.AvailableRoomOptions : [];
+                    const fallbackOpts = (off && off.probeState === 'VERIFIED_OPEN')
                       ? (isParents ? (off.roomOptions3p || []) : (off.roomOptions2p || []))
                       : [];
+                    const roomOpts = ssotOpts.length > 0 ? ssotOpts : fallbackOpts;
+                    const defaultRoomJPY = C.toNum(rm.CatalogBenchmarkJPY, 0) || (isParents ? C.toNum(off && off.matchedTotal3pJPY, 0) : C.toNum(off && off.matchedTotal2pJPY, 0)) || effJPY;
                     const isManualLock = !isBookedRm && rm.PriceSource === 'manual';
                     const isLiveOff = !isBookedRm && rm.LiveOfficialPriceApplied;
                     const priceHeaderLabel = Number(rm.ActualJPY) > 0
@@ -311,6 +322,9 @@
                         : (rm.EstimateSource
                           ? `<div class="text-[10px] text-inkMuted truncate mt-0.5" title="${C.escHtml(`Estimate source: ${rm.EstimateSource}`)}">Source: ${C.escHtml(rm.EstimateSource)}</div>`
                           : ''));
+                    const roomSplitLine = isParents
+                      ? `Parents (2/3): ${C.formatSgd((effJPY * 2) / 3 / fx)} · Sister (1/3): ${C.formatSgd(effJPY / 3 / fx)}`
+                      : `Each Bro (1/2): ${C.formatSgd(effJPY / 2 / fx)}`;
 
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
@@ -334,9 +348,17 @@
                           <div class="rounded-xl bg-sand/50 border border-stoneLine px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
                             <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkSoft shrink-0">Official Room Pick (${roomOpts.length}):</span>
                             <select data-action="pick-official-room" data-key="${C.escHtml(rm.BookingKey)}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-xs text-ink font-medium cursor-pointer">
-                              <option value="__auto__" ${!rm.SelectedOfficialOption && !isManualLock ? 'selected' : ''}>Auto Target (${isParents ? (off.matchedTotal3pJPY ? C.formatJpy(off.matchedTotal3pJPY) : 'Default') : (off.matchedTotal2pJPY ? C.formatJpy(off.matchedTotal2pJPY) : 'Default')})</option>
+                              <option value="__auto__" ${!rm.SelectedOfficialOption && !isManualLock ? 'selected' : ''}>Auto Target (${defaultRoomJPY ? C.formatJpy(defaultRoomJPY) : 'Default'})</option>
                               ${isManualLock ? `<option value="__manual__" selected>Custom Locked Estimate (${C.formatJpy(effJPY)})</option>` : ''}
-                              ${roomOpts.map((opt) => `<option value="${C.escHtml(opt.name)}" ${rm.SelectedOfficialOption === opt.name ? 'selected' : ''}>${C.escHtml(opt.name)} — ${C.formatJpy(opt.total_jpy)}</option>`).join('')}
+                              ${roomOpts.map((opt) => {
+                                const dJpy = C.toNum(opt.total_jpy, 0) - defaultRoomJPY;
+                                const deltaHint = Math.abs(dJpy) < 1
+                                  ? 'base'
+                                  : isParents
+                                    ? `Sis ${fmtDelta(dJpy / 3 / fx)} · Par ${fmtDelta((dJpy * 2) / 3 / fx)}`
+                                    : `Each Bro ${fmtDelta(dJpy / 2 / fx)}`;
+                                return `<option value="${C.escHtml(opt.name)}" ${rm.SelectedOfficialOption === opt.name ? 'selected' : ''}>${C.escHtml(opt.name)} — ${C.formatJpy(opt.total_jpy)} (${deltaHint})</option>`;
+                              }).join('')}
                             </select>
                           </div>
                         ` : ''}
@@ -350,6 +372,7 @@
                           <div title="${C.escHtml(rm.LiveOfficialPriceLabel || rm.EstimateSource || '')}">
                             <div class="text-[10px] uppercase tracking-wider ${priceHeaderCls}">${priceHeaderLabel}</div>
                             <div class="font-semibold text-ink tabular-nums mt-0.5">${C.formatJpy(effJPY)} <span class="text-inkMuted font-normal">(${C.formatSgd(effSGD)})</span></div>
+                            <div class="text-[10px] text-inkSoft tabular-nums mt-0.5">${roomSplitLine}</div>
                             ${priceSubLine}
                           </div>
                           <div>

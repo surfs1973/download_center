@@ -7,9 +7,8 @@
   'use strict';
 
   const SPLIT_RULE_LABELS = {
-    Hotel_ParentsAndSister_3p: 'Hotel: Parents+Sister 3p (2/3 Parents→Me, 1/3 ÷ 3 Sibs)',
-    Hotel_Brothers_2p: 'Hotel: Brothers 2p (÷ 3 Siblings)',
-    Hotel_Brothers_TokyoTwin: 'Hotel: Stop 7 Tokyo Twin (Bros absorb Twin upgrade)',
+    Hotel_ParentsAndSister_3p: 'Hotel: Parents+Sister 3p (2/3 Parents→Me, 1/3 Sister)',
+    Hotel_Brothers_2p: 'Hotel: Brothers 2p (50/50 Me & Bro 2)',
     Equal_3_Siblings: 'Equal ÷ 3 Siblings (Me / Bro 2 / Sister)',
     Equal_5_Adults: 'Equal ÷ 5 Adults (Parents 2/5→Me, 1/5 each Sib)',
     Parents_Only: 'Parents Only (100% Covered by Me)',
@@ -28,8 +27,8 @@
       `Hokkaido + Tokyo 2027 — Settlement Summary for ${sib.name}`,
       `FX Baseline: S$1 = ¥${ledger.fx}`,
       `-----------------------------------------`,
-      `Planned Hotel Share (16 nts, M2): ${C.formatSgd(sib.plannedHotelSGD)}${sibId === 'sister' ? ' (Tokyo Twin upgrade absorbed by Brothers)' : ''}`,
-      `Planned Full Share (Hotels + Flight S$1,399.50 + Train): ${C.formatSgd(sib.plannedTotalSGD)}`,
+      `Planned Hotel Share (16 nts, 3+2 room-based): ${C.formatSgd(sib.plannedHotelSGD)}`,
+      `Planned Full Share (Hotels + Taxes + Flight S$1,399.50 + Train): ${C.formatSgd(sib.plannedTotalSGD)}`,
       ``,
       `LOGGED ACTUALS TO DATE:`,
       `• Your Fair Share of Logged Expenses: ${C.formatSgd(sib.actualFairShareSGD)}`,
@@ -70,9 +69,9 @@
         <!-- Header & Quick Actions -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · Canonical Mode 2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · Room-Based 3+2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Live Projected Bill &amp; Sibling Split</h2>
-            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you book hotels (Tab 1), update flights/car/train (Tab 2), or log attractions, local trains &amp; dining below.</p>
+            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you pick rooms or book hotels (Tab 1), update flights/car/train (Tab 2), or log attractions, local trains &amp; dining below.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-action="open-add-expense" class="px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
@@ -171,7 +170,7 @@
             </div>
 
             <div class="text-[11px] text-inkMuted bg-plum-light/50 border border-plum-border/60 rounded-xl px-3 py-2">
-              <strong>Active Rules:</strong> Parents buy their own plane tickets (excluded from ${C.escHtml(s.meName)}’s bill). Car is 100% ${C.escHtml(s.meName)}. Parents’ 2/3 room &amp; tax share + JR Hokuto tickets roll into ${C.escHtml(s.meName)}. Stop 7 Tokyo Twin premium is split 50/50 by <strong>${C.escHtml(s.meName)}</strong> &amp; <strong>${C.escHtml(s.bro2Name)}</strong> (${String(s.brothersAbsorbTokyoTwin) !== 'false' ? 'ON' : 'OFF'}).
+              <strong>Active Rules (Room-Based Occupancy Split):</strong> 3p room = 2/3 Parents (→ ${C.escHtml(s.meName)}) + 1/3 ${C.escHtml(s.sisterName)}; 2p room = 50/50 <strong>${C.escHtml(s.meName)}</strong> &amp; <strong>${C.escHtml(s.bro2Name)}</strong>. Onsite taxes follow each room’s exact occupancy. Parents’ flights are self-paid; Car is 100% ${C.escHtml(s.meName)}; JR Hokuto is ÷ 5.
             </div>
           </section>
         </div>
@@ -181,7 +180,7 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Live Projected Bill Breakdown</h3>
-              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong> — hotels &amp; transport swap from estimate to actual as you book in Modules 2 &amp; 3; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
+              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong> — hotels &amp; transport swap from estimate to actual as you book in Modules 1 &amp; 2; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
             </div>
             <button type="button" data-action="toggle-hotel-breakdown" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
               ${showHotelDetails ? 'Hide 7-Stop Hotel Math ▲' : 'Show 7-Stop Hotel Math ▾'}
@@ -377,29 +376,31 @@
         <!-- PLANNED VS ACTUAL HOTEL MATRIX (7 STOPS) -->
         <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-serif text-lg font-medium text-ink">Planned vs. Booked Hotel Breakdown (Mode 2 · 3+2)</h3>
-            <span class="text-xs text-inkMuted tabular-nums">Sibling Hotel Pool: ${C.formatSgd(hs.planned.siblingPoolSGD)} · Parents Coverage: ${C.formatSgd(hs.planned.parentsCoverageSGD)}</span>
+            <h3 class="font-serif text-lg font-medium text-ink">Planned vs. Booked Hotel Breakdown (3+2 · Room-Based Split)</h3>
+            <span class="text-xs text-inkMuted tabular-nums">Sibling Hotel Pool: ${C.formatSgd(hs.projected.siblingPoolSGD)} · Parents Coverage: ${C.formatSgd(hs.projected.parentsCoverageSGD)}</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse tabular-nums">
               <thead>
                 <tr class="border-b border-stoneLine text-[10.5px] uppercase tracking-wider text-inkMuted">
                   <th class="py-2 pr-3">Stop &amp; Hotel</th>
-                  <th class="py-2 pr-3 text-right">Planned (Both Rms)</th>
-                  <th class="py-2 pr-3 text-right">Parents (→ ${C.escHtml(s.meName)})</th>
-                  <th class="py-2 pr-3 text-right">${C.escHtml(s.meName)}</th>
-                  <th class="py-2 pr-3 text-right">${C.escHtml(s.bro2Name)}</th>
-                  <th class="py-2 pr-3 text-right">${C.escHtml(s.sisterName)}</th>
+                  <th class="py-2 pr-3 text-right">Both Rooms</th>
+                  <th class="py-2 pr-3 text-right">Parents (2/3 T)</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.meName)} (1/2 D)</th>
+                  <th class="py-2 pr-3 text-right text-pine">My Total</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.bro2Name)} (1/2 D)</th>
+                  <th class="py-2 pr-3 text-right">${C.escHtml(s.sisterName)} (1/3 T)</th>
                   <th class="py-2 text-right">Est. Tax</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stoneLine/60">
                 ${hs.stops.map((st) => `
                   <tr class="hover:bg-paper">
-                    <td class="py-2 pr-3 font-medium text-ink">Stop ${st.stopId} · ${C.escHtml(st.hotelName)} ${st.isTokyoTwinSplit ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-plum-light text-plum text-[10px]">Twin Split</span>' : ''}</td>
+                    <td class="py-2 pr-3 font-medium text-ink">Stop ${st.stopId} · ${C.escHtml(st.hotelName)}</td>
                     <td class="py-2 pr-3 text-right">${C.formatJpy(st.actualOrProjJPY)} <span class="text-inkMuted">(${C.formatSgd(st.actualOrProjJPY / ledger.fx)})</span></td>
-                    <td class="py-2 pr-3 text-right text-pine font-medium">${C.formatSgd(st.actualParentsSGD)}</td>
+                    <td class="py-2 pr-3 text-right text-inkSoft">${C.formatSgd(st.actualParentsSGD)}</td>
                     <td class="py-2 pr-3 text-right">${C.formatSgd(st.actualMeSGD)}</td>
+                    <td class="py-2 pr-3 text-right text-pine font-semibold">${C.formatSgd(st.actualMyTotalSGD)}</td>
                     <td class="py-2 pr-3 text-right">${C.formatSgd(st.actualBro2SGD)}</td>
                     <td class="py-2 pr-3 text-right">${C.formatSgd(st.actualSisterSGD)}</td>
                     <td class="py-2 text-right text-inkMuted">${C.formatJpy(st.onsiteTaxJPY)}</td>
@@ -410,8 +411,9 @@
                 <tr class="border-t-2 border-stoneLine font-semibold text-ink bg-sand/40">
                   <td class="py-2.5 pr-3">16-Night Hotels Total</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(hs.projected.grandTotalSGD)}</td>
-                  <td class="py-2.5 pr-3 text-right text-pine">${C.formatSgd(hs.projected.parentsCoverageSGD)}</td>
+                  <td class="py-2.5 pr-3 text-right">${C.formatSgd(hs.projected.parentsCoverageSGD)}</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(hs.projected.meShareSGD)}</td>
+                  <td class="py-2.5 pr-3 text-right text-pine">${C.formatSgd(hs.projected.myTotalSGD)}</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(hs.projected.bro2ShareSGD)}</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(hs.projected.sisterShareSGD)}</td>
                   <td class="py-2.5 text-right">${C.formatJpy(hs.onsiteTaxTotalJPY)}</td>

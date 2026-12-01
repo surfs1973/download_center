@@ -1,7 +1,7 @@
 {
-  "version": "2027.1",
+  "version": "2027.2",
   "config": {
-    "defaultFxRate": 123.92,
+    "defaultFxRate": 123.57,
     "totalNights": 16,
     "tripDays": 17,
     "flightsEstSgd": 1400,
@@ -24,7 +24,7 @@
       "lockedModes": [
         "M2"
       ],
-      "mode2LockNote": "Locked to 1A Shared 3+2 in Mode 2. Switch to Hybrid mode to see the +{{diff:17968-12232}}/sib solo room option.",
+      "mode2LockNote": "Locked to 1A Shared 3+2 in Mode 2. Switch to Hybrid mode to compare Sister’s 1B solo room option.",
       "gridCols": "md:grid-cols-2",
       "guide": {
         "hotels": [
@@ -38,8 +38,8 @@
           }
         ],
         "verdict": {
-          "M1": "Pick 1A Shared 3+2 if you treat Haneda as a quick sleep stop and want to save {{diff:17968-12232}}/sib. Pick 1B Solo (+{{diff:17968-12232}}/sib) if you want Sister to have her own 19 m² room (140 cm bed) and a second bathroom right off the SG flight.",
-          "M2": "In All 3+2 mode, Stop 1 stays locked to 1A ({{sgd:12232}}/sib) — ideal for a quick 1-night transit sleep before flying north."
+          "M1": "Pick 1A Shared 3+2 if you treat Haneda as a quick sleep stop and want Sister’s lowest transit cost. Pick 1B Solo if Sister wants her own 19 m² room (140 cm bed) and private bathroom right off the SG flight (Brothers’ room cost stays identical).",
+          "M2": "In All 3+2 mode, Stop 1 stays locked to 1A — ideal for a quick 1-night transit sleep inside Terminal 2 before flying north."
         }
       },
       "options": [
@@ -54,23 +54,18 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 12232,
-            "M2": 12232
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 29 m² Triple (2 beds + extra bed) · Brothers: 23 m² Standard Twin (2 proper beds)",
           "tradeOffs": [
             "Inside Terminal 2 — walk straight downstairs to morning CTS check-in",
-            "Saves {{diff:17968-12232}}/sib vs. booking a solo room for one quick transit night",
+            "Sister shares the 29 m² Triple (1/3 share) instead of paying for a solo room on a quick transit night",
             "Brothers get a proper 23 m² Twin with zero extra beds"
           ],
-          "mathNote": "Official Tokyu Hotels Free TCM Member (Apr 9–10, 2027 proxy, EB60 Free Cancel): Brothers 23 m² Twin ¥27,150 + 1/3 of Parents+Sister 29 m² Triple (¥28,641 ÷ 3 = ¥9,547) = ¥36,697 sibling pool ÷ 3 = ¥12,232/sib.",
           "proxyFootnote": "Free cancel until 14:59 day prior. Excludes Tokyo accommodation tax.",
           "link": "https://www.tokyuhotels.co.jp/en/haneda-e/stay/room/index.html",
           "mapsQuery": "Haneda Excel Hotel Tokyu Tokyo",
           "mapArea": "Haneda Terminal 2 · Inside Departure Lobby",
-          "estimateSource": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)"
+          "rateKey": "1A"
         },
         {
           "id": "1B",
@@ -84,10 +79,6 @@
             "M2": false
           },
           "hideInMode2": true,
-          "jpy": {
-            "M1": 17968,
-            "M2": 17968
-          },
           "roomBadge": "Sister Solo Room (2+2+1)",
           "roomBreakdown": "Brothers: 23 m² Standard Twin · Sister (Solo): 19 m² Excel Single (wide 140 cm bed) · 42 m² combined",
           "tradeOffs": [
@@ -95,12 +86,11 @@
             "Zero extra beds across the entire family; easy morning bathroom routine",
             "Generous 42 m² combined space to open luggage before Hokkaido"
           ],
-          "mathNote": "Official Free TCM Member (Apr 9–10, 2027 proxy): Brothers 23 m² Twin ¥27,150 + Sister 19 m² Excel Single ¥26,753 = ¥53,903 sibling pool ÷ 3 = ¥17,968/sib (+{{diff:17968-12232}}/sib vs. 1A).",
           "proxyFootnote": "Free cancel until 14:59 day prior. Excludes Tokyo accommodation tax.",
           "link": "https://www.tokyuhotels.co.jp/en/haneda-e/stay/room/index.html",
           "mapsQuery": "Haneda Excel Hotel Tokyu Tokyo",
           "mapArea": "Haneda Terminal 2 · Inside Departure Lobby",
-          "estimateSource": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)"
+          "rateKey": "1B"
         }
       ]
     },
@@ -135,8 +125,8 @@
           }
         ],
         "verdict": {
-          "M1": "Pick La Vista (2A) if you want the 9F rooftop onsen, 3 free private baths, and famous seafood buffet. Pick Natulux RO (2B) to save {{diff:36450-15753}}/sib, give Sister her own 16 m² solo room, and save the onsen splurge for Noboribetsu & Toya right after.",
-          "M2": "Pick La Vista (2A) for the 9F onsen, 3 private baths, seafood buffet & zero booking risk. Pick Natulux RO (2B) to save {{diff:36450-16491}}/sib with larger 3+2 rooms (39 m² + 22 m²) — just note the 39 m² Supreme Twin is 1-of-1 and needs day-one booking."
+          "M1": "Pick La Vista (2A) for the 9F rooftop onsen, 3 free private baths, and famous seafood buffet. Pick Natulux RO (2B) for big savings for both Brothers and Sister (plus Sister’s own 16 m² solo room) before the Noboribetsu & Toya onsen resorts.",
+          "M2": "Pick La Vista (2A) for the 9F onsen, 3 private baths, seafood buffet & zero booking risk. Pick Natulux RO (2B) for major savings with larger 3+2 rooms (39 m² + 22 m²) — just note the 39 m² Supreme Twin is 1-of-1 and needs day-one booking."
         }
       },
       "options": [
@@ -151,10 +141,6 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 36450,
-            "M2": 36450
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 37 m² Deluxe Twin (2 beds + extra bed) · Brothers: 18 m² Hollywood Twin",
           "tradeOffs": [
@@ -162,12 +148,11 @@
             "Famous Hokkaido seafood buffet breakfast + free nightly ramen",
             "Relaxed 11:00 AM checkout & low booking risk"
           ],
-          "mathNote": "Official Dormy Hotels (Apr 10–12, 2027 proxy, tax incl.): Brothers 18 m² Hollywood Twin ¥68,400 + 1/3 of Parents+Sister 37 m² Deluxe (¥122,850 ÷ 3 = ¥40,950) = ¥109,350 sibling pool ÷ 3 = ¥36,450/sib.",
-          "proxyFootnote": "Live Oct 16–18 La Vista 3+2 BF is ~S$344/sib; Natulux gap holds ~1.7×–1.9×. Excludes Furano tax.",
+          "proxyFootnote": "Free cancel until 1 day prior. Live Oct 16–18 Official Dormy rates loaded automatically; excludes Furano onsite tax.",
           "link": "https://dormy-hotels.com/dormyinn/hotels/furano/",
           "mapsQuery": "La Vista Furano Hills Hokkaido",
           "mapArea": "3 min walk to JR Furano Station",
-          "estimateSource": "Official Dormy Hotels (Apr 10–12, 2027 proxy)"
+          "rateKey": "2A_BF"
         },
         {
           "id": "2A_RO",
@@ -180,23 +165,18 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 31050,
-            "M2": 31050
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 37 m² Deluxe Twin · Brothers: 18 m² Hollywood Twin (same rooms, skip buffet)",
           "tradeOffs": [
             "Same 9F rooftop onsen, 3 free private baths & free late-night ramen",
-            "Skip the breakfast buffet to save {{diff:36450-31050}}/sib (note: adds S$24 back into Meals budget)",
+            "Skip the breakfast buffet to trim both rooms (note: adds S$24 back into Meals budget)",
             "Same relaxed 11:00 AM checkout"
           ],
-          "mathNote": "Official Dormy Hotels Room Only (Apr 10–12, 2027 proxy): Brothers 18 m² Twin ¥57,600 + 1/3 of 37 m² Deluxe ¥35,550 = ¥93,150 sibling pool ÷ 3 = ¥31,050/sib.",
           "proxyFootnote": "Free cancel until 1 day prior. Excludes Furano accommodation tax.",
           "link": "https://dormy-hotels.com/dormyinn/hotels/furano/",
           "mapsQuery": "La Vista Furano Hills Hokkaido",
           "mapArea": "3 min walk to JR Furano Station",
-          "estimateSource": "Official Dormy Hotels (Apr 10–12, 2027 proxy)"
+          "rateKey": "2A_RO"
         },
         {
           "id": "2B_BF",
@@ -208,10 +188,6 @@
           "sisterSolo": {
             "M1": true,
             "M2": false
-          },
-          "jpy": {
-            "M1": 19713,
-            "M2": 20451
           },
           "roomBadge": {
             "M1": "Sister Solo Room (2+2+1)",
@@ -229,22 +205,18 @@
             ],
             "M2": [
               "Bigger 3+2 rooms next door to La Vista (39 m² Supreme + 22 m² Twin)",
-              "Dropping Bros to 18 m² Casual Twin trims another −{{diff:20451-19755}}/sib (to {{sgd:19755}})",
+              "Brothers can drop to 18 m² Casual Twin in the live room selector to trim their room further",
               "Catch: 39 m² Supreme Twin is 1-of-1 (day-one booking); indoor bath only, 10 AM checkout"
             ]
           },
-          "mathNote": {
-            "M1": "Official DirectIn Free Member (Apr 10–12, 2027 proxy): Brothers 22 m² Twin ¥38,286 + Sister 16 m² Casual Double ¥20,853 = ¥59,139 ÷ 3 = ¥19,713/sib.",
-            "M2": "Official DirectIn Free Member (Apr 10–12, 2027 proxy): Brothers 22 m² Std Twin ¥38,286 + 1/3 of Parents+Sis 39 m² Supreme Twin (¥69,201 ÷ 3 = ¥23,067) = ¥61,353 ÷ 3 = ¥20,451/sib. Optional 18 m² Casual Twin for Bros drops this by −{{diff:20451-19755}}/sib to {{sgd:19755}}/sib (¥19,755)."
-          },
           "proxyFootnote": {
             "M1": "Free cancel closes 8 days prior. Steady Main Building inventory. Excludes Furano tax.",
-            "M2": "Supreme Twin (39 m²) is a 1-of-1 room requiring day-one booking; 18 m² Casual Twin trims −{{diff:20451-19755}}/sib. Free cancel closes 8 days prior."
+            "M2": "Supreme Twin (39 m²) is a 1-of-1 room requiring day-one booking; Brothers can pick alternate live DirectIn rooms below. Free cancel closes 8 days prior."
           },
           "link": "https://www.natulux.com/en/guest/index.html",
           "mapsQuery": "Furano Natulux Hotel Hokkaido",
           "mapArea": "1 min walk to JR Furano Station",
-          "estimateSource": "Official DirectIn (Apr 10–12, 2027 proxy)"
+          "rateKey": "2B_BF"
         },
         {
           "id": "2B_RO",
@@ -257,10 +229,6 @@
             "M1": true,
             "M2": false
           },
-          "jpy": {
-            "M1": 15753,
-            "M2": 16491
-          },
           "roomBadge": {
             "M1": "Sister Solo Room (2+2+1)",
             "M2": "3+2 · Sister w/ Parents"
@@ -271,28 +239,24 @@
           },
           "tradeOffs": {
             "M1": [
-              "Biggest Furano savings (−{{diff:36450-15753}}/sib vs. La Vista BF) before 4 onsen resort nights",
+              "Biggest Furano savings vs. La Vista BF before 4 onsen resort nights",
               "Sister gets her own 16 m² room & bathroom; steady Main Building inventory",
               "Ideal for sightseeing-heavy Biei/Furano days; indoor bath only, 10 AM checkout"
             ],
             "M2": [
-              "Biggest Furano savings (−{{diff:36450-16491}}/sib vs. La Vista BF) before 4 onsen resort nights",
-              "Dropping Bros to 18 m² Casual Twin trims another −{{diff:16491-15795}}/sib (to {{sgd:15795}})",
+              "Biggest Furano savings vs. La Vista BF before 4 onsen resort nights",
+              "Brothers can drop to 18 m² Casual Twin in the live room selector to trim their room further",
               "Catch: 39 m² Supreme Twin is 1-of-1 (day-one booking); indoor bath only, 10 AM checkout"
             ]
           },
-          "mathNote": {
-            "M1": "Official DirectIn Free Member Room Only (Apr 10–12, 2027 proxy): Brothers 22 m² Twin ¥30,366 + Sister 16 m² Casual Double ¥16,893 = ¥47,259 ÷ 3 = ¥15,753/sib.",
-            "M2": "Official DirectIn Free Member Room Only (Apr 10–12, 2027 proxy): Brothers 22 m² Std Twin ¥30,366 + 1/3 of Parents+Sis 39 m² Supreme Twin (¥57,321 ÷ 3 = ¥19,107) = ¥49,473 ÷ 3 = ¥16,491/sib. Optional 18 m² Casual Twin trims −{{diff:16491-15795}}/sib to {{sgd:15795}}/sib (¥15,795)."
-          },
           "proxyFootnote": {
             "M1": "Free cancel closes 8 days prior. Steady Main Building inventory. Excludes Furano tax.",
-            "M2": "Supreme Twin (39 m²) is a 1-of-1 room requiring day-one booking; 18 m² Casual Twin trims −{{diff:16491-15795}}/sib. Free cancel closes 8 days prior."
+            "M2": "Supreme Twin (39 m²) is a 1-of-1 room requiring day-one booking; Brothers can pick alternate live DirectIn rooms below. Free cancel closes 8 days prior."
           },
           "link": "https://www.natulux.com/en/guest/index.html",
           "mapsQuery": "Furano Natulux Hotel Hokkaido",
           "mapArea": "1 min walk to JR Furano Station",
-          "estimateSource": "Official DirectIn (Apr 10–12, 2027 proxy)"
+          "rateKey": "2B_RO"
         }
       ]
     },
@@ -324,7 +288,7 @@
             "facilities": "Sunken irori hearth lobby, tatami hallways, yukata/samue, 10 AM checkout. Catch: only 3 en-suite rooms in the entire inn."
           }
         ],
-        "verdict": "Pick Takinoya (3A) to make our Oct 19 rest day a true 5-star ryokan splurge (4 springs, private dining, 65 m² / 83 m² rooms, easy booking). Pick Tamanoyu (3B) to save {{diff:77616-49947}}–{{diff:77616-44557}}/sib with a cozy wooden inn and bookable private family bath — if we snag 2 of the 3 en-suite rooms day-one."
+        "verdict": "Pick Takinoya (3A) to make our Oct 19 rest day a true 5-star ryokan splurge (4 springs, private dining, 65 m² suites, easy booking). Pick Tamanoyu (3B) for big savings with a cozy wooden inn and bookable private family bath — if we snag 2 of the 3 en-suite rooms day-one."
       },
       "options": [
         {
@@ -338,23 +302,18 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 77616,
-            "M2": 77616
-          },
-          "roomBadge": "3+2 · Capped at Type AW ÷ 3",
-          "roomBreakdown": "Parents + Sister: Type D (83 m² w/ Open-air Bath) · Brothers: Type AW (65 m²) — sibling cost capped at Type AW ÷ 3 ({{sgd:77616}}/sib)",
+          "roomBadge": "3+2 · Type AW 65 m² Suites",
+          "roomBreakdown": "Parents + Sister: Type AW 65 m² (3p Kaiseki) · Brothers: Type AW 65 m² (2p Kaiseki) — live JAPANiCAN proxy until Dec 4 window opens",
           "tradeOffs": [
             "True 5-star ryokan splurge for our Oct 19 full rest day",
             "4 spring waters + forest rotenburo + sauna + private dining rooms",
             "Fireplace garden lounge, 11 AM checkout & easy booking"
           ],
-          "mathNote": "JAPANiCAN (Apr 12–14, 2027 Mon–Wed proxy, Half Board Kaiseki, tax incl.): Sibling cost stays capped at Type AW (65 m²) room rate ¥232,848 ÷ 3 = ¥77,616/sib even with Sister staying in Parents’ 83 m² Type D.",
           "proxyFootnote": "Every room has an en-suite bath; steady availability. Excludes local & ¥300/pax/nt bathing tax.",
           "link": "http://www.takinoya.co.jp/roomtype/",
           "mapsQuery": "Noboribetsu Onsenkyo Takinoya Hokkaido",
           "mapArea": "Noboribetsu Onsen · 8 min to Hell Valley",
-          "estimateSource": "JAPANiCAN (Apr 12–14, 2027 proxy)"
+          "rateKey": "3A"
         },
         {
           "id": "3B_STD",
@@ -367,10 +326,6 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 44557,
-            "M2": 44557
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 3p Two-Room Jap-West (~40 m² w/ unit bath) · Brothers: 2p Two-Room Jap-West (2 semi-double beds)",
           "tradeOffs": [
@@ -378,14 +333,13 @@
             "Charcoal-grilled robatayaki kaiseki in 2F dining hall",
             "Catch: only 3 en-suite rooms exist (high day-one booking risk); 10 AM checkout"
           ],
-          "mathNote": "JAPANiCAN 3+2 (Apr 12–14, 2027 proxy, Half Board Standard): Brothers 2p room ¥90,552 + 1/3 of Parents+Sis 3p room ¥43,120 = ¥133,672 sibling pool ÷ 3 = ¥44,557/sib.",
           "proxyFootnote": "High booking risk (only 3 en-suite rooms in property). Excludes local & ¥300/pax/nt bathing tax.",
           "link": "https://att-ryokan.net/en/hokkaido/tamanoyu",
           "secondaryLink": "https://www.booking.com/hotel/jp/long-nai-jia-bie-guan-yu-nai-tang.html",
           "secondaryLinkLabel": "Room Photos ↗",
           "mapsQuery": "Takinoya Bekkan Tamanoyu Noboribetsu",
           "mapArea": "Noboribetsu Onsen · 8 min to Hell Valley",
-          "estimateSource": "JAPANiCAN (Apr 12–14, 2027 proxy)"
+          "rateKey": "3B_STD"
         },
         {
           "id": "3B_WAGYU",
@@ -398,10 +352,6 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 49947,
-            "M2": 49947
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Same 3+2 Two-Room Jap-West rooms (~40 m² w/ unit bath) upgraded to Hokkaido Wagyu dinner",
           "tradeOffs": [
@@ -409,14 +359,13 @@
             "Same cozy inn & bookable private open-air sulfur family bath",
             "Same high booking risk (only 3 en-suite rooms) & 10 AM checkout"
           ],
-          "mathNote": "JAPANiCAN 3+2 (Apr 12–14, 2027 proxy, Half Board Wagyu): Brothers 2p room ¥101,332 + 1/3 of Parents+Sis 3p room ¥48,510 = ¥149,842 sibling pool ÷ 3 = ¥49,947/sib.",
           "proxyFootnote": "High booking risk (only 3 en-suite rooms in property). Excludes local & ¥300/pax/nt bathing tax.",
           "link": "https://att-ryokan.net/en/hokkaido/tamanoyu",
           "secondaryLink": "https://www.booking.com/hotel/jp/long-nai-jia-bie-guan-yu-nai-tang.html",
           "secondaryLinkLabel": "Room Photos ↗",
           "mapsQuery": "Takinoya Bekkan Tamanoyu Noboribetsu",
           "mapArea": "Noboribetsu Onsen · 8 min to Hell Valley",
-          "estimateSource": "JAPANiCAN (Apr 12–14, 2027 proxy)"
+          "rateKey": "3B_WAGYU"
         }
       ]
     },
@@ -442,7 +391,7 @@
             "videoLabel": "Watch Nonokaze Club room walkthrough (YouTube)"
           }
         ],
-        "verdict": "Pick 4A All in Club (+{{diff:56430-50857}}/sib) to keep the whole family in the renovated Oct 2022 Club building & elevators with Club Lounge snacks. Pick 4B Bros in Spa 7F (−{{diff:56430-50857}}/sib) for an easy saving while keeping identical lake/fireworks views, 9F infinity onsen & Le Vent buffet."
+        "verdict": "Pick 4A All in Club to keep the whole family in the renovated Oct 2022 Club building & elevators with Club Lounge snacks. Pick 4B Bros in Spa 7F so Brothers save on their room while Parents + Sister stay in Club (identical lake/fireworks views, 9F infinity onsen & Le Vent buffet)."
       },
       "options": [
         {
@@ -456,10 +405,6 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 56430,
-            "M2": 56430
-          },
           "roomBadge": "3+2 · All in Club Wing",
           "roomBreakdown": "Parents + Sister: 56 m² Club Jap-West · Brothers: 56 m² Club Deluxe Twin (same Oct 2022-renovated wing)",
           "tradeOffs": [
@@ -467,12 +412,11 @@
             "Huge 56 m² lakefront lounge layout + Club Lounge drinks/snacks",
             "Direct lake & fireworks view, 9F infinity onsen & Le Vent buffet"
           ],
-          "mathNote": "Official Noguchi Kanko Free N Point Member (-5%, May 12–14, 2027 proxy, Half Board): Brothers 56 m² Club Twin ¥112,860 + 1/3 of Parents+Sis Club ¥56,430 = ¥169,290 sibling pool ÷ 3 = ¥56,430/sib.",
           "proxyFootnote": "Free cancel, daily cleaning, tax incl. Both wings have shower booth only. Excludes onsite tax.",
           "link": "https://en.nonokaze-resort.com/room",
           "mapsQuery": "The Lake View Toya Nonokaze Resort Hokkaido",
           "mapArea": "Lake Toya Shore · Right by Cruise Pier",
-          "estimateSource": "Official Noguchi Kanko (May 12–14, 2027 proxy)"
+          "rateKey": "4A"
         },
         {
           "id": "4B",
@@ -485,23 +429,18 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 50857,
-            "M2": 50857
-          },
           "roomBadge": "3+2 · Bros in Spa Wing",
           "roomBreakdown": "Parents + Sister: stay in 56 m² Club · Brothers: move to connected Spa Resort 7F Standard Twin (36.8 m²)",
           "tradeOffs": [
-            "Saves {{diff:56430-50857}}/sib while Parents + Sister keep the 56 m² Club room",
+            "Brothers save on their 2p room while Parents + Sister stay in the 56 m² Club room (Sister’s cost unchanged)",
             "Identical lake/fireworks view, 9F infinity onsen & Le Vent buffet",
             "Catch: separate connected building/elevators & no Club Lounge for brothers"
           ],
-          "mathNote": "Official Free Member (-5%, May 12–14, 2027 proxy): Brothers Spa 7F Twin ¥96,140 + 1/3 of Parents+Sis Club ¥56,430 = ¥152,570 sibling pool ÷ 3 = ¥50,857/sib (saves {{diff:56430-50857}}/sib vs. 4A).",
           "proxyFootnote": "Free cancel, daily cleaning, tax incl. Shower booth only in both wings. Excludes onsite tax.",
           "link": "https://en.nonokaze-resort.com/room",
           "mapsQuery": "The Lake View Toya Nonokaze Resort Hokkaido",
           "mapArea": "Lake Toya Shore · Connected Spa Wing",
-          "estimateSource": "Official Noguchi Kanko (May 12–14, 2027 proxy)"
+          "rateKey": "4B"
         }
       ]
     },
@@ -539,37 +478,26 @@
             "M1": true,
             "M2": false
           },
-          "jpy": {
-            "M1": 35478,
-            "M2": 34428
-          },
           "roomBadge": {
             "M1": "Sister Solo Room (2+2+1)",
             "M2": "3+2 · Sister w/ Parents"
           },
           "roomBreakdown": {
             "M1": "Brothers: 19 m² Standard Twin (washer-dryer & mini kitchen) · Sister (Solo): 16 m² Comfort Double (washer-dryer) · 35 m² combined",
-            "M2": "Parents + Sister: 33 m² Corner Twin (JAPANiCAN) · Brothers: 19 m² Standard Twin (Official Member) · saves −{{diff:35478-34428}}/sib vs. Hybrid"
+            "M2": "Parents + Sister: 33 m² Corner Twin (washer-dryer & kitchenette) · Brothers: 19 m² Standard Twin (washer-dryer & mini kitchen)"
           },
           "highlight": {
             "M1": "1 min to Morning Market, top-floor open-air bay bath, 17F Mt. Hakodate lounge & in-room washer-dryer in both rooms.",
-            "M2": "1 min to Morning Market, top-floor open-air bay bath, washer-dryer in both rooms & saves −{{diff:35478-34428}}/sib vs. Hybrid."
-          },
-          "mathNote": {
-            "M1": "Official Tokyu Stay Free Member (May 14–17, 2027 proxy, Room Only, daily refresh): Brothers 19 m² Std Twin ¥56,538 + Sister 16 m² Comfort Double ¥49,896 = ¥106,434 ÷ 3 = ¥35,478/sib.",
-            "M2": "Mixed channels (May 14–17, 2027 proxy): Brothers 19 m² Std Twin Official Member ¥56,538 + 1/3 of Parents+Sis 33 m² Corner Twin JAPANiCAN ¥46,746 = ¥103,284 ÷ 3 = ¥34,428/sib (saves −{{diff:35478-34428}}/sib vs. Hybrid). Upgrading Bros to 21 m² Hollywood Twin is {{sgd:36534}}/sib (¥36,534)."
+            "M2": "1 min to Morning Market, top-floor open-air bay bath, 17F Mt. Hakodate lounge & in-room washer-dryer in both rooms."
           },
           "proxyFootnote": {
             "M1": "Official Free Member (-10%), free cancellation, daily refresh. Excludes local tax.",
-            "M2": "Note: Upgrading Brothers from 19 m² Std Twin to 21 m² Hollywood Twin brings Mode 2 to {{sgd:36534}}/sib. Excludes local tax."
+            "M2": "Official Tokyu Stay Free Member (-10%) live Oct 2027 rates; use the live room selector below to compare 21 m² Hollywood Twin or Corner Twin. Excludes local tax."
           },
           "link": "https://www.tokyustay.co.jp/en/hotel/hakodate-asaichi-hokkaido/room/",
           "mapsQuery": "Tokyu Stay Hakodate Asaichi Akari no Yu",
           "mapArea": "1 min to Morning Market · 4 min to JR Hakodate",
-          "estimateSource": {
-            "M1": "Official Tokyu Stay (May 14–17, 2027 proxy)",
-            "M2": "Official Tokyu Stay + JAPANiCAN (May 14–17, 2027 proxy)"
-          }
+          "rateKey": "5A"
         }
       ]
     },
@@ -607,19 +535,14 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 31522,
-            "M2": 31522
-          },
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 31 m² Scenic Hollywood Triple · Brothers: 26 m² Essential Twin (2 separate beds)",
           "highlight": "Brand-new (opened Dec 2025), 4 min to JR Sapporo & underground walkway, 11F guests-only public bath & full Japanese bathrooms.",
-          "mathNote": "Apr 19–22, 2027 proxy: Brothers 26 m² Essential Twin on JAPANiCAN (¥67,350) + 1/3 of Parents+Sis 31 m² Triple on Official 90d EB Member (¥81,645 ÷ 3 = ¥27,215) = ¥94,565 sibling pool ÷ 3 = ¥31,522/sib.",
-          "proxyFootnote": "Mixed channels: Brothers' 26 m² Essential Twin on JAPANiCAN (¥67,350; sold out on Official) + 1/3 of Parents+Sister's 31 m² Triple on Official 90-day Early Bird Free Member (¥27,215). Free cancellation; excludes onsite Hokkaido/Sapporo accommodation tax.",
+          "proxyFootnote": "Live Oct 25–28, 2027 Official Gate Hotel rates loaded automatically — use the live room selector below to compare Essential Double vs. Classy Twin. Excludes onsite Hokkaido/Sapporo tax.",
           "link": "https://www.gate-hotel.jp/en/sapporo/",
           "mapsQuery": "THE GATE HOTEL Sapporo by HULIC",
           "mapArea": "4 min to JR Sapporo · Underground Walkway",
-          "estimateSource": "Official Gate Hotel + JAPANiCAN (Apr 19–22, 2027 proxy)"
+          "rateKey": "6A"
         }
       ]
     },
@@ -694,10 +617,6 @@
             "M1": false,
             "M2": false
           },
-          "jpy": {
-            "M1": 54573,
-            "M2": 54573
-          },
           "roomBadge": "3+2 · True 3-Bed Triple",
           "roomBreakdown": "Brothers: Standard Twin (23 m², 2 beds) · Parents + Sister: Standard Triple (23 m², 3 single beds)",
           "tradeOffs": [
@@ -705,7 +624,6 @@
             "Generous 23 m² rooms with 3 real 110 cm single beds in Parents+Sister Triple",
             "Prime Ginza 6-chome location (3 min Ginza Stn, 5 min direct Haneda line); no public bath"
           ],
-          "mathNote": "Official THE FUJITA MEMBERS Free Member (Live Oct 28–31, 2027, 60d Early Bird RO, tax incl.): Brothers 23 m² Standard Twin ¥117,540 + 1/3 of Parents+Sister 23 m² Standard Triple (¥138,540 ÷ 3 = ¥46,180) = ¥163,720 sibling pool ÷ 3 = ¥54,573/sib. Uses Standard Triple (3 real beds); Sofa-Bed Triple saves ~¥1,046/sib (~S$8).",
           "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Free cancel up to 2 days prior; daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
           "link": "https://en.gracery.com/ginza/room/",
           "mapsQuery": "Hotel Gracery Ginza Tokyo",
@@ -713,55 +631,35 @@
           "transitLine": "3 min Ginza Stn · 5 min Higashi-Ginza (direct Haneda) · 7 min JR Shimbashi",
           "variants": {
             "twin_ro": {
-              "jpy": {
-                "M1": 54573,
-                "M2": 54573
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Standard Twin (23 m², 2× 110 cm beds) · Parents + Sister: Standard Triple (23 m², 3× 110 cm single beds)",
-              "mathNote": "Official THE FUJITA MEMBERS Free Member (Live Oct 28–31, 2027, 60d Early Bird RO, tax incl.): Brothers 23 m² Standard Twin ¥117,540 + 1/3 of Parents+Sister 23 m² Standard Triple (¥138,540 ÷ 3 = ¥46,180) = ¥163,720 sibling pool ÷ 3 = ¥54,573/sib. Uses Standard Triple (3 real beds); Sofa-Bed Triple saves ~¥1,046/sib (~S$8).",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Free cancel up to 2 days prior; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 RO snapshot)"
+              "rateKey": "7A_twin_ro"
             },
             "twin_bf": {
-              "jpy": {
-                "M1": 61470,
-                "M2": 61470
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Standard Twin (23 m², 2× 110 cm beds) · Parents + Sister: Standard Triple (23 m², 3× 110 cm single beds) + daily breakfast buffet",
-              "mathNote": "Official THE FUJITA MEMBERS Free Member (Live Oct 28–31, 2027, 60d Early Bird BF, tax incl.): Brothers 23 m² Standard Twin ¥131,340 + 1/3 of Parents+Sister 23 m² Standard Triple (¥159,210 ÷ 3 = ¥53,070) = ¥184,410 sibling pool ÷ 3 = ¥61,470/sib. Uses Standard Triple (3 real beds); Sofa-Bed Triple saves ~¥1,043/sib (~S$8).",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate w/ 3F Bonsalute breakfast buffet. Free cancel up to 2 days prior; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 BF snapshot)"
+              "rateKey": "7A_twin_bf"
             },
             "double_ro": {
-              "jpy": {
-                "M1": 46313,
-                "M2": 46313
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Concept Flooring Double (15 m², 1× 140 cm bed) · Parents + Sister: Standard Triple (23 m², 3× 110 cm single beds)",
-              "mathNote": "Official THE FUJITA MEMBERS Free Member (Live Oct 28–31, 2027, 60d Early Bird RO, tax incl.): Brothers 15 m² Concept Flooring Double ¥92,760 + 1/3 of Parents+Sister 23 m² Standard Triple (¥138,540 ÷ 3 = ¥46,180) = ¥138,940 sibling pool ÷ 3 = ¥46,313/sib. Uses Standard Triple (3 real beds); Sofa-Bed Triple saves ~¥1,046/sib (~S$8).",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Free cancel up to 2 days prior; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 RO snapshot)"
+              "rateKey": "7A_double_ro"
             },
             "double_bf": {
-              "jpy": {
-                "M1": 53190,
-                "M2": 53190
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Concept Flooring Double (15 m², 1× 140 cm bed) · Parents + Sister: Standard Triple (23 m², 3× 110 cm single beds) + daily breakfast buffet",
-              "mathNote": "Official THE FUJITA MEMBERS Free Member (Live Oct 28–31, 2027, 60d Early Bird BF, tax incl.): Brothers 15 m² Concept Flooring Double ¥106,500 + 1/3 of Parents+Sister 23 m² Standard Triple (¥159,210 ÷ 3 = ¥53,070) = ¥159,570 sibling pool ÷ 3 = ¥53,190/sib. Uses Standard Triple (3 real beds); Sofa-Bed Triple saves ~¥1,043/sib (~S$8).",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate w/ 3F Bonsalute breakfast buffet. Free cancel up to 2 days prior; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 BF snapshot)"
+              "rateKey": "7A_double_bf"
             }
           },
-          "estimateSource": "Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)"
+          "rateKey": "7A_twin_ro"
         },
         {
           "id": "7B",
@@ -774,10 +672,6 @@
             "M1": true,
             "M2": false
           },
-          "jpy": {
-            "M1": 54640,
-            "M2": 54640
-          },
           "roomBadge": {
             "M1": "3+2 Connecting · Sister Adjoining Suite",
             "M2": "Connecting (3+2)"
@@ -788,7 +682,6 @@
             "Natural hot-spring public bath + evening welcome drink bar + top breakfast value (+S$36/sib for 3 mornings)",
             "1 min to Higashi-Ginza (direct Haneda train); compact rooms (12–17 m²) & 10 AM checkout"
           ],
-          "mathNote": "Official Super Hotel Free Member (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 17 m² Deluxe Twin ¥104,520 + 1/3 of Parents+Sister 24 m² Connecting Suite (¥178,200 ÷ 3 = ¥59,400) = ¥163,920 sibling pool ÷ 3 = ¥54,640/sib.",
           "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 2027 window closed after May 2027). Pay at check-in; free cancel; opt-in daily cleaning via door magnet; excludes Tokyo 3% accommodation tax onsite.",
           "link": "https://www.superhotel.co.jp/s_hotels/ginza/",
           "mapsQuery": "Super Hotel Premier Ginza Tokyo",
@@ -796,56 +689,36 @@
           "transitLine": "1 min Higashi-Ginza (Asakusa direct Haneda & Hibiya) · 3 min Ginza Stn",
           "variants": {
             "twin_ro": {
-              "jpy": {
-                "M1": 54640,
-                "M2": 54640
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Deluxe Twin (17 m², 2 separate beds) · Parents + Sister: Connecting Standard Double (24 m² = 2× 12 m² rooms joined by internal door, 2× 150 cm beds, 2 baths)",
-              "mathNote": "Official Super Hotel Free Member (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 17 m² Deluxe Twin ¥104,520 + 1/3 of Parents+Sister 24 m² Connecting Suite (¥178,200 ÷ 3 = ¥59,400) = ¥163,920 sibling pool ÷ 3 = ¥54,640/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 2027 closed after 2027/05). Pay at check-in; free cancel; opt-in daily cleaning via door magnet; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Super Hotel (Apr 22–25, 2027 proxy)"
+              "rateKey": "7B_twin_ro"
             },
             "twin_bf": {
-              "jpy": {
-                "M1": 59140,
-                "M2": 59140
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Deluxe Twin (17 m², 2 separate beds) · Parents + Sister: Connecting Standard Double (24 m² = 2× 12 m² w/ internal door) + organic buffet breakfast",
-              "mathNote": "Official Super Hotel Free Member (Apr 22–25, 2027 proxy, BF, tax incl.): Brothers 17 m² Deluxe Twin ¥113,520 + 1/3 of Parents+Sister 24 m² Connecting Suite (¥191,700 ÷ 3 = ¥63,900) = ¥177,420 sibling pool ÷ 3 = ¥59,140/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 2027 closed after 2027/05). Organic buffet breakfast + evening welcome drink bar; free cancel; opt-in daily cleaning via door magnet; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Super Hotel (Apr 22–25, 2027 proxy)"
+              "rateKey": "7B_twin_bf"
             },
             "double_ro": {
-              "jpy": {
-                "M1": 50140,
-                "M2": 50140
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Standard Double (12 m², 1× 150 cm wide bed) · Parents + Sister: Connecting Standard Double (24 m² = 2× 12 m² w/ internal door, 2× 150 cm beds, 2 baths)",
-              "mathNote": "Official Super Hotel Free Member (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 12 m² Standard Double ¥91,020 + 1/3 of Parents+Sister 24 m² Connecting Suite (¥178,200 ÷ 3 = ¥59,400) = ¥150,420 sibling pool ÷ 3 = ¥50,140/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 2027 closed after 2027/05). Pay at check-in; free cancel; opt-in daily cleaning via door magnet; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Super Hotel (Apr 22–25, 2027 proxy)"
+              "rateKey": "7B_double_ro"
             },
             "double_bf": {
-              "jpy": {
-                "M1": 54640,
-                "M2": 54640
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Standard Double (12 m², 1× 150 cm wide bed) · Parents + Sister: Connecting Standard Double (24 m² = 2× 12 m² w/ internal door) + organic buffet breakfast",
-              "mathNote": "Official Super Hotel Free Member (Apr 22–25, 2027 proxy, BF, tax incl.): Brothers 12 m² Standard Double ¥100,020 + 1/3 of Parents+Sister 24 m² Connecting Suite (¥191,700 ÷ 3 = ¥63,900) = ¥163,920 sibling pool ÷ 3 = ¥54,640/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 2027 closed after 2027/05). Organic buffet breakfast + evening welcome drink bar; free cancel; opt-in daily cleaning via door magnet; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Super Hotel (Apr 22–25, 2027 proxy)"
+              "rateKey": "7B_double_bf"
             }
           },
           "connectingRoom": true,
-          "estimateSource": "Official Super Hotel (Apr 22–25, 2027 proxy)"
+          "rateKey": "7B_twin_ro"
         },
         {
           "id": "7C",
@@ -857,10 +730,6 @@
           "sisterSolo": {
             "M1": true,
             "M2": false
-          },
-          "jpy": {
-            "M1": 58437,
-            "M2": 58437
           },
           "roomBadge": {
             "M1": "Sister Solo Room (2+2+1)",
@@ -882,7 +751,6 @@
               "Connecting rooms require direct booking when Oct 2027 opens; no public bath; proxy Apr 2027 rate (20% Early Bird)"
             ]
           },
-          "mathNote": "Official Sotetsu Hotels 20% Off Early Bird Member Sale (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 18.6 m² Superior Twin ¥108,496 + Sister 12 m² Standard Single ¥66,816 = ¥175,312 sibling pool ÷ 3 = ¥58,437/sib.",
           "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 28 not open yet). Free cancel until 2 days prior; opt-in daily cleaning via blue door tag; excludes Tokyo 3% accommodation tax onsite.",
           "link": "https://en.sotetsu-hotels.com/fresa-inn/ginza3/rooms/",
           "mapsQuery": "Sotetsu Fresa Inn Ginza-Sanchome Tokyo",
@@ -890,68 +758,48 @@
           "transitLine": "3 min Ginza & Ginza-itchome · 4 min Higashi-Ginza (direct Haneda)",
           "variants": {
             "twin_ro": {
-              "jpy": {
-                "M1": 58437,
-                "M2": 58437
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": {
                 "M1": "Brothers: Superior Twin (18.6 m², 2× 120 cm Serta beds) · Sister (Solo): Standard Single (12 m², 1× 140 cm Serta bed)",
                 "M2": "Brothers: Superior Twin (18.6 m², 2× 120 cm Serta beds) · Parents + Sister: Connecting Rooms (18.6 m² + 15.3 m² w/ internal door)"
               },
-              "mathNote": "Official Sotetsu Hotels 20% Off Early Bird Member Sale (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 18.6 m² Superior Twin ¥108,496 + Sister 12 m² Standard Single ¥66,816 = ¥175,312 sibling pool ÷ 3 = ¥58,437/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 28 not open yet). Free cancel until 2 days prior; opt-in daily cleaning via blue door tag; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
+              "rateKey": "7C_twin_ro"
             },
             "twin_bf": {
-              "jpy": {
-                "M1": 65037,
-                "M2": 65037
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": {
                 "M1": "Brothers: Superior Twin (18.6 m², 2× 120 cm Serta beds) · Sister (Solo): Standard Single (12 m², 1× 140 cm Serta bed) + daily breakfast",
                 "M2": "Brothers: Superior Twin (18.6 m², 2× 120 cm Serta beds) · Parents + Sister: Connecting Rooms (18.6 m² + 15.3 m² w/ internal door) + daily breakfast"
               },
-              "mathNote": "Official Sotetsu Hotels 20% Off Early Bird Member Sale (Apr 22–25, 2027 proxy, BF, tax incl.): Brothers 18.6 m² Superior Twin ¥121,696 + Sister 12 m² Standard Single ¥73,416 = ¥195,112 sibling pool ÷ 3 = ¥65,037/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 28 not open yet). Free cancel until 2 days prior; opt-in daily cleaning via blue door tag; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
+              "rateKey": "7C_twin_bf"
             },
             "double_ro": {
-              "jpy": {
-                "M1": 54357,
-                "M2": 54357
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": {
                 "M1": "Brothers: Comfort Double (15.3 m², 1× 140 cm Serta bed) · Sister (Solo): Standard Single (12 m², 1× 140 cm Serta bed)",
                 "M2": "Brothers: Comfort Double (15.3 m², 1× 140 cm Serta bed) · Parents + Sister: Connecting Rooms (18.6 m² + 15.3 m² w/ internal door)"
               },
-              "mathNote": "Official Sotetsu Hotels 20% Off Early Bird Member Sale (Apr 22–25, 2027 proxy, RO, tax incl.): Brothers 15.3 m² Comfort Double ¥96,256 + Sister 12 m² Standard Single ¥66,816 = ¥163,072 sibling pool ÷ 3 = ¥54,357/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 28 not open yet). Free cancel until 2 days prior; opt-in daily cleaning via blue door tag; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
+              "rateKey": "7C_double_ro"
             },
             "double_bf": {
-              "jpy": {
-                "M1": 60957,
-                "M2": 60957
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": {
                 "M1": "Brothers: Comfort Double (15.3 m², 1× 140 cm Serta bed) · Sister (Solo): Standard Single (12 m², 1× 140 cm Serta bed) + daily breakfast",
                 "M2": "Brothers: Comfort Double (15.3 m², 1× 140 cm Serta bed) · Parents + Sister: Connecting Rooms (18.6 m² + 15.3 m² w/ internal door) + daily breakfast"
               },
-              "mathNote": "Official Sotetsu Hotels 20% Off Early Bird Member Sale (Apr 22–25, 2027 proxy, BF, tax incl.): Brothers 15.3 m² Comfort Double ¥109,456 + Sister 12 m² Standard Single ¥73,416 = ¥182,872 sibling pool ÷ 3 = ¥60,957/sib.",
               "proxyFootnote": "Apr 22–25, 2027 proxy (Oct 28 not open yet). Free cancel until 2 days prior; opt-in daily cleaning via blue door tag; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
+              "rateKey": "7C_double_bf"
             }
           },
           "connectingRoom": true,
-          "estimateSource": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)"
+          "rateKey": "7C_twin_ro"
         },
         {
           "id": "7D",
@@ -964,10 +812,6 @@
             "M1": true,
             "M2": true
           },
-          "jpy": {
-            "M1": 64511,
-            "M2": 64511
-          },
           "roomBadge": "Sister Solo Room (2+2+1)",
           "roomBreakdown": "Brothers: Economy Twin (18.4 m², 2 beds, bathtub) · Sister (Solo): Inside Semi-Double (15 m², shower booth)",
           "warningBadge": "1 Twin room left (Oct 2027)",
@@ -976,7 +820,6 @@
             "In-room massage chair in every room, 12 PM late checkout & 7-min walk to Tokyo Station",
             "Catch: only 1 Economy Twin left for Oct 2027; Inside Semi-Double has shower booth only"
           ],
-          "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Live Oct 28–31, 2027, 3+ Nights Consecutive RO, tax incl.): Brothers 18.4 m² Economy Twin ¥100,118 + Sister 15 m² Inside Semi-Double ¥93,415 = ¥193,533 sibling pool ÷ 3 = ¥64,511/sib.",
           "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Pay at hotel; free cancel; daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
           "link": "https://www.hankyu-hotel.com/en/hotel/remm/tokyo-kyobashi/accommodation",
           "mapsQuery": "remm Tokyo Kyobashi Tokyo",
@@ -984,58 +827,38 @@
           "transitLine": "1 min Kyobashi (Ginza) · 2 min Takaracho (direct Haneda) · 7 min JR Tokyo",
           "variants": {
             "twin_ro": {
-              "jpy": {
-                "M1": 64511,
-                "M2": 64511
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Economy Twin (18.4 m², 2 beds, bathtub) · Sister (Solo): Inside Semi-Double (15 m², shower booth)",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Live Oct 28–31, 2027, 3+ Nights Consecutive RO, tax incl.): Brothers 18.4 m² Economy Twin ¥100,118 + Sister 15 m² Inside Semi-Double ¥93,415 = ¥193,533 sibling pool ÷ 3 = ¥64,511/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Pay at hotel; free cancel; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
               "warningBadge": "1 Twin room left (Oct 2027)",
-              "estimateSource": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7D_twin_ro"
             },
             "twin_bf": {
-              "jpy": {
-                "M1": 70572,
-                "M2": 70572
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Economy Twin (18.4 m², 2 beds, bathtub) · Sister (Solo): Inside Semi-Double (15 m², shower booth) + daily breakfast",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Live Oct 28–31, 2027, 3+ Nights Consecutive BF, tax incl.): Brothers 18.4 m² Economy Twin ¥112,232 + Sister 15 m² Inside Semi-Double ¥99,484 = ¥211,716 sibling pool ÷ 3 = ¥70,572/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate w/ 7F Arch Cafe breakfast. Pay at hotel; free cancel; excludes Tokyo 3% accommodation tax onsite.",
               "warningBadge": "1 Twin room left (Oct 2027)",
-              "estimateSource": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7D_twin_bf"
             },
             "double_ro": {
-              "jpy": {
-                "M1": 62276,
-                "M2": 62276
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Inside Semi-Double (15 m², ~140 cm bed, shower booth) · Sister (Solo): Inside Semi-Double (15 m², shower booth)",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Live Oct 28–31, 2027, 3+ Nights Consecutive RO, tax incl.): Brothers 15 m² Inside Semi-Double ¥93,414 + Sister 15 m² Inside Semi-Double ¥93,415 = ¥186,829 sibling pool ÷ 3 = ¥62,276/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate. Pay at hotel; free cancel; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7D_double_ro"
             },
             "double_bf": {
-              "jpy": {
-                "M1": 68336,
-                "M2": 68336
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Inside Semi-Double (15 m², ~140 cm bed, shower booth) · Sister (Solo): Inside Semi-Double (15 m², shower booth) + daily breakfast",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Live Oct 28–31, 2027, 3+ Nights Consecutive BF, tax incl.): Brothers 15 m² Inside Semi-Double ¥105,524 + Sister 15 m² Inside Semi-Double ¥99,484 = ¥205,008 sibling pool ÷ 3 = ¥68,336/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 Official Free Member rate w/ 7F Arch Cafe breakfast. Pay at hotel; free cancel; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7D_double_bf"
             }
           },
           "hideInMode2": true,
-          "estimateSource": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)"
+          "rateKey": "7D_twin_ro"
         },
         {
           "id": "7E",
@@ -1048,10 +871,6 @@
             "M1": true,
             "M2": true
           },
-          "jpy": {
-            "M1": 106722,
-            "M2": 106722
-          },
           "roomBadge": "Sister Solo Room (2+2+1)",
           "roomBreakdown": "Brothers: Twin (23 m², JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², JAPANiCAN)",
           "warningBadge": "OTA Twin only — switch to Shared Double for S$341",
@@ -1060,7 +879,6 @@
             "In-room massage chair + Café & Meal MUJI in hotel lobby; lowest budget rate in Shared Double RO (S$341/sib)",
             "Catch: Official Twin rooms unavailable; JAPANiCAN Twin is rack-rate priced (S$861/sib)"
           ],
-          "mathNote": "JAPANiCAN Live Oct 28–31, 2027 (JAWDRCT promo, Free Cancel, tax incl.): Brothers 23 m² Twin ¥200,508 + Sister 15 m² Semi-Double ¥119,658 = ¥320,166 sibling pool ÷ 3 = ¥106,722/sib.",
           "proxyFootnote": "Live Oct 28–31, 2027 JAPANiCAN secondary OTA benchmark (Official Oct 2027 closed & Official Twin sold out). Free cancel before Oct 27, 2027; excludes Tokyo 3% accommodation tax onsite.",
           "link": "https://www.hankyu-hotel.com/en/hotel/remm/hibiya/accommodation",
           "mapsQuery": "remm Hibiya Tokyo",
@@ -1068,58 +886,38 @@
           "transitLine": "2 min Hibiya (Hibiya/Chiyoda/Mita) · 4 min JR Yurakucho (Yamanote) · 5 min Ginza",
           "variants": {
             "twin_ro": {
-              "jpy": {
-                "M1": 106722,
-                "M2": 106722
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub — JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth — JAPANiCAN)",
-              "mathNote": "JAPANiCAN Live Oct 28–31, 2027 (JAWDRCT promo, Free Cancel, tax incl.): Brothers 23 m² Twin ¥200,508 + Sister 15 m² Semi-Double ¥119,658 = ¥320,166 sibling pool ÷ 3 = ¥106,722/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 JAPANiCAN OTA benchmark (Official Oct 2027 closed & Official Twin sold out). Free cancel before Oct 27, 2027; excludes Tokyo 3% accommodation tax onsite.",
               "warningBadge": "OTA Twin only — switch to Shared Double for S$341",
-              "estimateSource": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7E_twin_ro"
             },
             "twin_bf": {
-              "jpy": {
-                "M1": 114063,
-                "M2": 114063
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub — JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth — JAPANiCAN) + daily breakfast",
-              "mathNote": "JAPANiCAN Live Oct 28–31, 2027 (JAWDRCT promo, Free Cancel, BF, tax incl.): Brothers 23 m² Twin ¥215,190 + Sister 15 m² Semi-Double ¥126,999 = ¥342,189 sibling pool ÷ 3 = ¥114,063/sib.",
               "proxyFootnote": "Live Oct 28–31, 2027 JAPANiCAN OTA benchmark w/ breakfast (Official Oct 2027 closed & Official Twin sold out). Free cancel before Oct 27, 2027; excludes Tokyo 3% accommodation tax onsite.",
               "warningBadge": "OTA Twin only — switch to Shared Double for S$390",
-              "estimateSource": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)"
+              "rateKey": "7E_twin_bf"
             },
             "double_ro": {
-              "jpy": {
-                "M1": 42250,
-                "M2": 42250
-              },
               "breakfastMornings": 0,
               "mealTag": "Room Only",
               "roomBreakdown": "Brothers: Economy Double (15.1 m², ~140 cm bed, bathtub, Apr 2027 Official Member proxy) · Sister (Solo): Economy Double (15.1 m², shower booth)",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Apr 22–25, 2027 proxy, 3+ Nights Consecutive RO, tax incl.): Brothers 15.1 m² Economy Double ¥63,374 + Sister 15.1 m² Economy Double ¥63,376 = ¥126,750 sibling pool ÷ 3 = ¥42,250/sib.",
               "proxyFootnote": "Apr 22–25, 2027 Official Free Member proxy (Oct 2027 not open on Official yet). Pay at hotel; free cancel; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)"
+              "rateKey": "7E_double_ro"
             },
             "double_bf": {
-              "jpy": {
-                "M1": 48310,
-                "M2": 48310
-              },
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
               "roomBreakdown": "Brothers: Economy Double (15.1 m², ~140 cm bed, bathtub, Apr 2027 Official Member proxy) · Sister (Solo): Economy Double (15.1 m², shower booth) + daily breakfast",
-              "mathNote": "Official Hankyu-Hanshin HH cross ID Free Member (~15% off, Apr 22–25, 2027 proxy, 3+ Nights Consecutive BF, tax incl.): Brothers 15.1 m² Economy Double ¥75,486 + Sister 15.1 m² Economy Double ¥69,445 = ¥144,931 sibling pool ÷ 3 = ¥48,310/sib.",
               "proxyFootnote": "Apr 22–25, 2027 Official Free Member proxy w/ 2F Café & Meal MUJI breakfast. Pay at hotel; free cancel; standard daily cleaning; excludes Tokyo 3% accommodation tax onsite.",
-              "estimateSource": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)"
+              "rateKey": "7E_double_bf"
             }
           },
           "hideInMode2": true,
-          "estimateSource": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)"
+          "rateKey": "7E_twin_ro"
         }
       ]
     }

@@ -2963,5 +2963,1851 @@
     "earliest_open_jst": "2027-09-25 10:00 JST",
     "earliest_open_sgt": "2027-09-25 09:00 SGT",
     "status": "UPCOMING"
+  },
+  "rates": {
+    "1A": {
+      "rateKey": "1A",
+      "hotelCode": "1A",
+      "stopId": 1,
+      "nights": 1,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-01-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 859,
+        "2p": 815
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 28641,
+          "defaultLabel": "29 m² Triple (2× 110 cm beds + 97 cm extra)",
+          "status": "estimate",
+          "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 27150,
+          "defaultLabel": "23 m² Standard Twin (2× 110 cm beds)",
+          "status": "estimate",
+          "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "1B": {
+      "rateKey": "1B",
+      "hotelCode": "1A",
+      "stopId": 1,
+      "nights": 1,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-01-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 815,
+        "1p": 803
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 27150,
+          "defaultLabel": "23 m² Standard Twin (2× 110 cm beds)",
+          "status": "estimate",
+          "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 26753,
+          "defaultLabel": "19 m² Excel Single (140 cm bed)",
+          "status": "estimate",
+          "source": "Official Tokyu Hotels (Apr 9–10, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "2A_BF": {
+      "rateKey": "2A_BF",
+      "hotelCode": "2A_BF",
+      "stopId": 2,
+      "nights": 2,
+      "meal": "bf",
+      "status": "live",
+      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 1800,
+        "2p": 1200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 137970,
+          "defaultLabel": "Deluxe Twin 36 m² (BF) · 2N Official total",
+          "status": "live",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 137970,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 170370,
+              "plan_note": "BF · 2N Official total"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 81900,
+          "defaultLabel": "Hollywood Twin 18 m² (BF) · 2N Official total",
+          "status": "live",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Non-Smoking queen room",
+              "total_jpy": 80820,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking universal room",
+              "total_jpy": 81720,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking Hollywood Twin Room",
+              "total_jpy": 81900,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking superior twin room (2 beds)",
+              "total_jpy": 94500,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 131670,
+              "plan_note": "BF · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 163800,
+              "plan_note": "BF · 2N Official total"
+            }
+          ]
+        }
+      }
+    },
+    "2A_RO": {
+      "rateKey": "2A_RO",
+      "hotelCode": "2A_RO",
+      "stopId": 2,
+      "nights": 2,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 1800,
+        "2p": 1200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 121770,
+          "defaultLabel": "Deluxe Twin 36 m² (RO) · 2N Official total",
+          "status": "live",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 121770,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 154170,
+              "plan_note": "RO · 2N Official total"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 71100,
+          "defaultLabel": "Hollywood Twin 18 m² (RO) · 2N Official total",
+          "status": "live",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Non-Smoking queen room",
+              "total_jpy": 70020,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking universal room",
+              "total_jpy": 70920,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking Hollywood Twin Room",
+              "total_jpy": 71100,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking superior twin room (2 beds)",
+              "total_jpy": 83700,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-Smoking Deluxe Twin Room",
+              "total_jpy": 120870,
+              "plan_note": "RO · 2N Official total"
+            },
+            {
+              "name": "Non-smoking quadruple room",
+              "total_jpy": 153000,
+              "plan_note": "RO · 2N Official total"
+            }
+          ]
+        }
+      }
+    },
+    "2B_BF": {
+      "rateKey": "2B_BF",
+      "hotelCode": "2B",
+      "stopId": 2,
+      "nights": 2,
+      "meal": "bf",
+      "status": "partial",
+      "source": "Official (DirectIn Natulux) Live (2026-12-01) + proxy fallback for closed/unlisted room",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 600,
+        "2p": 400,
+        "1p": 200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 69201,
+          "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · BF)",
+          "status": "estimate",
+          "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 45396,
+          "defaultLabel": "Standard Twin 22 m² (BF, Member)",
+          "status": "live",
+          "source": "Official (DirectIn Natulux) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 34308,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 38268,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Casual Twin 18㎡",
+              "total_jpy": 42354,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Twin(Corner room) 22㎡",
+              "total_jpy": 45396,
+              "plan_note": "BF · Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 24489,
+          "defaultLabel": "Economy Double 16 m² (BF, Member)",
+          "status": "live",
+          "source": "Official (DirectIn Natulux) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 24489,
+              "plan_note": "BF · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 27558,
+              "plan_note": "BF · Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "2B_RO": {
+      "rateKey": "2B_RO",
+      "hotelCode": "2B",
+      "stopId": 2,
+      "nights": 2,
+      "meal": "ro",
+      "status": "partial",
+      "source": "Official (DirectIn Natulux) Live (2026-12-01) + proxy fallback for closed/unlisted room",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 600,
+        "2p": 400,
+        "1p": 200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 57321,
+          "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · RO)",
+          "status": "estimate",
+          "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 37476,
+          "defaultLabel": "Standard Twin 22 m² (RO, Member)",
+          "status": "live",
+          "source": "Official (DirectIn Natulux) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 26388,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 30348,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Casual Twin 18㎡",
+              "total_jpy": 34434,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Twin(Corner room) 22㎡",
+              "total_jpy": 37476,
+              "plan_note": "RO · Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 20529,
+          "defaultLabel": "Economy Double 16 m² (RO, Member)",
+          "status": "live",
+          "source": "Official (DirectIn Natulux) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Economy Double Room（16㎡）",
+              "total_jpy": 20529,
+              "plan_note": "RO · Member rate"
+            },
+            {
+              "name": "Standard Double Room（18㎡）",
+              "total_jpy": 23598,
+              "plan_note": "RO · Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "3A": {
+      "rateKey": "3A",
+      "hotelCode": "3A",
+      "stopId": 3,
+      "nights": 2,
+      "meal": "hb",
+      "status": "estimate",
+      "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2026-12-04 23:00 SGT",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 4800,
+        "2p": 3200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 232848,
+          "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 159544,
+          "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
+          "options": []
+        }
+      }
+    },
+    "3B_STD": {
+      "rateKey": "3B_STD",
+      "hotelCode": "3B_STD",
+      "stopId": 3,
+      "nights": 2,
+      "meal": "hb",
+      "status": "estimate",
+      "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-05-31 23:00 SGT",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 3000,
+        "2p": 2000
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 129360,
+          "defaultLabel": "Priority 1: 3p Two-Room Jap-West (~40 m² w/ unit bath · Std Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 90552,
+          "defaultLabel": "Priority 2: 2p Two-Room Jap-West (~40 m² w/ bath · Std Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "3B_WAGYU": {
+      "rateKey": "3B_WAGYU",
+      "hotelCode": "3B_STD",
+      "stopId": 3,
+      "nights": 2,
+      "meal": "hb",
+      "status": "estimate",
+      "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-05-31 23:00 SGT",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 3000,
+        "2p": 2000
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 145530,
+          "defaultLabel": "3p Two-Room Jap-West (~40 m² w/ unit bath · Wagyu Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 101332,
+          "defaultLabel": "2p Two-Room Jap-West (~40 m² w/ bath · Wagyu Kaiseki)",
+          "status": "estimate",
+          "source": "JAPANiCAN (Apr 12–14, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "4A": {
+      "rateKey": "4A",
+      "hotelCode": "4A",
+      "stopId": 4,
+      "nights": 2,
+      "meal": "hb",
+      "status": "estimate",
+      "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-01-11 23:00 SGT",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 4800,
+        "2p": 3200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 169290,
+          "defaultLabel": "56 m² Nonokaze Club Jap-West (Lake View · HB Buffet)",
+          "status": "estimate",
+          "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 112860,
+          "defaultLabel": "56 m² Nonokaze Club Deluxe Twin (Lake View · HB Buffet)",
+          "status": "estimate",
+          "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "4B": {
+      "rateKey": "4B",
+      "hotelCode": "4A",
+      "stopId": 4,
+      "nights": 2,
+      "meal": "hb",
+      "status": "estimate",
+      "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-01-11 23:00 SGT",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 4800,
+        "2p": 3200
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 169290,
+          "defaultLabel": "56 m² Nonokaze Club Jap-West (Lake View · HB Buffet)",
+          "status": "estimate",
+          "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 96140,
+          "defaultLabel": "36.8 m² Spa Resort 7F Standard Twin (Lake View · HB Buffet)",
+          "status": "estimate",
+          "source": "Official Noguchi Kanko (May 12–14, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "5A": {
+      "rateKey": "5A",
+      "hotelCode": "5A",
+      "stopId": 5,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 2700,
+        "2p": 1800,
+        "1p": 900
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 93069,
+          "defaultLabel": "Corner Twin 33 m² (RO, Member -10%)",
+          "status": "live",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 93069,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 119340,
+              "plan_note": "RO · Member -10%"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 53460,
+          "defaultLabel": "Standard Twin 19 m² (RO, Member -10%)",
+          "status": "live",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 47790,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 53460,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 53460,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 59292,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 86022,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 99468,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 110520,
+              "plan_note": "RO · Member -10%"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 47061,
+          "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
+          "status": "live",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 47061,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 52731,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 52731,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 58320,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 84726,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 97929,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 108810,
+              "plan_note": "RO · Member -10%"
+            }
+          ]
+        }
+      }
+    },
+    "6A": {
+      "rateKey": "6A",
+      "hotelCode": "6A",
+      "stopId": 6,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.0,
+      "onsiteTaxJpy": {
+        "3p": 2700,
+        "2p": 1800
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 96483,
+          "defaultLabel": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+          "status": "live",
+          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Scenic Hollywood Triple",
+              "total_jpy": 96483,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Essential Force （2 bunk beds）",
+              "total_jpy": 98193,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 103962,
+          "defaultLabel": "Classy Twin Room (Essential Twin sold out · RO Member)",
+          "status": "live",
+          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Essential Double",
+              "total_jpy": 80038,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Scenic Double",
+              "total_jpy": 87402,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Classy Twin Room",
+              "total_jpy": 103962,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Luxe Twin Room",
+              "total_jpy": 172696,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7A_twin_ro": {
+      "rateKey": "7A_twin_ro",
+      "hotelCode": "7A",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 4156,
+        "2p": 3526
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 138540,
+          "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 129120,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 138540,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 117540,
+          "defaultLabel": "Standard Twin 23 m² (RO, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 92760,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 93700,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 109160,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 117540,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 119620,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 123780,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 133200,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7A_twin_bf": {
+      "rateKey": "7A_twin_bf",
+      "hotelCode": "7A",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "live",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 4776,
+        "2p": 3940
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 159210,
+          "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 149820,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 159210,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 131340,
+          "defaultLabel": "Standard Twin 23 m² (BF, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 106500,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 107460,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 122960,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 131340,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 133420,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 137580,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 147000,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7A_double_ro": {
+      "rateKey": "7A_double_ro",
+      "hotelCode": "7A",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 4156,
+        "2p": 2783
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 138540,
+          "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 129120,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 138540,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 92760,
+          "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (RO, Live Official)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 92760,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 93700,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 109160,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 117540,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 119620,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 123780,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 133200,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7A_double_bf": {
+      "rateKey": "7A_double_bf",
+      "hotelCode": "7A",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "live",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 4776,
+        "2p": 3195
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 159210,
+          "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
+              "total_jpy": 149820,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 159210,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        },
+        "2p": {
+          "defaultJpy": 106500,
+          "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (BF, Live Official)",
+          "status": "live",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 106500,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 107460,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
+              "total_jpy": 122960,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 131340,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Comfort Double (21m²/bed width 160cm)",
+              "total_jpy": 133420,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
+              "total_jpy": 137580,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
+              "total_jpy": 147000,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7B_twin_ro": {
+      "rateKey": "7B_twin_ro",
+      "hotelCode": "7B",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-03-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 5346,
+        "2p": 3136
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 178200,
+          "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 104520,
+          "defaultLabel": "17 m² Deluxe Twin (2 separate beds · RO)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7B_twin_bf": {
+      "rateKey": "7B_twin_bf",
+      "hotelCode": "7B",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-03-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 5751,
+        "2p": 3406
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 191700,
+          "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 113520,
+          "defaultLabel": "17 m² Deluxe Twin (2 separate beds · BF)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7B_double_ro": {
+      "rateKey": "7B_double_ro",
+      "hotelCode": "7B",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-03-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 5346,
+        "2p": 2731
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 178200,
+          "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 91020,
+          "defaultLabel": "12 m² Standard Double (150 cm bed · RO)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7B_double_bf": {
+      "rateKey": "7B_double_bf",
+      "hotelCode": "7B",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-03-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 5751,
+        "2p": 3001
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 191700,
+          "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 100020,
+          "defaultLabel": "12 m² Standard Double (150 cm bed · BF)",
+          "status": "estimate",
+          "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7C_twin_ro": {
+      "rateKey": "7C_twin_ro",
+      "hotelCode": "7C",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2026-12-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 6013,
+        "2p": 3255,
+        "1p": 2004
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 200448,
+          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 108496,
+          "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 66816,
+          "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7C_twin_bf": {
+      "rateKey": "7C_twin_bf",
+      "hotelCode": "7C",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2026-12-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 6607,
+        "2p": 3651,
+        "1p": 2202
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 220248,
+          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 121696,
+          "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 73416,
+          "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7C_double_ro": {
+      "rateKey": "7C_double_ro",
+      "hotelCode": "7C",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2026-12-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 6013,
+        "2p": 2888,
+        "1p": 2004
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 200448,
+          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 96256,
+          "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 66816,
+          "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7C_double_bf": {
+      "rateKey": "7C_double_bf",
+      "hotelCode": "7C",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2026-12-31 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "3p": 6607,
+        "2p": 3284,
+        "1p": 2202
+      },
+      "rooms": {
+        "3p": {
+          "defaultJpy": 220248,
+          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "2p": {
+          "defaultJpy": 109456,
+          "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 73416,
+          "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)",
+          "status": "estimate",
+          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7D_twin_ro": {
+      "rateKey": "7D_twin_ro",
+      "hotelCode": "7D",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 3004,
+        "1p": 2802
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 100118,
+          "defaultLabel": "Economy Twin 18.4 m² (RO, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118692,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129996,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 93415,
+          "defaultLabel": "Inside Semi-Double 15 m² (RO, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118694,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129998,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7D_twin_bf": {
+      "rateKey": "7D_twin_bf",
+      "hotelCode": "7D",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "live",
+      "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 3367,
+        "1p": 2985
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 112232,
+          "defaultLabel": "Economy Twin 18.4 m² (BF, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 130804,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 142108,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 99484,
+          "defaultLabel": "Inside Semi-Double 15 m² (BF, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 124754,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 136059,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7D_double_ro": {
+      "rateKey": "7D_double_ro",
+      "hotelCode": "7D",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "live",
+      "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 2802,
+        "1p": 2802
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 93414,
+          "defaultLabel": "Inside Semi-Double Room (RO, Live Official)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93414,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100118,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118692,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129996,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 93415,
+          "defaultLabel": "Inside Semi-Double 15 m² (RO, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 93415,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 100121,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 118694,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 129998,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7D_double_bf": {
+      "rateKey": "7D_double_bf",
+      "hotelCode": "7D",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "live",
+      "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+      "probedAt": "2026-12-01 15:00 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 3166,
+        "1p": 2985
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 105524,
+          "defaultLabel": "Inside Semi-Double Room (BF, Live Official)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 105524,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 112232,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 130804,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 142108,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 99484,
+          "defaultLabel": "Inside Semi-Double 15 m² (BF, Member)",
+          "status": "live",
+          "source": "Official (Hankyu-Hanshin) · Live Oct 2027 (2026-12-01)",
+          "options": [
+            {
+              "name": "Inside Semi-Double Room",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Double",
+              "total_jpy": 99484,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Double",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Economy Twin",
+              "total_jpy": 106182,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Casual Twin",
+              "total_jpy": 124754,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Corner Twin",
+              "total_jpy": 136059,
+              "plan_note": "BF · Lowest Member rate"
+            }
+          ]
+        }
+      }
+    },
+    "7E_twin_ro": {
+      "rateKey": "7E_twin_ro",
+      "hotelCode": "7E",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-04-30 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 6015,
+        "1p": 3590
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 200508,
+          "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · RO)",
+          "status": "estimate",
+          "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 119658,
+          "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · RO)",
+          "status": "estimate",
+          "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+          "options": []
+        }
+      }
+    },
+    "7E_twin_bf": {
+      "rateKey": "7E_twin_bf",
+      "hotelCode": "7E",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-04-30 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 6456,
+        "1p": 3810
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 215190,
+          "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · BF)",
+          "status": "estimate",
+          "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 126999,
+          "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · BF)",
+          "status": "estimate",
+          "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
+          "options": []
+        }
+      }
+    },
+    "7E_double_ro": {
+      "rateKey": "7E_double_ro",
+      "hotelCode": "7E",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "ro",
+      "status": "estimate",
+      "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-04-30 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 1901,
+        "1p": 1901
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 63374,
+          "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)",
+          "status": "estimate",
+          "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 63376,
+          "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)",
+          "status": "estimate",
+          "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    },
+    "7E_double_bf": {
+      "rateKey": "7E_double_bf",
+      "hotelCode": "7E",
+      "stopId": 7,
+      "nights": 3,
+      "meal": "bf",
+      "status": "estimate",
+      "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+      "probedAt": "",
+      "windowClosed": true,
+      "earliestOpenSgt": "2027-04-30 23:00 SGT",
+      "tokyoTaxPct": 0.03,
+      "onsiteTaxJpy": {
+        "2p": 2265,
+        "1p": 2083
+      },
+      "rooms": {
+        "2p": {
+          "defaultJpy": 75486,
+          "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)",
+          "status": "estimate",
+          "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+          "options": []
+        },
+        "1p": {
+          "defaultJpy": 69445,
+          "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)",
+          "status": "estimate",
+          "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
+          "options": []
+        }
+      }
+    }
   }
 }

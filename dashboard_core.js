@@ -15,6 +15,27 @@
   const BOOKING_WINDOWS_URL = 'booking_windows_2027.json';
   const STORAGE_KEY = 'hokkaido_2027_master_dashboard_v1';
 
+  // In Node.js unit-test mode, load the canonical SSOT rate registry synchronously
+  // so createDefaultState() hydrates directly from booking_windows_2027.json.rates with 0 duplicate prices.
+  let NODE_SSOT_BW = null;
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+    try {
+      NODE_SSOT_BW = require('./booking_windows_2027.json');
+    } catch (_) {
+      NODE_SSOT_BW = null;
+    }
+  }
+
+  const STOP_DEFAULT_RATE_KEYS = {
+    1: '1A',
+    2: '2A_BF',
+    3: '3B_STD',
+    4: '4A',
+    5: '5A',
+    6: '6A',
+    7: '7A_twin_ro',
+  };
+
   // =========================================================================
   // DEFAULT SETTINGS (Editable in UI & persisted to Settings tab)
   // =========================================================================
@@ -27,7 +48,6 @@
     parent1Name: 'Dad',
     parent2Name: 'Mum',
     fxRate: '123.57',
-    brothersAbsorbTokyoTwin: 'true',
     stop7ActiveCode: '7A', // '7A' (Gracery Ginza) | '7C' (Sotetsu Fresa Connecting)
     apiUrl: DEFAULT_API_URL,
     spreadsheetId: DEFAULT_SPREADSHEET_ID,
@@ -50,10 +70,12 @@
 
   // =========================================================================
   // STOP 7 PRESETS (1-Click Switcher: 7A Gracery <-> 7C Sotetsu Fresa)
+  // Rates & Tokyo 3% onsite taxes are hydrated directly from booking_windows_2027.json.rates[rateKey]
   // =========================================================================
   const STOP7_PRESETS = {
     '7A': {
       code: '7A',
+      rateKey: '7A_twin_ro',
       hotelName: 'Hotel Gracery Ginza',
       hotelNameJP: 'ホテルグレイスリー銀座',
       addressJP: '〒104-0061 東京都中央区銀座7-10-1',
@@ -68,18 +90,14 @@
       checkOutTime: '11:00',
       freeCancelRule: 'Free cancel up to 2 days prior (Oct 26, 2027)',
       parentsRoomType: '23 m² Standard Triple (3× 110 cm beds)',
-      parentsPlannedJPY: 138540,
       brothersRoomType: '23 m² Standard Twin (2× 110 cm beds)',
-      brothersPlannedJPY: 117540,
-      brothersDoubleBenchmarkJPY: 92760,
       mealPlan: 'Room Only',
-      onsiteTaxEstJPY: 7682, // 3% Tokyo accommodation tax from Apr 2027 on room total
-      estimateSource: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
       parentNote: 'Prime Ginza 6–7 chome location (3 min to Ginza Station). Standard Triple with 3 real 110 cm beds.',
       specialRequests: 'Request adjacent/same-floor rooms; standard daily cleaning; store luggage on Oct 28 arrival (~12:00).',
     },
     '7C': {
       code: '7C',
+      rateKey: '7C_twin_ro',
       hotelName: 'Sotetsu Fresa Inn Ginza-Sanchome',
       hotelNameJP: '相鉄フレッサイン 銀座三丁目',
       addressJP: '〒104-0061 東京都中央区銀座3-8-4',
@@ -94,248 +112,222 @@
       checkOutTime: '11:00',
       freeCancelRule: 'Free cancel until 2 days prior (Oct 26, 2027)',
       parentsRoomType: 'Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms)',
-      parentsPlannedJPY: 200448,
       brothersRoomType: '18.6 m² Superior Twin (2× 120 cm Serta beds)',
-      brothersPlannedJPY: 108496,
-      brothersDoubleBenchmarkJPY: 96256,
       mealPlan: 'Room Only',
-      onsiteTaxEstJPY: 9268, // ~3% Tokyo accommodation tax from Apr 2027
-      estimateSource: 'Official Sotetsu Hotels (Apr 22–25, 2027 proxy)',
       parentNote: 'Ginza 3-chome (2 min to Ginza Station). Connecting rooms with internal door & 2 private bathrooms!',
       specialRequests: 'Confirm connecting door unlocked; place blue door tag for daily cleaning; luggage drop Oct 28.',
     },
   };
 
-  const DEFAULT_ESTIMATE_SOURCES = {
-    S1_PARENTS: 'Official Tokyu Hotels (Apr 9–10, 2027 proxy)',
-    S1_BROTHERS: 'Official Tokyu Hotels (Apr 9–10, 2027 proxy)',
-    S2_PARENTS: 'Official Dormy Hotels (Apr 10–12, 2027 proxy)',
-    S2_BROTHERS: 'Official Dormy Hotels (Apr 10–12, 2027 proxy)',
-    S3_PARENTS: 'JAPANiCAN (Apr 12–14, 2027 proxy)',
-    S3_BROTHERS: 'JAPANiCAN (Apr 12–14, 2027 proxy)',
-    S4_PARENTS: 'Official Noguchi Kanko (May 12–14, 2027 proxy)',
-    S4_BROTHERS: 'Official Noguchi Kanko (May 12–14, 2027 proxy)',
-    S5_PARENTS: 'JAPANiCAN (May 14–17, 2027 proxy)',
-    S5_BROTHERS: 'Official Tokyu Stay (May 14–17, 2027 proxy)',
-    S6_PARENTS: 'Official Gate Hotel (Apr 19–22, 2027 proxy)',
-    S6_BROTHERS: 'JAPANiCAN (Apr 19–22, 2027 proxy)',
-    S7_PARENTS: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
-    S7_BROTHERS: 'Official THE FUJITA MEMBERS (Oct 28–31, 2027 snapshot)',
-  };
-
   // =========================================================================
-  // LOCKED 7-STOP HOTEL BOOKINGS SEED (14 Dual-Room Rows)
+  // LOCKED 7-STOP HOTEL BOOKINGS SEED (14 Dual-Room Rows · Pure Logistics)
+  // PlannedJPY, OnsiteTaxEstJPY, and EstimateSource hydrate from booking_windows_2027.json.rates
   // =========================================================================
   const DEFAULT_HOTEL_BOOKINGS = [
     // Stop 1 — Haneda Excel Hotel Tokyu (1N, Oct 15-16)
     {
-      BookingKey: 'S1_PARENTS', StopID: 1, City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
+      BookingKey: 'S1_PARENTS', StopID: 1, RateKey: '1A', RatePax: '3p', City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
       HotelNameJP: '羽田エクセルホテル東急', AddressJP: '〒144-0041 東京都大田区羽田空港3-4-2 第2ターミナル2F',
       MapCode: '2 498 552*14', PhoneJP: '+81 3-5756-6000', RoomGroup: 'Parents+Sister',
       RoomType: '29 m² Triple (2× 110 cm beds + 97 cm extra)', MealPlan: 'Room Only', Status: 'Waiting',
       Channel: 'Official (Tokyu Hotels)', MemberAccount: 'Tokyu Comfort Members (Free)', BookingRef: '',
       CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~06:45)',
-      PlannedJPY: 28641, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-14 14:59 JST', SpecialRequests: 'Late check-in ~23:00 after SQ 634 landing at T3; request adjacent to Brothers room.',
-      OnsiteTaxEstJPY: 859, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY',
       ParentNote: 'Directly inside Haneda Terminal 2 departure lobby — step right out to check in for our 08:00 ANA flight to Sapporo.', Notes: 'Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.',
     },
     {
-      BookingKey: 'S1_BROTHERS', StopID: 1, City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
+      BookingKey: 'S1_BROTHERS', StopID: 1, RateKey: '1A', RatePax: '2p', City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
       HotelNameJP: '羽田エクセルホテル東急', AddressJP: '〒144-0041 東京都大田区羽田空港3-4-2 第2ターミナル2F',
       MapCode: '2 498 552*14', PhoneJP: '+81 3-5756-6000', RoomGroup: 'Brothers',
       RoomType: '23 m² Standard Twin (2× 110 cm beds)', MealPlan: 'Room Only', Status: 'Waiting',
       Channel: 'Official (Tokyu Hotels)', MemberAccount: 'Tokyu Comfort Members (Free)', BookingRef: '',
       CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~06:45)',
-      PlannedJPY: 27150, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-14 14:59 JST', SpecialRequests: 'Late check-in ~23:00 after SQ 634.',
-      OnsiteTaxEstJPY: 815, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=2&room_count=1&locale=en&currency=JPY',
       ParentNote: 'Inside Haneda Terminal 2.', Notes: '',
     },
     // Stop 2 — La Vista Furano Hills (2N, Oct 16-18)
     {
-      BookingKey: 'S2_PARENTS', StopID: 2, City: 'Furano / Biei', HotelName: 'La Vista Furano Hills',
+      BookingKey: 'S2_PARENTS', StopID: 2, RateKey: '2A_BF', RatePax: '3p', City: 'Furano / Biei', HotelName: 'La Vista Furano Hills',
       HotelNameJP: '天然温泉 紫雲の湯 ラビスタ富良野ヒルズ', AddressJP: '〒076-0026 北海道富良野市朝日町5-14',
       MapCode: '349 032 238*72', PhoneJP: '+81 167-23-8666', RoomGroup: 'Parents+Sister',
       RoomType: '37 m² Deluxe Twin (2× 120 cm + 100 cm extra)', MealPlan: 'Breakfast Incl.', Status: 'WindowOpen',
       Channel: 'Official (Dormy Hotels)', MemberAccount: "Dormy's Free Member", BookingRef: '',
       CheckIn: '2027-10-16', CheckOut: '2027-10-18', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 122850, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-15 23:59 JST', SpecialRequests: 'Parking needed (1 MPV, ¥1,000/nt); high floor if possible; confirm famous seafood breakfast buffet.',
-      OnsiteTaxEstJPY: 1800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0',
       ParentNote: '9F rooftop natural onsen + 3 free private family baths, free late-night Yonaki Soba ramen, and Hokkaido seafood breakfast buffet.', Notes: 'Check Official Dormy vs JAPANiCAN live Oct 2027 rate.',
     },
     {
-      BookingKey: 'S2_BROTHERS', StopID: 2, City: 'Furano / Biei', HotelName: 'La Vista Furano Hills',
+      BookingKey: 'S2_BROTHERS', StopID: 2, RateKey: '2A_BF', RatePax: '2p', City: 'Furano / Biei', HotelName: 'La Vista Furano Hills',
       HotelNameJP: '天然温泉 紫雲の湯 ラビスタ富良野ヒルズ', AddressJP: '〒076-0026 北海道富良野市朝日町5-14',
       MapCode: '349 032 238*72', PhoneJP: '+81 167-23-8666', RoomGroup: 'Brothers',
       RoomType: '18 m² Hollywood Twin (2× 110 cm beds)', MealPlan: 'Breakfast Incl.', Status: 'WindowOpen',
       Channel: 'Official (Dormy Hotels)', MemberAccount: "Dormy's Free Member", BookingRef: '',
       CheckIn: '2027-10-16', CheckOut: '2027-10-18', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 68400, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-15 23:59 JST', SpecialRequests: 'Same floor as Parents+Sister room.',
-      OnsiteTaxEstJPY: 1200, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0',
       ParentNote: 'Same hotel as Parents+Sister.', Notes: '',
     },
     // Stop 3 — Takinoya Bekkan Tamanoyu (2N, Oct 18-20) — CRITICAL SCARCITY
     {
-      BookingKey: 'S3_PARENTS', StopID: 3, City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
+      BookingKey: 'S3_PARENTS', StopID: 3, RateKey: '3B_STD', RatePax: '3p', City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
       HotelNameJP: '滝乃家別館 玉乃湯', AddressJP: '〒059-0551 北海道登別市登別温泉町31番地',
       MapCode: '603 288 308*44', PhoneJP: '+81 143-84-3332', RoomGroup: 'Parents+Sister',
       RoomType: 'Priority 1: 3p Two-Room Jap-West (~40 m² w/ unit bath)', MealPlan: 'Half Board · Std Kaiseki', Status: 'Waiting',
       Channel: 'Official (Tamanoyu 489pro)', MemberAccount: 'No membership required (Book minute 1!)', BookingRef: '',
       CheckIn: '2027-10-18', CheckOut: '2027-10-20', CheckInTime: '15:00 (Arrive ≤17:30)', CheckOutTime: '10:00',
-      PlannedJPY: 129360, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'CRITICAL: Secure 1 of 3 en-suite rooms FIRST! Note kaiseki dietary preferences & free onsite parking.',
-      OnsiteTaxEstJPY: 3000, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
       ParentNote: 'Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.', Notes: 'Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.',
     },
     {
-      BookingKey: 'S3_BROTHERS', StopID: 3, City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
+      BookingKey: 'S3_BROTHERS', StopID: 3, RateKey: '3B_STD', RatePax: '2p', City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
       HotelNameJP: '滝乃家別館 玉乃湯', AddressJP: '〒059-0551 北海道登別市登別温泉町31番地',
       MapCode: '603 288 308*44', PhoneJP: '+81 143-84-3332', RoomGroup: 'Brothers',
       RoomType: 'Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)', MealPlan: 'Half Board · Std Kaiseki', Status: 'Waiting',
       Channel: 'Official (Tamanoyu 489pro)', MemberAccount: 'Fallback to 10-tatami / Jap-West Twin if 2nd en-suite sold out', BookingRef: '',
       CheckIn: '2027-10-18', CheckOut: '2027-10-20', CheckInTime: '15:00 (Arrive ≤17:30)', CheckOutTime: '10:00',
-      PlannedJPY: 90552, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'If 2nd en-suite unavailable, book regular non-ensuite room & use public sulfur bath/private family bath.',
-      OnsiteTaxEstJPY: 2000, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
       ParentNote: 'Same cozy 24-room ryokan.', Notes: 'Toggle FallbackUsed if booked regular room (using public bath).',
     },
     // Stop 4 — The Lake View Toya Nonokaze Resort (2N, Oct 20-22)
     {
-      BookingKey: 'S4_PARENTS', StopID: 4, City: 'Lake Toya', HotelName: 'The Lake View Toya Nonokaze Resort',
+      BookingKey: 'S4_PARENTS', StopID: 4, RateKey: '4A', RatePax: '3p', City: 'Lake Toya', HotelName: 'The Lake View Toya Nonokaze Resort',
       HotelNameJP: 'ザ レイクビューTOYA 乃の風リゾート', AddressJP: '〒049-5721 北海道虻田郡洞爺湖町洞爺湖温泉29-1',
       MapCode: '321 519 422*03', PhoneJP: '+81 570-026571', RoomGroup: 'Parents+Sister',
       RoomType: '56 m² Nonokaze Club Jap-West (Lake View)', MealPlan: 'Half Board · Buffet', Status: 'Waiting',
       Channel: 'Official (Noguchi Kanko)', MemberAccount: 'Noguchi Kanko Free N Point (-5%)', BookingRef: '',
       CheckIn: '2027-10-20', CheckOut: '2027-10-22', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 169290, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '7 days prior (2027-10-13 23:59 JST)', SpecialRequests: 'Same Club wing as Brothers; free onsite parking; confirm 20:45 Lake Toya evening fireworks view!',
-      OnsiteTaxEstJPY: 4800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=3&room_count=1&locale=en&currency=JPY',
       ParentNote: 'Spacious 56 m² Club Lake-View room with panoramic Lake Toya views, 9F rooftop infinity onsen, Le Vent buffet dinner, and nightly lakeside fireworks (20:45).', Notes: 'Excludes onsite Toyako/Hokkaido tax + ¥100/pax/nt bathing tax.',
     },
     {
-      BookingKey: 'S4_BROTHERS', StopID: 4, City: 'Lake Toya', HotelName: 'The Lake View Toya Nonokaze Resort',
+      BookingKey: 'S4_BROTHERS', StopID: 4, RateKey: '4A', RatePax: '2p', City: 'Lake Toya', HotelName: 'The Lake View Toya Nonokaze Resort',
       HotelNameJP: 'ザ レイクビューTOYA 乃の風リゾート', AddressJP: '〒049-5721 北海道虻田郡洞爺湖町洞爺湖温泉29-1',
       MapCode: '321 519 422*03', PhoneJP: '+81 570-026571', RoomGroup: 'Brothers',
       RoomType: '56 m² Nonokaze Club Deluxe Twin (Lake View)', MealPlan: 'Half Board · Buffet', Status: 'Waiting',
       Channel: 'Official (Noguchi Kanko)', MemberAccount: 'Noguchi Kanko Free N Point (-5%)', BookingRef: '',
       CheckIn: '2027-10-20', CheckOut: '2027-10-22', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 112860, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '7 days prior (2027-10-13 23:59 JST)', SpecialRequests: 'Same Club floor as Parents+Sister.',
-      OnsiteTaxEstJPY: 3200, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY',
       ParentNote: '56 m² Nonokaze Club Deluxe Twin.', Notes: '',
     },
     // Stop 5 — TOKYU STAY Hakodate-Asaichi Akari no Yu (3N, Oct 22-25)
     {
-      BookingKey: 'S5_PARENTS', StopID: 5, City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
+      BookingKey: 'S5_PARENTS', StopID: 5, RateKey: '5A', RatePax: '3p', City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
       HotelNameJP: '東急ステイ函館朝市 灯の湯', AddressJP: '〒040-0064 北海道函館市大手町22-1-1',
       MapCode: '86 072 197*25', PhoneJP: '+81 138-27-7109', RoomGroup: 'Parents+Sister',
       RoomType: '33 m² Corner Twin (3p, washer-dryer & kitchenette)', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (Tokyu Stay Member -10%)', MemberAccount: 'Tokyu Stay Free Member (-10%)', BookingRef: '',
       CheckIn: '2027-10-22', CheckOut: '2027-10-25', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 140238, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 2–3 days prior)', SpecialRequests: 'Confirm daily towel/trash refresh (standard Tokyu Stay policy); great mid-trip laundry stop!',
-      OnsiteTaxEstJPY: 2700, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25',
       ParentNote: 'Right beside Hakodate Morning Market & 4 min walk to JR Hakodate Station. Includes in-room washer-dryer and top-floor rooftop open-air onsen.', Notes: 'Rental car returned on Oct 22 upon arrival in Hakodate.',
     },
     {
-      BookingKey: 'S5_BROTHERS', StopID: 5, City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
+      BookingKey: 'S5_BROTHERS', StopID: 5, RateKey: '5A', RatePax: '2p', City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
       HotelNameJP: '東急ステイ函館朝市 灯の湯', AddressJP: '〒040-0064 北海道函館市大手町22-1-1',
       MapCode: '86 072 197*25', PhoneJP: '+81 138-27-7109', RoomGroup: 'Brothers',
       RoomType: '19 m² Standard Twin (washer-dryer & mini kitchen)', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (Tokyu Stay Member -10%)', MemberAccount: 'Tokyu Stay Free Member (-10%)', BookingRef: '',
       CheckIn: '2027-10-22', CheckOut: '2027-10-25', CheckInTime: '15:00', CheckOutTime: '11:00',
-      PlannedJPY: 56538, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '1–2 days prior', SpecialRequests: 'Same floor as Parents+Sister if possible.',
-      OnsiteTaxEstJPY: 1800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25',
       ParentNote: '19 m² Standard Twin with washer-dryer.', Notes: 'Book 2+ Nights Member Rate (-10%) on Official.',
     },
     // Stop 6 — THE GATE HOTEL Sapporo by HULIC (3N, Oct 25-28)
     {
-      BookingKey: 'S6_PARENTS', StopID: 6, City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
+      BookingKey: 'S6_PARENTS', StopID: 6, RateKey: '6A', RatePax: '3p', City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
       HotelNameJP: 'ザ・ゲートホテル札幌 by HULIC', AddressJP: '〒060-0003 北海道札幌市中央区北3条西3丁目1-44',
       MapCode: '9 522 396*17', PhoneJP: '+81 11-206-4588', RoomGroup: 'Parents+Sister',
       RoomType: '31 m² Scenic Hollywood Triple', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (THE GATE HOTEL -3% 90d EB)', MemberAccount: 'THE GATE HOTEL Free Member', BookingRef: '',
       CheckIn: '2027-10-25', CheckOut: '2027-10-28', CheckInTime: '14:00', CheckOutTime: '11:00 (Early ~07:10)',
-      PlannedJPY: 81645, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 2 days prior)', SpecialRequests: 'Scarce Triple inventory — book promptly when Oct 2027 opens! Early checkout Oct 28 for 09:30 NH 54.',
-      OnsiteTaxEstJPY: 2700, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=3&children=0&rooms=1&currency=JPY',
       ParentNote: 'Brand-new stylish hotel (opened Dec 2025) connected directly to Sapporo underground walkway, just 4 min walk to JR Sapporo Station.', Notes: 'Excludes onsite Hokkaido + Sapporo accommodation tax.',
     },
     {
-      BookingKey: 'S6_BROTHERS', StopID: 6, City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
+      BookingKey: 'S6_BROTHERS', StopID: 6, RateKey: '6A', RatePax: '2p', City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
       HotelNameJP: 'ザ・ゲートホテル札幌 by HULIC', AddressJP: '〒060-0003 北海道札幌市中央区北3条西3丁目1-44',
       MapCode: '9 522 396*17', PhoneJP: '+81 11-206-4588', RoomGroup: 'Brothers',
       RoomType: '26 m² Essential Twin (2 separate beds)', MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: 'Official (THE GATE HOTEL)', MemberAccount: 'THE GATE HOTEL Free Member', BookingRef: '',
       CheckIn: '2027-10-25', CheckOut: '2027-10-28', CheckInTime: '14:00', CheckOutTime: '11:00 (Early ~07:10)',
-      PlannedJPY: 67350, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD', SpecialRequests: 'Request same floor as Parents+Sister.',
-      OnsiteTaxEstJPY: 1800, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY',
       ParentNote: '26 m² Essential Twin.', Notes: '',
     },
     // Stop 7 — Hotel Gracery Ginza (3N, Oct 28-31) [Swappable 1-click <-> 7C Sotetsu Fresa]
     {
-      BookingKey: 'S7_PARENTS', StopID: 7, City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
+      BookingKey: 'S7_PARENTS', StopID: 7, RateKey: '7A_twin_ro', RatePax: '3p', City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
       HotelNameJP: STOP7_PRESETS['7A'].hotelNameJP, AddressJP: STOP7_PRESETS['7A'].addressJP,
       MapCode: STOP7_PRESETS['7A'].mapCode, PhoneJP: STOP7_PRESETS['7A'].phoneJP, RoomGroup: 'Parents+Sister',
       RoomType: STOP7_PRESETS['7A'].parentsRoomType, MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: STOP7_PRESETS['7A'].channel, MemberAccount: STOP7_PRESETS['7A'].memberAccount, BookingRef: '',
       CheckIn: '2027-10-28', CheckOut: '2027-10-31', CheckInTime: '14:00', CheckOutTime: '11:00',
-      PlannedJPY: STOP7_PRESETS['7A'].parentsPlannedJPY, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: '',
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-26 23:59 JST', SpecialRequests: STOP7_PRESETS['7A'].specialRequests,
-      OnsiteTaxEstJPY: 4156, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1',
       ParentNote: STOP7_PRESETS['7A'].parentNote, Notes: 'Pending Sister decision on 7C Sotetsu Fresa Connecting (use 1-click Stop 7 swapper anytime).',
     },
     {
-      BookingKey: 'S7_BROTHERS', StopID: 7, City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
+      BookingKey: 'S7_BROTHERS', StopID: 7, RateKey: '7A_twin_ro', RatePax: '2p', City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
       HotelNameJP: STOP7_PRESETS['7A'].hotelNameJP, AddressJP: STOP7_PRESETS['7A'].addressJP,
       MapCode: STOP7_PRESETS['7A'].mapCode, PhoneJP: STOP7_PRESETS['7A'].phoneJP, RoomGroup: 'Brothers',
       RoomType: STOP7_PRESETS['7A'].brothersRoomType, MealPlan: 'Room Only', Status: 'WindowOpen',
       Channel: STOP7_PRESETS['7A'].channel, MemberAccount: STOP7_PRESETS['7A'].memberAccount, BookingRef: '',
       CheckIn: '2027-10-28', CheckOut: '2027-10-31', CheckInTime: '14:00', CheckOutTime: '11:00',
-      PlannedJPY: STOP7_PRESETS['7A'].brothersPlannedJPY, ActualJPY: '', Currency: 'JPY', ActualSGD: '', DoubleBenchmarkJPY: STOP7_PRESETS['7A'].brothersDoubleBenchmarkJPY,
+      PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
-      FreeCancelCutoff: '2027-10-26 23:59 JST', SpecialRequests: 'Mode 2 Tokyo Twin upgrade absorbed 50/50 strictly by 2 Brothers.',
-      OnsiteTaxEstJPY: 3526, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
+      FreeCancelCutoff: '2027-10-26 23:59 JST', SpecialRequests: 'Same floor as Parents+Sister if possible.',
+      OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=2&rooms=1',
-      ParentNote: '23 m² Standard Twin.', Notes: 'Matching Double benchmark: ¥92,760 (Twin premium ¥24,780 split by Brothers).',
+      ParentNote: '23 m² Standard Twin.', Notes: 'Brothers share the 2p room 50/50 (room-based occupancy split).',
     },
   ];
-  DEFAULT_HOTEL_BOOKINGS.forEach((row) => {
-    if (!row.EstimateSource && DEFAULT_ESTIMATE_SOURCES[row.BookingKey]) {
-      row.EstimateSource = DEFAULT_ESTIMATE_SOURCES[row.BookingKey];
-    }
-  });
 
   // =========================================================================
   // PRE-SEEDED FLIGHTS (EXACT SQ/ANA MULTI-CITY) + SELF-DRIVE + HOKUTO TRAIN
@@ -519,20 +511,27 @@
   }
 
   /**
-   * Computes canonical planned hotel baseline from the 14 HotelBookings rows,
-   * preserving exact parity with picker_module.js Mode 2 + brothersAbsorbTokyoTwin.
+   * Computes canonical planned & projected hotel breakdown from the 14 HotelBookings rows
+   * using the room-based occupancy split (Mode M2 · 3+2 everywhere):
    *
-   * Rules:
-   *  - Parents+Sister 3p room: 2/3 -> Parents Coverage (ALWAYS paid by Me); 1/3 -> Sibling Pool.
-   *  - Brothers 2p room: 100% -> Sibling Pool.
-   *  - Stop 7 Tokyo Twin (when brothersAbsorbTokyoTwin = true & DoubleBenchmarkJPY > 0):
-   *      Sister pays matching Double per-sibling share: (DoubleBenchmark + 1/3 * ParentsRoom) / 3
-   *      Each Brother absorbs 50% of (BrothersTwin - DoubleBenchmark) on top of Double share.
-   *      Guarantees: sister + 2 * brother === siblingPool (exact to 1 JPY / 0.01 SGD).
+   * Room formula (T = Parents+Sister 3p room, D = Brothers 2p room):
+   *  - sisterRoomJpy      = T / 3
+   *  - eachBrotherRoomJpy = D / 2 (applies equally to Me & Bro 2)
+   *  - parentsRoomJpy     = (2 * T) / 3 (covered by Me)
+   *  - myTotalRoomJpy     = eachBrotherRoomJpy + parentsRoomJpy
+   *  - siblingPoolRoomJpy = sisterRoomJpy + 2 * eachBrotherRoomJpy (=== D + T / 3)
+   *
+   * Onsite tax formula (per room occupancy — pTaxJPY = 3 * t_T, bTaxJPY = 2 * t_D):
+   *  - sisterTaxJpy       = pTaxJPY / 3 (= t_T)
+   *  - eachBrotherTaxJpy  = bTaxJPY / 2 (= t_D)
+   *  - parentsTaxJpy      = (2 * pTaxJPY) / 3 (= 2 * t_T)
+   *  - myTotalTaxJpy      = eachBrotherTaxJpy + parentsTaxJpy
+   *
+   * Rounding convention: exact unrounded JPY is summed across all 7 stops before
+   * converting to SGD via round2(totalJPY / fx), avoiding cascading rounding drift.
    */
-  function computePlannedHotels(hotelBookings, fxRate, brothersAbsorbTokyoTwin) {
+  function computePlannedHotels(hotelBookings, fxRate) {
     const fx = toNum(fxRate, 123.57) || 123.57;
-    const absorb = String(brothersAbsorbTokyoTwin) !== 'false';
     const byStop = {};
 
     (hotelBookings || []).forEach((row) => {
@@ -558,7 +557,7 @@
     let totalTaxBro2JPY = 0;
     let totalTaxSisterJPY = 0;
     let bookedRoomCount = 0;
-    let totalRoomCount = (hotelBookings || []).length;
+    const totalRoomCount = (hotelBookings || []).length;
 
     Object.keys(byStop).map(Number).sort((a, b) => a - b).forEach((sid) => {
       const s = byStop[sid];
@@ -566,50 +565,43 @@
       const bRow = s.brothers || {};
       const pPlanJPY = toNum(pRow.PlannedJPY, 0);
       const bPlanJPY = toNum(bRow.PlannedJPY, 0);
-      const dbBenchJPY = toNum(bRow.DoubleBenchmarkJPY, 0);
 
-      const calcSplit = (pAmt, bAmt) => {
-        const parentsCov = (pAmt * 2) / 3;
-        const sisRoomInPool = pAmt / 3;
-        const siblingPool = sisRoomInPool + bAmt;
-        let sisShare = siblingPool / 3;
-        let broShare = siblingPool / 3;
-        let isTokyoTwinSplit = false;
-
-        if (sid === 7 && absorb && dbBenchJPY > 0 && bAmt > dbBenchJPY) {
-          const dbPool = sisRoomInPool + dbBenchJPY;
-          sisShare = dbPool / 3;
-          const twinPremium = bAmt - dbBenchJPY;
-          broShare = sisShare + twinPremium / 2;
-          isTokyoTwinSplit = true;
-        }
-        return { parentsCov, siblingPool, meShare: broShare, bro2Share: broShare, sisShare, isTokyoTwinSplit };
+      const calcRoomSplit = (T, D) => {
+        const parentsCov = (T * 2) / 3;
+        const sisShare = T / 3;
+        const broShare = D / 2;
+        const siblingPool = sisShare + 2 * broShare; // === D + T / 3
+        const myTotal = broShare + parentsCov;       // === D / 2 + 2T / 3
+        return { parentsCov, siblingPool, meShare: broShare, bro2Share: broShare, sisShare, myTotal };
       };
 
-      const planned = calcSplit(pPlanJPY, bPlanJPY);
+      const planned = calcRoomSplit(pPlanJPY, bPlanJPY);
 
       // Actual uses ActualJPY if entered, otherwise falls back to PlannedJPY for live projection
       const pHasActual = pRow.ActualJPY !== '' && pRow.ActualJPY !== null && pRow.ActualJPY !== undefined && Number(pRow.ActualJPY) > 0;
       const bHasActual = bRow.ActualJPY !== '' && bRow.ActualJPY !== null && bRow.ActualJPY !== undefined && Number(bRow.ActualJPY) > 0;
       const pEffJPY = pHasActual ? toNum(pRow.ActualJPY, pPlanJPY) : pPlanJPY;
       const bEffJPY = bHasActual ? toNum(bRow.ActualJPY, bPlanJPY) : bPlanJPY;
-      const actual = calcSplit(pEffJPY, bEffJPY);
+      const actual = calcRoomSplit(pEffJPY, bEffJPY);
 
       const isBookedStatus = (st) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(st));
       if (isBookedStatus(pRow.Status)) bookedRoomCount++;
       if (isBookedStatus(bRow.Status)) bookedRoomCount++;
 
-      // On-site hotel taxes split using exact same Mode 2 room ownership (2/3 of 3-pax room -> Parents; rest -> 3 siblings)
+      // On-site accommodation & onsen bathing taxes split strictly per room occupancy
       const pTaxJPY = toNum(pRow.OnsiteTaxEstJPY, 0);
       const bTaxJPY = toNum(bRow.OnsiteTaxEstJPY, 0);
       const stopTaxJPY = pTaxJPY + bTaxJPY;
-      const stopTaxParentsJPY = (pTaxJPY * 2) / 3;
-      const stopTaxSibPoolJPY = pTaxJPY / 3 + bTaxJPY;
+      const stopTaxParentsJPY = (pTaxJPY * 2) / 3; // 2 * t_T
+      const stopTaxSisterJPY = pTaxJPY / 3;         // t_T
+      const stopTaxBroJPY = bTaxJPY / 2;            // t_D
+      const stopTaxMyTotalJPY = stopTaxBroJPY + stopTaxParentsJPY;
+
       totalOnsiteTaxJPY += stopTaxJPY;
       totalTaxParentsJPY += stopTaxParentsJPY;
-      totalTaxMeJPY += stopTaxSibPoolJPY / 3;
-      totalTaxBro2JPY += stopTaxSibPoolJPY / 3;
-      totalTaxSisterJPY += stopTaxSibPoolJPY / 3;
+      totalTaxMeJPY += stopTaxBroJPY;
+      totalTaxBro2JPY += stopTaxBroJPY;
+      totalTaxSisterJPY += stopTaxSisterJPY;
 
       totalParentsCoverageJPY += planned.parentsCov;
       totalMeHotelJPY += planned.meShare;
@@ -631,8 +623,8 @@
             ? 'manual'
             : ((pRow.LiveOfficialPriceApplied || bRow.LiveOfficialPriceApplied) ? 'live_official' : 'benchmark')));
 
-      const pEstSrc = pRow.EstimateSource || DEFAULT_ESTIMATE_SOURCES[pRow.BookingKey] || '';
-      const bEstSrc = bRow.EstimateSource || DEFAULT_ESTIMATE_SOURCES[bRow.BookingKey] || '';
+      const pEstSrc = pRow.EstimateSource || '';
+      const bEstSrc = bRow.EstimateSource || '';
       const stopEstimateSource = (pEstSrc && bEstSrc && pEstSrc !== bEstSrc)
         ? `${pEstSrc} / ${bEstSrc}`
         : (pEstSrc || bEstSrc || pRow.Channel || '');
@@ -656,20 +648,43 @@
         plannedTotalJPY: pPlanJPY + bPlanJPY,
         actualOrProjJPY: pEffJPY + bEffJPY,
         hasActual: pHasActual || bHasActual,
+        plannedParentsJPY: planned.parentsCov,
+        plannedEachBrotherJPY: planned.meShare,
+        plannedSisterJPY: planned.sisShare,
+        plannedMyTotalJPY: planned.myTotal,
+        plannedPoolJPY: planned.siblingPool,
         plannedParentsSGD: round2(planned.parentsCov / fx),
         plannedMeSGD: round2(planned.meShare / fx),
         plannedBro2SGD: round2(planned.bro2Share / fx),
+        plannedEachBrotherSGD: round2(planned.meShare / fx),
         plannedSisterSGD: round2(planned.sisShare / fx),
+        plannedMyTotalSGD: round2(planned.myTotal / fx),
         plannedPoolSGD: round2(planned.siblingPool / fx),
         plannedTotalSGD: round2((pPlanJPY + bPlanJPY) / fx),
+        actualParentsJPY: actual.parentsCov,
+        actualEachBrotherJPY: actual.meShare,
+        actualSisterJPY: actual.sisShare,
+        actualMyTotalJPY: actual.myTotal,
+        actualPoolJPY: actual.siblingPool,
         actualParentsSGD: round2(actual.parentsCov / fx),
         actualMeSGD: round2(actual.meShare / fx),
         actualBro2SGD: round2(actual.bro2Share / fx),
+        actualEachBrotherSGD: round2(actual.meShare / fx),
         actualSisterSGD: round2(actual.sisShare / fx),
+        actualMyTotalSGD: round2(actual.myTotal / fx),
+        actualPoolSGD: round2(actual.siblingPool / fx),
         actualOrProjTotalSGD: round2((pEffJPY + bEffJPY) / fx),
-        isTokyoTwinSplit: actual.isTokyoTwinSplit,
         onsiteTaxJPY: stopTaxJPY,
         onsiteTaxSGD: round2(stopTaxJPY / fx),
+        onsiteTaxParentsJPY: stopTaxParentsJPY,
+        onsiteTaxBroJPY: stopTaxBroJPY,
+        onsiteTaxSisterJPY: stopTaxSisterJPY,
+        onsiteTaxMyTotalJPY: stopTaxMyTotalJPY,
+        onsiteTaxParentsSGD: round2(stopTaxParentsJPY / fx),
+        onsiteTaxMeSGD: round2(stopTaxBroJPY / fx),
+        onsiteTaxBro2SGD: round2(stopTaxBroJPY / fx),
+        onsiteTaxSisterSGD: round2(stopTaxSisterJPY / fx),
+        onsiteTaxMyTotalSGD: round2(stopTaxMyTotalJPY / fx),
       });
     });
 
@@ -677,6 +692,7 @@
     const taxMeSGD = round2(totalTaxMeJPY / fx);
     const taxBro2SGD = round2(totalTaxBro2JPY / fx);
     const taxSisterSGD = round2(totalTaxSisterJPY / fx);
+    const taxMyTotalSGD = round2((totalTaxMeJPY + totalTaxParentsJPY) / fx);
 
     return {
       fx,
@@ -688,24 +704,46 @@
       onsiteTax: {
         totalJPY: totalOnsiteTaxJPY,
         totalSGD: round2(totalOnsiteTaxJPY / fx),
+        parentsCoverageJPY: totalTaxParentsJPY,
+        eachBrotherJPY: totalTaxMeJPY,
+        sisterJPY: totalTaxSisterJPY,
+        myTotalJPY: totalTaxMeJPY + totalTaxParentsJPY,
         parentsCoverageSGD: taxParentsSGD,
         meShareSGD: taxMeSGD,
         bro2ShareSGD: taxBro2SGD,
+        eachBrotherSGD: taxMeSGD,
         sisterShareSGD: taxSisterSGD,
+        myTotalSGD: taxMyTotalSGD,
       },
       planned: {
+        parentsCoverageJPY: totalParentsCoverageJPY,
+        eachBrotherJPY: totalMeHotelJPY,
+        sisterJPY: totalSisterHotelJPY,
+        myTotalJPY: totalMeHotelJPY + totalParentsCoverageJPY,
+        siblingPoolJPY: totalMeHotelJPY + totalBro2HotelJPY + totalSisterHotelJPY,
+        grandTotalJPY: totalParentsCoverageJPY + totalMeHotelJPY + totalBro2HotelJPY + totalSisterHotelJPY,
         parentsCoverageSGD: round2(totalParentsCoverageJPY / fx),
         meShareSGD: round2(totalMeHotelJPY / fx),
         bro2ShareSGD: round2(totalBro2HotelJPY / fx),
+        eachBrotherSGD: round2(totalMeHotelJPY / fx),
         sisterShareSGD: round2(totalSisterHotelJPY / fx),
+        myTotalSGD: round2((totalMeHotelJPY + totalParentsCoverageJPY) / fx),
         siblingPoolSGD: round2((totalMeHotelJPY + totalBro2HotelJPY + totalSisterHotelJPY) / fx),
         grandTotalSGD: round2((totalParentsCoverageJPY + totalMeHotelJPY + totalBro2HotelJPY + totalSisterHotelJPY) / fx),
       },
       projected: {
+        parentsCoverageJPY: totalActualParentsJPY,
+        eachBrotherJPY: totalActualMeJPY,
+        sisterJPY: totalActualSisterJPY,
+        myTotalJPY: totalActualMeJPY + totalActualParentsJPY,
+        siblingPoolJPY: totalActualMeJPY + totalActualBro2JPY + totalActualSisterJPY,
+        grandTotalJPY: totalActualParentsJPY + totalActualMeJPY + totalActualBro2JPY + totalActualSisterJPY,
         parentsCoverageSGD: round2(totalActualParentsJPY / fx),
         meShareSGD: round2(totalActualMeJPY / fx),
         bro2ShareSGD: round2(totalActualBro2JPY / fx),
+        eachBrotherSGD: round2(totalActualMeJPY / fx),
         sisterShareSGD: round2(totalActualSisterJPY / fx),
+        myTotalSGD: round2((totalActualMeJPY + totalActualParentsJPY) / fx),
         siblingPoolSGD: round2((totalActualMeJPY + totalActualBro2JPY + totalActualSisterJPY) / fx),
         grandTotalSGD: round2((totalActualParentsJPY + totalActualMeJPY + totalActualBro2JPY + totalActualSisterJPY) / fx),
       },
@@ -736,19 +774,18 @@
       bro2 = round2(toNum(exp.Bro2ShareSGD, 0));
       sister = round2(toNum(exp.SisterShareSGD, 0));
     } else if (rule === 'Hotel_ParentsAndSister_3p') {
+      // Room-based occupancy split: 2/3 Parents (covered by Me), 1/3 Sister, 0 Brothers
       parents = round2((amountSGD * 2) / 3);
-      const sisPool = round2(amountSGD - parents);
-      bro2 = round2(sisPool / 3);
-      sister = round2(sisPool / 3);
-      me = round2(sisPool - bro2 - sister);
-    } else if (rule === 'Hotel_Brothers_TokyoTwin') {
-      // Optional TwinPremiumSGD (or JPY) absorbed 50/50 strictly by 2 Brothers
-      const premSGD = toNum(exp.TwinPremiumSGD, 0);
-      const base = Math.max(0, amountSGD - premSGD);
-      sister = round2(base / 3);
-      bro2 = round2(base / 3 + premSGD / 2);
-      me = round2(amountSGD - sister - bro2);
-    } else if (rule === 'Equal_3_Siblings' || rule === 'Hotel_Brothers_2p') {
+      sister = round2(amountSGD - parents);
+      me = 0;
+      bro2 = 0;
+    } else if (rule === 'Hotel_Brothers_2p' || rule === 'Hotel_Brothers_TokyoTwin' || rule === 'Brothers_Only') {
+      // Room-based occupancy split: 50% Me, 50% Bro 2, 0 Sister (also handles legacy Hotel_Brothers_TokyoTwin rows)
+      bro2 = round2(amountSGD / 2);
+      me = round2(amountSGD - bro2);
+      sister = 0;
+      parents = 0;
+    } else if (rule === 'Equal_3_Siblings') {
       bro2 = round2(amountSGD / 3);
       sister = round2(amountSGD / 3);
       me = round2(amountSGD - bro2 - sister);
@@ -761,9 +798,6 @@
       parents = amountSGD;
     } else if (rule === 'Me_Only') {
       me = amountSGD;
-    } else if (rule === 'Brothers_Only') {
-      bro2 = round2(amountSGD / 2);
-      me = round2(amountSGD - bro2);
     } else if (rule === 'Bro2_Only') {
       bro2 = amountSGD;
     } else if (rule === 'Sister_Only') {
@@ -792,7 +826,7 @@
   function evaluateDualLedger(state) {
     const settings = Object.assign({}, DEFAULT_SETTINGS, state.settings || {});
     const fx = toNum(settings.fxRate, 123.57) || 123.57;
-    const hotelSummary = computePlannedHotels(state.hotelBookings || [], fx, settings.brothersAbsorbTokyoTwin);
+    const hotelSummary = computePlannedHotels(state.hotelBookings || [], fx);
     const tax = hotelSummary.onsiteTax || { totalJPY: 0, totalSGD: 0, parentsCoverageSGD: 0, meShareSGD: 0, bro2ShareSGD: 0, sisterShareSGD: 0 };
 
     const isBookedTransport = (row) => ['Booked', 'Confirmed'].includes(String((row && row.Status) || ''));
@@ -910,7 +944,7 @@
         detail: `${hotelSummary.bookedRoomCount}/${hotelSummary.totalRoomCount} rooms booked · swaps Planned → Actual JPY live`,
         status: hotelSummary.bookedRoomCount === hotelSummary.totalRoomCount && hotelSummary.totalRoomCount > 0 ? 'All Booked' : (hotelSummary.bookedRoomCount > 0 ? `${hotelSummary.bookedRoomCount}/${hotelSummary.totalRoomCount} Booked` : 'Planned Est.'),
         isBooked: hotelSummary.bookedRoomCount === hotelSummary.totalRoomCount && hotelSummary.totalRoomCount > 0,
-        splitRule: 'Mode 2 (Parents 2/3 of 3-pax room → Me)',
+        splitRule: 'Room-based 3+2 (Bros D÷2 · Sis T÷3 · Parents 2T÷3→Me)',
         meOwnSGD: hotelSummary.projected.meShareSGD,
         parentsCovSGD: hotelSummary.projected.parentsCoverageSGD,
         myTotalSGD: projHotelMyTotal,
@@ -926,7 +960,7 @@
         detail: `¥${Math.round(tax.totalJPY).toLocaleString('en-US')} total across 7 stops (@ ¥${fx})`,
         status: 'Included Est.',
         isBooked: false,
-        splitRule: 'Mode 2 room tax split',
+        splitRule: 'Room-based tax split (Bros t_D · Sis t_T · Parents 2×t_T→Me)',
         meOwnSGD: tax.meShareSGD,
         parentsCovSGD: tax.parentsCoverageSGD,
         myTotalSGD: taxMyTotal,
@@ -1361,10 +1395,14 @@
   // BROWSER STATE STORE, CLOUD SYNC & HELPERS
   // =========================================================================
   function createDefaultState() {
+    const hotelBookings = JSON.parse(JSON.stringify(DEFAULT_HOTEL_BOOKINGS));
+    if (NODE_SSOT_BW) {
+      applyLiveOfficialPricesToUnbooked(hotelBookings, NODE_SSOT_BW, DEFAULT_SETTINGS.stop7ActiveCode, {});
+    }
     return {
       settings: Object.assign({}, DEFAULT_SETTINGS),
       bookingRadar: [],
-      hotelBookings: JSON.parse(JSON.stringify(DEFAULT_HOTEL_BOOKINGS)),
+      hotelBookings,
       flightsTransport: JSON.parse(JSON.stringify(DEFAULT_FLIGHTS_TRANSPORT)),
       itinerary: JSON.parse(JSON.stringify(DEFAULT_ITINERARY)),
       expenses: [],
@@ -1372,7 +1410,8 @@
       fxLockins: [],
       checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
       paymentModes: JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES)),
-      bookingWindowsMeta: null,
+      bookingWindows: NODE_SSOT_BW || null,
+      bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
       liveFxSource: 'Baseline',
       cloudConnected: false,
       lastSyncedAt: null,
@@ -1464,37 +1503,50 @@
     return null;
   }
 
-  function applyStop7PresetToHotels(hotels, code, presetsMap) {
+  function applyStop7PresetToHotels(hotels, code, presetsMap, bwJson) {
     const presets = presetsMap || STOP7_PRESETS;
     const p = presets && presets[code];
     if (!p || !Array.isArray(hotels)) return hotels;
-    return hotels.map((row) => {
+    const rateKey = p.rateKey || (code === '7C' ? '7C_twin_ro' : '7A_twin_ro');
+    const ssot = bwJson || NODE_SSOT_BW;
+    const rateEntry = ssot && ssot.rates && ssot.rates[rateKey];
+    const pRoomRate = rateEntry && rateEntry.rooms && rateEntry.rooms['3p'];
+    const bRoomRate = rateEntry && rateEntry.rooms && rateEntry.rooms['2p'];
+    const pJpy = pRoomRate ? toNum(pRoomRate.defaultJpy, 0) : toNum(p.parentsPlannedJPY, 0);
+    const bJpy = bRoomRate ? toNum(bRoomRate.defaultJpy, 0) : toNum(p.brothersPlannedJPY, 0);
+
+    const updated = hotels.map((row) => {
       if (row.BookingKey === 'S7_PARENTS') {
         return Object.assign({}, row, {
+          RateKey: rateKey, RatePax: '3p',
           HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
-          PhoneJP: p.phoneJP, RoomType: p.parentsRoomType, PlannedJPY: p.parentsPlannedJPY,
-          CatalogBenchmarkJPY: p.parentsPlannedJPY,
-          EstimateSource: p.estimateSource || row.EstimateSource || '',
+          PhoneJP: p.phoneJP, RoomType: p.parentsRoomType,
+          PlannedJPY: pJpy || row.PlannedJPY,
+          CatalogBenchmarkJPY: pJpy || row.CatalogBenchmarkJPY,
+          EstimateSource: (pRoomRate && pRoomRate.source) || (rateEntry && rateEntry.source) || row.EstimateSource || '',
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
-          OfficialURL: p.officialUrl3p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.parentsPlannedJPY * 0.03),
+          OfficialURL: p.officialUrl3p || p.officialUrl,
+          OnsiteTaxEstJPY: pJpy > 0 ? Math.round(pJpy * 0.03) : row.OnsiteTaxEstJPY,
         });
       }
       if (row.BookingKey === 'S7_BROTHERS') {
         return Object.assign({}, row, {
+          RateKey: rateKey, RatePax: '2p',
           HotelName: p.hotelName, HotelNameJP: p.hotelNameJP, AddressJP: p.addressJP, MapCode: p.mapCode,
-          PhoneJP: p.phoneJP, RoomType: p.brothersRoomType, PlannedJPY: p.brothersPlannedJPY,
-          CatalogBenchmarkJPY: p.brothersPlannedJPY,
-          DoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
-          CatalogDoubleBenchmarkJPY: p.brothersDoubleBenchmarkJPY,
-          EstimateSource: p.estimateSource || row.EstimateSource || '',
+          PhoneJP: p.phoneJP, RoomType: p.brothersRoomType,
+          PlannedJPY: bJpy || row.PlannedJPY,
+          CatalogBenchmarkJPY: bJpy || row.CatalogBenchmarkJPY,
+          EstimateSource: (bRoomRate && bRoomRate.source) || (rateEntry && rateEntry.source) || row.EstimateSource || '',
           Channel: p.channel, MemberAccount: p.memberAccount, CheckInTime: p.checkInTime, CheckOutTime: p.checkOutTime,
           FreeCancelCutoff: p.freeCancelRule, SpecialRequests: p.specialRequests, ParentNote: p.parentNote,
-          OfficialURL: p.officialUrl2p || p.officialUrl, OnsiteTaxEstJPY: Math.round(p.brothersPlannedJPY * 0.03),
+          OfficialURL: p.officialUrl2p || p.officialUrl,
+          OnsiteTaxEstJPY: bJpy > 0 ? Math.round(bJpy * 0.03) : row.OnsiteTaxEstJPY,
         });
       }
       return row;
     });
+    return ssot ? applyLiveOfficialPricesToUnbooked(updated, ssot, code, {}) : updated;
   }
 
   function normalizeProbeChannel(ch) {
@@ -1600,9 +1652,12 @@
   }
 
   /**
-   * Automatically syncs unbooked hotel rooms' PlannedJPY (Expected Spend) to the live
-   * Official website stay total whenever that stop's Oct 2027 Official window is VERIFIED_OPEN,
-   * while respecting:
+   * Hydrates all 14 Dashboard hotel rooms directly from the canonical SSOT registry
+   * (`booking_windows_2027.json.rates`), automatically syncing unbooked rooms to
+   * live Official Oct 2027 rates (or verified proxy fallbacks when closed) and
+   * recalculating Tokyo 3% onsite accommodation tax on Stop 1 / Stop 7 room shifts.
+   *
+   * Respects:
    *   1. Booked rooms / ActualJPY (never overwritten)
    *   2. User-locked custom PlannedJPY overrides (mode: 'manual')
    *   3. User-picked substitute Official rooms (mode: 'option') — tracks THAT room's live nightly price!
@@ -1610,18 +1665,48 @@
   function applyLiveOfficialPricesToUnbooked(hotelBookings, bwJson, stop7ActiveCode, roomOverrides) {
     if (!Array.isArray(hotelBookings)) return hotelBookings;
     const overrides = (roomOverrides && typeof roomOverrides === 'object') ? roomOverrides : {};
+    const ratesMap = (bwJson && bwJson.rates && typeof bwJson.rates === 'object') ? bwJson.rates : null;
     const isBooked = (st) => ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(st || ''));
+    const active7 = String(stop7ActiveCode || '7A').toUpperCase();
+
     hotelBookings.forEach((row) => {
       if (!row) return;
-      if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
-      if (row.StopID === 7 && !row.CatalogDoubleBenchmarkJPY && toNum(row.DoubleBenchmarkJPY, 0) > 0) {
-        row.CatalogDoubleBenchmarkJPY = toNum(row.DoubleBenchmarkJPY, 0);
+      const sid = Number(row.StopID);
+      const isParents = String(row.RoomGroup || '').toLowerCase().includes('parent');
+      const paxKey = row.RatePax || (isParents ? '3p' : '2p');
+      const rateKey = sid === 7
+        ? (active7 === '7C' ? '7C_twin_ro' : '7A_twin_ro')
+        : (row.RateKey || STOP_DEFAULT_RATE_KEYS[sid] || '');
+      row.RateKey = rateKey;
+      row.RatePax = paxKey;
+
+      const rateEntry = (ratesMap && rateKey) ? ratesMap[rateKey] : null;
+      const roomRate = (rateEntry && rateEntry.rooms) ? rateEntry.rooms[paxKey] : null;
+      const tokyoPct = rateEntry ? toNum(rateEntry.tokyoTaxPct, 0) : ((sid === 1 || sid === 7) ? 0.03 : 0);
+      row.TokyoTaxPct = tokyoPct;
+
+      if (roomRate) {
+        row.CatalogBenchmarkJPY = toNum(roomRate.defaultJpy, row.CatalogBenchmarkJPY || row.PlannedJPY || 0);
+        row.EstimateSource = roomRate.source || rateEntry.source || row.EstimateSource || '';
+        row.AvailableRoomOptions = Array.isArray(roomRate.options) ? roomRate.options : [];
+      } else if (!row.CatalogBenchmarkJPY) {
+        row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
       }
-      if (!row.EstimateSource && DEFAULT_ESTIMATE_SOURCES[row.BookingKey]) {
-        row.EstimateSource = DEFAULT_ESTIMATE_SOURCES[row.BookingKey];
-      }
+
+      const defaultTaxForRoom = (jpyAmt) => {
+        if (tokyoPct > 0 && jpyAmt > 0) return Math.round(jpyAmt * tokyoPct);
+        if (rateEntry && rateEntry.onsiteTaxJpy && rateEntry.onsiteTaxJpy[paxKey] !== undefined) {
+          return toNum(rateEntry.onsiteTaxJpy[paxKey], 0);
+        }
+        return toNum(row.OnsiteTaxEstJPY, 0);
+      };
+
       const hasActual = toNum(row.ActualJPY, 0) > 0;
       if (hasActual || isBooked(row.Status)) {
+        if (!toNum(row.PlannedJPY, 0) && roomRate) row.PlannedJPY = toNum(roomRate.defaultJpy, 0);
+        if (!toNum(row.OnsiteTaxEstJPY, 0)) {
+          row.OnsiteTaxEstJPY = defaultTaxForRoom(hasActual ? toNum(row.ActualJPY, 0) : toNum(row.PlannedJPY, 0));
+        }
         row.LiveOfficialPriceApplied = false;
         row.PriceSource = 'booked';
         return;
@@ -1630,6 +1715,8 @@
       const ov = overrides[row.BookingKey] || null;
       if (ov && ov.mode === 'manual' && toNum(ov.manualPlannedJPY, 0) > 0) {
         row.PlannedJPY = toNum(ov.manualPlannedJPY, 0);
+        if (tokyoPct > 0) row.OnsiteTaxEstJPY = Math.round(row.PlannedJPY * tokyoPct);
+        else if (!toNum(row.OnsiteTaxEstJPY, 0)) row.OnsiteTaxEstJPY = defaultTaxForRoom(row.PlannedJPY);
         row.LiveOfficialPriceApplied = false;
         row.SelectedOfficialOption = '';
         row.PriceSource = 'manual';
@@ -1637,10 +1724,39 @@
         return;
       }
 
-      const probe = (bwJson && Array.isArray(bwJson.hotels)) ? getStopProbeData(bwJson, row.StopID, stop7ActiveCode) : null;
-      const off = probe && probe.official;
-      const isParents = String(row.RoomGroup || '').toLowerCase().includes('parent');
+      // Primary path: SSOT `booking_windows_2027.json.rates`
+      if (roomRate && toNum(roomRate.defaultJpy, 0) > 0) {
+        const opts = Array.isArray(roomRate.options) ? roomRate.options : [];
+        let pickedOpt = null;
+        if (roomRate.status === 'live' && ov && ov.mode === 'option' && ov.optionName) {
+          pickedOpt = opts.find((o) => String(o.name) === String(ov.optionName)) || null;
+        }
+        const effJPY = pickedOpt ? toNum(pickedOpt.total_jpy, 0) : toNum(roomRate.defaultJpy, 0);
+        row.PlannedJPY = effJPY;
+        row.OnsiteTaxEstJPY = defaultTaxForRoom(effJPY);
 
+        if (roomRate.status === 'live') {
+          const liveLbl = pickedOpt
+            ? `${pickedOpt.name}${pickedOpt.plan_note ? ` (${pickedOpt.plan_note})` : ''}`
+            : (roomRate.defaultLabel || 'Live Official stay total');
+          row.LiveOfficialPriceApplied = true;
+          row.PriceSource = 'live_official';
+          row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
+          row.LiveOfficialPriceLabel = liveLbl;
+          row.LiveOfficialProbedAt = (rateEntry && rateEntry.probedAt) || (bwJson && bwJson.generated_at_jst) || '';
+          return;
+        }
+
+        row.LiveOfficialPriceApplied = false;
+        row.PriceSource = 'benchmark';
+        row.SelectedOfficialOption = '';
+        row.LiveOfficialPriceLabel = '';
+        return;
+      }
+
+      // Legacy fallback if an older bwJson without top-level `rates` is supplied
+      const probe = (bwJson && Array.isArray(bwJson.hotels)) ? getStopProbeData(bwJson, sid, stop7ActiveCode) : null;
+      const off = probe && probe.official;
       if (off && off.probeState === 'VERIFIED_OPEN') {
         const opts = isParents ? (off.roomOptions3p || []) : (off.roomOptions2p || []);
         let pickedOpt = null;
@@ -1653,12 +1769,7 @@
           : (isParents ? off.matchedRoomLabel3p : off.matchedRoomLabel2p);
         if (liveJPY && liveJPY > 0) {
           row.PlannedJPY = liveJPY;
-          if (!isParents && Number(row.StopID) === 7 && Array.isArray(off.roomOptions2p) && off.roomOptions2p.length) {
-            const liveDbl = off.roomOptions2p
-              .filter((o) => o && toNum(o.total_jpy, 0) > 0 && /double/i.test(String(o.name || '')) && !/twin|semi-?double/i.test(String(o.name || '')))
-              .sort((a, b) => toNum(a.total_jpy, 0) - toNum(b.total_jpy, 0))[0];
-            if (liveDbl) row.DoubleBenchmarkJPY = toNum(liveDbl.total_jpy, row.DoubleBenchmarkJPY);
-          }
+          if (tokyoPct > 0) row.OnsiteTaxEstJPY = Math.round(liveJPY * tokyoPct);
           row.LiveOfficialPriceApplied = true;
           row.PriceSource = 'live_official';
           row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
@@ -1670,9 +1781,7 @@
 
       if (row.LiveOfficialPriceApplied || row.PriceSource === 'manual') {
         row.PlannedJPY = row.CatalogBenchmarkJPY;
-        if (!isParents && Number(row.StopID) === 7 && row.CatalogDoubleBenchmarkJPY) {
-          row.DoubleBenchmarkJPY = row.CatalogDoubleBenchmarkJPY;
-        }
+        if (tokyoPct > 0 && row.PlannedJPY > 0) row.OnsiteTaxEstJPY = Math.round(row.PlannedJPY * tokyoPct);
       }
       row.LiveOfficialPriceApplied = false;
       row.PriceSource = 'benchmark';
@@ -1681,6 +1790,8 @@
     });
     return hotelBookings;
   }
+
+  const hydrateHotelsFromRatesSSOT = applyLiveOfficialPricesToUnbooked;
 
   function buildUpcomingWindowsSummary(state, bwJson) {
     const bookings = (state && state.hotelBookings) || [];
@@ -1832,13 +1943,13 @@
 
     let baseHotels = JSON.parse(JSON.stringify(cat.hotelBookings || DEFAULT_HOTEL_BOOKINGS));
     if (state.settings && state.settings.stop7ActiveCode) {
-      baseHotels = applyStop7PresetToHotels(baseHotels, state.settings.stop7ActiveCode, cat.stop7Presets || STOP7_PRESETS);
+      baseHotels = applyStop7PresetToHotels(baseHotels, state.settings.stop7ActiveCode, cat.stop7Presets || STOP7_PRESETS, state.bookingWindows);
     }
     state.hotelBookings = mergeRowsByKey(
       baseHotels,
       (cloudData && cloudData.hotelBookings) || [],
       'BookingKey',
-      ['City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote', 'EstimateSource']
+      ['RateKey', 'RatePax', 'City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote', 'EstimateSource']
     );
 
     const baseTransport = JSON.parse(JSON.stringify(cat.flightsTransport || DEFAULT_FLIGHTS_TRANSPORT));
@@ -2069,6 +2180,7 @@
     getStopProbeData,
     parseRoomOverrides,
     applyLiveOfficialPricesToUnbooked,
+    hydrateHotelsFromRatesSSOT,
     buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,
     mergeParentsCatalogAndCloud,

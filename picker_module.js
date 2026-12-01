@@ -60,7 +60,6 @@
     fxRate: 123.92,
     stop7Beds: 'twin', // 'twin' | 'double'
     stop7Meal: 'ro', // 'ro' | 'bf'
-    brothersAbsorbTokyoTwin: true, // Mode 2: 2 brothers absorb Double -> Twin upgrade premium in Tokyo
     mapModalOpen: false,
     mapTab: 'tokyo', // 'tokyo' | 'route'
     mapPaneMode: window.innerWidth >= 1024 ? 'split' : 'svg', // 'split' | 'svg' | 'gmaps'
@@ -1633,6 +1632,10 @@
     return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
   }
 
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+
   function jpyToSgd(jpy, fx = state.fxRate) {
     return Math.round(jpy / fx);
   }
@@ -1642,10 +1645,7 @@
   }
 
   function formatSgdExact(amount) {
-    const num = Number(amount) || 0;
-    if (Math.abs(num - Math.round(num)) < 0.005) {
-      return `S$${Math.round(num).toLocaleString('en-US')}`;
-    }
+    const num = round2(amount);
     return `S$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
@@ -1668,8 +1668,7 @@
   }
 
   /**
-   * Evaluates {{sgd:JPY}} and {{diff:JPY_A-JPY_B}} placeholders inside trip_data_2027.json
-   * so every dynamic price note recalculates automatically when the user adjusts FX.
+   * Evaluates {{sgd:JPY}} and {{diff:JPY_A-JPY_B}} placeholders if present.
    */
   function interpolateFxTokens(str) {
     if (typeof str !== 'string') return str;
@@ -1713,19 +1712,21 @@
     const diffs = [];
     getVisibleOptionsForStop(stop, state.mode).forEach((rawOpt) => {
       if (!rawOpt.variants) return;
-      const tw = rawOpt.variants[`twin_${state.stop7Meal}`];
-      const db = rawOpt.variants[`double_${state.stop7Meal}`];
+      const tw = resolveOptionData(stop, rawOpt, 'twin', state.stop7Meal);
+      const db = resolveOptionData(stop, rawOpt, 'double', state.stop7Meal);
       if (tw && db) {
-        const diff = jpyToSgd(getOptionJpy(tw, state.mode)) - jpyToSgd(getOptionJpy(db, state.mode));
+        const twShare = getStopSiblingShares(stop, tw, state.mode, state.fxRate, 'twin', state.stop7Meal, {});
+        const dbShare = getStopSiblingShares(stop, db, state.mode, state.fxRate, 'double', state.stop7Meal, {});
+        const diff = twShare.brotherSgd - dbShare.brotherSgd;
         if (diff > 0) diffs.push(diff);
       }
     });
     if (diffs.length > 0) {
       const min = Math.min(...diffs);
       const max = Math.max(...diffs);
-      return min === max ? `Saves ${formatSgd(min)}/sib` : `Saves S$${min}–${max}/sib`;
+      return min === max ? `Bros save ${formatSgd(min)} ea` : `Bros save S$${min}–${max} ea`;
     }
-    return 'Saves S$33–66/sib';
+    return 'Bros save on 2p room';
   }
 
   // ===================================================================
@@ -1873,16 +1874,24 @@
   }
 
   /**
-   * Computes exact per-sibling shares (Each Brother vs. Sister) and total 3-sibling pool
-   * for a single stop option.
+   * Computes exact room-based occupancy shares (Each Brother vs. Sister, Sibling Pool,
+   * plus Parents & My Total on 3+2 setups for audit/JSON export) for a single stop option.
    *
-   * When `absorbOverride` is ON in Mode 2 (`M2`) on Stop 7 (Tokyo) Twin (`twin`) options
-   * that have a matching Double (`double`) counterpart for the same hotel & meal plan:
-   *   - `twinUpgrade = siblingPool_TW - siblingPool_DB` (`= 3 * (twJpy - dbJpy)`)
-   *   - `sisterJpy   = dbJpy` (`siblingPool_DB / 3`, exact matching Double rate)
-   *   - `brotherJpy  = sisterJpy + twinUpgrade / 2` (`= twJpy + 0.5 * (twJpy - dbJpy)`)
-   *   - Invariant: `sisterJpy + 2 * brotherJpy === poolJpy` (0.00 yen error)
-   *     and `sisterSgd + 2 * brotherSgd === poolSgd` (0.00 SGD error).
+   * Room-Based Occupancy Split:
+   *  - 3+2 setups (D = Brothers 2p room, T = Parents+Sister 3p room):
+   *      sisterJpy      = T / 3
+   *      brotherJpy     = D / 2
+   *      parentsJpy     = (2 * T) / 3
+   *      myTotalJpy     = D / 2 + (2 * T) / 3
+   *      poolJpy        = sisterJpy + 2 * brotherJpy (=== D + T / 3)
+   *  - 2+2+1 Solo setups (D = Brothers 2p room, S = Sister Solo 1p room):
+   *      sisterJpy      = S
+   *      brotherJpy     = D / 2
+   *      poolJpy        = S + D (no blending of S and D)
+   *
+   * Rounding convention:
+   *  - Whole-dollar SGD (`Math.round(jpy / fx)`) for all Picker UI cards, rail & summaries.
+   *  - Exact 2-decimal SGD (`round2(jpy / fx)`) for Math Drawer & JSON exports.
    */
   function getStopSiblingShares(
     stop,
@@ -1891,91 +1900,51 @@
     fx = state.fxRate,
     bedsOverride = state.stop7Beds,
     mealOverride = state.stop7Meal,
-    absorbOverride = state.brothersAbsorbTokyoTwin,
     roomPicksOverride = state.roomPicks
   ) {
     const eff = getEffectiveOptionPricing(opt, mode, roomPicksOverride);
-    const equalJpy = eff.jpy;
-    const poolJpy = equalJpy * 3;
-    const equalSgd = Math.round(equalJpy / fx);
+    const isSoloPricing = Boolean(eff.isSoloPricing);
+    const D = Number(eff.eff2pJpy) || 0;
+    const primaryJpy = Number(eff.effPrimaryJpy) || 0;
+    const T = isSoloPricing ? null : primaryJpy;
+    const S = isSoloPricing ? primaryJpy : null;
+
+    const sisterJpy = isSoloPricing ? primaryJpy : (primaryJpy / 3);
+    const brotherJpy = D / 2;
+    const poolJpy = sisterJpy + 2 * brotherJpy; // === D + T/3 (3+2) or D + S (2+2+1)
+    const parentsJpy = isSoloPricing ? null : ((2 * primaryJpy) / 3);
+    const myTotalJpy = isSoloPricing ? null : (brotherJpy + parentsJpy);
+    const equalJpy = poolJpy / 3;
+
+    const sisterSgdExact = round2(sisterJpy / fx);
+    const brotherSgdExact = round2(brotherJpy / fx);
+    const poolSgdExact = round2(poolJpy / fx);
+    const parentsSgdExact = parentsJpy !== null ? round2(parentsJpy / fx) : null;
+    const myTotalSgdExact = myTotalJpy !== null ? round2(myTotalJpy / fx) : null;
+
+    const sisterSgd = Math.round(sisterJpy / fx);
+    const brotherSgd = Math.round(brotherJpy / fx);
     const poolSgd = Math.round(poolJpy / fx);
-
-    const applyRule = Boolean(
-      absorbOverride &&
-      mode === 'M2' &&
-      stop && stop.id === 7 &&
-      stop.hasStopConfigurator &&
-      bedsOverride === 'twin' &&
-      opt && opt.variants &&
-      opt.variants[`twin_${mealOverride}`] &&
-      opt.variants[`double_${mealOverride}`] &&
-      isOptionAllowedInMode(opt, 'M2')
-    );
-
-    if (applyRule) {
-      const twVar = opt.variants[`twin_${mealOverride}`];
-      const dbVar = opt.variants[`double_${mealOverride}`];
-      const twEff = getEffectiveOptionPricing(twVar, 'M2', roomPicksOverride);
-      const dbEff = getEffectiveOptionPricing(dbVar, 'M2', roomPicksOverride);
-      const twJpy = twEff.jpy;
-      // If user customized the 3p Parents+Sister room on Twin, apply that same 3p room cost
-      // to the Double benchmark so Sister's 1/3 share shifts fairly with 3p room choice while
-      // the Brothers' Twin room choice still flows strictly 50/50 to the 2 brothers.
-      let dbJpy = dbEff.jpy;
-      if (
-        twEff.primaryPickName &&
-        twEff.meta && twEff.meta.status === 'live' && !twEff.meta.isSoloPricing &&
-        dbEff.meta && dbEff.meta.status === 'live' && !dbEff.meta.isSoloPricing &&
-        dbEff.eff2pJpy > 0 && twEff.effPrimaryJpy > 0
-      ) {
-        dbJpy = Math.round((dbEff.eff2pJpy + twEff.effPrimaryJpy / 3) / 3);
-      }
-      if (twJpy > dbJpy) {
-        const twPoolJpy = twJpy * 3;
-        const upgradeJpy = 3 * (twJpy - dbJpy);
-        const sisterJpy = dbJpy;
-        const brotherJpy = sisterJpy + (upgradeJpy / 2);
-        const twEqualSgd = Math.round(twJpy / fx);
-        const twPoolSgd = Math.round(twPoolJpy / fx);
-        const sisterSgd = Math.round(sisterJpy / fx);
-        const brotherSgd = (twPoolSgd - sisterSgd) / 2;
-        const broExtraVsEqualSgd = Math.round((brotherSgd - twEqualSgd) * 2) / 2;
-        const sisSaveVsEqualSgd = Math.round((twEqualSgd - sisterSgd) * 2) / 2;
-        const upgradePerBroSgd = Math.round(((upgradeJpy / 2) / fx) * 2) / 2;
-
-        return {
-          isSplit: true,
-          equalJpy: twJpy,
-          poolJpy: twPoolJpy,
-          sisterJpy,
-          brotherJpy,
-          upgradeJpy,
-          equalSgd: twEqualSgd,
-          poolSgd: twPoolSgd,
-          sisterSgd,
-          brotherSgd,
-          broExtraVsEqualSgd,
-          sisSaveVsEqualSgd,
-          upgradePerBroSgd,
-          effectivePricing: twEff,
-        };
-      }
-    }
+    const equalSgd = Math.round(equalJpy / fx);
 
     return {
-      isSplit: false,
+      isSoloPricing,
+      rawRooms: { D, T, S },
       equalJpy,
       poolJpy,
-      sisterJpy: equalJpy,
-      brotherJpy: equalJpy,
-      upgradeJpy: 0,
+      sisterJpy,
+      brotherJpy,
+      parentsJpy,
+      myTotalJpy,
       equalSgd,
       poolSgd,
-      sisterSgd: equalSgd,
-      brotherSgd: equalSgd,
-      broExtraVsEqualSgd: 0,
-      sisSaveVsEqualSgd: 0,
-      upgradePerBroSgd: 0,
+      sisterSgd,
+      brotherSgd,
+      sisterSgdExact,
+      brotherSgdExact,
+      poolSgdExact,
+      parentsSgdExact,
+      myTotalSgdExact,
       effectivePricing: eff,
     };
   }
@@ -1986,14 +1955,13 @@
     fx = state.fxRate,
     bedsOverride = state.stop7Beds,
     mealOverride = state.stop7Meal,
-    absorbOverride = state.brothersAbsorbTokyoTwin,
     roomPicksOverride = state.roomPicks
   ) {
-    let totalJpy = 0;
     let poolTotalJpy = 0;
     let sisterTotalJpy = 0;
     let brotherTotalJpy = 0;
-    let hasTwinAbsorbSplit = false;
+    let parentsTotalJpy = 0;
+    let all3Plus2 = true;
     let breakfastMornings = 0;
     let halfBoardDinners = 0;
     let soloNights = 0;
@@ -2001,12 +1969,15 @@
 
     STOPS.forEach((stop) => {
       const opt = getSelectedOptionForStop(stop, mode, picks, bedsOverride, mealOverride);
-      const share = getStopSiblingShares(stop, opt, mode, fx, bedsOverride, mealOverride, absorbOverride, roomPicksOverride);
-      totalJpy += share.equalJpy;
+      const share = getStopSiblingShares(stop, opt, mode, fx, bedsOverride, mealOverride, roomPicksOverride);
       poolTotalJpy += share.poolJpy;
       sisterTotalJpy += share.sisterJpy;
       brotherTotalJpy += share.brotherJpy;
-      if (share.isSplit) hasTwinAbsorbSplit = true;
+      if (share.parentsJpy !== null) {
+        parentsTotalJpy += share.parentsJpy;
+      } else {
+        all3Plus2 = false;
+      }
       breakfastMornings += opt.breakfastMornings || 0;
       halfBoardDinners += opt.halfBoardDinners || 0;
 
@@ -2017,32 +1988,50 @@
       }
     });
 
-    const exactHotelSgd = totalJpy / fx;
-    const hotelSgd = Math.round(exactHotelSgd);
+    // Sum exact unrounded JPY across all 7 stops BEFORE rounding totals to SGD (zero drift!)
+    const totalJpy = poolTotalJpy / 3;
+    const hotelSgd = Math.round(totalJpy / fx);
     const poolHotelSgd = Math.round(poolTotalJpy / fx);
-    const sisterHotelSgd = hasTwinAbsorbSplit ? Math.round(sisterTotalJpy / fx) : hotelSgd;
-    const brotherHotelSgd = hasTwinAbsorbSplit ? ((poolHotelSgd - sisterHotelSgd) / 2) : hotelSgd;
-    const perNightSgd = Math.round(exactHotelSgd / CONFIG.totalNights);
+    const sisterHotelSgd = Math.round(sisterTotalJpy / fx);
+    const brotherHotelSgd = Math.round(brotherTotalJpy / fx);
+
+    const poolHotelSgdExact = round2(poolTotalJpy / fx);
+    const sisterHotelSgdExact = round2(sisterTotalJpy / fx);
+    const brotherHotelSgdExact = round2(brotherTotalJpy / fx);
+    const parentsHotelSgdExact = all3Plus2 ? round2(parentsTotalJpy / fx) : null;
+    const myTotalHotelSgdExact = all3Plus2 ? round2((brotherTotalJpy + parentsTotalJpy) / fx) : null;
+
+    const perNightSgd = Math.round((totalJpy / fx) / CONFIG.totalNights);
     const sisterPerNightSgd = Math.round((sisterTotalJpy / fx) / CONFIG.totalNights);
     const brotherPerNightSgd = Math.round((brotherTotalJpy / fx) / CONFIG.totalNights);
     const grossMealsSgd = CONFIG.dailySpendGrossSgd * CONFIG.tripDays;
     const bfDeductSgd = breakfastMornings * CONFIG.breakfastValueSgd;
     const hbDeductSgd = halfBoardDinners * CONFIG.halfBoardDinnerValueSgd;
     const mealsNetSgd = grossMealsSgd - bfDeductSgd - hbDeductSgd;
+
     const fullTripSgd = hotelSgd + CONFIG.flightsEstSgd + mealsNetSgd;
     const sisterFullTripSgd = sisterHotelSgd + CONFIG.flightsEstSgd + mealsNetSgd;
     const brotherFullTripSgd = brotherHotelSgd + CONFIG.flightsEstSgd + mealsNetSgd;
+    const sisterFullTripSgdExact = round2(sisterHotelSgdExact + CONFIG.flightsEstSgd + mealsNetSgd);
+    const brotherFullTripSgdExact = round2(brotherHotelSgdExact + CONFIG.flightsEstSgd + mealsNetSgd);
 
     return {
       totalJpy,
       poolTotalJpy,
       sisterTotalJpy,
       brotherTotalJpy,
-      hasTwinAbsorbSplit,
+      parentsTotalJpy: all3Plus2 ? parentsTotalJpy : null,
+      myTotalJpy: all3Plus2 ? (brotherTotalJpy + parentsTotalJpy) : null,
+      all3Plus2,
       hotelSgd,
       poolHotelSgd,
       sisterHotelSgd,
       brotherHotelSgd,
+      poolHotelSgdExact,
+      sisterHotelSgdExact,
+      brotherHotelSgdExact,
+      parentsHotelSgdExact,
+      myTotalHotelSgdExact,
       perNightSgd,
       sisterPerNightSgd,
       brotherPerNightSgd,
@@ -2055,6 +2044,8 @@
       fullTripSgd,
       sisterFullTripSgd,
       brotherFullTripSgd,
+      sisterFullTripSgdExact,
+      brotherFullTripSgdExact,
       soloNights,
       soloStopNames,
     };
@@ -2084,7 +2075,7 @@
   }
 
   // ===================================================================
-  // LIVE OFFICIAL RATE SYNC ENGINE (booking_windows_2027.json)
+  // SINGLE-SOURCE-OF-TRUTH RATE ENGINE (booking_windows_2027.json.rates)
   // ===================================================================
   function formatShortProbeDate(isoOrJst) {
     const raw = String(isoOrJst || '').trim();
@@ -2116,195 +2107,56 @@
     return Array.from(seen.values()).sort((a, b) => a.total_jpy - b.total_jpy);
   }
 
-  function findLiveDoubleOption2p(roomOptions2p) {
-    const opts = normalizeRoomOptionsList(roomOptions2p);
-    if (opts.length === 0) return null;
-    const doubles = opts.filter((r) => /double/i.test(r.name) && !/twin|semi-?double/i.test(r.name));
-    if (doubles.length > 0) return doubles[0];
-    const semiDoubles = opts.filter((r) => /double|queen/i.test(r.name) && !/twin/i.test(r.name));
-    return semiDoubles[0] || null;
-  }
-
-  function findLiveSpaOption2p(roomOptions2p) {
-    const opts = normalizeRoomOptionsList(roomOptions2p);
-    if (opts.length === 0) return null;
-    const spa = opts.filter((r) => /spa/i.test(r.name));
-    return spa[0] || null;
-  }
-
   function getRoomPickKey(optId, isSoloPricing, variantKey = 'std') {
     return `${optId}|${isSoloPricing ? 'solo' : '3p'}|${variantKey || 'std'}`;
   }
 
-  function computeLiveSiblingJpy(sec2pJpy, primaryJpy, isSoloPricing) {
-    if (isSoloPricing) {
-      return Math.round((sec2pJpy + primaryJpy) / 3);
+  /**
+   * Builds a transparent, always-in-sync room-based math breakdown string directly
+   * from active raw room totals D (2p), T (3p), or S (1p).
+   */
+  function buildRoomBasedMathNoteText(share, meta, fx = state.fxRate) {
+    const eff = share.effectivePricing;
+    const D = share.rawRooms.D || 0;
+    const isSolo = share.isSoloPricing;
+    const r2 = eff && eff.eff2pLabel ? `${eff.eff2pLabel} ` : '';
+    const rP = eff && eff.effPrimaryLabel ? `${eff.effPrimaryLabel} ` : '';
+    const statusLabel = meta && meta.status === 'live'
+      ? `Live Official (${meta.source}${meta.probedAt ? ` · probed ${meta.probedAt}` : ''})`
+      : meta && meta.status === 'partial'
+        ? `Partial Live (${meta.source})`
+        : `Estimate (${(meta && meta.source) || 'Proxy rate'})`;
+    const customTag = eff && eff.isCustom ? ' [Custom Room Pick]' : '';
+
+    if (isSolo) {
+      const S = share.rawRooms.S || 0;
+      return `${statusLabel}${customTag}: Each Brother = 1/2 of Brothers 2p ${r2}(${formatJpy(D)} ÷ 2 = ${formatJpy(share.brotherJpy)} = ${formatSgdExact(share.brotherSgdExact)}) · Sister Solo 1p ${rP}= ${formatJpy(S)} (${formatSgdExact(share.sisterSgdExact)}) · Sibling Pool = ${formatJpy(share.poolJpy)} (${formatSgdExact(share.poolSgdExact)}).`;
     }
-    return Math.round((sec2pJpy + primaryJpy / 3) / 3);
+
+    const T = share.rawRooms.T || 0;
+    return `${statusLabel}${customTag}: Each Brother = 1/2 of Brothers 2p ${r2}(${formatJpy(D)} ÷ 2 = ${formatJpy(share.brotherJpy)} = ${formatSgdExact(share.brotherSgdExact)}) · Sister = 1/3 of Parents+Sister 3p ${rP}(${formatJpy(T)} ÷ 3 = ${formatJpy(share.sisterJpy)} = ${formatSgdExact(share.sisterSgdExact)}) · Sibling Pool = ${formatJpy(share.poolJpy)} (${formatSgdExact(share.poolSgdExact)}).`;
   }
 
-  function resolveRawFieldForMode(val, mode) {
-    if (val && typeof val === 'object' && !Array.isArray(val) && ('M1' in val || 'M2' in val)) {
-      return val[mode] !== undefined ? val[mode] : (val.M1 !== undefined ? val.M1 : val.M2);
-    }
-    return val;
-  }
-
-  function inferFallbackEstimateSource(opt, mode) {
-    const explicit = resolveRawFieldForMode(opt && opt.estimateSource, mode);
-    if (explicit) return String(explicit);
-    const note = String(resolveRawFieldForMode(opt && opt.mathNote, mode) || '');
-    const head = note.split(':')[0] || '';
-    if (head && head.length <= 95) return head.trim();
-    return 'Proxy / benchmark estimate';
-  }
-
-  function buildLiveMathNoteText({
-    channelLabel,
-    dates,
-    probedAt,
-    room2p,
-    live2p,
-    roomPrimary,
-    livePrimary,
-    isSoloPricing,
-    liveSibJpy,
-    estJpy,
-    estSource,
-    isCustom,
-    defaultSibJpy,
-  }) {
-    const probeBit = probedAt ? ` · probed ${probedAt}` : '';
-    const r2 = room2p ? `${room2p} ` : '';
-    const rP = roomPrimary ? `${roomPrimary} ` : '';
-    const customTag = isCustom ? ' [Custom Room Pick]' : '';
-    let formulaText = '';
-    if (isSoloPricing) {
-      const pool = Math.round(live2p + livePrimary);
-      formulaText = `Brothers ${r2}¥${Math.round(live2p).toLocaleString('en-SG')} + Sister Solo ${rP}¥${Math.round(livePrimary).toLocaleString('en-SG')} = ¥${pool.toLocaleString('en-SG')} sibling pool ÷ 3 = ¥${Math.round(liveSibJpy).toLocaleString('en-SG')}/sib.`;
-    } else {
-      const third3p = Math.round(livePrimary / 3);
-      const pool = Math.round(live2p + livePrimary / 3);
-      formulaText = `Brothers ${r2}¥${Math.round(live2p).toLocaleString('en-SG')} + 1/3 of Parents+Sister ${rP}(¥${Math.round(livePrimary).toLocaleString('en-SG')} ÷ 3 = ¥${third3p.toLocaleString('en-SG')}) = ¥${pool.toLocaleString('en-SG')} sibling pool ÷ 3 = ¥${Math.round(liveSibJpy).toLocaleString('en-SG')}/sib.`;
-    }
-    let refText = '';
-    if (isCustom && defaultSibJpy && Math.abs(liveSibJpy - defaultSibJpy) >= 1) {
-      const diff = Math.round(liveSibJpy - defaultSibJpy);
-      refText = ` (Default target rooms: ¥${Math.round(defaultSibJpy).toLocaleString('en-SG')}/sib; delta ${diff > 0 ? '+' : '−'}¥${Math.abs(diff).toLocaleString('en-SG')}/sib.)`;
-    } else if (estJpy && Math.abs(liveSibJpy - estJpy) >= 1) {
-      refText = ` (Prior estimate: ¥${Math.round(estJpy).toLocaleString('en-SG')}/sib from ${estSource}.)`;
-    } else if (estSource) {
-      refText = ` (Matches prior ${estSource} benchmark.)`;
-    }
-    return `Live Official${customTag} (${channelLabel}, ${dates}, 2027${probeBit}): ${formulaText}${refText}`;
-  }
-
-  function setModeField(obj, key, mode, nextValue) {
-    const cur = obj[key];
-    if (cur && typeof cur === 'object' && !Array.isArray(cur) && ('M1' in cur || 'M2' in cur)) {
-      obj[key] = { ...cur, [mode]: nextValue };
-    } else {
-      obj[key] = { M1: cur, M2: cur, [mode]: nextValue };
-    }
-  }
-
-  function getBwTargetCodeForOption(optId) {
-    const map = {
-      '1A': '1A',
-      '1B': '1A',
-      '2A_BF': '2A_BF',
-      '2A_RO': '2A_RO',
-      '2B_RO': '2B',
-      '2B_BF': '2B',
-      '3A': '3A',
-      '3B_STD': '3B_STD',
-      '3B_WAGYU': null,
-      '4A': '4A',
-      '4B': '4A',
-      '5A': '5A',
-      '6A': '6A',
-      '7A': '7A',
-      '7B': '7B',
-      '7C': '7C',
-      '7D': '7D',
-      '7E': '7E',
-    };
-    if (optId in map) return map[optId];
-    return BOOKING_WINDOWS_BY_CODE[optId] ? optId : null;
-  }
-
-  function isSoloPricingFormulaForOption(opt, mode) {
+  function isSoloPricingFormulaForOption(opt, mode, rateEntry) {
     if (!opt) return false;
     const id = String(opt.id || '');
-    if (id === '1B' || id === '7C' || id === '7D' || id === '7E') return true;
-    if (id === '7B') return false;
-    return isOptionSolo(opt, mode);
+    const has1p = Boolean(rateEntry && rateEntry.rooms && rateEntry.rooms['1p']);
+    const has3p = Boolean(rateEntry && rateEntry.rooms && rateEntry.rooms['3p']);
+    if (!has3p && has1p) return true; // Pure solo hotels (1B, 7D, 7E)
+    if (id === '7B') return false;    // Super Hotel Connecting 3+2
+    if (mode === 'M1' && isOptionSolo(opt, 'M1') && has1p) return true;
+    return false;
   }
 
-  function resolveLivePlanData(opt, mode, vKey, off) {
-    if (!off || off.probe_state !== 'VERIFIED_OPEN') return null;
-    const id = String(opt.id || '');
-    const isSoloPricing = isSoloPricingFormulaForOption(opt, mode);
-    // Super Hotel (7B) includes complimentary breakfast on standard RO rates, so BF uses standard fields
-    const useBfFields = Boolean(
-      id === '2B_BF' ||
-      (vKey && vKey.endsWith('_bf') && id !== '7B')
-    );
-    const sfx = useBfFields ? '_bf' : '';
-
-    const rawPrimaryOpts = isSoloPricing ? off[`room_options_1p${sfx}`] : off[`room_options_3p${sfx}`];
-    const primaryOpts = normalizeRoomOptionsList(rawPrimaryOpts);
-    let primaryJpy = Number(isSoloPricing ? off[`matched_total_1p${sfx}_jpy`] : off[`matched_total_3p${sfx}_jpy`]) || 0;
-    let primaryLabel = String((isSoloPricing ? off[`matched_room_label_1p${sfx}`] : off[`matched_room_label_3p${sfx}`]) || '').trim();
-    if (!primaryJpy && primaryOpts.length > 0) {
-      primaryJpy = primaryOpts[0].total_jpy;
-      primaryLabel = primaryOpts[0].name;
-    }
-
-    const secOpts = normalizeRoomOptionsList(off[`room_options_2p${sfx}`]);
-    let secJpy = Number(off[`matched_total_2p${sfx}_jpy`]) || 0;
-    let secLabel = String(off[`matched_room_label_2p${sfx}`] || '').trim();
-
-    if (id === '4B') {
-      const spaOpt = findLiveSpaOption2p(secOpts);
-      if (spaOpt) {
-        secJpy = spaOpt.total_jpy;
-        secLabel = `${spaOpt.name}${spaOpt.plan_note ? ` (${spaOpt.plan_note})` : ''}`;
-      } else {
-        return null;
-      }
-    } else if (vKey && vKey.startsWith('double_')) {
-      const dblOpt = findLiveDoubleOption2p(secOpts);
-      if (dblOpt) {
-        secJpy = dblOpt.total_jpy;
-        secLabel = `${dblOpt.name}${dblOpt.plan_note ? ` (${dblOpt.plan_note})` : ''}`;
-      } else {
-        return null;
-      }
-    } else if (!secJpy && secOpts.length > 0) {
-      secJpy = secOpts[0].total_jpy;
-      secLabel = secOpts[0].name;
-    }
-
-    if (!(primaryJpy > 0 && secJpy > 0)) return null;
-    if (!primaryLabel) primaryLabel = isSoloPricing ? 'Solo (1p)' : '3p Official room';
-    if (!secLabel) secLabel = '2p Official room';
-
-    return {
-      isSoloPricing,
-      primaryJpy: Math.round(primaryJpy),
-      primaryLabel,
-      primaryOpts,
-      secJpy: Math.round(secJpy),
-      secLabel,
-      secOpts,
-    };
-  }
-
+  /**
+   * Hydrates EVERY stop option (and Stop 7 variant) directly from the Single Source of Truth
+   * `booking_windows_2027.json.rates` registry (raw D=2p, T=3p, S=1p + live vacant room menus).
+   */
   function hydrateLivePricingFromBookingWindows(stops, bwJson) {
     BOOKING_WINDOWS = bwJson || null;
     BOOKING_WINDOWS_BY_CODE = {};
     const openCodes = [];
+    const ratesMap = (bwJson && bwJson.rates && typeof bwJson.rates === 'object') ? bwJson.rates : {};
 
     if (bwJson && Array.isArray(bwJson.hotels)) {
       bwJson.hotels.forEach((h) => {
@@ -2317,212 +2169,104 @@
           generatedAtJst: bwJson.generated_at_jst || '',
           probeDateJst: bwJson.probe_date_jst || '',
         };
-        const hasLiveRate = Boolean(
-          off &&
-          off.probe_state === 'VERIFIED_OPEN' &&
-          Number(off.matched_total_2p_jpy) > 0 &&
-          (Number(off.matched_total_3p_jpy) > 0 || Number(off.matched_total_1p_jpy) > 0)
-        );
-        if (hasLiveRate) {
+        if (off && off.probe_state === 'VERIFIED_OPEN') {
           openCodes.push(h.code);
         }
       });
     }
 
     LIVE_SYNC_META = {
-      loaded: Boolean(bwJson && Array.isArray(bwJson.hotels)),
-      failed: !bwJson,
+      loaded: Boolean(bwJson && Object.keys(ratesMap).length > 0),
+      failed: !bwJson || Object.keys(ratesMap).length === 0,
       generatedAtJst: (bwJson && bwJson.generated_at_jst) || '',
       probeDateJst: (bwJson && bwJson.probe_date_jst) || '',
       openCodes,
     };
 
-    const makeEstimateMeta = (estSource, bwEntry, reason) => {
-      const off = bwEntry && bwEntry.official;
-      const isClosed = Boolean(off && off.probe_state === 'CLOSED');
-      const inf = (off && off.inferred_window) || {};
-      return {
-        status: 'estimate',
-        label: 'Estimate',
-        source: estSource,
-        probedAt: (bwEntry && bwEntry.generatedAtJst) || LIVE_SYNC_META.generatedAtJst || '',
-        probeDate: (bwEntry && bwEntry.probeDateJst) || LIVE_SYNC_META.probeDateJst || '',
-        windowClosed: isClosed,
-        lastBookableDate: (off && off.last_bookable_date) || '',
-        earliestOpenSgt: inf.earliest_open_sgt || '',
-        reason: reason || (isClosed ? 'Booking window not open yet' : ''),
-      };
+    const hydrateTargetFromRateKey = (stop, opt, targetObj, rateKey, variantKey) => {
+      const rateEntry = ratesMap[rateKey] || null;
+      if (!rateEntry || !rateEntry.rooms) return;
+
+      const rooms = rateEntry.rooms;
+      targetObj.jpy = {};
+      targetObj.priceMeta = {};
+
+      ['M1', 'M2'].forEach((m) => {
+        const isSoloPricing = isSoloPricingFormulaForOption(opt, m, rateEntry);
+        const primaryPax = (isSoloPricing && rooms['1p']) ? '1p' : (rooms['3p'] ? '3p' : '1p');
+        const primaryRoom = rooms[primaryPax] || {};
+        const secRoom = rooms['2p'] || {};
+
+        const D = Number(secRoom.defaultJpy) || 0;
+        const primaryJpy = Number(primaryRoom.defaultJpy) || 0;
+        const primaryOpts = normalizeRoomOptionsList(primaryRoom.options);
+        const secOpts = normalizeRoomOptionsList(secRoom.options);
+
+        const secIsLive = secRoom.status === 'live';
+        const priIsLive = primaryRoom.status === 'live';
+        const modeStatus = (secIsLive && priIsLive)
+          ? 'live'
+          : ((secIsLive || priIsLive) ? 'partial' : 'estimate');
+
+        const sourceText = modeStatus === 'live'
+          ? (secRoom.source || rateEntry.source || 'Live Official')
+          : modeStatus === 'partial'
+            ? `${secIsLive ? secRoom.source : primaryRoom.source} (other room proxy)`
+            : (rateEntry.source || secRoom.source || 'Proxy estimate');
+
+        const poolAvg = Math.round((D + (isSoloPricing ? primaryJpy : primaryJpy / 3)) / 3);
+        targetObj.jpy[m] = poolAvg;
+        targetObj.priceMeta[m] = {
+          rateKey,
+          status: modeStatus,
+          label: modeStatus === 'live' ? 'Live Rate' : (modeStatus === 'partial' ? 'Partial Live' : 'Estimate'),
+          source: sourceText,
+          probedAt: (modeStatus !== 'estimate') ? (rateEntry.probedAt || LIVE_SYNC_META.generatedAtJst || '') : '',
+          probeDate: LIVE_SYNC_META.probeDateJst || '',
+          dates: stop.dates,
+          windowClosed: Boolean(rateEntry.windowClosed),
+          earliestOpenSgt: rateEntry.earliestOpenSgt || '',
+          roomPickKey: getRoomPickKey(opt.id, isSoloPricing, variantKey || 'std'),
+          isSoloPricing,
+          default2pJpy: D,
+          defaultPrimaryJpy: primaryJpy,
+          default3pJpy: isSoloPricing ? 0 : primaryJpy,
+          default1pJpy: isSoloPricing ? primaryJpy : 0,
+          room2p: secRoom.defaultLabel || '2p room',
+          roomPrimary: primaryRoom.defaultLabel || (isSoloPricing ? 'Solo (1p)' : '3p room'),
+          room2pStatus: secRoom.status || 'estimate',
+          roomPrimaryStatus: primaryRoom.status || 'estimate',
+          roomOptionsPrimary: primaryOpts,
+          roomOptions2p: secOpts,
+        };
+      });
     };
 
     (stops || []).forEach((stop) => {
       (stop.options || []).forEach((opt) => {
-        const bwCode = getBwTargetCodeForOption(opt.id);
-        const bwEntry = bwCode ? (BOOKING_WINDOWS_BY_CODE[bwCode] || null) : null;
-        const windowFallbackEntry = bwEntry || (opt.id === '3B_WAGYU' ? BOOKING_WINDOWS_BY_CODE['3B_STD'] : null);
-        const off = bwEntry && bwEntry.official;
-        const channelLabel = (off && (off.channel_label || off.channel)) || 'Official Site';
-
         if (opt.variants && typeof opt.variants === 'object') {
           Object.keys(opt.variants).forEach((vKey) => {
             const v = opt.variants[vKey];
             if (!v) return;
-            const origM1 = getOptionJpy(v, 'M1');
-            const origM2 = getOptionJpy(v, 'M2');
-            v.estimateJpy = { M1: origM1, M2: origM2 };
-            v.jpy = { M1: origM1, M2: origM2 };
-
-            const estSrcM1 = inferFallbackEstimateSource(v, 'M1') || inferFallbackEstimateSource(opt, 'M1');
-            const estSrcM2 = inferFallbackEstimateSource(v, 'M2') || inferFallbackEstimateSource(opt, 'M2');
-            const isBfVariant = vKey.endsWith('_bf');
-
-            v.priceMeta = {
-              M1: makeEstimateMeta(estSrcM1, windowFallbackEntry, isBfVariant ? 'Breakfast plan not yet live-open' : ''),
-              M2: makeEstimateMeta(estSrcM2, windowFallbackEntry, isBfVariant ? 'Breakfast plan not yet live-open' : ''),
-            };
-
-            if (off && off.probe_state === 'VERIFIED_OPEN') {
-              ['M1', 'M2'].forEach((m) => {
-                const plan = resolveLivePlanData(opt, m, vKey, off);
-                if (!plan) return;
-                const liveSibJpy = computeLiveSiblingJpy(plan.secJpy, plan.primaryJpy, plan.isSoloPricing);
-                const origModeJpy = m === 'M1' ? origM1 : origM2;
-                const origModeSrc = m === 'M1' ? estSrcM1 : estSrcM2;
-                v.jpy[m] = liveSibJpy;
-                v.priceMeta[m] = {
-                  status: 'live',
-                  label: 'Live Rate',
-                  source: channelLabel,
-                  probedAt: bwEntry.generatedAtJst || '',
-                  probeDate: bwEntry.probeDateJst || '',
-                  dates: stop.dates,
-                  roomPickKey: getRoomPickKey(opt.id, plan.isSoloPricing, vKey),
-                  isSoloPricing: plan.isSoloPricing,
-                  live2pJpy: plan.secJpy,
-                  live3pJpy: plan.isSoloPricing ? 0 : plan.primaryJpy,
-                  livePrimaryJpy: plan.primaryJpy,
-                  room2p: plan.secLabel,
-                  room3p: plan.isSoloPricing ? '' : plan.primaryLabel,
-                  roomPrimary: plan.primaryLabel,
-                  roomOptionsPrimary: plan.primaryOpts,
-                  roomOptions2p: plan.secOpts,
-                  estimateJpy: origModeJpy,
-                  estimateSource: origModeSrc,
-                  deltaVsEstJpy: liveSibJpy - origModeJpy,
-                };
-                setModeField(v, 'mathNote', m, buildLiveMathNoteText({
-                  channelLabel,
-                  dates: stop.dates,
-                  probedAt: bwEntry.generatedAtJst,
-                  room2p: plan.secLabel,
-                  live2p: plan.secJpy,
-                  roomPrimary: plan.primaryLabel,
-                  livePrimary: plan.primaryJpy,
-                  isSoloPricing: plan.isSoloPricing,
-                  liveSibJpy,
-                  estJpy: origModeJpy,
-                  estSource: origModeSrc,
-                }));
-              });
-            }
+            const rk = v.rateKey || `${opt.id}_${vKey}`;
+            hydrateTargetFromRateKey(stop, opt, v, rk, vKey);
           });
-
-          // Mirror default variant (twin_ro) onto top-level option fields for consistency
           const defVar = opt.variants.twin_ro || Object.values(opt.variants)[0];
           if (defVar) {
-            opt.jpy = { ...defVar.jpy };
-            opt.priceMeta = { ...defVar.priceMeta };
-            opt.estimateJpy = { ...defVar.estimateJpy };
+            opt.jpy = { ...(defVar.jpy || {}) };
+            opt.priceMeta = { ...(defVar.priceMeta || {}) };
           }
           return;
         }
 
-        // Non-variant options (Stops 1–6)
-        const origM1 = getOptionJpy(opt, 'M1');
-        const origM2 = getOptionJpy(opt, 'M2');
-        opt.estimateJpy = { M1: origM1, M2: origM2 };
-        opt.jpy = { M1: origM1, M2: origM2 };
-        const estSrcM1 = inferFallbackEstimateSource(opt, 'M1');
-        const estSrcM2 = inferFallbackEstimateSource(opt, 'M2');
+        const rk = opt.rateKey || opt.id;
+        hydrateTargetFromRateKey(stop, opt, opt, rk, 'std');
 
-        opt.priceMeta = {
-          M1: makeEstimateMeta(estSrcM1, windowFallbackEntry, opt.id === '3B_WAGYU' ? 'Wagyu upgrade estimated off standard kaiseki' : ''),
-          M2: makeEstimateMeta(estSrcM2, windowFallbackEntry, opt.id === '3B_WAGYU' ? 'Wagyu upgrade estimated off standard kaiseki' : ''),
-        };
-
-        if (off && off.probe_state === 'VERIFIED_OPEN') {
-          ['M1', 'M2'].forEach((m) => {
-            const plan = resolveLivePlanData(opt, m, 'std', off);
-            if (!plan) return;
-            const liveSibJpy = computeLiveSiblingJpy(plan.secJpy, plan.primaryJpy, plan.isSoloPricing);
-            const origModeJpy = m === 'M1' ? origM1 : origM2;
-            const origModeSrc = m === 'M1' ? estSrcM1 : estSrcM2;
-            opt.jpy[m] = liveSibJpy;
-            opt.priceMeta[m] = {
-              status: 'live',
-              label: 'Live Rate',
-              source: channelLabel,
-              probedAt: bwEntry.generatedAtJst || '',
-              probeDate: bwEntry.probeDateJst || '',
-              dates: stop.dates,
-              roomPickKey: getRoomPickKey(opt.id, plan.isSoloPricing, 'std'),
-              isSoloPricing: plan.isSoloPricing,
-              live2pJpy: plan.secJpy,
-              live3pJpy: plan.isSoloPricing ? 0 : plan.primaryJpy,
-              livePrimaryJpy: plan.primaryJpy,
-              room2p: plan.secLabel,
-              room3p: plan.isSoloPricing ? '' : plan.primaryLabel,
-              roomPrimary: plan.primaryLabel,
-              roomOptionsPrimary: plan.primaryOpts,
-              roomOptions2p: plan.secOpts,
-              estimateJpy: origModeJpy,
-              estimateSource: origModeSrc,
-              deltaVsEstJpy: liveSibJpy - origModeJpy,
-            };
-            setModeField(opt, 'mathNote', m, buildLiveMathNoteText({
-              channelLabel,
-              dates: stop.dates,
-              probedAt: bwEntry.generatedAtJst,
-              room2p: plan.secLabel,
-              live2p: plan.secJpy,
-              roomPrimary: plan.primaryLabel,
-              livePrimary: plan.primaryJpy,
-              isSoloPricing: plan.isSoloPricing,
-              liveSibJpy,
-              estJpy: origModeJpy,
-              estSource: origModeSrc,
-            }));
-          });
-
-          // Keep dynamic descriptions aligned with live scraped room facts
-          if (opt.id === '2A_BF' || opt.id === '2A_RO') {
-            opt.proxyFootnote = `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Free cancel until 1 day prior; excludes Furano accommodation tax.`;
-          } else if (opt.id === '2B_RO' || opt.id === '2B_BF') {
-            if (opt.priceMeta.M1 && opt.priceMeta.M1.status === 'live') {
-              setModeField(opt, 'proxyFootnote', 'M1', `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Excludes Furano accommodation tax.`);
-            }
-            if (opt.priceMeta.M2 && opt.priceMeta.M2.status === 'live') {
-              setModeField(opt, 'proxyFootnote', 'M2', `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Excludes Furano accommodation tax.`);
-            }
-          } else if (opt.id === '5A') {
-            if (opt.priceMeta.M1 && opt.priceMeta.M1.status === 'live') {
-              setModeField(opt, 'proxyFootnote', 'M1', `Live ${stop.dates}, 2027 ${channelLabel} Member (−10%) solo rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Free cancellation, daily refresh; excludes local tax.`);
-            }
-            if (opt.priceMeta.M2 && opt.priceMeta.M2.status === 'live') {
-              const m1Jpy = opt.jpy.M1;
-              const m2Jpy = opt.jpy.M2;
-              const diffToken = m1Jpy > m2Jpy
-                ? `saves −{{diff:${m1Jpy}-${m2Jpy}}}/sib vs. Hybrid`
-                : `+{{diff:${m2Jpy}-${m1Jpy}}}/sib vs. Hybrid`;
-              setModeField(opt, 'roomBreakdown', 'M2', `Parents + Sister: 33 m² Corner Twin (Official Member −10%) · Brothers: 19 m² Standard Twin (Official Member −10%) · ${diffToken}`);
-              setModeField(opt, 'highlight', 'M2', `1 min to Morning Market, top-floor open-air bay bath, washer-dryer in both rooms & ${diffToken}.`);
-              setModeField(opt, 'proxyFootnote', 'M2', `Live ${stop.dates}, 2027 ${channelLabel} Member (−10%) rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Free cancellation, daily refresh; excludes local tax.`);
-            }
-          } else if (opt.id === '6A') {
-            const live2pLabel = (opt.priceMeta.M1 && opt.priceMeta.M1.room2p) || '';
-            if (/sold out/i.test(live2pLabel)) {
-              opt.roomBreakdown = `Parents + Sister: 31 m² Scenic Hollywood Triple (Official) · Brothers: ${live2pLabel}`;
-            }
-            opt.proxyFootnote = `Live ${stop.dates}, 2027 ${channelLabel} rate (probed ${bwEntry.generatedAtJst || 'nightly'}). Excludes onsite Hokkaido + Sapporo accommodation tax.`;
+        // Keep Stop 6 room breakdown aligned if live Official reports Essential Twin sold out
+        if (opt.id === '6A') {
+          const live2pLabel = (opt.priceMeta && opt.priceMeta.M1 && opt.priceMeta.M1.room2p) || '';
+          if (/sold out/i.test(live2pLabel)) {
+            opt.roomBreakdown = `Parents + Sister: 31 m² Scenic Hollywood Triple (Official) · Brothers: ${live2pLabel}`;
           }
         }
       });
@@ -2541,41 +2285,30 @@
     return {
       status: 'estimate',
       label: 'Estimate',
-      source: inferFallbackEstimateSource(opt, mode),
+      source: 'Proxy estimate',
     };
   }
 
   /**
-   * Computes effective per-sibling JPY for an option after applying any user-selected
-   * live room overrides from `roomPicks` (Parents+Sister 3p / Sister Solo 1p, and 2 Brothers 2p).
+   * Resolves effective raw room prices D (2p) and T (3p) / S (1p) for an option,
+   * applying any user-selected live room overrides from `roomPicks`.
    */
   function getEffectiveOptionPricing(opt, mode = state.mode, roomPicks = state.roomPicks) {
-    const baseJpy = getOptionJpy(opt, mode);
     const meta = getOptionPriceMeta(opt, mode);
-    if (!meta || meta.status !== 'live' || !meta.roomPickKey) {
-      return {
-        jpy: baseJpy,
-        baseJpy,
-        deltaJpy: 0,
-        isCustom: false,
-        effPrimaryJpy: 0,
-        effPrimaryLabel: '',
-        eff2pJpy: 0,
-        eff2pLabel: '',
-        primaryPickName: null,
-        secondaryPickName: null,
-        meta,
-      };
-    }
+    const isSoloPricing = Boolean(meta && meta.isSoloPricing);
+    const defaultPrimaryJpy = Number(meta && meta.defaultPrimaryJpy) || 0;
+    const default2pJpy = Number(meta && meta.default2pJpy) || 0;
 
-    const pick = roomPicks && roomPicks[meta.roomPickKey] ? roomPicks[meta.roomPickKey] : null;
-    const primaryOpts = Array.isArray(meta.roomOptionsPrimary) ? meta.roomOptionsPrimary : [];
-    const secOpts = Array.isArray(meta.roomOptions2p) ? meta.roomOptions2p : [];
+    const pick = (meta && meta.roomPickKey && roomPicks && roomPicks[meta.roomPickKey])
+      ? roomPicks[meta.roomPickKey]
+      : null;
+    const primaryOpts = (meta && Array.isArray(meta.roomOptionsPrimary)) ? meta.roomOptionsPrimary : [];
+    const secOpts = (meta && Array.isArray(meta.roomOptions2p)) ? meta.roomOptions2p : [];
 
-    let effPrimaryJpy = Number(meta.livePrimaryJpy) || 0;
-    let effPrimaryLabel = meta.roomPrimary || (meta.isSoloPricing ? 'Solo (1p)' : '3p room');
+    let effPrimaryJpy = defaultPrimaryJpy;
+    let effPrimaryLabel = (meta && meta.roomPrimary) || (isSoloPricing ? 'Solo (1p)' : '3p room');
     let primaryPickName = null;
-    if (pick && pick.primary) {
+    if (pick && pick.primary && primaryOpts.length > 0) {
       const matchedP = primaryOpts.find((r) => r.name === pick.primary);
       if (matchedP) {
         effPrimaryJpy = matchedP.total_jpy;
@@ -2584,10 +2317,10 @@
       }
     }
 
-    let eff2pJpy = Number(meta.live2pJpy) || 0;
-    let eff2pLabel = meta.room2p || '2p room';
+    let eff2pJpy = default2pJpy;
+    let eff2pLabel = (meta && meta.room2p) || '2p room';
     let secondaryPickName = null;
-    if (pick && pick.secondary) {
+    if (pick && pick.secondary && secOpts.length > 0) {
       const matchedS = secOpts.find((r) => r.name === pick.secondary);
       if (matchedS) {
         eff2pJpy = matchedS.total_jpy;
@@ -2597,15 +2330,12 @@
     }
 
     const isCustom = Boolean(primaryPickName || secondaryPickName);
-    const jpy = isCustom && effPrimaryJpy > 0 && eff2pJpy > 0
-      ? computeLiveSiblingJpy(eff2pJpy, effPrimaryJpy, Boolean(meta.isSoloPricing))
-      : baseJpy;
 
     return {
-      jpy,
-      baseJpy,
-      deltaJpy: jpy - baseJpy,
+      isSoloPricing,
       isCustom,
+      defaultPrimaryJpy,
+      default2pJpy,
       effPrimaryJpy,
       effPrimaryLabel,
       eff2pJpy,
@@ -2628,11 +2358,12 @@
   /**
    * Renders an interactive live room configurator inset inside any option card
    * that has live scraped Official room choices (Parents+Sister 3p / Sister Solo 1p + Brothers 2p).
+   * Deltas are occupant-specific in whole SGD: changing 2p shows Each Bro delta; changing 3p/1p shows Sister delta.
    */
   function renderRoomConfiguratorHtml(stop, opt, share, mode = state.mode, fx = state.fxRate) {
     const eff = share && share.effectivePricing ? share.effectivePricing : getEffectiveOptionPricing(opt, mode, state.roomPicks);
     const meta = eff && eff.meta;
-    if (!meta || meta.status !== 'live') return '';
+    if (!meta || (meta.status !== 'live' && meta.status !== 'partial')) return '';
 
     const primaryOpts = Array.isArray(meta.roomOptionsPrimary) ? meta.roomOptionsPrimary : [];
     const secOpts = Array.isArray(meta.roomOptions2p) ? meta.roomOptions2p : [];
@@ -2641,41 +2372,43 @@
     const key = meta.roomPickKey;
     const isSolo = Boolean(meta.isSoloPricing);
     const primaryRoleLabel = isSolo ? 'Sister Solo (1p)' : 'Parents + Sister (3p)';
-    const baseSgd = Math.round(eff.baseJpy / fx);
-    const curSgd = Math.round(eff.jpy / fx);
-    const customDeltaSgd = curSgd - baseSgd;
 
-    const deltaBadgeHtml = eff.isCustom
-      ? (customDeltaSgd === 0
-          ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-inkSoft border border-stoneLine tabular-nums">Custom · same SGD</span>'
-          : customDeltaSgd < 0
-            ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">−${formatSgd(Math.abs(customDeltaSgd))}/sib vs target</span>`
-            : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">+${formatSgd(customDeltaSgd)}/sib vs target</span>`)
-      : `<span class="text-[10px] text-inkMuted tabular-nums">${primaryOpts.length + secOpts.length} live rooms</span>`;
+    const baseBroSgd = Math.round((eff.default2pJpy / 2) / fx);
+    const curBroSgd = Math.round((eff.eff2pJpy / 2) / fx);
+    const broCustomDiff = curBroSgd - baseBroSgd;
 
-    const buildSelectOptions = (optsList, role, activePickName, defaultJpy, defaultLabel, otherEffJpy) => {
+    const baseSisSgd = Math.round((isSolo ? eff.defaultPrimaryJpy : eff.defaultPrimaryJpy / 3) / fx);
+    const curSisSgd = Math.round((isSolo ? eff.effPrimaryJpy : eff.effPrimaryJpy / 3) / fx);
+    const sisCustomDiff = curSisSgd - baseSisSgd;
+
+    let deltaBadgeHtml = `<span class="text-[10px] text-inkMuted tabular-nums">${primaryOpts.length + secOpts.length} live rooms</span>`;
+    if (eff.isCustom) {
+      const bits = [];
+      if (broCustomDiff !== 0) bits.push(`Bros ${broCustomDiff > 0 ? '+' : '−'}${formatSgd(Math.abs(broCustomDiff))} ea`);
+      if (sisCustomDiff !== 0) bits.push(`Sis ${sisCustomDiff > 0 ? '+' : '−'}${formatSgd(Math.abs(sisCustomDiff))}`);
+      const label = bits.length > 0 ? bits.join(' · ') : 'Custom · same SGD';
+      const toneCls = (broCustomDiff + sisCustomDiff) < 0
+        ? 'bg-pine-light text-pine border border-pine-border'
+        : (broCustomDiff + sisCustomDiff) > 0
+          ? 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'
+          : 'bg-sand text-inkSoft border border-stoneLine';
+      deltaBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${toneCls} tabular-nums">${label}</span>`;
+    }
+
+    const buildSelectOptions = (optsList, role, activePickName, defaultJpy, defaultLabel) => {
       const defShort = formatCompactRoomName(defaultLabel, 34);
       const defOption = `<option value="__default__" ${!activePickName ? 'selected' : ''}>Default: ${escapeHtml(defShort)} — ${formatJpy(defaultJpy)}</option>`;
-      const currentDefaultSibSgd = Math.round(
-        computeLiveSiblingJpy(
-          role === 'secondary' ? defaultJpy : otherEffJpy,
-          role === 'primary' ? defaultJpy : otherEffJpy,
-          isSolo
-        ) / fx
-      );
+      const divisor = role === 'secondary' ? 2 : (isSolo ? 1 : 3);
+      const whoLabel = role === 'secondary' ? 'Each Bro' : 'Sister';
+      const baseOccupantSgd = Math.round((defaultJpy / divisor) / fx);
       const itemOptions = optsList.map((r) => {
-        const candSibJpy = computeLiveSiblingJpy(
-          role === 'secondary' ? r.total_jpy : otherEffJpy,
-          role === 'primary' ? r.total_jpy : otherEffJpy,
-          isSolo
-        );
-        const candSgd = Math.round(candSibJpy / fx);
-        const diffSgd = candSgd - currentDefaultSibSgd;
+        const candOccupantSgd = Math.round((r.total_jpy / divisor) / fx);
+        const diffSgd = candOccupantSgd - baseOccupantSgd;
         const diffBit = diffSgd === 0
           ? 'same'
           : diffSgd > 0
-            ? `+${formatSgd(diffSgd)}/sib`
-            : `−${formatSgd(Math.abs(diffSgd))}/sib`;
+            ? `${whoLabel} +${formatSgd(diffSgd)}`
+            : `${whoLabel} −${formatSgd(Math.abs(diffSgd))}`;
         const isSel = activePickName === r.name;
         return `<option value="${escapeHtml(r.name)}" ${isSel ? 'selected' : ''}>${escapeHtml(formatCompactRoomName(r.name, 42))} — ${formatJpy(r.total_jpy)} (${diffBit})</option>`;
       }).join('');
@@ -2693,7 +2426,7 @@
             data-opt-id="${escapeHtml(opt.id)}"
             aria-label="${escapeHtml(`${opt.shortName || opt.name} ${primaryRoleLabel} live room`)}"
             class="live-room-select flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border ${eff.primaryPickName ? 'border-plum ring-1 ring-plum/25' : 'border-stoneLine'} text-[11px] text-ink font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-pine/40">
-            ${buildSelectOptions(primaryOpts, 'primary', eff.primaryPickName, meta.livePrimaryJpy, meta.roomPrimary, eff.eff2pJpy)}
+            ${buildSelectOptions(primaryOpts, 'primary', eff.primaryPickName, meta.defaultPrimaryJpy, meta.roomPrimary)}
           </select>
         </div>
       `
@@ -2710,7 +2443,7 @@
             data-opt-id="${escapeHtml(opt.id)}"
             aria-label="${escapeHtml(`${opt.shortName || opt.name} 2 Brothers live room`)}"
             class="live-room-select flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border ${eff.secondaryPickName ? 'border-pine ring-1 ring-pine/25' : 'border-stoneLine'} text-[11px] text-ink font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-pine/40">
-            ${buildSelectOptions(secOpts, 'secondary', eff.secondaryPickName, meta.live2pJpy, meta.room2p, eff.effPrimaryJpy)}
+            ${buildSelectOptions(secOpts, 'secondary', eff.secondaryPickName, meta.default2pJpy, meta.room2p)}
           </select>
         </div>
       `
@@ -2747,12 +2480,6 @@
     if (!meta) return '';
     if (meta.status === 'live') {
       const shortDate = formatShortProbeDate(meta.probeDate || meta.probedAt);
-      const deltaSgd = Number.isFinite(meta.deltaVsEstJpy)
-        ? (Math.round((meta.estimateJpy + meta.deltaVsEstJpy) / fx) - Math.round(meta.estimateJpy / fx))
-        : 0;
-      const deltaBit = Math.abs(deltaSgd) >= 2
-        ? `<span class="${deltaSgd > 0 ? 'text-amberWarm' : 'text-pine'} font-medium tabular-nums">· ${deltaSgd > 0 ? '+' : '−'}${formatSgd(Math.abs(deltaSgd))} vs proxy</span>`
-        : '';
       if (compact) {
         return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border" title="${escapeHtml(`${meta.source}${meta.probedAt ? ` · probed ${meta.probedAt}` : ''}`)}"><span class="w-1.5 h-1.5 rounded-full bg-pine"></span>Live Rate</span>`;
       }
@@ -2762,7 +2489,20 @@
             <span class="w-1.5 h-1.5 rounded-full bg-pine"></span>Live Rate
           </span>
           <span class="text-inkSoft">${escapeHtml(meta.source)}${shortDate ? ` · ${escapeHtml(shortDate)}` : ''}</span>
-          ${deltaBit}
+        </div>
+      `;
+    }
+
+    if (meta.status === 'partial') {
+      if (compact) {
+        return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border" title="${escapeHtml(meta.source)}"><span class="w-1.5 h-1.5 rounded-full bg-amberWarm"></span>Partial Live</span>`;
+      }
+      return `
+        <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-snug">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberWarm"></span>Live 2p + Proxy 3p
+          </span>
+          <span class="text-inkSoft">${escapeHtml(meta.source)}</span>
         </div>
       `;
     }
@@ -3457,10 +3197,8 @@
       cardsWrap.innerHTML = visibleStop7Options.map((rawOpt) => {
         const opt = resolveOptionData(stop7, rawOpt);
         const isSelected = pickedOpt.id === opt.id;
-        const share = getStopSiblingShares(stop7, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
-        const priceHtml = share.isSplit
-          ? `<span class="text-right shrink-0 leading-tight"><span class="block font-serif text-sm font-semibold text-ink tabular-nums">Bros ${formatSgdExact(share.brotherSgd)}</span><span class="block text-[10px] font-medium text-plum tabular-nums">Sis ${formatSgdExact(share.sisterSgd)}</span></span>`
-          : `<span class="font-serif text-base font-semibold text-ink tabular-nums shrink-0">${formatSgd(share.equalSgd)}</span>`;
+        const share = getStopSiblingShares(stop7, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
+        const priceHtml = `<span class="text-right shrink-0 leading-tight"><span class="block font-serif text-sm font-semibold text-ink tabular-nums">Bros ${formatSgd(share.brotherSgd)}</span><span class="block text-[10px] font-medium text-plum tabular-nums">Sis ${formatSgd(share.sisterSgd)}</span></span>`;
         return `
           <button type="button" data-tokyo-opt="${opt.id}" class="map-tokyo-card w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${isSelected ? 'bg-pine-light/85 border-pine ring-1 ring-pine/30' : 'bg-white border-stoneLine hover:border-inkMuted'}">
             <div class="flex items-center justify-between gap-2">
@@ -3556,20 +3294,22 @@
 
     const stop1 = STOPS.find((s) => s.id === 1);
     const soloDeltaHaneda = stop1 && stop1.options.length >= 2
-      ? jpyToSgd(getOptionJpy(stop1.options[1], 'M1')) - jpyToSgd(getOptionJpy(stop1.options[0], 'M1'))
-      : 46;
+      ? (getStopSiblingShares(stop1, stop1.options[1], 'M1', state.fxRate, state.stop7Beds, state.stop7Meal, {}).sisterSgd
+        - getStopSiblingShares(stop1, stop1.options[0], 'M1', state.fxRate, state.stop7Beds, state.stop7Meal, {}).sisterSgd)
+      : 139;
     const m1DescEl = document.getElementById('mode-M1-desc');
     if (m1DescEl) {
-      m1DescEl.innerHTML = `Sister shares the 3-pax room with Parents (<strong class="font-medium text-ink">3+2</strong>) on most stops, and gets her <strong class="font-medium text-ink">own solo room (2+2+1)</strong> where cheaper or built-in: <strong class="font-medium text-ink">Natulux</strong>, <strong class="font-medium text-ink">Hakodate</strong>, and <strong class="font-medium text-ink">Tokyo solo hotels</strong> (Sotetsu Fresa &amp; remm in Ginza/Hibiya/Kyobashi) — plus an optional +${formatSgd(soloDeltaHaneda)}/sib solo upgrade at Haneda.`;
+      m1DescEl.innerHTML = `Sister shares the 3-pax room with Parents (<strong class="font-medium text-ink">3+2</strong>) on most stops, and gets her <strong class="font-medium text-ink">own solo room (2+2+1)</strong> where built-in: <strong class="font-medium text-ink">Natulux</strong>, <strong class="font-medium text-ink">Hakodate</strong>, and <strong class="font-medium text-ink">Tokyo solo hotels</strong> (Sotetsu Fresa &amp; remm in Ginza/Hibiya/Kyobashi) — plus an optional +${formatSgd(soloDeltaHaneda)} solo upgrade for Sister at Haneda.`;
     }
 
     const basePreset = PRESETS[0];
     const basePicks = basePreset.picks;
     const baseBeds = basePreset.stop7Beds || state.stop7Beds;
     const baseMeal = basePreset.stop7Meal || state.stop7Meal;
-    const m1Base = computeTotalsForPicks(basePicks, 'M1', state.fxRate, baseBeds, baseMeal, state.brothersAbsorbTokyoTwin, {}).hotelSgd;
-    const m2Base = computeTotalsForPicks(basePicks, 'M2', state.fxRate, baseBeds, baseMeal, state.brothersAbsorbTokyoTwin, {}).hotelSgd;
-    document.getElementById('mode-diff-pill').textContent = `Both modes are only ~${formatSgd(Math.abs(m1Base - m2Base))}/sibling apart on baseline`;
+    const m1Base = computeTotalsForPicks(basePicks, 'M1', state.fxRate, baseBeds, baseMeal, {});
+    const m2Base = computeTotalsForPicks(basePicks, 'M2', state.fxRate, baseBeds, baseMeal, {});
+    const sisDiffModes = Math.abs(m1Base.sisterHotelSgd - m2Base.sisterHotelSgd);
+    document.getElementById('mode-diff-pill').textContent = `Room-based split · Sister differs by ~${formatSgd(sisDiffModes)} between modes on baseline`;
 
     const isDefaultFx = Math.abs(state.fxRate - CONFIG.defaultFxRate) < 0.005;
     const fxInput = document.getElementById('fx-input');
@@ -3605,10 +3345,10 @@
 
     const liveCounts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
     const liveNote = LIVE_SYNC_META.loaded
-      ? `Open Oct 2027 hotels auto-sync nightly from Official sites (${liveCounts.liveCount}/${liveCounts.totalStops} selected stops live as of ${LIVE_SYNC_META.generatedAtJst || LIVE_SYNC_META.probeDateJst}); closed/unprobed options use labeled proxy or snapshot estimates.`
+      ? `Open Oct 2027 hotels auto-sync nightly from Official sites (${liveCounts.liveCount}/${liveCounts.totalStops} selected stops live as of ${LIVE_SYNC_META.generatedAtJst || LIVE_SYNC_META.probeDateJst}); closed/unprobed options use labeled proxy estimates.`
       : 'Using free-member Official/JAPANiCAN 2027 proxy rates with free cancellation and standard daily cleaning.';
     document.getElementById('footer-footnote').textContent =
-      `All figures are per-sibling SGD estimates (FX: 1 SGD = ${formatFx(state.fxRate)} JPY). ${liveNote} Excludes parents' rooms and onsite local/onsen taxes. Mid-Oct Hokkaido foliage may add ~10–15% when remaining windows open.`;
+      `Room-based occupancy split in whole-dollar SGD (Bros = 2p room ÷ 2 · Sister = 3p room ÷ 3 or 1p Solo · FX: 1 SGD = ${formatFx(state.fxRate)} JPY). ${liveNote} Excludes parents’ 2/3 share and onsite local/onsen taxes.`;
   }
 
   function renderPresets() {
@@ -3624,27 +3364,20 @@
     container.innerHTML = visiblePresets.map((preset) => {
       const pBeds = preset.stop7Beds || state.stop7Beds;
       const pMeal = preset.stop7Meal || state.stop7Meal;
-      const totals = computeTotalsForPicks(preset.picks, state.mode, state.fxRate, pBeds, pMeal, state.brothersAbsorbTokyoTwin, {});
+      const totals = computeTotalsForPicks(preset.picks, state.mode, state.fxRate, pBeds, pMeal, {});
       const isActive = activePreset && activePreset.id === preset.id;
-      const presetPriceFooter = totals.hasTwinAbsorbSplit
-        ? `
-          <div class="pt-2.5 border-t border-stoneLine/80 space-y-0.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="font-serif text-base font-semibold text-ink tabular-nums">Bros ${formatSgdExact(totals.brotherHotelSgd)}<span class="font-sans text-[10.5px] font-normal text-inkMuted"> ea</span></span>
-              <span class="font-serif text-base font-semibold text-plum tabular-nums">Sis ${formatSgdExact(totals.sisterHotelSgd)}</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 text-[10.5px] text-inkMuted tabular-nums">
-              <span>Full: ${formatSgdExact(totals.brotherFullTripSgd)} / ${formatSgdExact(totals.sisterFullTripSgd)}</span>
-              <span>Pool ${formatSgd(totals.poolHotelSgd)}</span>
-            </div>
+      const presetPriceFooter = `
+        <div class="pt-2.5 border-t border-stoneLine/80 space-y-0.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-serif text-base font-semibold text-ink tabular-nums">Bros ${formatSgd(totals.brotherHotelSgd)}<span class="font-sans text-[10.5px] font-normal text-inkMuted"> ea</span></span>
+            <span class="font-serif text-base font-semibold text-plum tabular-nums">Sis ${formatSgd(totals.sisterHotelSgd)}</span>
           </div>
-        `
-        : `
-          <div class="pt-2.5 border-t border-stoneLine/80 flex items-baseline justify-between gap-2">
-            <span class="font-serif text-xl font-semibold text-ink tabular-nums">${formatSgd(totals.hotelSgd)}<span class="font-sans text-[11px] font-normal text-inkMuted"> /sib</span></span>
-            <span class="text-[11px] text-inkMuted tabular-nums">Full ~${formatSgd(totals.fullTripSgd)}</span>
+          <div class="flex items-center justify-between gap-2 text-[10.5px] text-inkMuted tabular-nums">
+            <span>Full: ${formatSgd(totals.brotherFullTripSgd)} / ${formatSgd(totals.sisterFullTripSgd)}</span>
+            <span>Pool ${formatSgd(totals.poolHotelSgd)}</span>
           </div>
-        `;
+        </div>
+      `;
       return `
         <button type="button" data-preset-id="${preset.id}" class="preset-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine ${isActive ? 'border-pine bg-pine-light/60 shadow-[0_2px_12px_rgba(46,90,71,0.08)]' : 'border-stoneLine bg-white hover:border-inkMuted'}">
           <div>
@@ -3737,35 +3470,16 @@
     return `
       <div class="mt-3 p-4 rounded-xl bg-paper border border-stoneLine space-y-2.5 text-xs text-inkSoft">
         <div class="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-inkMuted">
-          Exact Per-Sibling JPY &amp; Pool Math (FX: 1 SGD = ¥${formatFx(state.fxRate)}${variantSuffix})
+          Exact Room-Based JPY &amp; SGD Math (FX: 1 SGD = ¥${formatFx(state.fxRate)}${variantSuffix})
         </div>
         ${visibleOptions.map((rawOpt) => {
           const opt = resolveOptionData(stop, rawOpt);
-          const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+          const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
           const eff = share.effectivePricing;
           const priceMeta = getOptionPriceMeta(opt, state.mode);
-          const optJpy = share.equalJpy;
-          const headerPrice = share.isSplit
-            ? `Sister ${formatSgdExact(share.sisterSgd)} (${formatJpy(share.sisterJpy)}) · Each Brother ${formatSgdExact(share.brotherSgd)} (${formatJpy(share.brotherJpy)}) · Pool ${formatSgd(share.poolSgd)}`
-            : `${formatJpy(optJpy)}/sib (${formatSgd(share.equalSgd)})`;
-          const mathNoteText = (eff && eff.isCustom && priceMeta && priceMeta.status === 'live')
-            ? buildLiveMathNoteText({
-                channelLabel: priceMeta.source,
-                dates: stop.dates,
-                probedAt: priceMeta.probedAt,
-                room2p: eff.eff2pLabel,
-                live2p: eff.eff2pJpy,
-                roomPrimary: eff.effPrimaryLabel,
-                livePrimary: eff.effPrimaryJpy,
-                isSoloPricing: Boolean(priceMeta.isSoloPricing),
-                liveSibJpy: eff.jpy,
-                isCustom: true,
-                defaultSibJpy: eff.baseJpy,
-              })
-            : resolveField(opt.mathNote, state.mode);
-          const splitMathLine = share.isSplit
-            ? `<div class="mt-1 px-2.5 py-1.5 rounded-lg bg-pine-light/65 border border-pine-border/70 text-[11px] text-ink"><strong class="text-pine">Twin Upgrade Absorbed by Brothers:</strong> Sister pays matching Double share (${formatJpy(share.sisterJpy)} = ${formatSgdExact(share.sisterSgd)}). Double→Twin premium (${formatJpy(share.upgradeJpy)} ÷ 2 = ${formatJpy(share.upgradeJpy / 2)}/bro) goes strictly to the 2 brothers → <strong class="text-ink">${formatSgdExact(share.brotherSgd)} ea</strong> (Check: ${formatSgdExact(share.sisterSgd)} + 2×${formatSgdExact(share.brotherSgd)} = ${formatSgd(share.poolSgd)} pool).</div>`
-            : '';
+          const headerPrice = `Bros ${formatSgdExact(share.brotherSgdExact)} (${formatJpy(share.brotherJpy)}) ea · Sister ${formatSgdExact(share.sisterSgdExact)} (${formatJpy(share.sisterJpy)}) · Pool ${formatSgdExact(share.poolSgdExact)}`;
+          const mathNoteText = buildRoomBasedMathNoteText(share, priceMeta, state.fxRate);
+          const footnoteText = opt.proxyFootnote ? resolveField(opt.proxyFootnote, state.mode) : '';
           return `
             <div class="pb-2 last:pb-0 border-b last:border-b-0 border-stoneLine/70">
               <div class="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
@@ -3774,8 +3488,7 @@
                 ${eff && eff.isCustom ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Custom Room</span>' : ''}
               </div>
               <div class="mt-0.5 leading-relaxed">${mathNoteText}</div>
-              ${splitMathLine}
-              <div class="mt-0.5 text-[11px] text-inkMuted">${resolveField(opt.proxyFootnote, state.mode)}</div>
+              ${footnoteText ? `<div class="mt-0.5 text-[11px] text-inkMuted">${footnoteText}</div>` : ''}
             </div>
           `;
         }).join('')}
@@ -3815,34 +3528,6 @@
         ? 'Own solo room & private bathroom (no extra bed)'
         : '3-pax shared room · Parents take the 2 main beds';
 
-    const m2TwinAbsorbToggleHtml = state.mode === 'M2'
-      ? (() => {
-          const on = Boolean(state.brothersAbsorbTokyoTwin);
-          const isTwinNow = state.stop7Beds === 'twin';
-          const statusPill = on
-            ? (isTwinNow
-                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">Active on Twin</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-paper text-inkSoft border border-stoneLine">Applies on Twin</span>')
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-paper text-inkMuted border border-stoneLine">Equal ÷ 3 split</span>';
-          return `
-            <div class="pt-3 border-t border-stoneLine/80 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-semibold text-ink">Brothers absorb Tokyo Twin upgrade</span>
-                  ${statusPill}
-                </div>
-                <p class="text-[11px] text-inkSoft mt-0.5 leading-snug">
-                  In Mode 2 Twin, Sister pays the matching Double rate while the 2 brothers split the Double → Twin room upgrade 50/50.
-                </p>
-              </div>
-              <button type="button" id="s7-twin-absorb-toggle" role="switch" aria-checked="${on}" aria-label="Brothers absorb Tokyo Twin upgrade" class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-pine ${on ? 'bg-pine' : 'bg-stoneLine'}">
-                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}"></span>
-              </button>
-            </div>
-          `;
-        })()
-      : '';
-
     return `
       <div class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-sand/70 border border-stoneLine space-y-3.5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -3876,8 +3561,6 @@
             </div>
           </div>
         </div>
-
-        ${m2TwinAbsorbToggleHtml}
 
         <!-- IDEA 2: Live Bed Size Scale Strip (Brothers + Sister/Parents for Selected Tokyo Hotel) -->
         <div class="pt-3 border-t border-stoneLine/80">
@@ -3929,8 +3612,7 @@
 
       if (lockedNow) {
         const opt = resolveOptionData(stop, stop.options[0]);
-        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
-        const sgd = share.equalSgd;
+        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
         const solo = isOptionSolo(opt, state.mode);
         const priceMeta = getOptionPriceMeta(opt, state.mode);
         const badgeText = resolveField(opt.roomBadge, state.mode);
@@ -3956,8 +3638,15 @@
                   ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, false)}
                 </div>
                 <div class="sm:text-right shrink-0">
-                  <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums leading-none">${formatSgd(sgd)}</div>
-                  <div class="text-[11px] text-inkMuted mt-1">per sibling · ${opt.mealTag}</div>
+                  <div class="font-serif text-lg sm:text-xl font-semibold text-ink tabular-nums leading-tight whitespace-nowrap">
+                    Bros: ${formatSgd(share.brotherSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span>
+                  </div>
+                  <div class="font-serif text-base sm:text-lg font-semibold text-plum tabular-nums leading-tight mt-0.5 whitespace-nowrap">
+                    Sister: ${formatSgd(share.sisterSgd)}
+                  </div>
+                  <div class="text-[10.5px] text-inkMuted mt-1 whitespace-nowrap tabular-nums">
+                    Pool ${formatSgd(share.poolSgd)} · ${opt.mealTag}
+                  </div>
                 </div>
               </div>
 
@@ -3987,16 +3676,16 @@
       const visibleOptions = getVisibleOptionsForStop(stop, state.mode);
       const selectedOpt = getSelectedOptionForStop(stop, state.mode);
       const pickedId = selectedOpt.id;
-      const selectedShare = getStopSiblingShares(stop, selectedOpt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
-      const selectedSgd = selectedShare.equalSgd;
+      const selectedShare = getStopSiblingShares(stop, selectedOpt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
 
       const optionsHtml = visibleOptions.map((rawOpt) => {
         const opt = resolveOptionData(stop, rawOpt);
         const isSelected = pickedId === opt.id;
-        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
         const priceMeta = getOptionPriceMeta(opt, state.mode);
-        const sgd = share.equalSgd;
-        const diffVsSelected = sgd - selectedSgd;
+        const diffBro = share.brotherSgd - selectedShare.brotherSgd;
+        const diffSis = share.sisterSgd - selectedShare.sisterSgd;
+        const diffPool = share.poolSgd - selectedShare.poolSgd;
         const solo = isOptionSolo(opt, state.mode);
         const isConnM2 = state.mode === 'M2' && isOptionConnecting(opt);
         const badgeText = getOptionRoomBadge(opt, state.mode);
@@ -4012,48 +3701,45 @@
         let deltaHtml = '';
         if (isSelected) {
           deltaHtml = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine text-white">✓ Selected (Base)</span>';
-        } else if (diffVsSelected < 0) {
-          deltaHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border">−${formatSgd(Math.abs(diffVsSelected))} vs. selected</span>`;
-        } else if (diffVsSelected > 0) {
-          deltaHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">+${formatSgd(diffVsSelected)} vs. selected</span>`;
-        } else {
+        } else if (diffBro === 0 && diffSis === 0) {
           deltaHtml = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine">Same price</span>';
+        } else {
+          const fmtDelta = (val) => (val === 0 ? '±S$0' : val > 0 ? `+${formatSgd(val)}` : `−${formatSgd(Math.abs(val))}`);
+          const toneCls = diffPool < 0
+            ? 'bg-pine-light text-pine border border-pine-border'
+            : diffPool > 0
+              ? 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'
+              : 'bg-sand text-inkSoft border border-stoneLine';
+          deltaHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums ${toneCls}">Bros ${fmtDelta(diffBro)} · Sis ${fmtDelta(diffSis)}</span>`;
         }
 
         let mealNetHint = '';
         if (!isSelected && opt.breakfastMornings !== selectedOpt.breakfastMornings) {
           const mealAdj = (selectedOpt.breakfastMornings - opt.breakfastMornings) * CONFIG.breakfastValueSgd;
-          const netDiff = diffVsSelected + mealAdj;
-          const sign = netDiff > 0 ? '+' : netDiff < 0 ? '−' : '';
-          mealNetHint = `<div class="text-[10.5px] text-inkMuted mt-0.5">Net w/ meals budget: ${sign}${formatSgd(Math.abs(netDiff))}</div>`;
+          const netBro = diffBro + mealAdj;
+          const netSis = diffSis + mealAdj;
+          const fmtSign = (v) => (v > 0 ? `+${formatSgd(v)}` : v < 0 ? `−${formatSgd(Math.abs(v))}` : '±S$0');
+          mealNetHint = `<div class="text-[10px] text-inkMuted mt-0.5 whitespace-nowrap">Net w/ meals: B ${fmtSign(netBro)} · S ${fmtSign(netSis)}</div>`;
         }
 
         const badgeClass = isConnM2
           ? 'bg-pine-light text-pine border border-pine-border font-semibold'
           : (solo ? 'bg-plum-light text-plum border border-plum-border' : 'bg-paper text-inkSoft border border-stoneLine');
 
-        const priceBlockHtml = share.isSplit
-          ? `
-            <div class="text-right shrink-0">
-              <div class="font-serif text-lg sm:text-xl font-semibold text-ink tabular-nums leading-tight whitespace-nowrap">
-                Bros: ${formatSgdExact(share.brotherSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span>
-              </div>
-              <div class="font-serif text-base font-semibold text-plum tabular-nums leading-tight mt-0.5 whitespace-nowrap">
-                Sister: ${formatSgdExact(share.sisterSgd)}
-              </div>
-              <div class="text-[10.5px] text-inkMuted mt-1 whitespace-nowrap tabular-nums">
-                +${formatSgdExact(share.broExtraVsEqualSgd)}/bro · Pool ${formatSgd(share.poolSgd)}
-              </div>
-              ${mealNetHint}
+        const priceBlockHtml = `
+          <div class="text-right shrink-0">
+            <div class="font-serif text-lg sm:text-xl font-semibold text-ink tabular-nums leading-tight whitespace-nowrap">
+              Bros: ${formatSgd(share.brotherSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span>
             </div>
-          `
-          : `
-            <div class="text-right shrink-0">
-              <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums leading-none">${formatSgd(sgd)}</div>
-              <div class="text-[11px] text-inkMuted mt-1 whitespace-nowrap">per sibling</div>
-              ${mealNetHint}
+            <div class="font-serif text-base font-semibold text-plum tabular-nums leading-tight mt-0.5 whitespace-nowrap">
+              Sister: ${formatSgd(share.sisterSgd)}
             </div>
-          `;
+            <div class="text-[10.5px] text-inkMuted mt-1 whitespace-nowrap tabular-nums">
+              Pool ${formatSgd(share.poolSgd)}
+            </div>
+            ${mealNetHint}
+          </div>
+        `;
 
         return `
           <div role="button" tabindex="0" data-stop-id="${stop.id}" data-opt-id="${opt.id}" class="option-card group rounded-2xl border-2 p-4 sm:p-5 transition-all cursor-pointer flex flex-col justify-between gap-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine ${isSelected ? 'border-pine bg-pine-light/45 shadow-[0_3px_14px_rgba(46,90,71,0.10)]' : 'border-stoneLine bg-white hover:border-inkMuted'}">
@@ -4149,18 +3835,6 @@
         }
       });
     });
-    const twinAbsorbToggle = container.querySelector('#s7-twin-absorb-toggle');
-    if (twinAbsorbToggle) {
-      twinAbsorbToggle.addEventListener('click', () => {
-        state.brothersAbsorbTokyoTwin = !state.brothersAbsorbTokyoTwin;
-        renderAll(true);
-        showToast(
-          state.brothersAbsorbTokyoTwin
-            ? 'Tokyo Twin upgrade absorbed by the 2 brothers (Mode 2)'
-            : 'Tokyo Twin cost split equally ÷ 3 siblings'
-        );
-      });
-    }
 
     // Bind interactive live room configurator dropdowns & Reset buttons
     container.querySelectorAll('.live-room-config').forEach((box) => {
@@ -4259,7 +3933,6 @@
 
   function renderTotalsAndSummary(animate = false) {
     const totals = computeTotalsForPicks(state.picks, state.mode);
-    const hasSplit = totals.brotherHotelSgd !== totals.sisterHotelSgd;
     const basePreset = PRESETS[0];
     const baselineTotals = computeTotalsForPicks(
       basePreset.picks,
@@ -4267,26 +3940,20 @@
       state.fxRate,
       basePreset.stop7Beds || state.stop7Beds,
       basePreset.stop7Meal || state.stop7Meal,
-      state.brothersAbsorbTokyoTwin,
       {}
     );
-    const diffHotelsVsBase = totals.hotelSgd - baselineTotals.hotelSgd;
+    const diffBroVsBase = totals.brotherHotelSgd - baselineTotals.brotherHotelSgd;
+    const diffSisVsBase = totals.sisterHotelSgd - baselineTotals.sisterHotelSgd;
+    const diffPoolVsBase = totals.poolHotelSgd - baselineTotals.poolHotelSgd;
     const activePreset = getMatchingPreset();
 
     // Mobile Sticky Bar
     const stickyHotelEl = document.getElementById('sticky-hotel-total');
     if (stickyHotelEl) {
-      if (hasSplit) {
-        stickyHotelEl.className = 'font-serif text-base sm:text-xl font-semibold text-ink tabular-nums leading-tight';
-        stickyHotelEl.innerHTML = `Bros ${formatSgdExact(totals.brotherHotelSgd)} <span class="text-inkMuted font-sans text-[11px] font-normal">ea</span> · <span class="text-plum">Sis ${formatSgdExact(totals.sisterHotelSgd)}</span>`;
-        document.getElementById('sticky-per-night').textContent = `Pool ${formatSgd(totals.poolHotelSgd)}`;
-        document.getElementById('sticky-full-trip').textContent = `Bros ${formatSgdExact(totals.brotherFullTripSgd)} · Sis ${formatSgdExact(totals.sisterFullTripSgd)}`;
-      } else {
-        stickyHotelEl.className = 'font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums leading-none';
-        stickyHotelEl.textContent = formatSgd(totals.hotelSgd);
-        document.getElementById('sticky-per-night').textContent = `~S$${totals.perNightSgd} / night`;
-        document.getElementById('sticky-full-trip').textContent = formatSgd(totals.fullTripSgd);
-      }
+      stickyHotelEl.className = 'font-serif text-base sm:text-xl font-semibold text-ink tabular-nums leading-tight';
+      stickyHotelEl.innerHTML = `Bros ${formatSgd(totals.brotherHotelSgd)} <span class="text-inkMuted font-sans text-[11px] font-normal">ea</span> · <span class="text-plum">Sis ${formatSgd(totals.sisterHotelSgd)}</span>`;
+      document.getElementById('sticky-per-night').textContent = `Pool ${formatSgd(totals.poolHotelSgd)}`;
+      document.getElementById('sticky-full-trip').textContent = `Bros ${formatSgd(totals.brotherFullTripSgd)} · Sis ${formatSgd(totals.sisterFullTripSgd)}`;
       document.getElementById('sticky-solo-text').textContent = `Sister solo: ${totals.soloNights}/${CONFIG.totalNights} nt`;
       if (animate) {
         stickyHotelEl.classList.remove('num-flash');
@@ -4308,7 +3975,7 @@
     document.getElementById('summary-rows').innerHTML = STOPS.map((stop) => {
       const lockedNow = isStopLockedForMode(stop, state.mode);
       const opt = getSelectedOptionForStop(stop, state.mode);
-      const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+      const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
       const eff = share.effectivePricing;
       const priceMeta = getOptionPriceMeta(opt, state.mode);
       const solo = isOptionSolo(opt, state.mode);
@@ -4318,20 +3985,13 @@
         ? `<div class="text-[11px] font-medium text-pine mt-0.5">Live Room Pick: ${escapeHtml(priceMeta && priceMeta.isSoloPricing ? 'Sister Solo' : 'Parents+Sis')} ${escapeHtml(formatCompactRoomName(eff.effPrimaryLabel, 40))} (${formatJpy(eff.effPrimaryJpy)}) · 2 Bros ${escapeHtml(formatCompactRoomName(eff.eff2pLabel, 40))} (${formatJpy(eff.eff2pJpy)})</div>`
         : '';
 
-      const rowPriceHtml = share.isSplit
-        ? `
-          <div class="sm:text-right shrink-0">
-            <div class="font-serif text-base sm:text-lg font-semibold text-ink tabular-nums leading-tight">Bros: ${formatSgdExact(share.brotherSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></div>
-            <div class="font-serif text-sm sm:text-base font-semibold text-plum tabular-nums leading-tight">Sister: ${formatSgdExact(share.sisterSgd)}</div>
-            <div class="text-[10.5px] text-inkMuted">${opt.mealTag} · Pool ${formatSgd(share.poolSgd)}</div>
-          </div>
-        `
-        : `
-          <div class="sm:text-right shrink-0">
-            <div class="font-serif text-xl font-semibold text-ink tabular-nums">${formatSgd(share.equalSgd)}</div>
-            <div class="text-[11px] text-inkMuted">${opt.mealTag}</div>
-          </div>
-        `;
+      const rowPriceHtml = `
+        <div class="sm:text-right shrink-0">
+          <div class="font-serif text-base sm:text-lg font-semibold text-ink tabular-nums leading-tight">Bros: ${formatSgd(share.brotherSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></div>
+          <div class="font-serif text-sm sm:text-base font-semibold text-plum tabular-nums leading-tight">Sister: ${formatSgd(share.sisterSgd)}</div>
+          <div class="text-[10.5px] text-inkMuted">${opt.mealTag} · Pool ${formatSgd(share.poolSgd)}</div>
+        </div>
+      `;
 
       return `
         <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4342,7 +4002,6 @@
               <span>${stop.dates} (${stop.nights}N)</span>
               ${lockedNow ? '<span class="px-1.5 py-0.5 rounded bg-sand text-inkSoft font-medium">Locked</span>' : ''}
               ${isConnM2 ? '<span class="px-1.5 py-0.5 rounded bg-pine-light text-pine font-medium">Connecting (3+2)</span>' : (solo ? '<span class="px-1.5 py-0.5 rounded bg-plum-light text-plum font-medium">Sister Solo</span>' : '')}
-              ${share.isSplit ? '<span class="px-1.5 py-0.5 rounded bg-amberWarm-light text-amberWarm font-medium">Bros Absorb Twin</span>' : ''}
               ${eff && eff.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-amberWarm-light text-amberWarm font-medium">Custom Room</span>' : ''}
               ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, true)}
             </div>
@@ -4359,15 +4018,9 @@
     const bdHotelValEl = document.getElementById('bd-hotel-val');
     const bdFullTotalEl = document.getElementById('bd-full-total');
     const liveCoverageBit = ` · ${liveCounts.liveCount}/${liveCounts.totalStops} stops live, ${liveCounts.estCount} est.`;
-    if (hasSplit) {
-      bdHotelValEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink">Bros: ${formatSgdExact(totals.brotherHotelSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></div><div class="text-plum text-base">Sister: ${formatSgdExact(totals.sisterHotelSgd)}</div></div>`;
-      document.getElementById('bd-hotel-sub').textContent = `Total pool ${formatSgd(totals.poolHotelSgd)} · Bros absorb Tokyo Twin upgrade (~S$${totals.brotherPerNightSgd} / ~S$${totals.sisterPerNightSgd} per night)${liveCoverageBit}`;
-      bdFullTotalEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink text-xl sm:text-2xl">Bros: ${formatSgdExact(totals.brotherFullTripSgd)} <span class="font-sans text-xs font-normal text-inkMuted">ea</span></div><div class="text-plum text-lg sm:text-xl">Sister: ${formatSgdExact(totals.sisterFullTripSgd)}</div></div>`;
-    } else {
-      bdHotelValEl.textContent = formatSgd(totals.hotelSgd);
-      document.getElementById('bd-hotel-sub').textContent = `Siblings’ room pool ÷ 3 siblings · ~S$${totals.perNightSgd}/night${liveCoverageBit}`;
-      bdFullTotalEl.textContent = formatSgd(totals.fullTripSgd);
-    }
+    bdHotelValEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink">Bros: ${formatSgd(totals.brotherHotelSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></div><div class="text-plum text-base">Sister: ${formatSgd(totals.sisterHotelSgd)}</div></div>`;
+    document.getElementById('bd-hotel-sub').textContent = `Room-based split · Pool ${formatSgd(totals.poolHotelSgd)} (~S$${totals.brotherPerNightSgd}/nt bro · ~S$${totals.sisterPerNightSgd}/nt sis)${liveCoverageBit}`;
+    bdFullTotalEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink text-xl sm:text-2xl">Bros: ${formatSgd(totals.brotherFullTripSgd)} <span class="font-sans text-xs font-normal text-inkMuted">ea</span></div><div class="text-plum text-lg sm:text-xl">Sister: ${formatSgd(totals.sisterFullTripSgd)}</div></div>`;
     document.getElementById('bd-meals-val').textContent = formatSgd(totals.mealsNetSgd);
     document.getElementById('bd-bf-label').textContent = `Less hotel breakfasts covered (S$${CONFIG.breakfastValueSgd} × ${totals.breakfastMornings} mornings)`;
     document.getElementById('bd-bf-val').textContent = `−${formatSgd(totals.bfDeductSgd)}`;
@@ -4379,19 +4032,11 @@
     const railHotelEl = document.getElementById('rail-hotel-total');
     if (railHotelEl) {
       const perSibSuffix = railHotelEl.nextElementSibling;
-      if (hasSplit) {
-        railHotelEl.className = 'font-serif text-lg font-semibold text-ink tabular-nums leading-tight';
-        railHotelEl.innerHTML = `<span class="block">Bros: ${formatSgdExact(totals.brotherHotelSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></span><span class="block text-plum text-base">Sister: ${formatSgdExact(totals.sisterHotelSgd)}</span>`;
-        if (perSibSuffix) perSibSuffix.classList.add('hidden');
-        document.getElementById('rail-per-night').textContent = `Pool ${formatSgd(totals.poolHotelSgd)}`;
-        document.getElementById('rail-full-trip').textContent = `Bros ${formatSgdExact(totals.brotherFullTripSgd)} · Sis ${formatSgdExact(totals.sisterFullTripSgd)}`;
-      } else {
-        railHotelEl.className = 'font-serif text-3xl font-semibold text-ink tabular-nums leading-none';
-        railHotelEl.textContent = formatSgd(totals.hotelSgd);
-        if (perSibSuffix) perSibSuffix.classList.remove('hidden');
-        document.getElementById('rail-per-night').textContent = `~S$${totals.perNightSgd} / night`;
-        document.getElementById('rail-full-trip').textContent = formatSgd(totals.fullTripSgd);
-      }
+      railHotelEl.className = 'font-serif text-lg font-semibold text-ink tabular-nums leading-tight';
+      railHotelEl.innerHTML = `<span class="block">Bros: ${formatSgd(totals.brotherHotelSgd)} <span class="font-sans text-[10.5px] font-normal text-inkMuted">ea</span></span><span class="block text-plum text-base">Sister: ${formatSgd(totals.sisterHotelSgd)}</span>`;
+      if (perSibSuffix) perSibSuffix.classList.add('hidden');
+      document.getElementById('rail-per-night').textContent = `Pool ${formatSgd(totals.poolHotelSgd)}`;
+      document.getElementById('rail-full-trip').textContent = `Bros ${formatSgd(totals.brotherFullTripSgd)} · Sis ${formatSgd(totals.sisterFullTripSgd)}`;
       document.getElementById('rail-solo-text').textContent = `Solo: ${totals.soloNights}/${CONFIG.totalNights} nt`;
 
       if (animate) {
@@ -4401,17 +4046,15 @@
       }
 
       const railVsEl = document.getElementById('rail-vs-baseline');
-      if (diffHotelsVsBase === 0) {
+      if (diffBroVsBase === 0 && diffSisVsBase === 0) {
         railVsEl.className = 'mt-1.5 text-[11px] font-medium text-inkMuted';
-        railVsEl.textContent = hasSplit
-          ? 'Matches Comfort Baseline pool · Bros absorb Twin'
-          : 'Matches Comfort Baseline hotel total';
-      } else if (diffHotelsVsBase < 0) {
-        railVsEl.className = 'mt-1.5 text-[11px] font-semibold text-pine';
-        railVsEl.textContent = `Saves ${formatSgd(Math.abs(diffHotelsVsBase))}/sib avg vs. Comfort Baseline`;
+        railVsEl.textContent = 'Matches Comfort Baseline hotel totals';
       } else {
-        railVsEl.className = 'mt-1.5 text-[11px] font-semibold text-amberWarm';
-        railVsEl.textContent = `+${formatSgd(diffHotelsVsBase)}/sib avg vs. Comfort Baseline`;
+        const fmtD = (v) => (v === 0 ? '±S$0' : v > 0 ? `+${formatSgd(v)}` : `−${formatSgd(Math.abs(v))}`);
+        railVsEl.className = diffPoolVsBase < 0
+          ? 'mt-1.5 text-[11px] font-semibold text-pine tabular-nums'
+          : 'mt-1.5 text-[11px] font-semibold text-amberWarm tabular-nums';
+        railVsEl.textContent = `vs. Baseline: Bros ${fmtD(diffBroVsBase)} · Sis ${fmtD(diffSisVsBase)}`;
       }
 
       document.getElementById('rail-mode-pill').textContent = state.mode === 'M1' ? 'Mode 1 · Hybrid' : 'Mode 2 · All 3+2';
@@ -4421,7 +4064,7 @@
       railStopList.innerHTML = STOPS.map((stop) => {
         const lockedNow = isStopLockedForMode(stop, state.mode);
         const opt = getSelectedOptionForStop(stop, state.mode);
-        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+        const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
         const eff = share.effectivePricing;
         const priceMeta = getOptionPriceMeta(opt, state.mode);
         const solo = isOptionSolo(opt, state.mode);
@@ -4429,11 +4072,11 @@
         const shortCity = stop.city.split(' ')[0];
         const railPriceTag = priceMeta.status === 'live'
           ? '<span class="inline-flex items-center gap-0.5 text-pine font-semibold" title="Live Official rate">● Live</span>'
-          : `<span class="text-inkMuted" title="${escapeHtml(`Estimate · ${priceMeta.source}`)}">Est.</span>`;
+          : priceMeta.status === 'partial'
+            ? '<span class="inline-flex items-center gap-0.5 text-amberWarm font-semibold" title="Partial live Official rate">● Partial</span>'
+            : `<span class="text-inkMuted" title="${escapeHtml(`Estimate · ${priceMeta.source}`)}">Est.</span>`;
 
-        const railStopPrice = share.isSplit
-          ? `<span class="text-right shrink-0 leading-tight"><span class="block font-serif text-xs font-semibold text-ink tabular-nums">B ${formatSgdExact(share.brotherSgd)}</span><span class="block font-serif text-[11px] font-semibold text-plum tabular-nums">S ${formatSgdExact(share.sisterSgd)}</span></span>`
-          : `<span class="font-serif text-sm font-semibold text-ink tabular-nums shrink-0">${formatSgd(share.equalSgd)}</span>`;
+        const railStopPrice = `<span class="text-right shrink-0 leading-tight"><span class="block font-serif text-xs font-semibold text-ink tabular-nums">B ${formatSgd(share.brotherSgd)}</span><span class="block font-serif text-[11px] font-semibold text-plum tabular-nums">S ${formatSgd(share.sisterSgd)}</span></span>`;
 
         return `
           <button type="button" data-jump-stop="${stop.id}" class="rail-stop-jump w-full text-left px-3 py-2 hover:bg-white transition-colors flex items-center justify-between gap-2 cursor-pointer">
@@ -4465,13 +4108,8 @@
 
       const railBdHotelsEl = document.getElementById('rail-bd-hotels');
       const railBdTotalEl = document.getElementById('rail-bd-total');
-      if (hasSplit) {
-        railBdHotelsEl.textContent = `B ${formatSgdExact(totals.brotherHotelSgd)} / S ${formatSgdExact(totals.sisterHotelSgd)}`;
-        railBdTotalEl.textContent = `B ${formatSgdExact(totals.brotherFullTripSgd)} / S ${formatSgdExact(totals.sisterFullTripSgd)}`;
-      } else {
-        railBdHotelsEl.textContent = formatSgd(totals.hotelSgd);
-        railBdTotalEl.textContent = formatSgd(totals.fullTripSgd);
-      }
+      railBdHotelsEl.textContent = `B ${formatSgd(totals.brotherHotelSgd)} / S ${formatSgd(totals.sisterHotelSgd)}`;
+      railBdTotalEl.textContent = `B ${formatSgd(totals.brotherFullTripSgd)} / S ${formatSgd(totals.sisterFullTripSgd)}`;
       document.getElementById('rail-bd-meals').textContent = formatSgd(totals.mealsNetSgd);
       document.getElementById('rail-bd-bf-label').textContent = `Hotel breakfasts (S$${CONFIG.breakfastValueSgd} × ${totals.breakfastMornings})`;
       document.getElementById('rail-bd-bf-val').textContent = `−${formatSgd(totals.bfDeductSgd)}`;
@@ -4557,7 +4195,6 @@
 
   function buildExportText() {
     const totals = computeTotalsForPicks(state.picks, state.mode);
-    const hasSplit = totals.brotherHotelSgd !== totals.sisterHotelSgd;
     const activePreset = getMatchingPreset();
     const modeTitle = state.mode === 'M1'
       ? 'Mode 1 · Hybrid (Parents + Sister 3+2, or Solo Where Cheaper)'
@@ -4570,27 +4207,27 @@
     const lines = [
       'HOKKAIDO + TOKYO 2027 — HOTEL PICKS (Oct 15–31, 2027)',
       `Rooming Mode: ${modeTitle}`,
+      'Cost Allocation: Room-based occupancy split (Each Brother = D/2; Sister = T/3 in 3+2 or S in Solo)',
       `Preset / Mix: ${activePreset ? activePreset.name : 'Custom Mix'}`,
       ...(stop7Obj && stop7Obj.hasStopConfigurator ? [`Tokyo Setup: ${bedsLabel} · ${mealLabel}`] : []),
-      ...(state.mode === 'M2' ? [`Tokyo Twin Split: ${state.brothersAbsorbTokyoTwin ? 'Brothers absorb Double → Twin upgrade' : 'Equal ÷ 3 siblings'}`] : []),
       `Exchange Rate: 1 SGD = ¥${formatFx(state.fxRate)} JPY`,
       `Rate Sync: ${liveCounts.liveCount}/${liveCounts.totalStops} stops live Official · ${liveCounts.estCount} estimates${LIVE_SYNC_META.generatedAtJst ? ` (probed ${LIVE_SYNC_META.generatedAtJst})` : ''}`,
       '',
-      '--- 7 STOPS (PER-SIBLING SGD) ---',
+      '--- 7 STOPS (ROOM-BASED SIBLING SGD) ---',
     ];
 
     STOPS.forEach((stop) => {
       const opt = getSelectedOptionForStop(stop, state.mode);
-      const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal, state.brothersAbsorbTokyoTwin);
+      const share = getStopSiblingShares(stop, opt, state.mode, state.fxRate, state.stop7Beds, state.stop7Meal);
       const eff = share.effectivePricing;
       const priceMeta = getOptionPriceMeta(opt, state.mode);
       const breakdown = resolveField(opt.roomBreakdown, state.mode);
-      const priceText = share.isSplit
-        ? `Bros ${formatSgdExact(share.brotherSgd)} ea / Sister ${formatSgdExact(share.sisterSgd)} (Pool ${formatSgd(share.poolSgd)})`
-        : `${formatSgd(share.equalSgd)}/sib`;
+      const priceText = `Bros ${formatSgd(share.brotherSgd)} ea / Sister ${formatSgd(share.sisterSgd)} (Pool ${formatSgd(share.poolSgd)})`;
       const rateTag = priceMeta.status === 'live'
         ? `Live Rate · ${priceMeta.source}`
-        : `Estimate · ${priceMeta.source}`;
+        : priceMeta.status === 'partial'
+          ? `Partial Live · ${priceMeta.source}`
+          : `Estimate · ${priceMeta.source}`;
       lines.push(`Stop ${stop.id} · ${stop.city} (${stop.dates}, ${stop.nights}N): [${opt.id}] ${opt.name} — ${priceText} [${opt.mealTag} · ${rateTag}]`);
       lines.push(`   Rooms: ${breakdown}`);
       if (eff && eff.isCustom) {
@@ -4605,24 +4242,16 @@
 
     lines.push(
       '',
-      '--- ESTIMATED PER-SIBLING TOTALS ---',
-      ...(hasSplit
-        ? [
-            `16-Night Hotels (Each Brother): ${formatSgdExact(totals.brotherHotelSgd)} (~S$${totals.brotherPerNightSgd} / night)`,
-            `16-Night Hotels (Sister): ${formatSgdExact(totals.sisterHotelSgd)} (~S$${totals.sisterPerNightSgd} / night)`,
-            `16-Night Sibling Hotel Pool: ${formatSgd(totals.poolHotelSgd)} (2× Bros + Sister)`,
-          ]
-        : [`16-Night Hotels: ${formatSgd(totals.hotelSgd)} / sibling (~S$${totals.perNightSgd} / night)`]),
+      '--- ESTIMATED ROOM-BASED SIBLING TOTALS ---',
+      `16-Night Hotels (Each Brother): ${formatSgd(totals.brotherHotelSgd)} (~S$${totals.brotherPerNightSgd} / night)`,
+      `16-Night Hotels (Sister): ${formatSgd(totals.sisterHotelSgd)} (~S$${totals.sisterPerNightSgd} / night)`,
+      `16-Night Sibling Hotel Pool: ${formatSgd(totals.poolHotelSgd)} (2× Bros + Sister)`,
       `Sister Solo Room: ${totals.soloNights} of ${CONFIG.totalNights} nights${soloDetail}`,
       `Flights (est.): ${formatSgd(CONFIG.flightsEstSgd)}`,
       `Meals & Personal Spending (17d net): ${formatSgd(totals.mealsNetSgd)} (S$${totals.grossMealsSgd} gross − S$${totals.bfDeductSgd} for ${totals.breakfastMornings} hotel breakfasts − S$${totals.hbDeductSgd} for ${totals.halfBoardDinners} half-board dinners)`,
       'Rental Car: S$0',
-      ...(hasSplit
-        ? [
-            `Est. Full Trip Total (Each Brother): ${formatSgdExact(totals.brotherFullTripSgd)} (excl. own attractions, insurance, SIM & personal transport)`,
-            `Est. Full Trip Total (Sister): ${formatSgdExact(totals.sisterFullTripSgd)} (excl. own attractions, insurance, SIM & personal transport)`,
-          ]
-        : [`Est. Full Trip Total: ${formatSgd(totals.fullTripSgd)} / sibling (excl. own attractions, insurance, SIM & personal transport)`])
+      `Est. Full Trip Total (Each Brother): ${formatSgd(totals.brotherFullTripSgd)} (excl. own attractions, insurance, SIM & personal transport)`,
+      `Est. Full Trip Total (Sister): ${formatSgd(totals.sisterFullTripSgd)} (excl. own attractions, insurance, SIM & personal transport)`
     );
 
     return lines.join('\n');
@@ -4728,7 +4357,6 @@
       fxRate: fxNum,
       stop7Beds: state.stop7Beds,
       stop7Meal: state.stop7Meal,
-      brothersAbsorbTokyoTwin: Boolean(state.brothersAbsorbTokyoTwin),
       picks: picksCopy,
       roomPicks: cleanRoomPicks,
       stops: stopsSnapshot,
@@ -4738,13 +4366,13 @@
   /**
    * Pure, side-effect-free validator/normalizer for external state snapshots.
    * Never mutates live `state` or touches the DOM.
-   * Safely falls back to stop defaults for any missing, unknown, or retired option IDs.
+   * Safely falls back to stop defaults for any missing, unknown, or retired option IDs
+   * and silently ignores legacy `brothersAbsorbTokyoTwin` fields from older saved sheets.
    */
   function normalizeStateSnapshot(inputState, options = {}) {
     const src = (inputState && typeof inputState === 'object') ? inputState : {};
     const fallbackMode = options.fallbackMode || 'M1';
     const fallbackFx = Number.isFinite(options.fallbackFx) ? options.fallbackFx : Number(CONFIG.defaultFxRate);
-    const fallbackAbsorb = options.fallbackAbsorb !== undefined ? Boolean(options.fallbackAbsorb) : true;
 
     // 1. Rooming mode (M1 / M2)
     let resolvedMode = fallbackMode;
@@ -4767,7 +4395,7 @@
       }
     }
 
-    // 3. Stop 7 configurator toggles (beds: twin/double, meal: ro/bf, brothersAbsorbTokyoTwin: bool)
+    // 3. Stop 7 configurator toggles (beds: twin/double, meal: ro/bf)
     const stop7Data = STOPS.find((s) => s.id === 7);
     const defaultStop7Beds = (stop7Data && stop7Data.defaultVariant && stop7Data.defaultVariant.beds)
       || (PRESETS[0] && PRESETS[0].stop7Beds)
@@ -4812,10 +4440,6 @@
       if (ml === 'ro' || ml === 'bf') resolvedMeal = ml;
     }
 
-    const resolvedAbsorb = typeof src.brothersAbsorbTokyoTwin === 'boolean'
-      ? src.brothersAbsorbTokyoTwin
-      : fallbackAbsorb;
-
     // 4. Per-stop validated picks map (numeric stop.id keys for internal computeTotalsForPicks)
     const resolvedPicks = {};
     STOPS.forEach((stop) => {
@@ -4854,10 +4478,44 @@
       fx: resolvedFx,
       stop7Beds: resolvedBeds,
       stop7Meal: resolvedMeal,
-      brothersAbsorbTokyoTwin: resolvedAbsorb,
       picks: resolvedPicks,
       roomPicks: resolvedRoomPicks,
     };
+  }
+
+  /**
+   * Builds structured room-based allocation fields for JSON export and evaluation.
+   */
+  function buildShareBreakdownObject(share) {
+    const out = {
+      rawRooms: { ...share.rawRooms },
+      sister: {
+        jpy: round2(share.sisterJpy),
+        sgd: share.sisterSgdExact,
+        sgdRounded: share.sisterSgd,
+      },
+      eachBrother: {
+        jpy: round2(share.brotherJpy),
+        sgd: share.brotherSgdExact,
+        sgdRounded: share.brotherSgd,
+      },
+      siblingPool: {
+        jpy: round2(share.poolJpy),
+        sgd: share.poolSgdExact,
+        sgdRounded: share.poolSgd,
+      },
+    };
+    if (!share.isSoloPricing && share.parentsJpy !== null) {
+      out.parents = {
+        jpy: round2(share.parentsJpy),
+        sgd: share.parentsSgdExact,
+      };
+      out.myTotal = {
+        jpy: round2(share.myTotalJpy),
+        sgd: share.myTotalSgdExact,
+      };
+    }
+    return out;
   }
 
   /**
@@ -4872,7 +4530,6 @@
       fxOverride,
       fallbackMode: 'M1',
       fallbackFx: Number(CONFIG.defaultFxRate),
-      fallbackAbsorb: true,
     });
 
     const totals = computeTotalsForPicks(
@@ -4881,20 +4538,18 @@
       norm.fx,
       norm.stop7Beds,
       norm.stop7Meal,
-      norm.brothersAbsorbTokyoTwin,
       norm.roomPicks
     );
 
     const evaluatedStops = STOPS.map((stop) => {
       const opt = getSelectedOptionForStop(stop, norm.mode, norm.picks, norm.stop7Beds, norm.stop7Meal);
-      const share = getStopSiblingShares(stop, opt, norm.mode, norm.fx, norm.stop7Beds, norm.stop7Meal, norm.brothersAbsorbTokyoTwin, norm.roomPicks);
+      const share = getStopSiblingShares(stop, opt, norm.mode, norm.fx, norm.stop7Beds, norm.stop7Meal, norm.roomPicks);
       const eff = share.effectivePricing;
       const priceMeta = getOptionPriceMeta(opt, norm.mode);
       const roomingLabel = getOptionRoomingLabel(opt, norm.mode);
       const roomingKey = norm.mode === 'M2' && isOptionConnecting(opt)
         ? 'connecting-3+2'
         : (isOptionSolo(opt, norm.mode) ? 'solo' : '3+2');
-      const perSiblingSgd = share.equalSgd;
       const mealLabel = opt.mealTag || 'Room Only';
       const hotelId = String(opt.id || '').split('_')[0];
       const customSig = eff && eff.isCustom
@@ -4923,11 +4578,11 @@
         optionLabel,
         mealLabel,
         roomingLabel,
-        perSiblingSgd,
+        perSiblingSgd: share.equalSgd,
         brotherSgd: share.brotherSgd,
         sisterSgd: share.sisterSgd,
         poolSgd: share.poolSgd,
-        isTwinAbsorbSplit: share.isSplit,
+        ...buildShareBreakdownObject(share),
         isCustomRoom: Boolean(eff && eff.isCustom),
         priceStatus: priceMeta.status,
         priceSource: priceMeta.source,
@@ -4935,14 +4590,12 @@
       };
     });
 
-    const hasSplitShares = totals.brotherHotelSgd !== totals.sisterHotelSgd;
     const liveStopsCount = evaluatedStops.filter((s) => s.priceStatus === 'live').length;
-    return {
+    const out = {
       mode: norm.mode,
       modeLabel: norm.mode === 'M2' ? 'Mode 2 · Always 3+2' : 'Mode 1 · Hybrid',
       fx: norm.fx,
-      brothersAbsorbTokyoTwin: norm.brothersAbsorbTokyoTwin,
-      hasSplitShares,
+      costSplitRule: 'room-based',
       liveStopsCount,
       estimateStopsCount: evaluatedStops.length - liveStopsCount,
       liveProbedAtJst: LIVE_SYNC_META.generatedAtJst || '',
@@ -4950,6 +4603,25 @@
       brotherHotelTotalSgd: totals.brotherHotelSgd,
       sisterHotelTotalSgd: totals.sisterHotelSgd,
       poolHotelTotalSgd: totals.poolHotelSgd,
+      eachBrother: {
+        jpy: round2(totals.brotherTotalJpy),
+        sgd: totals.brotherHotelSgdExact,
+        sgdRounded: totals.brotherHotelSgd,
+        fullTripSgd: totals.brotherFullTripSgd,
+        fullTripSgdExact: totals.brotherFullTripSgdExact,
+      },
+      sister: {
+        jpy: round2(totals.sisterTotalJpy),
+        sgd: totals.sisterHotelSgdExact,
+        sgdRounded: totals.sisterHotelSgd,
+        fullTripSgd: totals.sisterFullTripSgd,
+        fullTripSgdExact: totals.sisterFullTripSgdExact,
+      },
+      siblingPool: {
+        jpy: round2(totals.poolTotalJpy),
+        sgd: totals.poolHotelSgdExact,
+        sgdRounded: totals.poolHotelSgd,
+      },
       mealsNetSgd: totals.mealsNetSgd,
       fullTripSgd: totals.fullTripSgd,
       brotherFullTripSgd: totals.brotherFullTripSgd,
@@ -4957,13 +4629,25 @@
       soloNights: totals.soloNights,
       stops: evaluatedStops,
     };
+    if (totals.all3Plus2 && totals.parentsTotalJpy !== null) {
+      out.parents = {
+        jpy: round2(totals.parentsTotalJpy),
+        sgd: totals.parentsHotelSgdExact,
+      };
+      out.myTotal = {
+        jpy: round2(totals.myTotalJpy),
+        sgd: totals.myTotalHotelSgdExact,
+      };
+    }
+    return out;
   }
 
   /**
    * Pure, side-effect-free compact JSON exporter for the Compact JSON Export modal.
    * Includes the selected option and ALL non-selected options/variants per stop
    * (tagging M1-only pure-solo options with `modeTag: "M1 only"` when evaluating M2),
-   * without mutating live planner state or touching the DOM.
+   * exposing exact room-based allocations (`sister`, `eachBrother`, `siblingPool`, `rawRooms`,
+   * plus `parents` and `myTotal` on every 3+2 option) without mutating live state or DOM.
    */
   function exportOptionsJson(inputState, fxOverride) {
     if (!state.dataLoaded || STOPS.length === 0) return null;
@@ -4977,7 +4661,6 @@
       fxOverride,
       fallbackMode: state.mode || 'M1',
       fallbackFx,
-      fallbackAbsorb: true,
     });
 
     const totals = computeTotalsForPicks(
@@ -4986,7 +4669,6 @@
       norm.fx,
       norm.stop7Beds,
       norm.stop7Meal,
-      norm.brothersAbsorbTokyoTwin,
       norm.roomPicks
     );
 
@@ -5000,7 +4682,6 @@
         norm.fx,
         beds || norm.stop7Beds,
         meal || norm.stop7Meal,
-        norm.brothersAbsorbTokyoTwin,
         norm.roomPicks
       );
       const eff = share.effectivePricing;
@@ -5010,7 +4691,6 @@
         ? 'connecting-3+2'
         : (isOptionSolo(opt, effectiveMode) ? 'solo' : '3+2');
       const mealTag = opt.mealTag || 'Room Only';
-      const sgd = share.equalSgd;
 
       let id = String(opt.id || '');
       let optionKey;
@@ -5023,9 +4703,7 @@
         optionKey = `${stop.id}|${opt.id}|${beds}|${meal}|${roomingKey}`;
         const bedWord = beds === 'double' ? 'Double' : beds === 'twin' ? 'Twin' : beds;
         const mealWord = meal === 'bf' ? 'Breakfast' : meal === 'ro' ? 'Room Only' : mealTag;
-        label = share.isSplit
-          ? `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel} · Bros absorb Twin`
-          : `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel}`;
+        label = `${opt.name} · ${bedWord} · ${mealWord} · ${roomingLabel}`;
       } else {
         optionKey = `${stop.id}|${opt.id}|${roomingKey}|${mealTag}`;
         const nameLower = String(opt.name || '').toLowerCase();
@@ -5035,7 +4713,11 @@
           : `${opt.name} · ${roomingLabel}`;
       }
 
-      const rateLabel = priceMeta.status === 'live' ? `Live: ${priceMeta.source}` : `Est: ${priceMeta.source}`;
+      const rateLabel = priceMeta.status === 'live'
+        ? `Live: ${priceMeta.source}`
+        : priceMeta.status === 'partial'
+          ? `Partial Live: ${priceMeta.source}`
+          : `Est: ${priceMeta.source}`;
       const customBit = eff && eff.isCustom
         ? ` · Custom Rooms (${[eff.primaryPickName, eff.secondaryPickName].filter(Boolean).join(' + ')})`
         : '';
@@ -5043,7 +4725,10 @@
         id,
         optionKey,
         label: `${label}${customBit} · ${rateLabel}`,
-        sgd,
+        brotherSgd: share.brotherSgd,
+        sisterSgd: share.sisterSgd,
+        poolSgd: share.poolSgd,
+        ...buildShareBreakdownObject(share),
         priceStatus: priceMeta.status,
         priceSource: priceMeta.source,
       };
@@ -5052,12 +4737,6 @@
           primary: eff.primaryPickName || null,
           secondary: eff.secondaryPickName || null,
         };
-      }
-      if (share.isSplit) {
-        entry.brotherSgd = share.brotherSgd;
-        entry.sisterSgd = share.sisterSgd;
-        entry.poolSgd = share.poolSgd;
-        entry.twinUpgradeSgd = Math.round((share.brotherSgd - share.sisterSgd) * 2);
       }
       if (isM1Only) entry.modeTag = 'M1 only';
       return entry;
@@ -5117,29 +4796,42 @@
       };
     });
 
-    const hasSplit = totals.brotherHotelSgd !== totals.sisterHotelSgd;
     const totalsSgd = {
-      hotels: totals.hotelSgd,
+      brotherHotels: totals.brotherHotelSgd,
+      sisterHotels: totals.sisterHotelSgd,
+      poolHotels: totals.poolHotelSgd,
       mealsNet: totals.mealsNetSgd,
-      fullTrip: totals.fullTripSgd,
+      brotherFullTrip: totals.brotherFullTripSgd,
+      sisterFullTrip: totals.sisterFullTripSgd,
       soloNights: totals.soloNights,
+      eachBrother: {
+        jpy: round2(totals.brotherTotalJpy),
+        sgd: totals.brotherHotelSgdExact,
+        sgdRounded: totals.brotherHotelSgd,
+        fullTrip: totals.brotherFullTripSgd,
+        fullTripExact: totals.brotherFullTripSgdExact,
+      },
+      sister: {
+        jpy: round2(totals.sisterTotalJpy),
+        sgd: totals.sisterHotelSgdExact,
+        sgdRounded: totals.sisterHotelSgd,
+        fullTrip: totals.sisterFullTripSgd,
+        fullTripExact: totals.sisterFullTripSgdExact,
+      },
+      siblingPool: {
+        jpy: round2(totals.poolTotalJpy),
+        sgd: totals.poolHotelSgdExact,
+        sgdRounded: totals.poolHotelSgd,
+      },
     };
-    if (hasSplit) {
-      totalsSgd.brotherHotels = totals.brotherHotelSgd;
-      totalsSgd.sisterHotels = totals.sisterHotelSgd;
-      totalsSgd.poolHotels = totals.poolHotelSgd;
-      totalsSgd.brotherFullTrip = totals.brotherFullTripSgd;
-      totalsSgd.sisterFullTrip = totals.sisterFullTripSgd;
-      totalsSgd.bySibling = {
-        eachBrother: {
-          hotels: totals.brotherHotelSgd,
-          fullTrip: totals.brotherFullTripSgd,
-        },
-        sister: {
-          hotels: totals.sisterHotelSgd,
-          fullTrip: totals.sisterFullTripSgd,
-        },
-        poolHotels: totals.poolHotelSgd,
+    if (totals.all3Plus2 && totals.parentsTotalJpy !== null) {
+      totalsSgd.parents = {
+        jpy: round2(totals.parentsTotalJpy),
+        sgd: totals.parentsHotelSgdExact,
+      };
+      totalsSgd.myTotal = {
+        jpy: round2(totals.myTotalJpy),
+        sgd: totals.myTotalHotelSgdExact,
       };
     }
 
@@ -5147,11 +4839,9 @@
       mode: norm.mode,
       fx: norm.fx,
       liveProbedAtJst: LIVE_SYNC_META.generatedAtJst || '',
-      brothersAbsorbTokyoTwin: norm.brothersAbsorbTokyoTwin,
       roomPicks: norm.roomPicks,
-      costSplitRule: (norm.mode === 'M2' && norm.brothersAbsorbTokyoTwin)
-        ? 'M2 Tokyo Twin upgrade absorbed 50/50 by 2 brothers (Sister pays matching Double rate)'
-        : 'Equal ÷ 3 siblings',
+      costSplitRule: 'Room-based occupancy split (3+2: Sister = T/3, Each Brother = D/2, Parents = 2T/3; Solo: Sister = S, Each Brother = D/2)',
+      roundingRule: 'JPY summed unrounded across all 7 stops before SGD conversion; UI displays whole SGD (Math.round), JSON includes 2dp exact SGD',
       totalsSgd,
       stops: exportedStops,
     };
@@ -5169,14 +4859,12 @@
       fallbackFx: state.fxRate,
       fallbackBeds: state.stop7Beds,
       fallbackMeal: state.stop7Meal,
-      fallbackAbsorb: state.brothersAbsorbTokyoTwin,
     });
 
     state.mode = norm.mode;
     state.fxRate = norm.fx;
     state.stop7Beds = norm.stop7Beds;
     state.stop7Meal = norm.stop7Meal;
-    state.brothersAbsorbTokyoTwin = norm.brothersAbsorbTokyoTwin;
     state.picks = norm.picks;
     state.roomPicks = norm.roomPicks;
 
