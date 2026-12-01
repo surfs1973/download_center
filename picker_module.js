@@ -2221,6 +2221,8 @@
           status: modeStatus,
           label: modeStatus === 'live' ? 'Live Rate' : (modeStatus === 'partial' ? 'Partial Live' : 'Estimate'),
           source: sourceText,
+          proxyDates: rateEntry.proxyDates || secRoom.proxyDates || primaryRoom.proxyDates || '',
+          lastBookableDate: rateEntry.lastBookableDate || '',
           probedAt: (modeStatus !== 'estimate') ? (rateEntry.probedAt || LIVE_SYNC_META.generatedAtJst || '') : '',
           probeDate: LIVE_SYNC_META.probeDateJst || '',
           dates: stop.dates,
@@ -2363,11 +2365,16 @@
   function renderRoomConfiguratorHtml(stop, opt, share, mode = state.mode, fx = state.fxRate) {
     const eff = share && share.effectivePricing ? share.effectivePricing : getEffectiveOptionPricing(opt, mode, state.roomPicks);
     const meta = eff && eff.meta;
-    if (!meta || (meta.status !== 'live' && meta.status !== 'partial')) return '';
+    if (!meta) return '';
 
     const primaryOpts = Array.isArray(meta.roomOptionsPrimary) ? meta.roomOptionsPrimary : [];
     const secOpts = Array.isArray(meta.roomOptions2p) ? meta.roomOptions2p : [];
     if (primaryOpts.length === 0 && secOpts.length === 0) return '';
+
+    const isLiveRooms = meta.status === 'live' || meta.status === 'partial';
+    const configHeading = isLiveRooms
+      ? 'Configure Live Rooms'
+      : (meta.proxyDates ? `Configure Rooms · Est. ${escapeHtml(meta.proxyDates)}` : 'Configure Rooms (Estimate)');
 
     const key = meta.roomPickKey;
     const isSolo = Boolean(meta.isSoloPricing);
@@ -2381,7 +2388,7 @@
     const curSisSgd = Math.round((isSolo ? eff.effPrimaryJpy : eff.effPrimaryJpy / 3) / fx);
     const sisCustomDiff = curSisSgd - baseSisSgd;
 
-    let deltaBadgeHtml = `<span class="text-[10px] text-inkMuted tabular-nums">${primaryOpts.length + secOpts.length} live rooms</span>`;
+    let deltaBadgeHtml = `<span class="text-[10px] text-inkMuted tabular-nums">${primaryOpts.length + secOpts.length} ${isLiveRooms ? 'live' : 'est.'} rooms</span>`;
     if (eff.isCustom) {
       const bits = [];
       if (broCustomDiff !== 0) bits.push(`Bros ${broCustomDiff > 0 ? '+' : '−'}${formatSgd(Math.abs(broCustomDiff))} ea`);
@@ -2424,7 +2431,7 @@
             data-room-role="primary"
             data-stop-id="${stop.id}"
             data-opt-id="${escapeHtml(opt.id)}"
-            aria-label="${escapeHtml(`${opt.shortName || opt.name} ${primaryRoleLabel} live room`)}"
+            aria-label="${escapeHtml(`${opt.shortName || opt.name} ${primaryRoleLabel} room`)}"
             class="live-room-select flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border ${eff.primaryPickName ? 'border-plum ring-1 ring-plum/25' : 'border-stoneLine'} text-[11px] text-ink font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-pine/40">
             ${buildSelectOptions(primaryOpts, 'primary', eff.primaryPickName, meta.defaultPrimaryJpy, meta.roomPrimary)}
           </select>
@@ -2441,7 +2448,7 @@
             data-room-role="secondary"
             data-stop-id="${stop.id}"
             data-opt-id="${escapeHtml(opt.id)}"
-            aria-label="${escapeHtml(`${opt.shortName || opt.name} 2 Brothers live room`)}"
+            aria-label="${escapeHtml(`${opt.shortName || opt.name} 2 Brothers room`)}"
             class="live-room-select flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border ${eff.secondaryPickName ? 'border-pine ring-1 ring-pine/25' : 'border-stoneLine'} text-[11px] text-ink font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-pine/40">
             ${buildSelectOptions(secOpts, 'secondary', eff.secondaryPickName, meta.default2pJpy, meta.room2p)}
           </select>
@@ -2452,7 +2459,7 @@
     return `
       <div class="live-room-config mt-3 p-2.5 sm:p-3 rounded-xl bg-sand/65 border ${eff.isCustom ? 'border-pine/55 bg-pine-light/30' : 'border-stoneLine/90'} space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <span class="text-[10px] uppercase tracking-[0.12em] font-semibold text-inkSoft">Configure Live Rooms</span>
+          <span class="text-[10px] uppercase tracking-[0.12em] font-semibold text-inkSoft">${configHeading}</span>
           <div class="flex items-center gap-1.5">
             ${deltaBadgeHtml}
             ${eff.isCustom ? `<button type="button" data-reset-room-key="${escapeHtml(key)}" class="live-room-reset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white hover:bg-paper text-inkSoft hover:text-ink border border-stoneLine transition-colors cursor-pointer">Reset</button>` : ''}
@@ -2507,16 +2514,18 @@
       `;
     }
 
-    const closedHint = meta.windowClosed && meta.earliestOpenSgt
+    const srcHasWindow = /window max/i.test(String(meta.source || ''));
+    const closedHint = meta.windowClosed && meta.earliestOpenSgt && !srcHasWindow
       ? ` · Opens ~${formatShortProbeDate(meta.earliestOpenSgt) || meta.earliestOpenSgt}`
-      : (meta.windowClosed ? ' · Window closed' : '');
+      : (meta.windowClosed && !srcHasWindow ? ' · Window closed' : '');
     if (compact) {
-      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-sand text-inkSoft border border-stoneLine" title="${escapeHtml(`Estimate · Source: ${meta.source}`)}">Est. · ${escapeHtml(meta.source)}</span>`;
+      const compactLabel = meta.proxyDates ? `Est. · ${meta.proxyDates}` : `Est. · ${meta.source}`;
+      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-sand text-inkSoft border border-stoneLine" title="${escapeHtml(`Estimate · ${meta.source}`)}">${escapeHtml(compactLabel)}</span>`;
     }
     return `
       <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-snug">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-inkSoft border border-stoneLine">Estimate</span>
-        <span class="text-inkMuted">Source: <span class="text-inkSoft font-medium">${escapeHtml(meta.source)}</span>${escapeHtml(closedHint)}</span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta.proxyDates ? 'bg-amberWarm-light text-amberWarm border border-amberWarm-border' : 'bg-sand text-inkSoft border border-stoneLine'}">Estimate</span>
+        <span class="text-inkMuted"><span class="text-inkSoft font-medium">${escapeHtml(meta.source)}</span>${escapeHtml(closedHint)}</span>
       </div>
     `;
   }

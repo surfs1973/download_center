@@ -296,19 +296,40 @@
                     const defaultRoomJPY = C.toNum(rm.CatalogBenchmarkJPY, 0) || (isParents ? C.toNum(off && off.matchedTotal3pJPY, 0) : C.toNum(off && off.matchedTotal2pJPY, 0)) || effJPY;
                     const isManualLock = !isBookedRm && rm.PriceSource === 'manual';
                     const isLiveOff = !isBookedRm && rm.LiveOfficialPriceApplied;
+                    const isProxyEst = !isBookedRm && !isManualLock && !isLiveOff && Boolean(rm.ProxyDates);
                     const priceHeaderLabel = Number(rm.ActualJPY) > 0
                       ? 'Actual JPY'
-                      : (isManualLock ? 'Custom Est. JPY (Locked)' : (isLiveOff ? '● Live Official JPY' : 'Estimate JPY (Closed)'));
+                      : (isManualLock
+                        ? 'Custom Est. JPY (Locked)'
+                        : (isLiveOff
+                          ? '● Live Official JPY'
+                          : (isProxyEst ? 'Estimate JPY (Closest Date)' : 'Estimate JPY (Closed)')));
                     const priceHeaderCls = Number(rm.ActualJPY) > 0
                       ? 'text-pine font-semibold'
-                      : (isManualLock ? 'text-plum font-semibold' : (isLiveOff ? 'text-pine font-semibold' : 'text-inkMuted'));
-                    const priceSubLine = Number(rm.ActualJPY) > 0
-                      ? ''
-                      : (rm.LiveOfficialPriceLabel
-                        ? `<div class="text-[10px] ${isManualLock ? 'text-plum' : 'text-pine'} truncate mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>`
-                        : (rm.EstimateSource
-                          ? `<div class="text-[10px] text-inkMuted truncate mt-0.5" title="${C.escHtml(`Estimate source: ${rm.EstimateSource}`)}">Source: ${C.escHtml(rm.EstimateSource)}</div>`
-                          : ''));
+                      : (isManualLock
+                        ? 'text-plum font-semibold'
+                        : (isLiveOff
+                          ? 'text-pine font-semibold'
+                          : (isProxyEst ? 'text-amberWarm font-semibold' : 'text-inkMuted')));
+                    let priceSubLine = '';
+                    if (Number(rm.ActualJPY) <= 0) {
+                      if (isLiveOff && rm.LiveOfficialPriceLabel) {
+                        priceSubLine = `<div class="text-[10px] text-pine leading-snug mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>`;
+                      } else if (isManualLock && rm.LiveOfficialPriceLabel) {
+                        priceSubLine = `<div class="text-[10px] text-plum leading-snug mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>`;
+                      } else {
+                        const pickedBit = rm.LiveOfficialPriceLabel
+                          ? `<div class="text-[10px] text-amberWarm font-medium leading-snug mt-0.5">${C.escHtml(rm.LiveOfficialPriceLabel)}</div>`
+                          : '';
+                        const srcBit = rm.EstimateSource
+                          ? `<div class="text-[10px] text-inkSoft leading-snug mt-0.5" title="${C.escHtml(rm.EstimateSource)}">${C.escHtml(rm.EstimateSource)}</div>`
+                          : '';
+                        priceSubLine = pickedBit + srcBit;
+                      }
+                    }
+                    const roomPickBadge = isLiveOff
+                      ? `Live · ${roomOpts.length}`
+                      : (rm.ProxyDates ? `Est. ${C.escHtml(rm.ProxyDates)} · ${roomOpts.length}` : `${roomOpts.length}`);
                     const roomSplitLine = isParents
                       ? `Parents (2/3): ${C.formatSgd((effJPY * 2) / 3 / fx)} · Sister (1/3): ${C.formatSgd(effJPY / 3 / fx)}`
                       : `Each Bro (1/2): ${C.formatSgd(effJPY / 2 / fx)}`;
@@ -333,7 +354,7 @@
 
                         ${!isBookedRm && roomOpts.length > 0 ? `
                           <div class="rounded-xl bg-sand/50 border border-stoneLine px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkSoft shrink-0">Official Room Pick (${roomOpts.length}):</span>
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkSoft shrink-0">Official Room Pick (${roomPickBadge}):</span>
                             <select data-action="pick-official-room" data-key="${C.escHtml(rm.BookingKey)}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-xs text-ink font-medium cursor-pointer">
                               <option value="__auto__" ${!rm.SelectedOfficialOption && !isManualLock ? 'selected' : ''}>Auto Target (${defaultRoomJPY ? C.formatJpy(defaultRoomJPY) : 'Default'})</option>
                               ${isManualLock ? `<option value="__manual__" selected>Custom Locked Estimate (${C.formatJpy(effJPY)})</option>` : ''}

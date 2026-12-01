@@ -1689,8 +1689,12 @@
         row.CatalogBenchmarkJPY = toNum(roomRate.defaultJpy, row.CatalogBenchmarkJPY || row.PlannedJPY || 0);
         row.EstimateSource = roomRate.source || rateEntry.source || row.EstimateSource || '';
         row.AvailableRoomOptions = Array.isArray(roomRate.options) ? roomRate.options : [];
-      } else if (!row.CatalogBenchmarkJPY) {
-        row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
+        row.ProxyDates = roomRate.proxyDates || (rateEntry && rateEntry.proxyDates) || '';
+        row.LastBookableDate = roomRate.lastBookableDate || (rateEntry && rateEntry.lastBookableDate) || '';
+      } else {
+        if (!row.CatalogBenchmarkJPY) row.CatalogBenchmarkJPY = toNum(row.PlannedJPY, 0);
+        row.ProxyDates = '';
+        row.LastBookableDate = '';
       }
 
       const defaultTaxForRoom = (jpyAmt) => {
@@ -1728,7 +1732,7 @@
       if (roomRate && toNum(roomRate.defaultJpy, 0) > 0) {
         const opts = Array.isArray(roomRate.options) ? roomRate.options : [];
         let pickedOpt = null;
-        if (roomRate.status === 'live' && ov && ov.mode === 'option' && ov.optionName) {
+        if (opts.length > 0 && ov && ov.mode === 'option' && ov.optionName) {
           pickedOpt = opts.find((o) => String(o.name) === String(ov.optionName)) || null;
         }
         const effJPY = pickedOpt ? toNum(pickedOpt.total_jpy, 0) : toNum(roomRate.defaultJpy, 0);
@@ -1749,8 +1753,10 @@
 
         row.LiveOfficialPriceApplied = false;
         row.PriceSource = 'benchmark';
-        row.SelectedOfficialOption = '';
-        row.LiveOfficialPriceLabel = '';
+        row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
+        row.LiveOfficialPriceLabel = pickedOpt
+          ? `${pickedOpt.name}${pickedOpt.plan_note ? ` (${pickedOpt.plan_note})` : ''}`
+          : '';
         return;
       }
 
