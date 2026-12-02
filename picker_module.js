@@ -2586,9 +2586,21 @@
 
     try {
       const tripPromise = fetch(TRIP_DATA_URL, { cache: 'no-cache' });
-      const bwPromise = fetch(BOOKING_WINDOWS_URL, { cache: 'no-cache' })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null);
+      const isGhPages = typeof global !== 'undefined' && Boolean(global.location && /github\.io$/i.test(global.location.hostname || ''));
+      const useFreshRawBw = isGhPages || !LOCAL_DATA_BASE;
+      const rawBwUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json?t=${Date.now()}`;
+      const bwUrls = useFreshRawBw
+        ? [rawBwUrl, `${BOOKING_WINDOWS_URL}?t=${Date.now()}`]
+        : [BOOKING_WINDOWS_URL, rawBwUrl];
+      const bwPromise = (async () => {
+        for (const u of bwUrls) {
+          try {
+            const r = await fetch(u, { cache: useFreshRawBw ? 'no-store' : 'no-cache' });
+            if (r.ok) return await r.json();
+          } catch (_) {}
+        }
+        return null;
+      })();
 
       const [res, bwJson] = await Promise.all([tripPromise, bwPromise]);
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);

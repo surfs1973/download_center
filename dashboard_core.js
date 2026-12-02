@@ -1500,14 +1500,20 @@
     return null;
   }
 
+  function isHostedOnGitHubPages() {
+    return typeof window !== 'undefined' && Boolean(window.location && /github\.io$/i.test(window.location.hostname || ''));
+  }
+
   async function fetchBookingWindowsJson(customUrl, preferRawFresh) {
-    const bust = preferRawFresh ? `?t=${Date.now()}` : '';
+    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
+    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
     const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json${bust}`;
     const localUrl = `${customUrl || BOOKING_WINDOWS_URL}${bust}`;
-    const urls = preferRawFresh ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
     for (const u of urls) {
       try {
-        const r = await fetch(u, { cache: 'no-cache' });
+        const r = await fetch(u, fetchOpts);
         if (r.ok) return await r.json();
       } catch (_) {}
     }
@@ -1515,13 +1521,15 @@
   }
 
   async function fetchCarRentalWindowsJson(customUrl, preferRawFresh) {
-    const bust = preferRawFresh ? `?t=${Date.now()}` : '';
+    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
+    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
     const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/car_rental_windows_2027.json${bust}`;
     const localUrl = `${customUrl || CAR_RENTAL_WINDOWS_URL}${bust}`;
-    const urls = preferRawFresh ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
     for (const u of urls) {
       try {
-        const r = await fetch(u, { cache: 'no-cache' });
+        const r = await fetch(u, fetchOpts);
         if (r.ok) return await r.json();
       } catch (_) {}
     }
