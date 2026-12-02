@@ -812,7 +812,7 @@
         openModal(`Edit ${isCar ? 'Rental Car' : (row.Type === 'Train' ? 'Train' : 'Flight Leg')} · ${row.LegID}`, `
           <form id="trn-form" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="block sm:col-span-2"><span class="text-inkSoft">${isCar ? 'Rental Company / Vendor' : 'Carrier / Operator'}</span><input name="CarrierOrVendor" value="${C.escHtml(row.CarrierOrVendor)}" placeholder="e.g. Nissan Rent a Car / Toyota JP / ORIX / JR Rent-A-Car" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">${isCar ? 'Rental Company / Vendor' : 'Carrier / Operator'}</span><input name="CarrierOrVendor" value="${C.escHtml(row.CarrierOrVendor)}" placeholder="e.g. Nissan Rent a Car / Toyota JP / ORIX / JR Rent-A-Car / Nippon Rent-A-Car" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
               <label class="block"><span class="text-inkSoft">PNR / Booking Ref</span><input name="PNR" value="${C.escHtml(row.PNR)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
               <label class="block"><span class="text-inkSoft">Status</span>
                 <select name="Status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">

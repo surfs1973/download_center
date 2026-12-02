@@ -2,12 +2,13 @@
 """
 Hokkaido 2027 Dedicated Rental Car Booking-Window & EN-vs-JP Price Probe
 ======================================================================
-Probes the 4 official rental-car providers with drop-off branches right beside
+Probes the 5 official rental-car providers with drop-off branches right beside
 JR Hakodate Station (1–3 min walk to TOKYU STAY Hakodate-Asaichi):
   1. Toyota Rent a Car  (EN + JP) — New Chitose Airport Poplar (61201/002) → Hakodate Station (61301/003)
   2. ORIX Rent-A-Car    (EN + JP) — New Chitose Airport (shops_pk=1)       → Hakodate Ekimae (shops_pk=11)
   3. JR Hokkaido Ekiren (EN + JP) — New Chitose Airport (122000)           → Hakodate Office (141000)
   4. Nissan Rent a Car  (EN + JP) — New Chitose Airport                    → Hakodate Station (3B4C1)
+  5. Nippon Rent-A-Car  (EN + JP) — New Chitose Airport (810034)           → Hakodate Station (810551)
 
 Target Stay:
   Pickup: 2027-10-16 10:30 JST (after ANA NH 53 lands 09:30 at CTS)
@@ -17,7 +18,7 @@ Requirements:
   - Clocks each portal's max bookable return date relative to the exact 6d 4.5h duration.
     If Oct 16–22, 2027 is open -> scrapes LIVE Oct 2027 rates (`status: "live"`).
     If closed -> scrapes the closest bookable 6d 4.5h stay ending on/before maxReturnDate (`status: "estimate"`).
-  - Probes BOTH EN (foreigner) and JP (domestic) portals to surface EN vs. JP markup ("gaijin tax").
+  - Probes BOTH EN (foreigner) and JP (domestic) portals to surface EN vs. JP markup ("EN tax").
   - Vehicle filter: 7–10 seater MPVs / Wagons fitting 5 adults + 6 suitcases
     (e.g., Noah / Voxy / Serena / Stepwgn / Alphard / Vellfire / Elgrand / HiAce Grand Cabin).
     Fetches all available model/year variants (e.g., Toyota W2/W3 specific models).
@@ -1372,7 +1373,8 @@ def _probe_nissan_portal(portal: str):
             if mc and mc.get("ym"):
                 ym_clean = re.sub(r"年", "/", mc["ym"]).replace("月", "")
                 m_y, m_mo = int(ym_clean.split("/")[0]), int(ym_clean.split("/")[1])
-                cand = dt.date(m_y, m_mo, int(mc["maxDay"]))
+                last_dom = calendar.monthrange(m_y, m_mo)[1]
+                cand = dt.date(m_y, m_mo, min(int(mc["maxDay"]), last_dom))
                 if best_max_d is None or cand > best_max_d:
                     best_max_d = cand
             if not step_cal_arrow("next"):
@@ -1450,6 +1452,41 @@ def _probe_nissan_portal(portal: str):
 
             click_nissan_day(q_pick)
             click_nissan_day(q_ret)
+
+            def set_nissan_time(picker_idx: int, want_hhmm: str):
+                opened = d.execute_script(
+                    """
+                    const pickers = Array.from(document.querySelectorAll('div.cursor-pointer.relative.w-20')).filter(e => e.offsetParent !== null);
+                    const p = pickers[arguments[0]];
+                    if (!p) return false;
+                    p.click();
+                    return true;
+                    """,
+                    picker_idx,
+                )
+                if not opened:
+                    return False
+                time.sleep(0.4)
+                d.execute_script(
+                    """
+                    const pickers = Array.from(document.querySelectorAll('div.cursor-pointer.relative.w-20')).filter(e => e.offsetParent !== null);
+                    const p = pickers[arguments[0]];
+                    const scope = p || document;
+                    const opt = Array.from(scope.querySelectorAll('div,li,button,span')).find(
+                        e => e.children.length === 0 && (e.innerText || '').trim() === arguments[1] && e.offsetParent !== null
+                    ) || Array.from(document.querySelectorAll('div,li,button,span')).find(
+                        e => e.children.length === 0 && (e.innerText || '').trim() === arguments[1] && e.offsetParent !== null
+                    );
+                    if (opt) opt.click();
+                    """,
+                    picker_idx,
+                    want_hhmm,
+                )
+                time.sleep(0.35)
+                return True
+
+            set_nissan_time(0, PICKUP_TIME)
+            set_nissan_time(1, RETURN_TIME)
 
             # Click Apply on Date & Time
             d.execute_script(
@@ -1541,17 +1578,20 @@ def _probe_nissan_portal(portal: str):
             return out_vars, a_pick, a_ret, a_days
 
         # Try max bookable date (Oct 2027 if live, else 6-mo max); if W4 Serena isn't loaded yet at 6 mo out,
-        # automatically query closest 3-month open window (~82d ahead) where Nissan loads full W4 Serena + WH6 Elgrand!
+        # automatically probe open windows (45d / 75d / 105d / 30d ahead) where Nissan loads W4 Serena + WH6 Elgrand!
         txt = run_nissan_query(use_pick, use_ret, first_load=True)
         variants, actual_pick, actual_ret, actual_days = parse_nissan_results(txt, use_pick, use_ret)
         has_serena = any("Serena" in v["name"] for v in variants)
         if (not is_live) and (not variants or not has_serena):
-            fb_ret = min(cal_max_d, TODAY_JST + dt.timedelta(days=82))
-            fb_pick = fb_ret - dt.timedelta(days=DURATION_DAYS)
-            txt_fb = run_nissan_query(fb_pick, fb_ret, first_load=False)
-            fb_vars, fb_p, fb_r, fb_d = parse_nissan_results(txt_fb, fb_pick, fb_ret)
-            if fb_vars:
-                variants, actual_pick, actual_ret, actual_days = fb_vars, fb_p, fb_r, fb_d
+            for fb_offset in (45, 75, 105, 30):
+                fb_ret = min(cal_max_d, TODAY_JST + dt.timedelta(days=fb_offset))
+                fb_pick = fb_ret - dt.timedelta(days=DURATION_DAYS)
+                txt_fb = run_nissan_query(fb_pick, fb_ret, first_load=False)
+                fb_vars, fb_p, fb_r, fb_d = parse_nissan_results(txt_fb, fb_pick, fb_ret)
+                if fb_vars:
+                    variants, actual_pick, actual_ret, actual_days = fb_vars, fb_p, fb_r, fb_d
+                    if any("Serena" in v["name"] for v in variants):
+                        break
 
         variants.sort(key=lambda x: x["totalJpy"])
         dates_lbl = fmt_date_range(actual_pick, actual_ret)
@@ -1586,6 +1626,521 @@ def _probe_nissan_portal(portal: str):
         d.quit()
 
 
+# ==============================================================================
+# 5. NIPPON RENT-A-CAR (EN + JP)
+#    New Chitose Airport (810034) -> Hakodate Station (810551)
+#    Full Support = Anshin Course + CDW + ECO (zero deductible, zero NOC,
+#    unlimited property damage & roadside assist) + ETC Card (¥330 for <=7d)
+# ==============================================================================
+def _probe_nippon_portal(portal: str):
+    is_en = portal == "en"
+    home_url = "https://www.nipponrentacar.co.jp/en/nrglobal/" if is_en else "https://www.nipponrentacar.co.jp/"
+    print(f"  [nippon/{portal}] Starting probe...", flush=True)
+    d = make_driver("en-US" if is_en else "ja-JP")
+    etc_jpy = 330  # Official Nippon Rent-A-Car ETC card fee: ¥330 for 1-7 days (¥1,100 for 8+ days)
+    default_one_way_jpy = 22000
+    default_coverage_jpy = 20240  # Verified live: Full Support (Anshin Course + CDW + ECO) for 6d 4.5h / 7 billing days
+
+    def read_wizard_text():
+        return d.execute_script(
+            """
+            const w = document.getElementById('wizard');
+            if (!w || !w.contentDocument || !w.contentDocument.body) return '';
+            return (w.contentDocument.body.innerText || '').trim();
+            """
+        ) or ""
+
+    def run_nippon_search(pick_d: dt.date, ret_d: dt.date, coupon: str = ""):
+        d.get(home_url)
+        time.sleep(3.0)
+        max_days = 210
+        max_opt = d.execute_script(
+            "return window.jQuery ? String(jQuery('#datepickerTo').datepicker('option', 'maxDate') || '') : '';"
+        ) or ""
+        m_md = re.search(r"\+(\d+)d", max_opt)
+        if m_md:
+            max_days = int(m_md.group(1))
+
+        d.execute_script(
+            """
+            const [fy, fm, fd, ty, tm, td, isEn, coupon] = arguments;
+            if (isEn) {
+                const selC = document.getElementById('country-select');
+                if (selC) { selC.value = 'Singapore'; selC.dispatchEvent(new Event('change')); }
+                const selT = document.getElementById('type-select');
+                if (selT) {
+                    const g = Array.from(selT.options).find(o => /1949|geneva|international/i.test(o.text + o.value)) || selT.options[1];
+                    if (g) { selT.value = g.value; selT.dispatchEvent(new Event('change')); }
+                }
+                const lc = document.getElementById('locationCheck');
+                if (lc && lc.checked) { lc.click(); }
+                const shops = document.querySelectorAll('#mainform input.shopCode');
+                if (shops[0]) shops[0].value = '810034';
+                if (shops[1]) shops[1].value = '810551';
+                const names = document.querySelectorAll('#mainform input[name="datepickerStore"]');
+                if (names[0]) names[0].value = 'New Chitose Airport';
+                if (names[1]) names[1].value = 'Hakodate Station';
+                const cc = document.getElementById('coupon-code');
+                if (cc) cc.value = coupon || '';
+            } else {
+                document.querySelectorAll('.fromDiv input.shopCode').forEach(i => i.value = '810034');
+                document.querySelectorAll('.toDiv input.shopCode').forEach(i => i.value = '810551');
+                document.querySelectorAll('.fromDiv input[type=text]').forEach(i => i.value = '新千歳空港');
+                document.querySelectorAll('.toDiv input[type=text]').forEach(i => i.value = '函館駅前');
+            }
+            const f = document.mainform;
+            f.fromYear.value = String(fy);
+            f.fromMonth.value = String(fm);
+            f.fromDay.value = String(fd);
+            f.fromTime.value = '1030';
+            f.toYear.value = String(ty);
+            f.toMonth.value = String(tm);
+            f.toDay.value = String(td);
+            f.toTime.value = '1500';
+            f.car_type.value = '3';
+            get_set_Value_PcFind(0);
+            """,
+            pick_d.year,
+            pick_d.month,
+            pick_d.day,
+            ret_d.year,
+            ret_d.month,
+            ret_d.day,
+            is_en,
+            coupon,
+        )
+
+        if is_en and coupon:
+            for _ in range(8):
+                time.sleep(0.6)
+                clicked = d.execute_script(
+                    """
+                    const ok = document.getElementById('newAlert_okbutton');
+                    if (ok && ok.offsetParent !== null) { ok.click(); return true; }
+                    return false;
+                    """
+                )
+                if clicked:
+                    break
+
+        txt = ""
+        for _ in range(18):
+            time.sleep(1.0)
+            txt = read_wizard_text()
+            if "円" in txt or "yen" in txt.lower():
+                time.sleep(1.2)
+                break
+
+        # Expand sub-type accordion (7-seater / 8-seater / 10-seater types) and wait for AJAX prices
+        d.execute_script(
+            """
+            const w = document.getElementById('wizard');
+            const doc = w && w.contentDocument;
+            if (!doc) return;
+            const a = Array.from(doc.querySelectorAll('a')).find(e => /特徴を指定|specify the vehicle/i.test(e.innerText || ''));
+            if (a) a.click();
+            """
+        )
+        sub_marker = "7-seater type" if is_en else "7人乗タイプ"
+        for _ in range(7):
+            time.sleep(0.9)
+            txt = read_wizard_text()
+            if sub_marker in txt:
+                tail = txt.split(sub_marker, 1)[1]
+                if "円" in tail or "yen" in tail.lower():
+                    break
+        return max_days, txt
+
+    def parse_nippon_class_cards(txt: str):
+        """Parse Minivan Class + expanded 7/8/10-seater sub-types (excluding Compact Minivan Sienta)."""
+        # Split into logical blocks by known class/type headers
+        markers = (
+            [
+                ("compact", r"Compact Minivan Class"),
+                ("minivan", r"(?<!Compact )Minivan Class"),
+                ("7seat", r"7-seater type"),
+                ("8seat", r"8-seater Type"),
+                ("10seat", r"10-seater [Tt]ype"),
+            ]
+            if is_en
+            else [
+                ("compact", r"コンパクトミニバンクラス"),
+                ("minivan", r"(?<!コンパクト)ミニバンクラス"),
+                ("7seat", r"7人乗タイプ"),
+                ("8seat", r"8人乗タイプ"),
+                ("10seat", r"10人乗タイプ"),
+            ]
+        )
+        found = []
+        for code, pat in markers:
+            for m in re.finditer(pat, txt):
+                # Avoid matching inline description mentions like 「10人乗タイプ」
+                before = txt[max(0, m.start() - 3) : m.start()]
+                if any(ch in before for ch in ('"', "「", "『")):
+                    continue
+                found.append((m.start(), code))
+        found.sort(key=lambda x: x[0])
+        # Keep first occurrence of each code in order
+        dedup = []
+        seen_c = set()
+        for pos, code in found:
+            if code not in seen_c:
+                seen_c.add(code)
+                dedup.append((pos, code))
+
+        blocks = {}
+        for idx, (pos, code) in enumerate(dedup):
+            end = dedup[idx + 1][0] if idx + 1 < len(dedup) else len(txt)
+            seg = txt[pos:end]
+            if code == "compact":
+                continue  # Exclude Compact Minivan (Sienta 7p) — too small for 5 adults + 6 suitcases
+
+            def extract_pair(chunk):
+                nums = [int(x.replace(",", "")) for x in re.findall(r"(\d{2,3},\d{3})\s*(?:yen|円)", chunk, re.I)]
+                if len(nums) >= 2 and nums[1] > nums[0]:
+                    return nums[0], nums[1] - nums[0]
+                if len(nums) == 1:
+                    return nums[0], default_one_way_jpy
+                return None, default_one_way_jpy
+
+            if is_en:
+                base, ow = extract_pair(seg)
+                if base:
+                    blocks[code] = {"base": base, "one_way": ow}
+            else:
+                # JP shows both 一般料金 (Guest) and 会員料金 (Member) on each card!
+                guest_part = seg
+                mem_part = ""
+                if "会員料金" in seg:
+                    guest_part, mem_part = seg.split("会員料金", 1)
+                g_base, g_ow = extract_pair(guest_part)
+                m_base, m_ow = extract_pair(mem_part) if mem_part else (None, default_one_way_jpy)
+                if g_base or m_base:
+                    blocks[code] = {
+                        "guest_base": g_base,
+                        "member_base": m_base,
+                        "one_way": g_ow if g_base else m_ow,
+                    }
+        return blocks
+
+    def probe_live_full_support_coverage(expected_pre_total: int):
+        """Step through Minivan Class -> plan -> skip options -> live-read Full Support (Anshin+CDW+ECO) delta."""
+        try:
+            # Click 'Select this class' on Minivan Class (2nd main-class card after Compact Minivan, or match by text)
+            clicked_cls = d.execute_script(
+                """
+                const doc = document.getElementById('wizard')?.contentDocument;
+                if (!doc) return false;
+                const btns = Array.from(doc.querySelectorAll('a.ys0020-show-plan.main-class'));
+                if (btns.length >= 2) { btns[1].click(); return true; }
+                if (btns.length === 1) { btns[0].click(); return true; }
+                return false;
+                """
+            )
+            if not clicked_cls:
+                return None, {}
+            time.sleep(2.5)
+            plan_txt = read_wizard_text()
+            # Parse JP plan modal details (Early Bird 45, Standard Member, Guest Regular)
+            jp_plans = {}
+            if not is_en and "プラン選択" in plan_txt:
+                p_seg = plan_txt.split("プラン選択", 1)[1]
+                for p_key, p_pat in [
+                    ("early45", r"早割45[\s\S]{0,160}?(\d{2,3},\d{3})円[\s\S]{0,40}?(\d{2,3},\d{3})円"),
+                    ("member_std", r"会員料金[\s\S]{0,80}?(\d{2,3},\d{3})円[\s\S]{0,40}?(\d{2,3},\d{3})円"),
+                    ("guest", r"一般料金\(非会員\)[\s\S]{0,80}?(\d{2,3},\d{3})円[\s\S]{0,40}?(\d{2,3},\d{3})円"),
+                ]:
+                    mp = re.search(p_pat, p_seg)
+                    if mp:
+                        b_v = int(mp.group(1).replace(",", ""))
+                        t_v = int(mp.group(2).replace(",", ""))
+                        jp_plans[p_key] = (b_v, max(0, t_v - b_v))
+
+            # Click the last Select/選択 button (non-member on JP, Long Term Discount on EN)
+            d.execute_script(
+                """
+                const doc = document.getElementById('wizard')?.contentDocument;
+                if (!doc) return;
+                const ls = Array.from(doc.querySelectorAll('a,button')).filter(
+                    e => /^(選択|Select)$/i.test((e.innerText || '').trim()) && e.offsetParent !== null
+                );
+                if (ls.length) ls[ls.length - 1].click();
+                """
+            )
+            time.sleep(2.5)
+            # On EN credit-card-only plans, click OK on "Information on plans" modal if shown
+            if is_en:
+                d.execute_script(
+                    """
+                    const doc = document.getElementById('wizard')?.contentDocument;
+                    if (!doc) return;
+                    const ok = Array.from(doc.querySelectorAll('a,button,input')).find(
+                        e => /^OK$/i.test((e.innerText || e.value || '').trim()) && e.offsetParent !== null
+                    );
+                    if (ok) ok.click();
+                    """
+                )
+                time.sleep(2.5)
+
+            # Skip options -> Coverage selection page (defaults to Full Support: Anshin Course + CDW + ECO!)
+            d.execute_script(
+                """
+                const doc = document.getElementById('wizard')?.contentDocument;
+                if (!doc) return;
+                const b = Array.from(doc.querySelectorAll('a,button,input')).find(
+                    e => /オプション選択をスキップ|Skip option|次へ|Next/i.test((e.innerText || e.value || '').trim()) && e.offsetParent !== null
+                );
+                if (b) b.click();
+                """
+            )
+            time.sleep(3.5)
+            cov_txt = read_wizard_text()
+            if re.search(r"フルサポート|Full [Ss]upport|安心コース|Anshin|ECO", cov_txt):
+                m_tot = re.search(r"(?:料金（税込）|Total|Fee|Charge)[^\d]{0,30}(\d{2,3},\d{3})\s*(?:円|yen)", cov_txt, re.I)
+                if m_tot and expected_pre_total:
+                    full_tot = int(m_tot.group(1).replace(",", ""))
+                    delta = full_tot - expected_pre_total
+                    if 8000 <= delta <= 40000:
+                        return delta, jp_plans
+            return None, jp_plans
+        except Exception:
+            return None, {}
+
+    try:
+        # 1. Clock max bookable return date (+210d) on homepage first
+        d.get(home_url)
+        time.sleep(3.0)
+        max_days = 210
+        max_opt = d.execute_script(
+            "return window.jQuery ? String(jQuery('#datepickerTo').datepicker('option', 'maxDate') || '') : '';"
+        ) or ""
+        m_md = re.search(r"\+(\d+)d", max_opt)
+        if m_md:
+            max_days = int(m_md.group(1))
+        max_ret = TODAY_JST + dt.timedelta(days=max_days)
+        is_live = max_ret >= TARGET_RETURN
+        # Step 1 day inside max_ret when estimating to avoid midnight servertime boundary rejections
+        use_ret = TARGET_RETURN if is_live else (max_ret - dt.timedelta(days=1))
+        use_pick = TARGET_PICKUP if is_live else (use_ret - dt.timedelta(days=DURATION_DAYS))
+
+        variants = []
+        one_way_jpy = default_one_way_jpy
+        coverage_jpy = default_coverage_jpy
+
+        sub_meta = {
+            "minivan": ("Minivan Class · Serena / Voxy (Class Assigned)", "7–8 seats", "MW"),
+            "7seat": ("Minivan 7-Seater · Voxy / Noah (7-Seat Guaranteed)", "7 seats", "MW7"),
+            "8seat": ("Minivan 8-Seater · Serena / Stepwgn (8-Seat Guaranteed)", "8 seats", "MW8"),
+            "10seat": ("Wagon 10-Seater · HiAce (10-Seat Guaranteed)", "10 seats", "MW10"),
+        }
+
+        if not is_en:
+            _, txt_jp = run_nippon_search(use_pick, use_ret, coupon="")
+            cards = parse_nippon_class_cards(txt_jp)
+            mv = cards.get("minivan") or {}
+            one_way_jpy = mv.get("one_way") or default_one_way_jpy
+            pre_guest = (mv.get("guest_base") + one_way_jpy) if mv.get("guest_base") else 0
+            live_cov, jp_plans = probe_live_full_support_coverage(pre_guest)
+            if live_cov:
+                coverage_jpy = live_cov
+
+            # Emit Minivan Class plans (Early Bird 45 Member, Standard Member, Guest Regular)
+            if "early45" in jp_plans:
+                eb_base, eb_ow = jp_plans["early45"]
+                one_way_jpy = eb_ow or one_way_jpy
+                variants.append(
+                    build_variant(
+                        key="nippon_jp_minivan_member_early45",
+                        name="Minivan Class · Serena / Voxy [JP Member Early Bird 45]",
+                        car_class="MW",
+                        seats="7–8 seats",
+                        base_jpy=eb_base,
+                        one_way_jpy=one_way_jpy,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="jp",
+                        note=f"JP Free Members Club 早割45 (Online Card) · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{one_way_jpy:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+            elif mv.get("member_base"):
+                variants.append(
+                    build_variant(
+                        key="nippon_jp_minivan_member",
+                        name="Minivan Class · Serena / Voxy [JP Free Member]",
+                        car_class="MW",
+                        seats="7–8 seats",
+                        base_jpy=mv["member_base"],
+                        one_way_jpy=one_way_jpy,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="jp",
+                        note=f"JP Free Members Club · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{one_way_jpy:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+
+            if "member_std" in jp_plans:
+                ms_base, ms_ow = jp_plans["member_std"]
+                variants.append(
+                    build_variant(
+                        key="nippon_jp_minivan_member_std",
+                        name="Minivan Class · Serena / Voxy [JP Member Standard]",
+                        car_class="MW",
+                        seats="7–8 seats",
+                        base_jpy=ms_base,
+                        one_way_jpy=ms_ow or one_way_jpy,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="jp",
+                        note=f"JP Free Members Club Standard (-10%) · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{ms_ow or one_way_jpy:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+
+            g_mv_base = jp_plans["guest"][0] if "guest" in jp_plans else mv.get("guest_base")
+            if g_mv_base:
+                variants.append(
+                    build_variant(
+                        key="nippon_jp_minivan_guest",
+                        name="Minivan Class · Serena / Voxy [JP Guest Regular]",
+                        car_class="MW",
+                        seats="7–8 seats",
+                        base_jpy=g_mv_base,
+                        one_way_jpy=one_way_jpy,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="jp",
+                        note=f"JP Non-Member Guest Rate · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{one_way_jpy:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+
+            # Emit expanded 7-seater, 8-seater, 10-seater sub-types (Member + Guest)
+            for code in ("7seat", "8seat", "10seat"):
+                info = cards.get(code)
+                if not info:
+                    continue
+                lbl, seats, ccls = sub_meta[code]
+                ow = info.get("one_way") or one_way_jpy
+                if info.get("member_base"):
+                    variants.append(
+                        build_variant(
+                            key=f"nippon_jp_{code}_member",
+                            name=f"{lbl} [JP Member Early Bird]",
+                            car_class=ccls,
+                            seats=seats,
+                            base_jpy=info["member_base"],
+                            one_way_jpy=ow,
+                            coverage_jpy=coverage_jpy,
+                            etc_jpy=etc_jpy,
+                            portal="jp",
+                            note=f"JP Free Members Club (from 早割45) · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{ow:,} + ETC ¥{etc_jpy}",
+                        )
+                    )
+                if info.get("guest_base"):
+                    variants.append(
+                        build_variant(
+                            key=f"nippon_jp_{code}_guest",
+                            name=f"{lbl} [JP Guest Regular]",
+                            car_class=ccls,
+                            seats=seats,
+                            base_jpy=info["guest_base"],
+                            one_way_jpy=ow,
+                            coverage_jpy=coverage_jpy,
+                            etc_jpy=etc_jpy,
+                            portal="jp",
+                            note=f"JP Non-Member Guest Rate · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{ow:,} + ETC ¥{etc_jpy}",
+                        )
+                    )
+        else:
+            # EN Pass 1: Official 6+ day coupon `longterm15` (-15% off basic rate)
+            _, txt_lt = run_nippon_search(use_pick, use_ret, coupon="longterm15")
+            cards_lt = parse_nippon_class_cards(txt_lt)
+            mv_lt = cards_lt.get("minivan") or {}
+            one_way_jpy = mv_lt.get("one_way") or default_one_way_jpy
+            pre_lt = (mv_lt.get("base") + one_way_jpy) if mv_lt.get("base") else 0
+            live_cov_en, _ = probe_live_full_support_coverage(pre_lt)
+            if live_cov_en:
+                coverage_jpy = live_cov_en
+
+            for code in ("minivan", "7seat", "8seat", "10seat"):
+                info = cards_lt.get(code)
+                if not info or not info.get("base"):
+                    continue
+                lbl, seats, ccls = sub_meta[code]
+                ow = info.get("one_way") or one_way_jpy
+                variants.append(
+                    build_variant(
+                        key=f"nippon_en_{code}_longterm15",
+                        name=f"{lbl} [EN longterm15 -15%]",
+                        car_class=ccls,
+                        seats=seats,
+                        base_jpy=info["base"],
+                        one_way_jpy=ow,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="en",
+                        note=f"EN Official coupon longterm15 (-15% 6+ days · Online Card) · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{ow:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+
+            # EN Pass 2: Standard EN Official rate (no coupon)
+            _, txt_reg = run_nippon_search(use_pick, use_ret, coupon="")
+            cards_reg = parse_nippon_class_cards(txt_reg)
+            for code in ("minivan", "7seat", "8seat", "10seat"):
+                info = cards_reg.get(code)
+                if not info or not info.get("base"):
+                    continue
+                lbl, seats, ccls = sub_meta[code]
+                ow = info.get("one_way") or one_way_jpy
+                variants.append(
+                    build_variant(
+                        key=f"nippon_en_{code}_regular",
+                        name=f"{lbl} [EN Regular]",
+                        car_class=ccls,
+                        seats=seats,
+                        base_jpy=info["base"],
+                        one_way_jpy=ow,
+                        coverage_jpy=coverage_jpy,
+                        etc_jpy=etc_jpy,
+                        portal="en",
+                        note=f"EN Official Regular Rate (no coupon) · Full Support (Anshin+CDW+ECO ¥{coverage_jpy:,}) + One-Way ¥{ow:,} + ETC ¥{etc_jpy}",
+                    )
+                )
+
+        variants.sort(key=lambda x: x["totalJpy"])
+        dates_lbl = fmt_date_range(use_pick, use_ret)
+        status = "live" if (is_live and variants) else "estimate"
+        src = (
+            f"Nippon {portal.upper()} Official · Live Oct 2027 ({TODAY_JST.isoformat()})"
+            if status == "live"
+            else f"Estimate based on {dates_lbl} Nippon {portal.upper()} Official · window max {fmt_short_date(max_ret)} (+{max_days}d)"
+        )
+        cheapest = variants[0]["totalJpy"] if variants else None
+        print(
+            f"  [nippon/{portal}] OK | {status} max={max_ret.isoformat()} ({dates_lbl}) | {len(variants)} variants | cov=¥{coverage_jpy:,} | cheapest=¥{cheapest or 0:,}",
+            flush=True,
+        )
+        return {
+            "portal": portal,
+            "status": status,
+            "maxReturnDate": max_ret.isoformat(),
+            "earliestOpenSgt": infer_open_sgt(max_ret, 0),
+            "pickupDate": use_pick.isoformat(),
+            "returnDate": use_ret.isoformat(),
+            "proxyDates": "" if status == "live" else dates_lbl,
+            "source": src,
+            "url": home_url,
+            "oneWayFeeJpy": one_way_jpy,
+            "coverageJpy": coverage_jpy,
+            "etcCardJpy": etc_jpy,
+            "cheapestTotalJpy": cheapest,
+            "variants": variants,
+        }
+    except Exception as e:
+        print(f"  [nippon/{portal}] ERR: {e}", flush=True)
+        return {"portal": portal, "status": "error", "error": str(e), "url": home_url, "variants": []}
+    finally:
+        d.quit()
+
+
 def compute_provider_summary(meta, en_res, jp_res):
     en_c = en_res.get("cheapestTotalJpy")
     jp_c = jp_res.get("cheapestTotalJpy")
@@ -1605,8 +2160,8 @@ def compute_provider_summary(meta, en_res, jp_res):
         "hakodateWalk": meta["hakodateWalk"],
         "status": "live" if is_live else "estimate",
         "bestTotalJpy": best_jpy,
-        "gaijinTaxGapJpy": gap_jpy,
-        "gaijinTaxPct": gap_pct,
+        "enTaxGapJpy": gap_jpy,
+        "enTaxPct": gap_pct,
         "en": en_res,
         "jp": jp_res,
     }
@@ -1645,6 +2200,14 @@ PROVIDER_META = {
         "returnBranch": "Hakodate Station Outlet (3B4C1)",
         "hakodateWalk": "~2 min walk to Hakodate Sta. & TOKYU STAY",
     },
+    "nippon": {
+        "id": "nippon",
+        "name": "Nippon Rent-A-Car",
+        "shortName": "Nippon",
+        "pickupBranch": "New Chitose Airport Office (810034)",
+        "returnBranch": "Hakodate Station Office (810551)",
+        "hakodateWalk": "~3 min walk to Hakodate Sta. & TOKYU STAY",
+    },
 }
 
 
@@ -1666,6 +2229,8 @@ def main():
         ("jr", "jp"): lambda: _probe_jr_portal("jp"),
         ("nissan", "en"): lambda: _probe_nissan_portal("en"),
         ("nissan", "jp"): lambda: _probe_nissan_portal("jp"),
+        ("nippon", "en"): lambda: _probe_nippon_portal("en"),
+        ("nippon", "jp"): lambda: _probe_nippon_portal("jp"),
     }
 
     raw = {}
@@ -1680,7 +2245,7 @@ def main():
                 raw[key] = {"portal": key[1], "status": "error", "error": str(e), "variants": []}
 
     providers_out = {}
-    for pid in ("toyota", "orix", "jr", "nissan"):
+    for pid in ("toyota", "orix", "jr", "nissan", "nippon"):
         providers_out[pid] = compute_provider_summary(
             PROVIDER_META[pid],
             raw[(pid, "en")],

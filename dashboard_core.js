@@ -459,6 +459,20 @@
       altUrl: 'https://car.orix.co.jp/eng/shops/?md=view&shops_pk=11',
       altLabel: 'Hakodate Branch',
     },
+    {
+      id: 'nippon',
+      shortName: 'Nippon',
+      vendorName: 'Nippon Rent-A-Car (Hakodate Station Drop)',
+      models: 'Minivan Class 7–10 Seater MPV (Serena / Voxy / Stepwgn / HiAce)',
+      pickup: 'Nippon New Chitose Airport Office (07:00–22:00 Apr–Oct, free shuttle from T-D Gate 3)',
+      dropoff: 'Nippon Hakodate Station Office (22-5 Wakamatsu-cho · 08:00–19:00 · ~3 min walk)',
+      hakodateWalk: '~3 min walk to Hakodate Sta.',
+      windowLabel: '210 days prior (Mar 26, 2027)',
+      perk: 'JP Free Members Club discount & EN 15% off 6+ day coupon (longterm15)',
+      officialUrl: 'https://www.nipponrentacar.co.jp/',
+      altUrl: 'https://www.nipponrentacar.co.jp/en/nrglobal/',
+      altLabel: 'EN Site',
+    },
   ];
 
   // =========================================================================

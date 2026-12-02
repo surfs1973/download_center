@@ -173,10 +173,10 @@
             </div>
           </div>
 
-          <!-- 4-Vendor Hakodate Station Live EN vs JP Comparison & Interactive Variant Picker -->
+          <!-- Multi-Vendor Hakodate Station Live EN vs JP Comparison & Interactive Variant Picker -->
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-ink">Compare 4 Official Providers with Hakodate Station Drop-Off <span class="text-inkMuted font-normal">(All-in 2WD totals: Base + Model + One-Way + CDW &amp; NOC Full Cover + ETC · Excludes HEP &amp; Winter Tires)</span></span>
+              <span class="font-semibold text-ink">Compare ${carProviders.length} Official Providers with Hakodate Station Drop-Off <span class="text-inkMuted font-normal">(All-in 2WD totals: Base + Model + One-Way + CDW &amp; NOC Full Cover + ETC · Excludes HEP &amp; Winter Tires)</span></span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               ${carProviders.map((p) => {
@@ -186,8 +186,8 @@
                 const enP = sp && sp.en ? sp.en : null;
                 const jpMin = jpP && jpP.cheapestTotalJpy ? jpP.cheapestTotalJpy : null;
                 const enMin = enP && enP.cheapestTotalJpy ? enP.cheapestTotalJpy : null;
-                const gapJpy = sp && sp.gaijinTaxGapJpy != null ? sp.gaijinTaxGapJpy : null;
-                const gapPct = sp && sp.gaijinTaxPct != null ? sp.gaijinTaxPct : null;
+                const gapJpy = sp && sp.enTaxGapJpy != null ? sp.enTaxGapJpy : null;
+                const gapPct = sp && sp.enTaxPct != null ? sp.enTaxPct : null;
                 const isProvLive = sp && sp.status === 'live';
                 const maxRet = (jpP && jpP.maxReturnDate) || (enP && enP.maxReturnDate) || '';
                 const proxyDates = (jpP && jpP.proxyDates) || (enP && enP.proxyDates) || '';
@@ -236,11 +236,11 @@
 
                       ${gapJpy !== null && gapJpy > 0 ? `
                         <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-maple/10 text-maple border border-maple/20 tabular-nums">
-                          EN vs JP Gaijin Tax: +${C.formatJpy(gapJpy)} (+${gapPct}%) · Book JP site to save!
+                          EN Tax: +${C.formatJpy(gapJpy)} (+${gapPct}%) · Book JP site to save!
                         </div>
                       ` : (gapJpy !== null && gapJpy <= 0 ? `
                         <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
-                          EN &amp; JP Parity (${gapJpy === 0 ? '¥0 diff' : C.formatJpy(gapJpy)})
+                          ${gapJpy === 0 ? 'EN &amp; JP Parity (¥0 diff)' : `EN Cheaper by ${C.formatJpy(Math.abs(gapJpy))}`}
                         </div>
                       ` : '')}
 
@@ -314,7 +314,7 @@
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
               <div class="font-semibold text-ink">🪪 1949 Geneva IDP &amp; Booking Tip</div>
-              <p class="text-inkSoft mt-1">Mandatory for every driver + physical SG licence. <strong>ORIX is open now (12 mo ahead)</strong>; Toyota &amp; Nissan open 6 mo ahead (~Apr 2027).</p>
+              <p class="text-inkSoft mt-1">Mandatory for every driver + physical SG licence. <strong>ORIX is open now (12 mo ahead)</strong>; Nippon opens 210d ahead (~Mar 2027); Toyota &amp; Nissan open 6 mo ahead (~Apr 2027).</p>
             </div>
           </div>
 
