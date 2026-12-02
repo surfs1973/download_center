@@ -1,9 +1,7 @@
 name: Nightly Hokkaido 2027 Car Rental Probe (EN vs JP)
 
 on:
-  schedule:
-    # Runs daily at 03:49 UTC (11:49 SGT / 12:49 JST) — off-peak GitHub Actions window, staggered 30 min after hotel probe
-    - cron: '49 3 * * *'
+  # Triggered via workflow_dispatch (Google Apps Script daily time-driven trigger or Dashboard "Run Cars Probe" button)
   workflow_dispatch:
 
 permissions:

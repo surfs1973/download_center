@@ -1,9 +1,7 @@
 name: Nightly Hokkaido 2027 Trip Sync (Booking Windows + Wanderlog)
 
 on:
-  schedule:
-    # Runs daily at 03:19 UTC (11:19 SGT / 12:19 JST) — off-peak GitHub Actions window & off-quarter-hour minute to avoid cron queue delays
-    - cron: '19 3 * * *'
+  # Triggered via workflow_dispatch (Google Apps Script daily time-driven trigger or Dashboard "Run Hotels Probe" button)
   workflow_dispatch:
     inputs:
       wanderlog_url:
