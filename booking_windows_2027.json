@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-12-01 21:40 JST",
-  "probe_date_jst": "2026-12-01",
-  "elapsed_sec": 248.6,
+  "generated_at_jst": "2026-12-02 10:40 JST",
+  "probe_date_jst": "2026-12-02",
+  "elapsed_sec": 166.1,
   "hotels": [
     {
       "stop_id": 1,
@@ -38,7 +38,7 @@
           "inferred_window": {
             "rule_type": "monthly_batch",
             "rule_label": "Monthly batch (~8 mo ahead, 1st of month)",
-            "lead_days": 273,
+            "lead_days": 272,
             "earliest_open_date_jst": "2027-02-01",
             "earliest_open_jst": "2027-02-01 00:00 JST",
             "earliest_open_sgt": "2027-01-31 23:00 SGT"
@@ -277,8 +277,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 318,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 317,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -416,8 +416,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 319,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 318,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -441,22 +441,22 @@
           "matched_room_label_3p": "Deluxe Twin 36 m² (BF) · 2N Official total",
           "room_options_2p": [
             {
-              "name": "Non-Smoking Queen Room",
+              "name": "Non-Smoking queen room",
               "total_jpy": 80820,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Universal Room",
+              "name": "Non-smoking universal room",
               "total_jpy": 81720,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Hollywood Twin Room",
+              "name": "Non-smoking Hollywood Twin Room",
               "total_jpy": 81900,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Superior Twin Room",
+              "name": "Non-smoking superior twin room (2 beds)",
               "total_jpy": 94500,
               "plan_note": "BF · 2N Official total"
             },
@@ -466,7 +466,7 @@
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Quadruple Room",
+              "name": "Non-smoking quadruple room",
               "total_jpy": 163800,
               "plan_note": "BF · 2N Official total"
             }
@@ -484,7 +484,7 @@
             }
           ],
           "matched_room_kw_2p": [
-            "ハリウッドツイン"
+            "hollywood twin"
           ],
           "matched_room_kw_3p": [
             "deluxe twin"
@@ -524,8 +524,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 319,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 318,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -654,8 +654,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 319,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 318,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -679,22 +679,22 @@
           "matched_room_label_3p": "Deluxe Twin 36 m² (RO) · 2N Official total",
           "room_options_2p": [
             {
-              "name": "Non-Smoking Queen Room",
+              "name": "Non-Smoking queen room",
               "total_jpy": 70020,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Universal Room",
+              "name": "Non-smoking universal room",
               "total_jpy": 70920,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Hollywood Twin Room",
+              "name": "Non-smoking Hollywood Twin Room",
               "total_jpy": 71100,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Superior Twin Room",
+              "name": "Non-smoking superior twin room (2 beds)",
               "total_jpy": 83700,
               "plan_note": "RO · 2N Official total"
             },
@@ -704,7 +704,7 @@
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Quadruple Room",
+              "name": "Non-smoking quadruple room",
               "total_jpy": 153000,
               "plan_note": "RO · 2N Official total"
             }
@@ -722,7 +722,7 @@
             }
           ],
           "matched_room_kw_2p": [
-            "ハリウッドツイン"
+            "hollywood twin"
           ],
           "matched_room_kw_3p": [
             "deluxe twin"
@@ -780,7 +780,7 @@
           "inferred_window": {
             "rule_type": "monthly_batch",
             "rule_label": "Monthly batch (~5 mo ahead, 1st of month) (Official 489pro プラン期間 ～2027-05-31)",
-            "lead_days": 181,
+            "lead_days": 180,
             "earliest_open_date_jst": "2027-05-01",
             "earliest_open_jst": "2027-05-01 00:00 JST",
             "earliest_open_sgt": "2027-04-30 23:00 SGT"
@@ -897,8 +897,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 321,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 320,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1018,7 +1018,7 @@
           "inferred_window": {
             "rule_type": "monthly_batch",
             "rule_label": "Monthly batch (~8 mo ahead, 1st of month)",
-            "lead_days": 272,
+            "lead_days": 271,
             "earliest_open_date_jst": "2027-02-01",
             "earliest_open_jst": "2027-02-01 00:00 JST",
             "earliest_open_sgt": "2027-01-31 23:00 SGT"
@@ -1210,28 +1210,28 @@
               "note": "no_prices"
             },
             {
-              "date": "2027-04-10",
+              "date": "2027-04-11",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-05-10",
+              "date": "2027-05-11",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-06-09",
+              "date": "2027-06-10",
               "open": false,
               "date_echo": false,
               "prices": [],
               "note": "no_prices"
             },
             {
-              "date": "2027-03-20",
+              "date": "2027-03-21",
               "open": false,
               "date_echo": false,
               "prices": [],
@@ -1320,8 +1320,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 325,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 324,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1478,18 +1478,18 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 325,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 324,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
             17346,
             17700,
-            18306,
-            18680,
             19273,
-            19404
+            19404,
+            19666,
+            19800
           ],
           "target_prices_3p_jpy": [
             37534,
@@ -1522,9 +1522,9 @@
               "prices": [
                 17346,
                 17700,
-                18306
+                19273
               ],
-              "note": "prices=[17346, 17700, 18306, 18680] (some room types sold out)"
+              "note": "prices=[17346, 17700, 19273, 19404] (some room types sold out)"
             }
           ],
           "open_now_1p": false,
@@ -1618,8 +1618,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 328,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 327,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1720,8 +1720,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 328,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 327,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -1852,8 +1852,8 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 331,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 330,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
@@ -2021,18 +2021,18 @@
           "inferred_window": {
             "rule_type": "open_now",
             "rule_label": "OPEN NOW for Oct 2027",
-            "lead_days": 331,
-            "earliest_open_date_jst": "2026-12-01",
+            "lead_days": 330,
+            "earliest_open_date_jst": "2026-12-02",
             "earliest_open_jst": "OPEN NOW",
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
             33777,
             34466,
-            35574,
             35979,
-            36300,
-            36713
+            36713,
+            37096,
+            37475
           ],
           "target_prices_3p_jpy": [
             55419,
@@ -2066,9 +2066,9 @@
               "prices": [
                 33777,
                 34466,
-                35574
+                35979
               ],
-              "note": "prices=[33777, 34466, 35574, 35979] (some room types sold out)"
+              "note": "prices=[33777, 34466, 35979, 36713] (some room types sold out)"
             }
           ],
           "matched_total_2p_bf_jpy": null,
@@ -2144,7 +2144,7 @@
       "proxyCheckIn": "2027-08-31",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-31",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.03,
@@ -2275,7 +2275,7 @@
       "proxyCheckIn": "2027-08-31",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-31",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.03,
@@ -2431,12 +2431,12 @@
       "nights": 2,
       "meal": "bf",
       "status": "live",
-      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2449,7 +2449,7 @@
           "defaultJpy": 137970,
           "defaultLabel": "Deluxe Twin 36 m² (BF) · 2N Official total",
           "status": "live",
-          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -2468,26 +2468,26 @@
           "defaultJpy": 81900,
           "defaultLabel": "Hollywood Twin 18 m² (BF) · 2N Official total",
           "status": "live",
-          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Non-Smoking Queen Room",
+              "name": "Non-Smoking queen room",
               "total_jpy": 80820,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Universal Room",
+              "name": "Non-smoking universal room",
               "total_jpy": 81720,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Hollywood Twin Room",
+              "name": "Non-smoking Hollywood Twin Room",
               "total_jpy": 81900,
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Superior Twin Room",
+              "name": "Non-smoking superior twin room (2 beds)",
               "total_jpy": 94500,
               "plan_note": "BF · 2N Official total"
             },
@@ -2497,7 +2497,7 @@
               "plan_note": "BF · 2N Official total"
             },
             {
-              "name": "Non-Smoking Quadruple Room",
+              "name": "Non-smoking quadruple room",
               "total_jpy": 163800,
               "plan_note": "BF · 2N Official total"
             }
@@ -2512,12 +2512,12 @@
       "nights": 2,
       "meal": "ro",
       "status": "live",
-      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2530,7 +2530,7 @@
           "defaultJpy": 121770,
           "defaultLabel": "Deluxe Twin 36 m² (RO) · 2N Official total",
           "status": "live",
-          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -2549,26 +2549,26 @@
           "defaultJpy": 71100,
           "defaultLabel": "Hollywood Twin 18 m² (RO) · 2N Official total",
           "status": "live",
-          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Non-Smoking Queen Room",
+              "name": "Non-Smoking queen room",
               "total_jpy": 70020,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Universal Room",
+              "name": "Non-smoking universal room",
               "total_jpy": 70920,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Hollywood Twin Room",
+              "name": "Non-smoking Hollywood Twin Room",
               "total_jpy": 71100,
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Superior Twin Room",
+              "name": "Non-smoking superior twin room (2 beds)",
               "total_jpy": 83700,
               "plan_note": "RO · 2N Official total"
             },
@@ -2578,7 +2578,7 @@
               "plan_note": "RO · 2N Official total"
             },
             {
-              "name": "Non-Smoking Quadruple Room",
+              "name": "Non-smoking quadruple room",
               "total_jpy": 153000,
               "plan_note": "RO · 2N Official total"
             }
@@ -2733,7 +2733,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2799,7 +2799,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2865,7 +2865,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2986,7 +2986,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3102,12 +3102,12 @@
       "nights": 3,
       "meal": "ro",
       "status": "live",
-      "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-22",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3121,7 +3121,7 @@
           "defaultJpy": 93069,
           "defaultLabel": "Corner Twin 33 m² (RO, Member -10%)",
           "status": "live",
-          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3140,7 +3140,7 @@
           "defaultJpy": 53460,
           "defaultLabel": "Standard Twin 19 m² (RO, Member -10%)",
           "status": "live",
-          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3184,7 +3184,7 @@
           "defaultJpy": 47061,
           "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
           "status": "live",
-          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3233,12 +3233,12 @@
       "nights": 3,
       "meal": "ro",
       "status": "live",
-      "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-25",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3251,7 +3251,7 @@
           "defaultJpy": 96483,
           "defaultLabel": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
           "status": "live",
-          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3270,7 +3270,7 @@
           "defaultJpy": 103962,
           "defaultLabel": "Classy Twin Room (Essential Twin sold out · RO Member)",
           "status": "live",
-          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3304,12 +3304,12 @@
       "nights": 3,
       "meal": "ro",
       "status": "live",
-      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3322,7 +3322,7 @@
           "defaultJpy": 138540,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3341,7 +3341,7 @@
           "defaultJpy": 117540,
           "defaultLabel": "Standard Twin 23 m² (RO, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3390,12 +3390,12 @@
       "nights": 3,
       "meal": "bf",
       "status": "live",
-      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3408,7 +3408,7 @@
           "defaultJpy": 159210,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3427,7 +3427,7 @@
           "defaultJpy": 131340,
           "defaultLabel": "Standard Twin 23 m² (BF, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3476,12 +3476,12 @@
       "nights": 3,
       "meal": "ro",
       "status": "live",
-      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3494,7 +3494,7 @@
           "defaultJpy": 138540,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3513,7 +3513,7 @@
           "defaultJpy": 92760,
           "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (RO, Official)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3562,12 +3562,12 @@
       "nights": 3,
       "meal": "bf",
       "status": "live",
-      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+      "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-01 21:40 JST",
+      "probedAt": "2026-12-02 10:40 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3580,7 +3580,7 @@
           "defaultJpy": 159210,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
@@ -3599,7 +3599,7 @@
           "defaultJpy": 106500,
           "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (BF, Official)",
           "status": "live",
-          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-01)",
+          "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-02)",
           "proxyDates": "",
           "options": [
             {
