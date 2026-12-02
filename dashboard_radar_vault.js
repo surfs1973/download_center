@@ -218,8 +218,12 @@
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
               <span class="w-1.5 h-1.5 rounded-full ${bw ? 'bg-pine' : 'bg-amberWarm'}"></span>${probeStamp}
             </span>
+            <span data-probe-btn-slot="hotels">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('hotels') : ''}</span>
           </div>
         </div>
+
+        <!-- Live GitHub Actions Hotels Probe Progress Banner (auto-hides when idle) -->
+        <div data-probe-slot="hotels">${app.renderProbeProgressHtml ? app.renderProbeProgressHtml('hotels') : ''}</div>
 
         <!-- Compact Upcoming Booking Windows Jump Strip -->
         ${renderUpcomingStrip(app, windows)}

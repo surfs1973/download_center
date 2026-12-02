@@ -1500,11 +1500,11 @@
     return null;
   }
 
-  async function fetchBookingWindowsJson(customUrl) {
-    const urls = [
-      customUrl || BOOKING_WINDOWS_URL,
-      'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json',
-    ];
+  async function fetchBookingWindowsJson(customUrl, preferRawFresh) {
+    const bust = preferRawFresh ? `?t=${Date.now()}` : '';
+    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json${bust}`;
+    const localUrl = `${customUrl || BOOKING_WINDOWS_URL}${bust}`;
+    const urls = preferRawFresh ? [rawUrl, localUrl] : [localUrl, rawUrl];
     for (const u of urls) {
       try {
         const r = await fetch(u, { cache: 'no-cache' });
@@ -1514,11 +1514,11 @@
     return null;
   }
 
-  async function fetchCarRentalWindowsJson(customUrl) {
-    const urls = [
-      customUrl || CAR_RENTAL_WINDOWS_URL,
-      'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/car_rental_windows_2027.json',
-    ];
+  async function fetchCarRentalWindowsJson(customUrl, preferRawFresh) {
+    const bust = preferRawFresh ? `?t=${Date.now()}` : '';
+    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/car_rental_windows_2027.json${bust}`;
+    const localUrl = `${customUrl || CAR_RENTAL_WINDOWS_URL}${bust}`;
+    const urls = preferRawFresh ? [rawUrl, localUrl] : [localUrl, rawUrl];
     for (const u of urls) {
       try {
         const r = await fetch(u, { cache: 'no-cache' });

@@ -179,16 +179,34 @@
       // Optional: paste your deployed Apps Script /exec URL in a private embed copy, OR open via GitHub Pages with #api=<exec-url>
       const DASHBOARD_API_URL = '';
 
+      const GH_PAT_STORAGE_KEY = 'hokkaido_2027_gh_pat_v1';
+      function getLocalGhPat() {
+        try { return (localStorage.getItem(GH_PAT_STORAGE_KEY) || '').trim(); } catch (_) { return ''; }
+      }
+      function setLocalGhPat(val) {
+        try {
+          const clean = String(val || '').trim();
+          if (clean) localStorage.setItem(GH_PAT_STORAGE_KEY, clean);
+          else localStorage.removeItem(GH_PAT_STORAGE_KEY);
+        } catch (_) {}
+      }
+
       const initialState = C.loadLocalState();
       const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
       const queryParams = new URLSearchParams(window.location.search);
       const incomingApiUrl = (hashParams.get('api') || queryParams.get('api') || '').trim();
+      const incomingGhPat = (hashParams.get('ghpat') || '').trim();
       if (incomingApiUrl) {
         initialState.settings.apiUrl = incomingApiUrl;
         C.saveLocalState(initialState);
-        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
       } else if (!initialState.settings.apiUrl && DASHBOARD_API_URL) {
         initialState.settings.apiUrl = DASHBOARD_API_URL;
+      }
+      if (incomingGhPat) {
+        setLocalGhPat(incomingGhPat);
+      }
+      if (incomingApiUrl || incomingGhPat) {
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
       }
 
       const app = {
@@ -204,6 +222,10 @@
           checklistOwner: 'all_filter',
           syncInFlightCount: 0,
           syncKind: '',
+          probes: {
+            hotels: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
+            cars: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
+          },
         },
       };
       window.TripMasterApp = app;
@@ -267,6 +289,507 @@
         if (!bw) return;
         app.state.bookingWindows = bw;
         app.state.bookingWindowsMeta = { generated_at_jst: bw.generated_at_jst, probe_date_jst: bw.probe_date_jst };
+      }
+
+      // =====================================================================
+      // LIVE GITHUB ACTIONS PROBE TRIGGER & STEP-BY-STEP PROGRESS TRACKER
+      // Supports BOTH:
+      //   1. Browser-local Fine-Grained PAT (saved only in localStorage)
+      //   2. Private Google Apps Script proxy (action: 'triggerWorkflow')
+      // Live progress polling uses GitHub's public Actions Runs/Jobs API.
+      // =====================================================================
+      const GH_REPO = 'surfs1973/download_center';
+      const PROBE_CONFIGS = {
+        hotels: {
+          label: 'Hotels',
+          title: 'Hotels & Wanderlog Selenium Probe',
+          workflowFile: 'weekly_trip_sync.yml',
+          estSec: 195,
+          actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/weekly_trip_sync.yml`,
+        },
+        cars: {
+          label: 'Cars',
+          title: 'Car Rentals (5 Providers · EN/JP) Probe',
+          workflowFile: 'nightly_car_rental_sync.yml',
+          estSec: 245,
+          actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_car_rental_sync.yml`,
+        },
+      };
+      const probeTimers = {
+        hotels: { poll: null, tick: null },
+        cars: { poll: null, tick: null },
+      };
+
+      function fmtElapsed(ms) {
+        const s = Math.max(0, Math.floor((ms || 0) / 1000));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function isProbeActive(kind) {
+        const p = app.ui.probes && app.ui.probes[kind];
+        return Boolean(p && ['dispatching', 'queued', 'in_progress', 'refreshing'].includes(p.phase));
+      }
+
+      function ghApiHeaders(includeAuth) {
+        const h = { Accept: 'application/vnd.github+json' };
+        if (includeAuth) {
+          const pat = getLocalGhPat();
+          if (pat) h.Authorization = `Bearer ${pat}`;
+        }
+        return h;
+      }
+
+      function shortStepLabel(name) {
+        const s = String(name || '');
+        if (/checkout/i.test(s)) return 'Checkout';
+        if (/python/i.test(s)) return 'Python';
+        if (/chrome/i.test(s)) return 'Chrome';
+        if (/selenium/i.test(s) && /install/i.test(s)) return 'Selenium';
+        if (/car rental/i.test(s)) return '5-Provider Car Probe';
+        if (/booking-window|hotel/i.test(s)) return '7-Hotel Probe';
+        if (/wanderlog/i.test(s)) return 'Wanderlog Sync';
+        if (/commit|push/i.test(s)) return 'Commit & Push';
+        return s.length > 26 ? `${s.slice(0, 24)}…` : s;
+      }
+
+      function computeProbeProgressPct(p, cfg) {
+        if (p.phase === 'done') return 100;
+        if (p.phase === 'refreshing') return 96;
+        if (p.phase === 'dispatching') return 6;
+        if (p.phase === 'queued') return 12;
+        const steps = p.steps || [];
+        if (steps.length > 0) {
+          const done = steps.filter((st) => st.status === 'completed').length;
+          const activeIdx = steps.findIndex((st) => st.status === 'in_progress');
+          let frac = done / steps.length;
+          if (activeIdx >= 0) {
+            const activeStep = steps[activeIdx];
+            const stepStart = activeStep.started_at ? new Date(activeStep.started_at).getTime() : p.startedAt;
+            const stepElapsed = Math.max(0, (Date.now() - (stepStart || Date.now())) / 1000);
+            const isLongProbe = /probe/i.test(activeStep.name || '');
+            const stepEst = isLongProbe ? Math.max(120, cfg.estSec - 45) : 18;
+            frac += Math.min(0.92, stepElapsed / stepEst) / steps.length;
+          }
+          return Math.max(15, Math.min(94, Math.round(frac * 100)));
+        }
+        const elapsedSec = Math.max(0, (Date.now() - (p.startedAt || p.dispatchedAt || Date.now())) / 1000);
+        return Math.max(15, Math.min(92, Math.round((elapsedSec / (cfg.estSec || 210)) * 90)));
+      }
+
+      function renderProbeButtonHtml(kind) {
+        const cfg = PROBE_CONFIGS[kind];
+        const p = (app.ui.probes && app.ui.probes[kind]) || { phase: 'idle' };
+        if (!cfg) return '';
+        if (isProbeActive(kind)) {
+          const baseTs = p.startedAt || p.dispatchedAt || Date.now();
+          return `
+            <button type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border cursor-wait tabular-nums">
+              <span class="w-3 h-3 rounded-full border-2 border-amberWarm border-t-transparent animate-spin shrink-0"></span>
+              <span>Probing ${C.escHtml(cfg.label)}… <span data-probe-elapsed="${kind}">${fmtElapsed(Date.now() - baseTs)}</span></span>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" data-action="trigger-probe" data-probe-kind="${kind}" title="Trigger live GitHub Actions ${C.escHtml(cfg.label)} Selenium probe now" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white transition-colors cursor-pointer shadow-xs">
+            <span>↻</span><span>Run ${C.escHtml(cfg.label)} Probe</span>
+          </button>
+        `;
+      }
+
+      function renderProbeProgressHtml(kind) {
+        const cfg = PROBE_CONFIGS[kind];
+        const p = (app.ui.probes && app.ui.probes[kind]) || { phase: 'idle' };
+        if (!cfg || !p || p.phase === 'idle') return '';
+
+        const active = isProbeActive(kind);
+        const isDone = p.phase === 'done';
+        const isErr = p.phase === 'error';
+        const baseTs = p.startedAt || p.dispatchedAt || Date.now();
+        const elapsedMs = p.endedAt ? Math.max(0, p.endedAt - baseTs) : Math.max(0, Date.now() - baseTs);
+        const pct = computeProbeProgressPct(p, cfg);
+
+        const toneWrap = isDone
+          ? 'bg-pine-light/60 border-pine-border'
+          : isErr
+            ? 'bg-maple/5 border-maple/30'
+            : 'bg-white border-amberWarm-border shadow-xs';
+        const badgeCls = isDone
+          ? 'bg-pine text-white'
+          : isErr
+            ? 'bg-maple text-white'
+            : 'bg-amberWarm text-white';
+        const badgeLabel = p.phase === 'dispatching'
+          ? 'Dispatching…'
+          : p.phase === 'queued'
+            ? 'Queued on GitHub'
+            : p.phase === 'in_progress'
+              ? 'Running Live Probe'
+              : p.phase === 'refreshing'
+                ? 'Refreshing Dashboard…'
+                : isDone
+                  ? '✓ Complete'
+                  : '✕ Failed';
+
+        const stepsHtml = (p.steps || []).length > 0
+          ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${p.steps.map((st) => {
+                const stDone = st.status === 'completed' && st.conclusion === 'success';
+                const stSkip = st.status === 'completed' && st.conclusion === 'skipped';
+                const stFail = st.status === 'completed' && st.conclusion && !['success', 'skipped'].includes(st.conclusion);
+                const stRun = st.status === 'in_progress';
+                const cls = stDone
+                  ? 'bg-pine-light text-pine border-pine-border'
+                  : stFail
+                    ? 'bg-maple/10 text-maple border-maple/30'
+                    : stRun
+                      ? 'bg-amberWarm-light text-amberWarm border-amberWarm-border font-semibold'
+                      : stSkip
+                        ? 'bg-sand/50 text-inkMuted border-stoneLine/60 line-through'
+                        : 'bg-sand/40 text-inkMuted border-stoneLine/70';
+                const icon = stDone ? '✓' : stFail ? '✕' : stRun ? '●' : '○';
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] border ${cls}">${icon} ${C.escHtml(shortStepLabel(st.name))}</span>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl border p-4 space-y-2.5 text-xs ${toneWrap}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${badgeCls}">
+                  ${active ? '<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>' : ''}${badgeLabel}
+                </span>
+                <strong class="text-ink">${C.escHtml(cfg.title)}</strong>
+                ${p.currentStep && active ? `<span class="text-inkSoft">· ${C.escHtml(p.currentStep)}</span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+                <span class="font-mono text-inkSoft tabular-nums">Elapsed <span data-probe-elapsed="${kind}">${fmtElapsed(elapsedMs)}</span></span>
+                ${active ? `<span class="font-semibold text-ink tabular-nums">${pct}%</span>` : ''}
+                ${p.runUrl ? `<a href="${C.escHtml(p.runUrl)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">GitHub Run ↗</a>` : `<a href="${C.escHtml(cfg.actionsUrl)}" target="_blank" rel="noopener" class="text-inkSoft hover:underline">Actions ↗</a>`}
+                ${!active ? `<button type="button" data-action="dismiss-probe" data-probe-kind="${kind}" class="px-2 py-0.5 rounded-md bg-white border border-stoneLine text-inkSoft hover:text-ink cursor-pointer">Dismiss ×</button>` : ''}
+              </div>
+            </div>
+
+            ${(active || isDone) ? `
+              <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${isDone ? 'bg-pine' : 'bg-amberWarm'}" style="width:${pct}%"></div>
+              </div>
+            ` : ''}
+
+            ${p.message ? `<div class="text-[11.5px] ${isDone ? 'text-pine font-medium' : 'text-inkSoft'}">${C.escHtml(p.message)}</div>` : ''}
+            ${p.error ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-maple">
+                <span>${C.escHtml(p.error)}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="open-settings" class="px-2.5 py-1 rounded-lg bg-white border border-stoneLine text-ink font-semibold cursor-pointer">⚙ Open Settings</button>
+                  <button type="button" data-action="trigger-probe" data-probe-kind="${kind}" class="px-2.5 py-1 rounded-lg bg-maple text-white font-semibold cursor-pointer">Retry</button>
+                </div>
+              </div>
+            ` : ''}
+            ${stepsHtml}
+          </div>
+        `;
+      }
+
+      app.renderProbeButtonHtml = renderProbeButtonHtml;
+      app.renderProbeProgressHtml = renderProbeProgressHtml;
+
+      function syncProbeSlotsInDom(kind) {
+        const btnHtml = renderProbeButtonHtml(kind);
+        document.querySelectorAll(`[data-probe-btn-slot="${kind}"]`).forEach((el) => {
+          el.innerHTML = btnHtml;
+        });
+        const progHtml = renderProbeProgressHtml(kind);
+        document.querySelectorAll(`[data-probe-slot="${kind}"], [data-probe-slot="${kind}-inline"]`).forEach((el) => {
+          el.innerHTML = progHtml;
+        });
+      }
+
+      function stopProbeTimers(kind) {
+        const t = probeTimers[kind];
+        if (!t) return;
+        if (t.poll) { clearTimeout(t.poll); t.poll = null; }
+        if (t.tick) { clearInterval(t.tick); t.tick = null; }
+      }
+
+      function startProbeElapsedTick(kind) {
+        const t = probeTimers[kind];
+        if (!t) return;
+        if (t.tick) clearInterval(t.tick);
+        t.tick = setInterval(() => {
+          const p = app.ui.probes[kind];
+          if (!p || !isProbeActive(kind)) {
+            clearInterval(t.tick);
+            t.tick = null;
+            return;
+          }
+          const baseTs = p.startedAt || p.dispatchedAt || Date.now();
+          const txt = fmtElapsed(Date.now() - baseTs);
+          document.querySelectorAll(`[data-probe-elapsed="${kind}"]`).forEach((el) => {
+            el.textContent = txt;
+          });
+        }, 1000);
+      }
+
+      async function refreshProbeDataAfterComplete(kind) {
+        const p = app.ui.probes[kind];
+        p.phase = 'refreshing';
+        p.currentStep = 'Fetching newly committed live rates…';
+        p.message = 'GitHub Actions finished — downloading fresh JSON from main branch…';
+        syncProbeSlotsInDom(kind);
+
+        let newStamp = '';
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (attempt > 0) await new Promise((r) => setTimeout(r, 2500));
+          if (kind === 'hotels') {
+            const freshBw = await C.fetchBookingWindowsJson(null, true);
+            if (freshBw && freshBw.generated_at_jst) {
+              seedRadarFromWindowsJson(freshBw);
+              newStamp = freshBw.generated_at_jst;
+              if (!p.prevStamp || newStamp !== p.prevStamp) break;
+            }
+          } else {
+            const freshCar = await C.fetchCarRentalWindowsJson(null, true);
+            if (freshCar && freshCar.generated_at_jst) {
+              app.state.carRentalWindows = freshCar;
+              C.applyCarRentalSelectionToState(app.state.flightsTransport, freshCar, app.state.settings);
+              newStamp = freshCar.generated_at_jst;
+              if (!p.prevStamp || newStamp !== p.prevStamp) break;
+            }
+          }
+        }
+
+        p.phase = 'done';
+        p.endedAt = Date.now();
+        p.currentStep = '';
+        p.message = newStamp
+          ? `Live data refreshed! Latest probe timestamp: ${newStamp}`
+          : 'Workflow completed successfully (rates unchanged or refresh cached).';
+        stopProbeTimers(kind);
+        renderActiveTab();
+        showToast(`✓ ${PROBE_CONFIGS[kind].label} probe finished${newStamp ? ` (${newStamp})` : ''}!`, { duration: 4500 });
+      }
+
+      async function pollProbeRun(kind) {
+        const cfg = PROBE_CONFIGS[kind];
+        const p = app.ui.probes[kind];
+        if (!cfg || !p || !isProbeActive(kind)) return;
+
+        try {
+          const runsUrl = `https://api.github.com/repos/${GH_REPO}/actions/workflows/${cfg.workflowFile}/runs?per_page=4&_=${Date.now()}`;
+          const r = await fetch(runsUrl, { headers: ghApiHeaders(true), cache: 'no-cache' });
+          if (r.ok) {
+            const j = await r.json();
+            const runs = Array.isArray(j.workflow_runs) ? j.workflow_runs : [];
+            let matched = null;
+            if (p.runId) {
+              matched = runs.find((x) => x.id === p.runId) || null;
+            } else {
+              const cutoff = (p.dispatchedAt || Date.now()) - 45000;
+              matched = runs.find((x) => new Date(x.created_at).getTime() >= cutoff)
+                || runs.find((x) => x.status === 'queued' || x.status === 'in_progress')
+                || null;
+            }
+
+            if (matched) {
+              p.runId = matched.id;
+              p.runUrl = matched.html_url || cfg.actionsUrl;
+              p.status = matched.status || '';
+              p.conclusion = matched.conclusion || '';
+              if (matched.run_started_at) {
+                p.startedAt = new Date(matched.run_started_at).getTime();
+              } else if (!p.startedAt && matched.created_at) {
+                p.startedAt = new Date(matched.created_at).getTime();
+              }
+
+              // Fetch live step-by-step job progress
+              try {
+                const jr = await fetch(
+                  `https://api.github.com/repos/${GH_REPO}/actions/runs/${matched.id}/jobs?_=${Date.now()}`,
+                  { headers: ghApiHeaders(true), cache: 'no-cache' }
+                );
+                if (jr.ok) {
+                  const jj = await jr.json();
+                  const job = (jj.jobs && jj.jobs[0]) || null;
+                  if (job && Array.isArray(job.steps)) {
+                    const visibleSteps = job.steps.filter((st) => !/^(Set up job|Complete job|Post )/i.test(st.name || ''));
+                    p.steps = visibleSteps;
+                    const activeStep = visibleSteps.find((st) => st.status === 'in_progress');
+                    p.currentStep = activeStep ? activeStep.name : (matched.status === 'queued' ? 'Waiting for GitHub runner…' : '');
+                  }
+                }
+              } catch (_) {}
+
+              if (matched.status === 'completed') {
+                if (matched.conclusion === 'success') {
+                  return refreshProbeDataAfterComplete(kind);
+                }
+                p.phase = 'error';
+                p.endedAt = Date.now();
+                p.error = `GitHub Actions run ended with status "${matched.conclusion || 'failed'}". Open GitHub Run logs for details.`;
+                p.message = '';
+                stopProbeTimers(kind);
+                syncProbeSlotsInDom(kind);
+                showToast(`✕ ${cfg.label} probe ${matched.conclusion || 'failed'}`, { duration: 5000 });
+                return;
+              }
+
+              p.phase = matched.status === 'in_progress' ? 'in_progress' : 'queued';
+              p.message = matched.status === 'in_progress'
+                ? 'Selenium is probing official sites live on GitHub Actions (~3–4 min typical). You can keep browsing other tabs.'
+                : 'Queued on GitHub Actions — runner starting shortly…';
+              syncProbeSlotsInDom(kind);
+            } else {
+              const waitedSec = Math.floor((Date.now() - (p.dispatchedAt || Date.now())) / 1000);
+              if (waitedSec > 90) {
+                p.phase = 'error';
+                p.endedAt = Date.now();
+                p.error = 'Dispatched, but GitHub Actions has not listed the new run after 90s. Check the Actions tab directly.';
+                stopProbeTimers(kind);
+                syncProbeSlotsInDom(kind);
+                return;
+              }
+              p.message = `Workflow dispatched — waiting for GitHub Actions to register the run (${waitedSec}s)…`;
+              syncProbeSlotsInDom(kind);
+            }
+          } else if (r.status === 403) {
+            p.message = 'GitHub public API rate-limited while polling — add a Fine-Grained PAT in ⚙ Settings for 5,000 req/hr polling, or watch the GitHub Run link.';
+            syncProbeSlotsInDom(kind);
+          }
+        } catch (_) {}
+
+        if (isProbeActive(kind)) {
+          const nextDelay = getLocalGhPat() ? 5000 : 8000;
+          probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), nextDelay);
+        }
+      }
+
+      async function triggerLiveProbe(kind) {
+        const cfg = PROBE_CONFIGS[kind];
+        if (!cfg || isProbeActive(kind)) return;
+        const pat = getLocalGhPat();
+        const apiUrl = (app.state.settings.apiUrl || '').trim();
+
+        if (!pat && !apiUrl) {
+          showToast('Add a Fine-Grained GitHub PAT in ⚙ Settings (or connect Apps Script) to trigger live probes.');
+          return showSettingsModal();
+        }
+
+        const p = app.ui.probes[kind];
+        stopProbeTimers(kind);
+        Object.assign(p, {
+          phase: 'dispatching',
+          runId: null,
+          runUrl: '',
+          status: 'dispatching',
+          conclusion: '',
+          dispatchedAt: Date.now(),
+          startedAt: 0,
+          endedAt: 0,
+          steps: [],
+          currentStep: 'Sending workflow_dispatch trigger…',
+          pct: 6,
+          message: pat ? 'Triggering directly via GitHub Actions API…' : 'Triggering via private Google Apps Script proxy…',
+          error: '',
+          authUsed: pat ? 'browser_pat' : 'apps_script',
+          prevStamp: kind === 'hotels'
+            ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
+            : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+        });
+        syncProbeSlotsInDom(kind);
+        startProbeElapsedTick(kind);
+
+        try {
+          if (pat) {
+            const resp = await fetch(
+              `https://api.github.com/repos/${GH_REPO}/actions/workflows/${cfg.workflowFile}/dispatches`,
+              {
+                method: 'POST',
+                headers: Object.assign(ghApiHeaders(true), {
+                  'Content-Type': 'application/json',
+                  'X-GitHub-Api-Version': '2022-11-28',
+                }),
+                body: JSON.stringify({ ref: 'main' }),
+              }
+            );
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => '');
+              if (resp.status === 401 || resp.status === 403) {
+                throw new Error(`GitHub rejected PAT (HTTP ${resp.status}). Ensure your Fine-Grained PAT has "Actions: Read and write" on ${GH_REPO}.`);
+              }
+              throw new Error(`GitHub API HTTP ${resp.status}${errTxt ? `: ${errTxt.slice(0, 140)}` : ''}`);
+            }
+          } else {
+            await C.apiPost(apiUrl, { action: 'triggerWorkflow', workflow: kind });
+          }
+
+          p.phase = 'queued';
+          p.currentStep = 'Waiting for GitHub runner to pick up job…';
+          p.message = 'Triggered! Polling GitHub Actions every few seconds for live step progress…';
+          syncProbeSlotsInDom(kind);
+          showToast(`Triggered live ${cfg.label} Selenium probe on GitHub Actions!`);
+          probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), 3500);
+        } catch (err) {
+          stopProbeTimers(kind);
+          p.phase = 'error';
+          p.endedAt = Date.now();
+          p.currentStep = '';
+          p.message = '';
+          const msg = String(err && err.message ? err.message : err);
+          if (!pat && /Unknown action|GITHUB_PAT/i.test(msg)) {
+            p.error = `${msg} — Tip: paste a Fine-Grained GitHub PAT in ⚙ Settings to trigger immediately from this browser, or redeploy dashboard_apps_script.gs with GITHUB_PAT in Script Properties.`;
+          } else {
+            p.error = msg;
+          }
+          syncProbeSlotsInDom(kind);
+          showToast(`Could not trigger ${cfg.label} probe — see details in banner.`, { duration: 4500 });
+        }
+      }
+
+      async function detectActiveRemoteProbes() {
+        // Skip passive remote GitHub API check on local test harness servers to avoid unnecessary network traffic
+        if (['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
+        try {
+          const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=6`, {
+            headers: ghApiHeaders(true),
+            cache: 'no-cache',
+          });
+          if (!r.ok) return;
+          const j = await r.json();
+          const runs = Array.isArray(j.workflow_runs) ? j.workflow_runs : [];
+          ['hotels', 'cars'].forEach((kind) => {
+            if (isProbeActive(kind)) return;
+            const cfg = PROBE_CONFIGS[kind];
+            const activeRun = runs.find(
+              (x) => (x.path || '').endsWith(cfg.workflowFile) && (x.status === 'queued' || x.status === 'in_progress')
+            );
+            if (activeRun) {
+              const p = app.ui.probes[kind];
+              Object.assign(p, {
+                phase: activeRun.status === 'in_progress' ? 'in_progress' : 'queued',
+                runId: activeRun.id,
+                runUrl: activeRun.html_url || cfg.actionsUrl,
+                status: activeRun.status,
+                conclusion: '',
+                dispatchedAt: new Date(activeRun.created_at).getTime(),
+                startedAt: activeRun.run_started_at ? new Date(activeRun.run_started_at).getTime() : new Date(activeRun.created_at).getTime(),
+                endedAt: 0,
+                steps: [],
+                currentStep: 'Attached to live GitHub Actions run…',
+                message: 'A live probe is already running on GitHub Actions — tracking progress automatically.',
+                error: '',
+                prevStamp: kind === 'hotels'
+                  ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
+                  : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+              });
+              syncProbeSlotsInDom(kind);
+              startProbeElapsedTick(kind);
+              pollProbeRun(kind);
+            }
+          });
+        } catch (_) {}
       }
 
       function updateHeader() {
@@ -424,6 +947,25 @@
             </div>
 
             <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Live Selenium Probe Triggers (GitHub Actions)</div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getLocalGhPat() ? 'bg-pine-light text-pine border border-pine-border' : 'bg-sand text-inkSoft border border-stoneLine'}">
+                  ${getLocalGhPat() ? '✓ Browser PAT Saved' : 'Optional · Uses Apps Script Proxy if Blank'}
+                </span>
+              </div>
+              <label class="block">
+                <span class="text-inkSoft">Fine-Grained GitHub PAT (Browser-Only · Never Synced to Sheet)</span>
+                <input name="ghPat" type="password" autocomplete="off" value="${C.escHtml(getLocalGhPat())}" placeholder="github_pat_... (scope: surfs1973/download_center · Actions: Read &amp; Write)" class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine font-mono text-[11px]" />
+              </label>
+              <div class="text-[11px] text-inkMuted leading-relaxed">
+                Enables 1-click <strong>Run Hotels / Cars Probe</strong> directly from this browser.
+                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-pine underline font-medium">Create Fine-Grained PAT ↗</a>
+                (Repository: <code class="px-1 py-0.5 rounded bg-sand text-ink">surfs1973/download_center</code> · Permission: <strong>Actions → Read and write</strong> only).
+                Leave blank to trigger via your private Apps Script <code class="px-1 py-0.5 rounded bg-sand text-ink">GITHUB_PAT</code> Script Property instead.
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-3">
               <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">Wanderlog Link</div>
               <label class="block">
                 <span class="text-inkSoft">Wanderlog Share URL (Optional)</span>
@@ -440,6 +982,7 @@
         document.getElementById('settings-form').addEventListener('submit', (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
+          setLocalGhPat(fd.get('ghPat') || '');
           const next = {
             meName: fd.get('meName').trim() || 'Brother 1 (Me)',
             bro2Name: fd.get('bro2Name').trim() || 'Brother 2',
@@ -943,6 +1486,17 @@
 
         if (act === 'close-modal') return closeModal();
         if (act === 'open-settings') return showSettingsModal();
+        if (act === 'trigger-probe') return triggerLiveProbe(actEl.dataset.probeKind || 'hotels');
+        if (act === 'dismiss-probe') {
+          const kind = actEl.dataset.probeKind || '';
+          if (app.ui.probes && app.ui.probes[kind] && !isProbeActive(kind)) {
+            app.ui.probes[kind].phase = 'idle';
+            app.ui.probes[kind].error = '';
+            app.ui.probes[kind].message = '';
+            syncProbeSlotsInDom(kind);
+          }
+          return;
+        }
         if (act === 'open-travel-day') return openModal('📱 Mobile Travel-Day Quick View', window.DashboardModule6.renderTravelDayModalHtml(app));
         if (act === 'jump-tab') { app.ui.activeTab = actEl.dataset.tab; return renderActiveTab(); }
         if (act === 'toggle-windows-strip') { app.ui.hideWindowsStrip = !app.ui.hideWindowsStrip; return renderActiveTab(); }
@@ -1359,6 +1913,7 @@
         }
         renderActiveTab();
         if (app.state.settings.apiUrl) pullFromCloud(false);
+        detectActiveRemoteProbes();
       }
 
       boot();

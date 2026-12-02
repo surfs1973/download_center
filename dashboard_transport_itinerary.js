@@ -67,8 +67,12 @@
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
               <span class="w-1.5 h-1.5 rounded-full ${carHasProbe ? 'bg-pine' : 'bg-amberWarm'}"></span>${carHeaderProbeStamp}
             </span>
+            <span data-probe-btn-slot="cars">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('cars') : ''}</span>
           </div>
         </div>
+
+        <!-- Live GitHub Actions Cars Probe Progress Banner (auto-hides when idle) -->
+        <div data-probe-slot="cars">${app.renderProbeProgressHtml ? app.renderProbeProgressHtml('cars') : ''}</div>
 
         <!-- Multi-City Flight Itinerary Summary Banner -->
         <div id="transport-flights" class="scroll-mt-32 rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
@@ -167,11 +171,14 @@
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
                 <span class="w-1.5 h-1.5 rounded-full ${carHasProbe ? 'bg-pine' : 'bg-amberWarm'}"></span>${carProbeStamp}
               </span>
+              <span data-probe-btn-slot="cars">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('cars') : ''}</span>
               <button type="button" data-action="edit-transport" data-id="${C.escHtml(car.LegID || 'CAR_1')}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
                 Edit Car / Vendor / Price
               </button>
             </div>
           </div>
+
+          <div data-probe-slot="cars-inline">${app.renderProbeProgressHtml ? app.renderProbeProgressHtml('cars') : ''}</div>
 
           <!-- Multi-Vendor Hakodate Station Live EN vs JP Comparison & Interactive Variant Picker -->
           <div class="space-y-2.5">
