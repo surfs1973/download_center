@@ -860,6 +860,27 @@
           ? `${openNowCount} Official open now${nextClosed ? ` · Next: ${nextClosed.shortLabel.split('·')[0].trim()} (${nextClosed.openSGT.slice(0, 10)})` : ''}`
           : (nextClosed ? `Next window: ${nextClosed.shortLabel} (${nextClosed.openSGT.slice(0, 10)})` : 'All windows booked');
 
+        const closedWins = winItems
+          .filter((w) => w.probeState === 'CLOSED' && w.daysLeft !== null && w.daysLeft >= 0)
+          .sort((a, b) => a.daysLeft - b.daysLeft);
+        const soonest = closedWins[0] || null;
+        const tiedSoonest = soonest ? closedWins.filter((w) => w.daysLeft === soonest.daysLeft) : [];
+        const unbookedOpenCount = winItems.filter((w) => w.probeState === 'VERIFIED_OPEN' && !w.allBooked).length;
+
+        let card4Label = 'Next Window Drop';
+        let card4Headline = 'All Open Now';
+        let card4Sub = unbookedOpenCount > 0 ? `${unbookedOpenCount} open window${unbookedOpenCount === 1 ? '' : 's'} ready to book` : 'All trip bookings locked ✓';
+        let card4Jump = soonest
+          ? `data-action="jump-window" data-tab="${C.escHtml(soonest.jumpTab || 'hotels')}" data-target="${C.escHtml(soonest.jumpTarget || '')}"`
+          : 'data-action="jump-tab" data-tab="hotels"';
+
+        if (soonest) {
+          card4Headline = soonest.daysLeft === 0 ? 'Opens Today' : `In ${soonest.daysLeft} day${soonest.daysLeft === 1 ? '' : 's'}`;
+          const names = tiedSoonest.map((w) => w.shortLabel.split('·')[0].trim()).join(' + ');
+          const datePart = String(soonest.openSGT || '').replace(/\s*\(.*\)$/, '').trim();
+          card4Sub = `${names} · ${datePart || 'Check site'}`;
+        }
+
         document.getElementById('kpi-strip').innerHTML = `
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
             <div class="text-[10px] uppercase tracking-wider font-semibold text-amberWarm">Booking Progress</div>
@@ -876,11 +897,11 @@
             <div class="font-serif text-2xl font-semibold text-maple tabular-nums mt-1">${C.formatSgd(ledger.siblings.totalOwedToMeSGD)}</div>
             <div class="text-[11px] text-inkSoft mt-0.5 truncate">${C.escHtml(s.bro2Name)} ${C.formatSgd(ledger.siblings.bro2.netOwedToMeSGD)} · ${C.escHtml(s.sisterName)} ${C.formatSgd(ledger.siblings.sister.netOwedToMeSGD)}</div>
           </div>
-          <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
-            <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop 7 Tokyo · Locked</div>
-            <div class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 truncate">7A Gracery Ginza</div>
-            <div class="text-[11px] text-inkSoft mt-0.5 truncate">All 7 hotels locked · Mode 2 (3+2)</div>
-          </div>
+          <button type="button" ${card4Jump} class="text-left rounded-2xl bg-white border border-stoneLine hover:border-maple/50 transition-colors p-3.5 sm:p-4 cursor-pointer">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">${card4Label}</div>
+            <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1 truncate">${C.escHtml(card4Headline)}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate" title="${C.escHtml(card4Sub)}">${C.escHtml(card4Sub)}</div>
+          </button>
         `;
       }
 
