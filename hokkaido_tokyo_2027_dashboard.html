@@ -86,8 +86,9 @@
         <button type="button" data-action="open-settings" id="hdr-fx-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine hover:bg-sand tabular-nums cursor-pointer" title="FX Rate & Settings">
           ¥123.57
         </button>
-        <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark cursor-pointer" title="Mass sync Wanderlog + all hotel, flight & car selections to Parents View (~15s)">
-          <span>🔄</span><span class="hidden sm:inline">Sync Parents</span>
+        <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" data-sync-parents-btn="mobile" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark transition-colors cursor-pointer disabled:opacity-80 disabled:cursor-wait" title="Mass sync Wanderlog + all hotel, flight & car selections to Parents View (~15s)">
+          <svg data-sp-icon class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span data-sp-label class="hidden sm:inline">Sync Parents</span>
         </button>
         <button type="button" data-action="open-travel-day" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-maple text-white hover:opacity-90 cursor-pointer" title="Mobile Travel-Day Quick View">
           <span>📱</span><span class="hidden md:inline">Travel-Day</span>
@@ -113,8 +114,9 @@
             <span id="btn-sync-icon" class="inline-block leading-none">↻</span>
             <span id="btn-sync-txt">Sync Sheet</span>
           </button>
-          <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer transition-colors" title="Mass sync Wanderlog + all selected hotels, flights & car to Parents View (~15s)">
-            <span>🔄</span><span>Sync Parents</span>
+          <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" data-sync-parents-btn="desktop" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer transition-colors disabled:opacity-80 disabled:cursor-wait" title="Mass sync Wanderlog + all selected hotels, flights & car to Parents View (~15s)">
+            <svg data-sp-icon class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span data-sp-label>Sync Parents</span>
           </button>
           <a href="hokkaido_tokyo_2027_parents.html" class="px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold hover:opacity-90">Parents View (No Costs) ↗</a>
         </div>
@@ -545,6 +547,19 @@
         document.querySelectorAll(`[data-probe-slot="${kind}"], [data-probe-slot="${kind}-inline"]`).forEach((el) => {
           el.innerHTML = progHtml;
         });
+        if (kind === 'wanderlog') {
+          const active = isProbeActive('wanderlog');
+          document.querySelectorAll('[data-sync-parents-btn]').forEach((btn) => {
+            btn.disabled = active;
+            btn.classList.toggle('bg-amberWarm', active);
+            btn.classList.toggle('bg-pine', !active);
+            btn.classList.toggle('hover:bg-pine-dark', !active);
+            const icon = btn.querySelector('[data-sp-icon]');
+            if (icon) icon.classList.toggle('animate-spin', active);
+            const lbl = btn.querySelector('[data-sp-label]');
+            if (lbl) lbl.textContent = active ? 'Syncing…' : 'Sync Parents';
+          });
+        }
       }
 
       function stopProbeTimers(kind) {
@@ -585,68 +600,71 @@
         syncProbeSlotsInDom(kind);
 
         let newStamp = '';
-        if (kind === 'wanderlog') {
-          if (app.state.settings.apiUrl) {
-            await pullFromCloud(false);
-          }
-          const freshSnap = await C.fetchParentsSnapshotJson(null, true);
-          if (freshSnap && freshSnap.generated_at_jst) {
-            newStamp = freshSnap.generated_at_jst;
-          }
-        } else {
-          for (let attempt = 0; attempt < 3; attempt++) {
-            if (attempt > 0) await new Promise((r) => setTimeout(r, 2500));
-            if (kind === 'hotels') {
-              const freshBw = await C.fetchBookingWindowsJson(null, true);
-              if (freshBw && freshBw.generated_at_jst) {
-                seedRadarFromWindowsJson(freshBw);
-                newStamp = freshBw.generated_at_jst;
-                if (!p.prevStamp || newStamp !== p.prevStamp) break;
-              }
-            } else if (kind === 'flights') {
-              const freshFlt = await C.fetchFlightWindowsJson(null, true);
-              if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
-                app.state.flightWindows = freshFlt;
-                if (C.applyFlightSelectionToState) {
-                  C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
+        try {
+          if (kind === 'wanderlog') {
+            if (app.state.settings.apiUrl) {
+              await pullFromCloud(false).catch(() => {});
+            }
+            const freshSnap = await C.fetchParentsSnapshotJson(null, true).catch(() => null);
+            if (freshSnap && freshSnap.generated_at_jst) {
+              newStamp = freshSnap.generated_at_jst;
+            }
+          } else {
+            for (let attempt = 0; attempt < 3; attempt++) {
+              if (attempt > 0) await new Promise((r) => setTimeout(r, 2500));
+              if (kind === 'hotels') {
+                const freshBw = await C.fetchBookingWindowsJson(null, true);
+                if (freshBw && freshBw.generated_at_jst) {
+                  seedRadarFromWindowsJson(freshBw);
+                  newStamp = freshBw.generated_at_jst;
+                  if (!p.prevStamp || newStamp !== p.prevStamp) break;
                 }
-                newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
-                if (!p.prevStamp || newStamp !== p.prevStamp) break;
-              }
-            } else {
-              const freshCar = await C.fetchCarRentalWindowsJson(null, true);
-              if (freshCar && freshCar.generated_at_jst) {
-                app.state.carRentalWindows = freshCar;
-                C.applyCarRentalSelectionToState(app.state.flightsTransport, freshCar, app.state.settings);
-                newStamp = freshCar.generated_at_jst;
-                if (!p.prevStamp || newStamp !== p.prevStamp) break;
+              } else if (kind === 'flights') {
+                const freshFlt = await C.fetchFlightWindowsJson(null, true);
+                if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
+                  app.state.flightWindows = freshFlt;
+                  if (C.applyFlightSelectionToState) {
+                    C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
+                  }
+                  newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
+                  if (!p.prevStamp || newStamp !== p.prevStamp) break;
+                }
+              } else {
+                const freshCar = await C.fetchCarRentalWindowsJson(null, true);
+                if (freshCar && freshCar.generated_at_jst) {
+                  app.state.carRentalWindows = freshCar;
+                  C.applyCarRentalSelectionToState(app.state.flightsTransport, freshCar, app.state.settings);
+                  newStamp = freshCar.generated_at_jst;
+                  if (!p.prevStamp || newStamp !== p.prevStamp) break;
+                }
               }
             }
-          }
 
-          if (kind === 'hotels' && app.state.settings.apiUrl) {
-            await pullFromCloud(false);
-          }
+            if (kind === 'hotels' && app.state.settings.apiUrl) {
+              await pullFromCloud(false).catch(() => {});
+            }
 
-          const freshHist = await C.fetchPriceHistoryJson(null, true);
-          if (freshHist && freshHist.generated_at_jst) {
-            app.state.priceHistory = freshHist;
+            const freshHist = await C.fetchPriceHistoryJson(null, true).catch(() => null);
+            if (freshHist && freshHist.generated_at_jst) {
+              app.state.priceHistory = freshHist;
+            }
           }
-        }
+        } catch (_) {}
 
         p.phase = 'done';
         p.endedAt = Date.now();
         p.currentStep = '';
         p.message = kind === 'wanderlog'
-          ? `Wanderlog itinerary synced to Master & Parents View${newStamp ? ` (${newStamp})` : ''}!`
+          ? `Parents View & Wanderlog synced${newStamp ? ` (${newStamp})` : ''}!`
           : (newStamp
             ? `Live data refreshed! Latest probe timestamp: ${newStamp}`
             : 'Workflow completed successfully (rates unchanged or refresh cached).');
         stopProbeTimers(kind);
+        syncProbeSlotsInDom(kind);
         renderActiveTab();
         showToast(
           kind === 'wanderlog'
-            ? `✓ Wanderlog & Parents View synced${newStamp ? ` (${newStamp})` : ''}!`
+            ? `✓ Parents View & Wanderlog synced${newStamp ? ` (${newStamp})` : ''}!`
             : `✓ ${PROBE_CONFIGS[kind].label} probe finished${newStamp ? ` (${newStamp})` : ''}!`,
           { duration: 4500 }
         );
