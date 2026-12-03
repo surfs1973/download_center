@@ -41,11 +41,17 @@ jobs:
           TZ: Asia/Singapore
           PYTHONUNBUFFERED: '1'
         run: |
+          CHROME_BIN="${{ steps.setup-chrome.outputs.chrome-path }}"
+          if [ -x /usr/bin/google-chrome ]; then
+            CHROME_BIN="/usr/bin/google-chrome"
+          fi
+          echo "Using Chrome binary: $CHROME_BIN"
+          "$CHROME_BIN" --version || true
           xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
             python3 probe_sia_flights.py \
             --ci \
             --browser chrome \
-            --browser-path "${{ steps.setup-chrome.outputs.chrome-path }}" \
+            --browser-path "$CHROME_BIN" \
             --out flight_windows_2027.json \
             --debug-dir /tmp/sia_flight_probe_debug
 
