@@ -1581,6 +1581,27 @@
     return null;
   }
 
+  const PARENTS_SNAPSHOT_URL = 'parents_snapshot_2027.json';
+
+  async function fetchParentsSnapshotJson(customUrl, preferRawFresh) {
+    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
+    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
+    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/parents_snapshot_2027.json${bust}`;
+    const localUrl = `${customUrl || PARENTS_SNAPSHOT_URL}${bust}`;
+    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, fetchOpts);
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.ok && j.view === 'parents') return j;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
   /**
    * Computes ATL, ATH, range position, previous-day delta, and booked-price savings
    * for any price series (`[{ d, v, s, p }, ...]`).
@@ -2764,6 +2785,7 @@
     getHotelRoomHistory,
     getHotelAllRoomSeries,
     getCarVariantHistory,
+    fetchParentsSnapshotJson,
     fetchTripCatalogJson,
     applyStop7PresetToHotels,
     normalizeProbeChannel,

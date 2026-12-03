@@ -1,0 +1,63 @@
+name: Sync Wanderlog & Publish Parents View
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_wanderlog:
+        description: 'Skip Wanderlog fetch and only publish Parents View snapshot from Google Sheet ("true" or "false")'
+        required: false
+        default: 'false'
+      wanderlog_url:
+        description: 'Optional override Wanderlog public share URL (defaults to secret WANDERLOG_SHARE_URL)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-wanderlog-parents
+  cancel-in-progress: false
+
+jobs:
+  sync-wanderlog-and-parents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout download_center
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync Wanderlog Itinerary to Private Google Sheet
+        if: ${{ github.event.inputs.skip_wanderlog != 'true' }}
+        env:
+          WANDERLOG_SHARE_URL: ${{ github.event.inputs.wanderlog_url || vars.WANDERLOG_SHARE_URL || secrets.WANDERLOG_SHARE_URL }}
+          DASHBOARD_APPS_SCRIPT_URL: ${{ secrets.DASHBOARD_APPS_SCRIPT_URL }}
+        run: |
+          python3 sync_wanderlog.py --out-json /tmp/wanderlog_imported_itinerary.json --out-kml /tmp/hokkaido_2027_itinerary.kml
+
+      - name: Publish Zero-Cost Parents View Snapshot
+        env:
+          DASHBOARD_APPS_SCRIPT_URL: ${{ secrets.DASHBOARD_APPS_SCRIPT_URL }}
+        run: |
+          python3 sync_parents_snapshot.py --out parents_snapshot_2027.json
+
+      - name: Commit & Push Updated Parents View Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin main
+          if [ -f parents_snapshot_2027.json ]; then
+            git add parents_snapshot_2027.json
+          fi
+          if git diff --staged --quiet; then
+            echo "Parents View snapshot already up to date."
+          else
+            git commit -m "chore(hokkaido-2027): sync Wanderlog & Parents View snapshot [skip ci]"
+            git push
+          fi

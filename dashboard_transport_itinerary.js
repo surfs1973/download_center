@@ -525,18 +525,16 @@
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 3 · 17-Day Schedule · Mid/Late-Oct Sunsets (~16:30–16:50 JST)</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Itinerary, Timings &amp; Map</h2>
-            <p class="text-sm text-inkSoft mt-1">Click any day or place on the left to focus Google Maps on the right. Syncs with your shared Wanderlog plan.</p>
+            <p class="text-sm text-inkSoft mt-1">Click any day or place on the left to focus Google Maps on the right. Syncing pulls directly from Wanderlog into both Master and the Parents View.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${wanderlogUrl ? `<a href="${C.escHtml(wanderlogUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stoneLine hover:bg-sand text-ink">Open Wanderlog ↗</a>` : ''}
-            <button type="button" data-action="open-wanderlog-import" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
-              ↓ Import from Wanderlog
-            </button>
-            <button type="button" data-action="copy-wanderlog-email" class="px-3 py-1.5 rounded-full text-xs font-medium bg-sand hover:bg-stoneLine/60 text-inkSoft cursor-pointer" title="Copy bookings formatted for plans@wanderlog.com">
-              ✉ Copy for plans@wanderlog.com
+            <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer inline-flex items-center gap-1.5 shadow-xs" title="Fetch latest itinerary from Wanderlog into Google Sheet, refresh Master, and publish Parents View (~15s)">
+              <span>🔄</span><span>Sync Wanderlog</span>
             </button>
           </div>
         </div>
+        <div data-probe-slot="wanderlog">${app.renderProbePanelHtml ? app.renderProbePanelHtml('wanderlog') : ''}</div>
 
         <!-- Split Screen: Left Day Accordion / Right Sticky Google Map -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -581,7 +579,7 @@
                           <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted">Stops on Day ${dNum} (click any pin to focus Google Map)</span>
                           <button type="button" data-action="add-itinerary-stop" data-day="${dNum}" class="text-xs font-semibold text-pine hover:underline cursor-pointer">+ Add Stop</button>
                         </div>
-                        ${stops.length === 0 ? `<div class="text-xs text-inkMuted italic">No stops pinned yet — click "+ Add Stop" or Import from Wanderlog.</div>` : stops.map((st, idx) => `
+                        ${stops.length === 0 ? `<div class="text-xs text-inkMuted italic">No stops pinned yet — click "+ Add Stop" or "Sync Wanderlog" above.</div>` : stops.map((st, idx) => `
                           <div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-stoneLine px-3 py-2 hover:border-pine/60">
                             <button type="button" data-action="focus-map-stop" data-query="${C.escHtml(st.mapsQuery || st.name)}" class="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer">
                               <span class="w-5 h-5 rounded-full bg-maple text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>

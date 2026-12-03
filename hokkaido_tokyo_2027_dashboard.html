@@ -229,6 +229,7 @@
             hotels: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
             cars: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
             flights: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
+            wanderlog: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
           },
         },
       };
@@ -277,14 +278,60 @@
         updateHeader();
       }
 
+      const PARENTS_VISIBLE_SHEETS = new Set(['HotelBookings', 'FlightsTransport', 'Itinerary', 'Settings']);
+      let parentsPublishTimer = null;
+
+      function payloadTouchesParentsView(cloudPayload) {
+        if (!cloudPayload || typeof cloudPayload !== 'object') return false;
+        if (cloudPayload.action === 'saveSettings') return true;
+        if (cloudPayload.sheet && PARENTS_VISIBLE_SHEETS.has(cloudPayload.sheet)) return true;
+        if (Array.isArray(cloudPayload.items)) {
+          return cloudPayload.items.some((it) => it && PARENTS_VISIBLE_SHEETS.has(it.sheet || cloudPayload.sheet));
+        }
+        return false;
+      }
+
+      function scheduleParentsSnapshotPublish() {
+        if (['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
+        const pat = getLocalGhPat();
+        const apiUrl = (app.state.settings.apiUrl || '').trim();
+        if (!pat && !apiUrl) return;
+        clearTimeout(parentsPublishTimer);
+        parentsPublishTimer = setTimeout(async () => {
+          try {
+            if (pat) {
+              await fetch(
+                `https://api.github.com/repos/${GH_REPO}/actions/workflows/sync_wanderlog.yml/dispatches`,
+                {
+                  method: 'POST',
+                  headers: Object.assign(ghApiHeaders(true), {
+                    'Content-Type': 'application/json',
+                    'X-GitHub-Api-Version': '2022-11-28',
+                  }),
+                  body: JSON.stringify({ ref: 'main', inputs: { skip_wanderlog: 'true' } }),
+                }
+              );
+            } else if (apiUrl) {
+              await C.apiPost(apiUrl, {
+                action: 'triggerWorkflow',
+                workflow: 'wanderlog',
+                inputs: { skip_wanderlog: 'true' },
+              });
+            }
+          } catch (_) {}
+        }, 4000);
+      }
+
       function persistLocalAndCloud(cloudPayload) {
         C.saveLocalState(app.state);
         if (cloudPayload && app.state.settings.apiUrl) {
           beginSyncIndicator('push');
+          const shouldPublishParents = payloadTouchesParentsView(cloudPayload);
           C.apiPost(app.state.settings.apiUrl, cloudPayload)
             .then(() => {
               app.state.cloudConnected = true;
               app.state.lastSyncedAt = new Date().toLocaleTimeString();
+              if (shouldPublishParents) scheduleParentsSnapshotPublish();
             })
             .catch((err) => {
               showToast('Saved locally (Cloud sync error: ' + err.message + ')');
@@ -331,11 +378,19 @@
           estSec: 120,
           actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_flight_sync.yml`,
         },
+        wanderlog: {
+          label: 'Wanderlog & Parents',
+          title: 'Sync Wanderlog Itinerary & Publish Parents View',
+          workflowFile: 'sync_wanderlog.yml',
+          estSec: 20,
+          actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/sync_wanderlog.yml`,
+        },
       };
       const probeTimers = {
         hotels: { poll: null, tick: null },
         cars: { poll: null, tick: null },
         flights: { poll: null, tick: null },
+        wanderlog: { poll: null, tick: null },
       };
 
       function fmtElapsed(ms) {
@@ -370,6 +425,7 @@
         if (/sia|flight probe/i.test(s)) return 'SIA 4-Leg Probe';
         if (/car rental/i.test(s)) return '5-Provider Car Probe';
         if (/booking-window|hotel/i.test(s)) return '7-Hotel Probe';
+        if (/parents view/i.test(s)) return 'Publish Parents View';
         if (/wanderlog/i.test(s)) return 'Wanderlog Sync';
         if (/commit|push/i.test(s)) return 'Commit & Push';
         return s.length > 26 ? `${s.slice(0, 24)}…` : s;
@@ -557,55 +613,80 @@
       async function refreshProbeDataAfterComplete(kind) {
         const p = app.ui.probes[kind];
         p.phase = 'refreshing';
-        p.currentStep = 'Fetching newly committed live rates…';
-        p.message = 'GitHub Actions finished — downloading fresh JSON from main branch…';
+        p.currentStep = kind === 'wanderlog'
+          ? 'Pulling synced Wanderlog itinerary into Master…'
+          : 'Fetching newly committed live rates…';
+        p.message = kind === 'wanderlog'
+          ? 'GitHub Actions finished — refreshing Itinerary in Master & Parents View…'
+          : 'GitHub Actions finished — downloading fresh JSON from main branch…';
         syncProbeSlotsInDom(kind);
 
         let newStamp = '';
-        for (let attempt = 0; attempt < 3; attempt++) {
-          if (attempt > 0) await new Promise((r) => setTimeout(r, 2500));
-          if (kind === 'hotels') {
-            const freshBw = await C.fetchBookingWindowsJson(null, true);
-            if (freshBw && freshBw.generated_at_jst) {
-              seedRadarFromWindowsJson(freshBw);
-              newStamp = freshBw.generated_at_jst;
-              if (!p.prevStamp || newStamp !== p.prevStamp) break;
-            }
-          } else if (kind === 'flights') {
-            const freshFlt = await C.fetchFlightWindowsJson(null, true);
-            if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
-              app.state.flightWindows = freshFlt;
-              if (C.applyFlightSelectionToState) {
-                C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
+        if (kind === 'wanderlog') {
+          if (app.state.settings.apiUrl) {
+            await pullFromCloud(false);
+          }
+          const freshSnap = await C.fetchParentsSnapshotJson(null, true);
+          if (freshSnap && freshSnap.generated_at_jst) {
+            newStamp = freshSnap.generated_at_jst;
+          }
+        } else {
+          for (let attempt = 0; attempt < 3; attempt++) {
+            if (attempt > 0) await new Promise((r) => setTimeout(r, 2500));
+            if (kind === 'hotels') {
+              const freshBw = await C.fetchBookingWindowsJson(null, true);
+              if (freshBw && freshBw.generated_at_jst) {
+                seedRadarFromWindowsJson(freshBw);
+                newStamp = freshBw.generated_at_jst;
+                if (!p.prevStamp || newStamp !== p.prevStamp) break;
               }
-              newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
-              if (!p.prevStamp || newStamp !== p.prevStamp) break;
-            }
-          } else {
-            const freshCar = await C.fetchCarRentalWindowsJson(null, true);
-            if (freshCar && freshCar.generated_at_jst) {
-              app.state.carRentalWindows = freshCar;
-              C.applyCarRentalSelectionToState(app.state.flightsTransport, freshCar, app.state.settings);
-              newStamp = freshCar.generated_at_jst;
-              if (!p.prevStamp || newStamp !== p.prevStamp) break;
+            } else if (kind === 'flights') {
+              const freshFlt = await C.fetchFlightWindowsJson(null, true);
+              if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
+                app.state.flightWindows = freshFlt;
+                if (C.applyFlightSelectionToState) {
+                  C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
+                }
+                newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
+                if (!p.prevStamp || newStamp !== p.prevStamp) break;
+              }
+            } else {
+              const freshCar = await C.fetchCarRentalWindowsJson(null, true);
+              if (freshCar && freshCar.generated_at_jst) {
+                app.state.carRentalWindows = freshCar;
+                C.applyCarRentalSelectionToState(app.state.flightsTransport, freshCar, app.state.settings);
+                newStamp = freshCar.generated_at_jst;
+                if (!p.prevStamp || newStamp !== p.prevStamp) break;
+              }
             }
           }
-        }
 
-        const freshHist = await C.fetchPriceHistoryJson(null, true);
-        if (freshHist && freshHist.generated_at_jst) {
-          app.state.priceHistory = freshHist;
+          if (kind === 'hotels' && app.state.settings.apiUrl) {
+            await pullFromCloud(false);
+          }
+
+          const freshHist = await C.fetchPriceHistoryJson(null, true);
+          if (freshHist && freshHist.generated_at_jst) {
+            app.state.priceHistory = freshHist;
+          }
         }
 
         p.phase = 'done';
         p.endedAt = Date.now();
         p.currentStep = '';
-        p.message = newStamp
-          ? `Live data refreshed! Latest probe timestamp: ${newStamp}`
-          : 'Workflow completed successfully (rates unchanged or refresh cached).';
+        p.message = kind === 'wanderlog'
+          ? `Wanderlog itinerary synced to Master & Parents View${newStamp ? ` (${newStamp})` : ''}!`
+          : (newStamp
+            ? `Live data refreshed! Latest probe timestamp: ${newStamp}`
+            : 'Workflow completed successfully (rates unchanged or refresh cached).');
         stopProbeTimers(kind);
         renderActiveTab();
-        showToast(`✓ ${PROBE_CONFIGS[kind].label} probe finished${newStamp ? ` (${newStamp})` : ''}!`, { duration: 4500 });
+        showToast(
+          kind === 'wanderlog'
+            ? `✓ Wanderlog & Parents View synced${newStamp ? ` (${newStamp})` : ''}!`
+            : `✓ ${PROBE_CONFIGS[kind].label} probe finished${newStamp ? ` (${newStamp})` : ''}!`,
+          { duration: 4500 }
+        );
       }
 
       async function pollProbeRun(kind) {
@@ -681,7 +762,9 @@
 
               p.phase = matched.status === 'in_progress' ? 'in_progress' : 'queued';
               p.message = matched.status === 'in_progress'
-                ? 'Selenium is probing official sites live on GitHub Actions (~3–4 min typical). You can keep browsing other tabs.'
+                ? (kind === 'wanderlog'
+                  ? 'Syncing Wanderlog itinerary into Google Sheet & publishing Parents View (~15s)…'
+                  : 'Selenium is probing official sites live on GitHub Actions (~3–4 min typical). You can keep browsing other tabs.')
                 : 'Queued on GitHub Actions — runner starting shortly…';
               syncProbeSlotsInDom(kind);
             } else {
@@ -704,7 +787,7 @@
         } catch (_) {}
 
         if (isProbeActive(kind)) {
-          const nextDelay = getLocalGhPat() ? 5000 : 8000;
+          const nextDelay = kind === 'wanderlog' ? 3000 : (getLocalGhPat() ? 5000 : 8000);
           probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), nextDelay);
         }
       }
@@ -741,7 +824,9 @@
             ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
             : kind === 'flights'
               ? ((app.state.flightWindows && (app.state.flightWindows.generated_at_sgt || app.state.flightWindows.generated_at_jst)) || '')
-              : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+              : kind === 'wanderlog'
+                ? ''
+                : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
         });
         syncProbeSlotsInDom(kind);
         startProbeElapsedTick(kind);
@@ -774,8 +859,8 @@
           p.currentStep = 'Waiting for GitHub runner to pick up job…';
           p.message = 'Triggered! Polling GitHub Actions every few seconds for live step progress…';
           syncProbeSlotsInDom(kind);
-          showToast(`Triggered live ${cfg.label} probe on GitHub Actions!`);
-          probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), 3500);
+          showToast(kind === 'wanderlog' ? 'Triggered Wanderlog & Parents View sync!' : `Triggered live ${cfg.label} probe on GitHub Actions!`);
+          probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), kind === 'wanderlog' ? 2500 : 3500);
         } catch (err) {
           stopProbeTimers(kind);
           p.phase = 'error';
@@ -789,7 +874,7 @@
             p.error = msg;
           }
           syncProbeSlotsInDom(kind);
-          showToast(`Could not trigger ${cfg.label} probe — see details in banner.`, { duration: 4500 });
+          showToast(`Could not trigger ${cfg.label} sync — see details in banner.`, { duration: 4500 });
         }
       }
 
@@ -804,7 +889,7 @@
           if (!r.ok) return;
           const j = await r.json();
           const runs = Array.isArray(j.workflow_runs) ? j.workflow_runs : [];
-          ['hotels', 'cars', 'flights'].forEach((kind) => {
+          ['hotels', 'cars', 'flights', 'wanderlog'].forEach((kind) => {
             if (isProbeActive(kind)) return;
             const cfg = PROBE_CONFIGS[kind];
             const activeRun = runs.find(
@@ -1371,54 +1456,6 @@
         });
       }
 
-      function showWanderlogImportModal() {
-        openModal('Import from Wanderlog', `
-          <form id="wl-import-form" class="space-y-3 text-xs">
-            <div class="rounded-xl bg-sand/70 border border-stoneLine p-3 text-inkSoft leading-relaxed">
-              <strong class="text-ink">Quick Wanderlog import:</strong><br/>
-              1. Open your trip in Wanderlog web → click <strong>⋯ → Print this trip</strong> (or select/copy the itinerary days).<br/>
-              2. Paste the copied text below — our parser automatically detects <strong>Days 1–17 / Oct 15–31</strong>, times, places, and notes and merges them into your Sheet (updating both this Dashboard &amp; the Parents view!).
-            </div>
-            <textarea name="rawText" rows="9" placeholder="Day 2 - Sat, Oct 16&#10;10:30 Toyota Rent a Car CTS&#10;14:30 La Vista Furano Hills&#10;16:15 Ningle Terrace — lit up at sunset&#10;&#10;Day 3 - Sun, Oct 17&#10;09:30 Shirogane Blue Pond" class="w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" required></textarea>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="replaceExisting" class="accent-[#2E5A47]" />
-              <span>Replace existing stops on matched days (leave unchecked to append)</span>
-            </label>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Parse &amp; Import to Itinerary</button>
-            </div>
-          </form>
-        `);
-        document.getElementById('wl-import-form').addEventListener('submit', (ev) => {
-          ev.preventDefault();
-          const fd = new FormData(ev.target);
-          const parsed = C.parseWanderlogPaste(fd.get('rawText'));
-          const replace = Boolean(fd.get('replaceExisting'));
-          let importedCount = 0;
-          const touched = [];
-          (app.state.itinerary || []).forEach((dRow) => {
-            const dn = Number(dRow.Day);
-            const incoming = parsed[dn] || [];
-            if (!incoming.length) return;
-            let cur = [];
-            try { cur = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
-            const next = replace ? incoming : cur.concat(incoming);
-            dRow.StopsJSON = JSON.stringify(next);
-            importedCount += incoming.length;
-            touched.push({ sheet: 'Itinerary', keyCol: 'Day', keyVal: dRow.Day, row: dRow });
-          });
-          if (importedCount === 0) {
-            showToast('No day headings (e.g. "Day 2" or "Oct 16") detected in pasted text.');
-            return;
-          }
-          persistLocalAndCloud({ action: 'batchUpsert', items: touched });
-          closeModal();
-          renderActiveTab();
-          showToast(`Imported ${importedCount} stops across ${touched.length} days from Wanderlog!`);
-        });
-      }
-
       function showEditTransportModal(legId) {
         const row = (app.state.flightsTransport || []).find((t) => t.LegID === legId);
         if (!row) return;
@@ -1600,7 +1637,6 @@
         if (act === 'open-add-expense') return showAddExpenseModal();
         if (act === 'open-add-settlement') return showAddSettlementModal();
         if (act === 'open-add-fx') return showAddFxModal();
-        if (act === 'open-wanderlog-import') return showWanderlogImportModal();
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
         if (act === 'edit-multicity-flights') return showEditMultiCityModal();
@@ -1819,11 +1855,6 @@
             renderActiveTab();
             showToast(`Updated Day ${dn}`);
           });
-        }
-
-        if (act === 'copy-wanderlog-email') {
-          const txt = C.buildWanderlogEmailSummary(app.state.hotelBookings, app.state.flightsTransport);
-          navigator.clipboard.writeText(txt).then(() => showToast('Copied booking summary for plans@wanderlog.com!'));
         }
 
         if (act === 'copy-sibling-summary') {

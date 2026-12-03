@@ -47,16 +47,25 @@ jobs:
         run: |
           python3 sync_wanderlog.py --out-json /tmp/wanderlog_imported_itinerary.json --out-kml /tmp/hokkaido_2027_itinerary.kml
 
-      - name: Commit & Push Updated Public Booking Windows & Price History JSON
+      - name: Publish Zero-Cost Parents View Snapshot
+        env:
+          DASHBOARD_APPS_SCRIPT_URL: ${{ secrets.DASHBOARD_APPS_SCRIPT_URL }}
+        run: |
+          python3 sync_parents_snapshot.py --out parents_snapshot_2027.json
+
+      - name: Commit & Push Updated Public Booking Windows, Price History & Parents Snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase --autostash origin main
           python3 record_price_history.py --hotels booking_windows_2027.json --out price_history_2027.json
           git add booking_windows_2027.json price_history_2027.json
+          if [ -f parents_snapshot_2027.json ]; then
+            git add parents_snapshot_2027.json
+          fi
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(hokkaido-2027): nightly booking windows & price history sync [skip ci]"
+            git commit -m "chore(hokkaido-2027): nightly booking windows, price history & parents sync [skip ci]"
             git push
           fi

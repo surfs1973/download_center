@@ -166,15 +166,20 @@
 
       render();
 
-      // Load static catalog from GitHub Pages + live server-sanitized ?action=parents overlay
+      // Load static catalog + live zero-cost parents_snapshot_2027.json (auto-synced across all devices without needing #api=)
+      // Optional #api= live Apps Script ?action=parents still supported as an override if provided.
       const urlToUse = incomingApiUrl || PARENTS_API_URL || savedApiUrl || '';
-      const [catalogJson, cloudPayload] = await Promise.all([
+      const [catalogJson, snapshotJson, cloudPayload] = await Promise.all([
         C.fetchTripCatalogJson(),
+        C.fetchParentsSnapshotJson(),
         urlToUse ? C.apiGet(urlToUse, 'parents').catch(() => null) : Promise.resolve(null),
       ]);
-      if (catalogJson || (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents')) {
-        safeData = C.mergeParentsCatalogAndCloud(catalogJson, cloudPayload || safeData);
-        if (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents') {
+      const liveParentsPayload = (cloudPayload && cloudPayload.ok && cloudPayload.view === 'parents')
+        ? cloudPayload
+        : (snapshotJson && snapshotJson.ok && snapshotJson.view === 'parents' ? snapshotJson : null);
+      if (catalogJson || liveParentsPayload) {
+        safeData = C.mergeParentsCatalogAndCloud(catalogJson, liveParentsPayload || safeData);
+        if (liveParentsPayload) {
           try { localStorage.setItem(PARENTS_CACHE_KEY, JSON.stringify(safeData)); } catch (_) {}
         }
         render();
