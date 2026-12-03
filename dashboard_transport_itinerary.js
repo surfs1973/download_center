@@ -118,8 +118,9 @@
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
                 <span class="w-1.5 h-1.5 rounded-full ${fltIsLive ? 'bg-pine' : 'bg-amberWarm'}"></span>${fltProbeStamp}
               </span>
-              <button type="button" data-action="refresh-flight-probe" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer" title="Reload latest flight_windows_2027.json pushed from your PC SIA probe">
-                ↻ Refresh Flights
+              <span data-probe-btn-slot="flights">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('flights') : ''}</span>
+              <button type="button" data-action="refresh-flight-probe" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer" title="Reload latest flight_windows_2027.json from main branch (GitHub Actions or local SIA probe)">
+                ↻ Refresh JSON
               </button>
               <a href="https://www.singaporeair.com/en_UK/sg/plan-travel/yourbooking/book-flights/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
                 <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>SQ Multi-City Booking ↗
@@ -129,6 +130,9 @@
               </button>
             </div>
           </div>
+
+          <!-- Live GitHub Actions Flights Probe Progress Banner (auto-hides when idle) -->
+          <div data-probe-slot="flights">${app.renderProbeProgressHtml ? app.renderProbeProgressHtml('flights') : ''}</div>
 
           <!-- Unified Multi-City Ticket Summary Bar -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
