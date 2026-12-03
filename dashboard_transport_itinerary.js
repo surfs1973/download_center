@@ -103,7 +103,7 @@
                 <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Single Multi-City Ticket · Singapore Airlines Website (4 Non-Stop Legs · Economy Value)</span>
                 ${fltStatusPill}
               </div>
-              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Singapore ⇄ Tokyo (TYO) ⇄ Sapporo (CTS)</h3>
+              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Singapore ⇄ Tokyo Haneda (HND) ⇄ Sapporo (CTS)</h3>
               <p class="text-xs text-inkSoft mt-0.5">Book all 4 non-stop legs together as one <strong>Multi-City Economy Value itinerary on singaporeair.com</strong> (5 adults searched directly). Select any timing below to see live total &amp; per-adult fare impact.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">

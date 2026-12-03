@@ -16,7 +16,7 @@ Key Design Rules:
     * GitHub Actions / `--ci` mode: fails fast with a diagnostic DOM snapshot
       and screenshot without modifying `flight_windows_2027.json`.
   - Strictly filters to NON-STOP flights on a single SIA Multi-City itinerary
-    (SIN -> TYO -> CTS -> TYO -> SIN) for 5 Adults.
+    (SIN -> HND -> CTS -> HND -> SIN) for 5 Adults.
   - Captures ECONOMY VALUE fare family ONLY (ignores Lite, Standard, Flexi,
     Premium Economy, Business, and First).
   - Builds `flight_windows_2027.json` with exact base fare + per-leg +/- SGD
@@ -76,7 +76,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
             "leg_id": "FLT_1",
             "date": "2027-10-15",
             "origin": "SIN",
-            "destination": "TYO",
+            "destination": "HND",
             "preferred_flight": "SQ 634",
             "dep_tz": "SGT",
             "arr_tz": "JST",
@@ -84,7 +84,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         {
             "leg_id": "FLT_2",
             "date": "2027-10-16",
-            "origin": "TYO",
+            "origin": "HND",
             "destination": "CTS",
             "preferred_flight": "NH 53",
             "dep_tz": "JST",
@@ -94,7 +94,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
             "leg_id": "FLT_3",
             "date": "2027-10-28",
             "origin": "CTS",
-            "destination": "TYO",
+            "destination": "HND",
             "preferred_flight": "NH 54",
             "dep_tz": "JST",
             "arr_tz": "JST",
@@ -102,7 +102,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         {
             "leg_id": "FLT_4",
             "date": "2027-10-31",
-            "origin": "TYO",
+            "origin": "HND",
             "destination": "SIN",
             "preferred_flight": "SQ 633",
             "dep_tz": "JST",
