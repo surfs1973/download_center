@@ -357,8 +357,8 @@
         if (/chrome/i.test(s)) return 'Chrome';
         if (/seleniumbase/i.test(s) && /install/i.test(s)) return 'SeleniumBase';
         if (/selenium/i.test(s) && /install/i.test(s)) return 'Selenium';
-        if (/sia|flight probe/i.test(s)) return 'SIA 4-Leg Probe';
         if (/debug snapshot/i.test(s)) return 'Debug Snapshot';
+        if (/sia|flight probe/i.test(s)) return 'SIA 4-Leg Probe';
         if (/car rental/i.test(s)) return '5-Provider Car Probe';
         if (/booking-window|hotel/i.test(s)) return '7-Hotel Probe';
         if (/wanderlog/i.test(s)) return 'Wanderlog Sync';
@@ -636,7 +636,14 @@
                   const jj = await jr.json();
                   const job = (jj.jobs && jj.jobs[0]) || null;
                   if (job && Array.isArray(job.steps)) {
-                    const visibleSteps = job.steps.filter((st) => !/^(Set up job|Complete job|Post )/i.test(st.name || ''));
+                    const visibleSteps = job.steps.filter((st) => {
+                      const nm = st.name || '';
+                      if (/^(Set up job|Complete job|Post )/i.test(nm)) return false;
+                      if (/on failure|debug snapshot/i.test(nm)) {
+                        return st.status === 'in_progress' || (st.status === 'completed' && st.conclusion !== 'skipped');
+                      }
+                      return true;
+                    });
                     p.steps = visibleSteps;
                     const activeStep = visibleSteps.find((st) => st.status === 'in_progress');
                     p.currentStep = activeStep ? activeStep.name : (matched.status === 'queued' ? 'Waiting for GitHub runner…' : '');
