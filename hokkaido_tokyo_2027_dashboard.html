@@ -225,6 +225,7 @@
           probes: {
             hotels: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
             cars: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
+            flights: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
           },
         },
       };
@@ -314,10 +315,18 @@
           estSec: 245,
           actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_car_rental_sync.yml`,
         },
+        flights: {
+          label: 'Flights',
+          title: 'SIA Multi-City Economy Value Probe (CDP)',
+          workflowFile: 'nightly_flight_sync.yml',
+          estSec: 120,
+          actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_flight_sync.yml`,
+        },
       };
       const probeTimers = {
         hotels: { poll: null, tick: null },
         cars: { poll: null, tick: null },
+        flights: { poll: null, tick: null },
       };
 
       function fmtElapsed(ms) {
@@ -344,9 +353,12 @@
       function shortStepLabel(name) {
         const s = String(name || '');
         if (/checkout/i.test(s)) return 'Checkout';
-        if (/python/i.test(s)) return 'Python';
+        if (/python/i.test(s) && /set up/i.test(s)) return 'Python';
         if (/chrome/i.test(s)) return 'Chrome';
+        if (/seleniumbase/i.test(s) && /install/i.test(s)) return 'SeleniumBase';
         if (/selenium/i.test(s) && /install/i.test(s)) return 'Selenium';
+        if (/sia|flight probe/i.test(s)) return 'SIA 4-Leg Probe';
+        if (/debug snapshot/i.test(s)) return 'Debug Snapshot';
         if (/car rental/i.test(s)) return '5-Provider Car Probe';
         if (/booking-window|hotel/i.test(s)) return '7-Hotel Probe';
         if (/wanderlog/i.test(s)) return 'Wanderlog Sync';
@@ -550,6 +562,16 @@
               newStamp = freshBw.generated_at_jst;
               if (!p.prevStamp || newStamp !== p.prevStamp) break;
             }
+          } else if (kind === 'flights') {
+            const freshFlt = await C.fetchFlightWindowsJson(null, true);
+            if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
+              app.state.flightWindows = freshFlt;
+              if (C.applyFlightSelectionToState) {
+                C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
+              }
+              newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
+              if (!p.prevStamp || newStamp !== p.prevStamp) break;
+            }
           } else {
             const freshCar = await C.fetchCarRentalWindowsJson(null, true);
             if (freshCar && freshCar.generated_at_jst) {
@@ -696,7 +718,9 @@
           authUsed: pat ? 'browser_pat' : 'apps_script',
           prevStamp: kind === 'hotels'
             ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
-            : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+            : kind === 'flights'
+              ? ((app.state.flightWindows && (app.state.flightWindows.generated_at_sgt || app.state.flightWindows.generated_at_jst)) || '')
+              : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
         });
         syncProbeSlotsInDom(kind);
         startProbeElapsedTick(kind);
@@ -729,7 +753,7 @@
           p.currentStep = 'Waiting for GitHub runner to pick up job…';
           p.message = 'Triggered! Polling GitHub Actions every few seconds for live step progress…';
           syncProbeSlotsInDom(kind);
-          showToast(`Triggered live ${cfg.label} Selenium probe on GitHub Actions!`);
+          showToast(`Triggered live ${cfg.label} probe on GitHub Actions!`);
           probeTimers[kind].poll = setTimeout(() => pollProbeRun(kind), 3500);
         } catch (err) {
           stopProbeTimers(kind);
@@ -752,14 +776,14 @@
         // Skip passive remote GitHub API check on local test harness servers to avoid unnecessary network traffic
         if (['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
         try {
-          const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=6`, {
+          const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/runs?per_page=10`, {
             headers: ghApiHeaders(true),
             cache: 'no-cache',
           });
           if (!r.ok) return;
           const j = await r.json();
           const runs = Array.isArray(j.workflow_runs) ? j.workflow_runs : [];
-          ['hotels', 'cars'].forEach((kind) => {
+          ['hotels', 'cars', 'flights'].forEach((kind) => {
             if (isProbeActive(kind)) return;
             const cfg = PROBE_CONFIGS[kind];
             const activeRun = runs.find(
@@ -782,7 +806,9 @@
                 error: '',
                 prevStamp: kind === 'hotels'
                   ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
-                  : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+                  : kind === 'flights'
+                    ? ((app.state.flightWindows && (app.state.flightWindows.generated_at_sgt || app.state.flightWindows.generated_at_jst)) || '')
+                    : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
               });
               syncProbeSlotsInDom(kind);
               startProbeElapsedTick(kind);
@@ -979,7 +1005,7 @@
                 <input name="ghPat" type="password" autocomplete="off" value="${C.escHtml(getLocalGhPat())}" placeholder="github_pat_... (scope: surfs1973/download_center · Actions: Read &amp; Write)" class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine font-mono text-[11px]" />
               </label>
               <div class="text-[11px] text-inkMuted leading-relaxed">
-                Enables 1-click <strong>Run Hotels / Cars Probe</strong> directly from this browser.
+                Enables 1-click <strong>Run Hotels / Cars / Flights Probe</strong> directly from this browser.
                 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-pine underline font-medium">Create Fine-Grained PAT ↗</a>
                 (Repository: <code class="px-1 py-0.5 rounded bg-sand text-ink">surfs1973/download_center</code> · Permission: <strong>Actions → Read and write</strong> only).
                 Leave blank to trigger via your private Apps Script <code class="px-1 py-0.5 rounded bg-sand text-ink">GITHUB_PAT</code> Script Property instead.
