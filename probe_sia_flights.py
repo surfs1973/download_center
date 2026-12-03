@@ -1737,6 +1737,39 @@ def _ensure_desktop_viewport(sb: Any) -> None:
                 continue
 
 
+def build_cdp_kwargs(
+    tmp_profile: str,
+    browser_exe: Optional[str],
+    headless: bool,
+    ci_mode: bool,
+) -> Dict[str, Any]:
+    """Build sb_cdp.Chrome keyword arguments with Linux CI / Ubuntu 24.04 AppArmor compatibility."""
+    cdp_kwargs: Dict[str, Any] = {
+        "user_data_dir": tmp_profile,
+        "headless": headless,
+    }
+    if browser_exe:
+        cdp_kwargs["browser_executable_path"] = browser_exe
+    if ci_mode and sys.platform.startswith("linux"):
+        # Ubuntu 24.04 AppArmor blocks unprivileged user namespaces for non-system Chrome
+        # binaries (e.g. hostedtoolcache setup-chrome) unless sandbox=False (--no-sandbox).
+        cdp_kwargs["sandbox"] = False
+        cdp_kwargs["browser_args"] = [
+            "--disable-gpu",
+            "--disable-dev-shm-usage",
+            "--window-size=1440,1024",
+        ]
+        cdp_kwargs["tzone"] = "Asia/Singapore"
+        if not headless:
+            if os.environ.get("DISPLAY"):
+                # Reuse outer xvfb-run DISPLAY instead of spawning a nested sbvirtualdisplay
+                cdp_kwargs["headed"] = True
+            else:
+                cdp_kwargs["xvfb"] = True
+                cdp_kwargs["xvfb_metrics"] = "1440,1024"
+    return cdp_kwargs
+
+
 def run_live_probe(
     cfg: Dict[str, Any],
     dry_run: bool = False,
@@ -1783,12 +1816,14 @@ def run_live_probe(
     sb: Any = None
 
     try:
-        cdp_kwargs: Dict[str, Any] = {
-            "user_data_dir": tmp_profile,
-            "headless": headless,
-        }
-        if browser_exe:
-            cdp_kwargs["browser_executable_path"] = browser_exe
+        cdp_kwargs = build_cdp_kwargs(
+            tmp_profile=tmp_profile,
+            browser_exe=browser_exe,
+            headless=headless,
+            ci_mode=ci_mode,
+        )
+        if ci_mode:
+            print(f"[INFO] CDP options: sandbox={cdp_kwargs.get('sandbox', True)} | headed={cdp_kwargs.get('headed')} | xvfb={cdp_kwargs.get('xvfb')} | DISPLAY={os.environ.get('DISPLAY', '')}")
 
         sb = sb_cdp.Chrome("about:blank", **cdp_kwargs)
         _ensure_desktop_viewport(sb)
