@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -290,7 +291,19 @@ def main():
         print("[SKIP] DASHBOARD_APPS_SCRIPT_URL not set; skipping parents snapshot update.")
         return 0
 
-    raw = fetch_parents_from_apps_script(api_url)
+    try:
+        raw = fetch_parents_from_apps_script(api_url)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print(
+                "[ERROR] DASHBOARD_APPS_SCRIPT_URL returned HTTP 404 Not Found. "
+                "Update the GitHub repository secret DASHBOARD_APPS_SCRIPT_URL "
+                "(Settings -> Secrets and variables -> Actions) to match your active Apps Script /exec Web App URL.",
+                file=sys.stderr,
+            )
+        else:
+            print(f"[ERROR] Failed to fetch ?action=parents (HTTP {e.code}): {e}", file=sys.stderr)
+        return 1
     sanitized = sanitize_payload(raw)
 
     # Preserve existing generated_at_jst if content is semantically identical to avoid noisy commits
