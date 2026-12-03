@@ -3,6 +3,12 @@ name: Nightly Hokkaido 2027 Flight Probe (SIA Multi-City)
 on:
   # Triggered via workflow_dispatch (Google Apps Script daily time-driven trigger or Dashboard "Run Flights Probe" button)
   workflow_dispatch:
+    inputs:
+      save_debug:
+        description: 'Save per-leg DOM debug snapshots & screenshots as workflow artifact'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,6 +46,7 @@ jobs:
         env:
           TZ: Asia/Singapore
           PYTHONUNBUFFERED: '1'
+          SAVE_DEBUG: ${{ inputs.save_debug }}
         run: |
           CHROME_BIN="${{ steps.setup-chrome.outputs.chrome-path }}"
           if [ -x /usr/bin/google-chrome ]; then
@@ -47,16 +54,21 @@ jobs:
           fi
           echo "Using Chrome binary: $CHROME_BIN"
           "$CHROME_BIN" --version || true
+          EXTRA_ARGS=""
+          if [ "$SAVE_DEBUG" = "true" ]; then
+            EXTRA_ARGS="--dump-legs"
+          fi
           xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
             python3 probe_sia_flights.py \
             --ci \
             --browser chrome \
             --browser-path "$CHROME_BIN" \
             --out flight_windows_2027.json \
-            --debug-dir /tmp/sia_flight_probe_debug
+            --debug-dir /tmp/sia_flight_probe_debug \
+            $EXTRA_ARGS
 
       - name: Upload Flight Probe Debug Snapshot (On Failure)
-        if: failure()
+        if: failure() || inputs.save_debug
         uses: actions/upload-artifact@v4
         with:
           name: sia-flight-probe-debug

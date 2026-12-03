@@ -1550,17 +1550,17 @@ def _save_debug_snapshot(
             r"""
             return (() => {
               const title = document.title || '';
-              const btns = Array.from(document.querySelectorAll('button, a[role="button"]'))
+              const btns = Array.from(document.querySelectorAll('button, a, [role="button"]'))
                 .filter(b => b.offsetParent !== null)
-                .map(b => (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' '))
-                .filter(Boolean)
-                .slice(0, 60);
+                .map(b => `${b.tagName}:${(b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 70)}`)
+                .filter(x => x.length > 2)
+                .slice(0, 180);
               const iframes = Array.from(document.querySelectorAll('iframe')).map(f => ({
                 src: (f.getAttribute('src') || '').slice(0, 140),
                 title: f.getAttribute('title') || ''
               }));
-              const classes = Array.from(document.querySelectorAll('[class*="flight"], [class*="fare"], [class*="cabin"], [class*="bound"], [class*="upsell"]'))
-                .slice(0, 40)
+              const classes = Array.from(document.querySelectorAll('[class*="flight"], [class*="fare"], [class*="cabin"], [class*="bound"], [class*="upsell"], [class*="more"], [class*="pag"]'))
+                .slice(0, 60)
                 .map(el => `${el.tagName}.${(el.className || '').toString().slice(0, 80)}`);
               return { title, btns, iframes, classes };
             })();
@@ -1578,13 +1578,13 @@ def _save_debug_snapshot(
         f"VISIBLE_BUTTONS: {json.dumps(dom_meta.get('btns') or [], ensure_ascii=False)}",
         f"FLIGHT_FARE_CLASSES: {json.dumps(dom_meta.get('classes') or [], ensure_ascii=False)}",
         "",
-        "=== EXTRACTED BLOCKS (FIRST 12) ===",
+        "=== EXTRACTED BLOCKS (FIRST 20) ===",
     ]
-    for i, b in enumerate(blocks[:12]):
+    for i, b in enumerate(blocks[:20]):
         lines.append(f"[{i}] {(b.get('text') or '').replace(chr(10), ' | ')[:400]}")
     lines.append("")
-    lines.append("=== PAGE TEXT (FIRST 15000 CHARS) ===")
-    lines.append((snap.get("page_text") or "")[:15000])
+    lines.append("=== PAGE TEXT (FIRST 60000 CHARS) ===")
+    lines.append((snap.get("page_text") or "")[:60000])
     dbg_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     try:
@@ -1833,6 +1833,7 @@ def run_live_probe(
     no_upload: bool = False,
     debug_dir: Optional[Path] = None,
     leg_timeout_sec: Optional[int] = None,
+    dump_legs: bool = False,
 ) -> Dict[str, Any]:
     from seleniumbase import sb_cdp
 
@@ -1921,6 +1922,13 @@ def run_live_probe(
                 ci_mode=ci_mode,
                 debug_dir=resolved_debug_dir,
             )
+
+            if dump_legs:
+                try:
+                    dbg_path = _save_debug_snapshot(sb, leg_id, last_snap, debug_dir=resolved_debug_dir)
+                    print(f"  [DUMP] Saved {leg_id} snapshot to: {dbg_path}")
+                except Exception:
+                    pass
 
             # Graceful fallback only if auto-detection timed out (e.g. SIA changed results DOM)
             if not opts:
@@ -2079,6 +2087,7 @@ def main() -> int:
     parser.add_argument("--ci", action="store_true", help="Non-interactive GitHub Actions/CI mode (no prompts, fail-fast on gates, skip REST upload)")
     parser.add_argument("--no-upload", action="store_true", help="Write output JSON locally without uploading via GitHub REST API")
     parser.add_argument("--debug-dir", help="Directory for diagnostic DOM snapshots and screenshots")
+    parser.add_argument("--dump-legs", action="store_true", help="Save DOM debug snapshots & screenshots for all 4 legs")
     parser.add_argument("--timeout", type=int, help="Per-leg wait timeout in seconds (default: 60 in CI, 45 locally)")
     parser.add_argument("--browser", choices=["edge", "chrome"], help="Chromium browser engine for CDP (default: chrome on Linux/macOS, edge on Windows)")
     parser.add_argument("--browser-path", help="Optional explicit path to a Chromium browser executable (chrome / msedge)")
@@ -2116,6 +2125,7 @@ def main() -> int:
         no_upload=args.no_upload,
         debug_dir=Path(args.debug_dir) if args.debug_dir else None,
         leg_timeout_sec=args.timeout,
+        dump_legs=args.dump_legs,
     )
     return 0
 
