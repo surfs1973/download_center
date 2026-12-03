@@ -14,12 +14,14 @@
   const DEFAULT_API_URL = ''; // User pastes deployed Apps Script /exec URL in Settings (or updates here)
   const BOOKING_WINDOWS_URL = 'booking_windows_2027.json';
   const CAR_RENTAL_WINDOWS_URL = 'car_rental_windows_2027.json';
+  const FLIGHT_WINDOWS_URL = 'flight_windows_2027.json';
   const STORAGE_KEY = 'hokkaido_2027_master_dashboard_v1';
 
   // In Node.js unit-test mode, load the canonical SSOT rate registries synchronously
-  // so createDefaultState() hydrates directly from booking_windows_2027.json & car_rental_windows_2027.json.
+  // so createDefaultState() hydrates directly from booking_windows_2027.json, car_rental_windows_2027.json & flight_windows_2027.json.
   let NODE_SSOT_BW = null;
   let NODE_SSOT_CAR = null;
+  let NODE_SSOT_FLIGHT = null;
   if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
     try {
       NODE_SSOT_BW = require('./booking_windows_2027.json');
@@ -30,6 +32,11 @@
       NODE_SSOT_CAR = require('./car_rental_windows_2027.json');
     } catch (_) {
       NODE_SSOT_CAR = null;
+    }
+    try {
+      NODE_SSOT_FLIGHT = require('./flight_windows_2027.json');
+    } catch (_) {
+      NODE_SSOT_FLIGHT = null;
     }
   }
 
@@ -1425,6 +1432,9 @@
     if (NODE_SSOT_CAR) {
       applyCarRentalSelectionToState(flightsTransport, NODE_SSOT_CAR, settings);
     }
+    if (NODE_SSOT_FLIGHT) {
+      applyFlightSelectionToState(flightsTransport, NODE_SSOT_FLIGHT, settings);
+    }
     return {
       settings,
       bookingRadar: [],
@@ -1439,6 +1449,7 @@
       bookingWindows: NODE_SSOT_BW || null,
       bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
       carRentalWindows: NODE_SSOT_CAR || null,
+      flightWindows: NODE_SSOT_FLIGHT || null,
       liveFxSource: 'Baseline',
       cloudConnected: false,
       lastSyncedAt: null,
@@ -1525,6 +1536,22 @@
     const bust = useFreshRaw ? `?t=${Date.now()}` : '';
     const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/car_rental_windows_2027.json${bust}`;
     const localUrl = `${customUrl || CAR_RENTAL_WINDOWS_URL}${bust}`;
+    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, fetchOpts);
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function fetchFlightWindowsJson(customUrl, preferRawFresh) {
+    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
+    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
+    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/flight_windows_2027.json${bust}`;
+    const localUrl = `${customUrl || FLIGHT_WINDOWS_URL}${bust}`;
     const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
     const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
     for (const u of urls) {
@@ -1966,6 +1993,155 @@
     return flightsTransport;
   }
 
+  function parseFlightSelection(settings) {
+    const raw = settings && settings.flightSelectionJSON;
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try {
+      const parsed = JSON.parse(String(raw));
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function getFlightLegOptions(legObj) {
+    if (!legObj || !Array.isArray(legObj.options)) return [];
+    return legObj.options.filter((o) => {
+      if (!o || !o.option_id) return false;
+      if (o.non_stop === false) return false;
+      if (o.fare_family && !/value/i.test(String(o.fare_family))) return false;
+      return true;
+    });
+  }
+
+  function computeFlightSelectionPricing(flightWinJson, selection) {
+    const fw = flightWinJson && Array.isArray(flightWinJson.legs) ? flightWinJson : null;
+    if (!fw) return null;
+    const adults = Math.max(1, Math.round(toNum(fw.adults, 5)));
+    const baseTotalSgd = round2(toNum(fw.base_total_sgd, 6997.5));
+    const selLegs = (selection && selection.legs && typeof selection.legs === 'object') ? selection.legs : {};
+    const pickedByLeg = {};
+    let totalDeltaSgd = 0;
+
+    fw.legs.forEach((leg) => {
+      const opts = getFlightLegOptions(leg);
+      if (!opts.length) return;
+      const reqId = selLegs[leg.leg_id] || leg.default_option_id || '';
+      const chosen = opts.find((o) => o.option_id === reqId)
+        || opts.find((o) => o.is_base)
+        || opts[0];
+      if (!chosen) return;
+      const dTot = round2(toNum(chosen.delta_total_sgd, 0));
+      const dPax = chosen.delta_per_adult_sgd !== undefined
+        ? round2(toNum(chosen.delta_per_adult_sgd, 0))
+        : round2(dTot / adults);
+      pickedByLeg[leg.leg_id] = Object.assign({}, chosen, {
+        delta_total_sgd: dTot,
+        delta_per_adult_sgd: dPax,
+      });
+      totalDeltaSgd = round2(totalDeltaSgd + dTot);
+    });
+
+    const totalSgd = round2(baseTotalSgd + totalDeltaSgd);
+    const perAdultSgd = round2(totalSgd / adults);
+    const siblings3Sgd = round2(perAdultSgd * 3);
+    const isLive = String(fw.source_mode || '').toLowerCase() === 'live_probe';
+
+    return {
+      adults,
+      baseTotalSgd,
+      basePerAdultSgd: round2(baseTotalSgd / adults),
+      totalDeltaSgd,
+      totalDeltaPerAdultSgd: round2(totalDeltaSgd / adults),
+      totalSgd,
+      perAdultSgd,
+      siblings3Sgd,
+      isLive,
+      pickedByLeg,
+      generatedAtSgt: fw.generated_at_sgt || fw.generated_at_jst || '',
+      sourceLabel: fw.source_label || fw.airline || 'Singapore Airlines Multi-City (Economy Value)',
+      fareFamily: fw.fare_family || 'Economy Value',
+    };
+  }
+
+  function formatAirportCityLabel(code) {
+    const c = String(code || '').toUpperCase();
+    if (c === 'SIN') return 'Singapore (SIN)';
+    if (c === 'HND') return 'Tokyo (HND)';
+    if (c === 'NRT') return 'Tokyo (NRT)';
+    if (c === 'TYO') return 'Tokyo (TYO)';
+    if (c === 'CTS') return 'Sapporo (CTS)';
+    return c || '';
+  }
+
+  /**
+   * Hydrates FLT_1..FLT_4 in flightsTransport directly from flight_windows_2027.json (SSOT).
+   * Respects:
+   *   1. Booked / Confirmed status (never overwrites actual booked flights/price)
+   *   2. User manual lock (`sel.mode === 'manual'`)
+   *   3. User-picked per-leg Economy Value timings (`sel.legs = { FLT_1: ..., FLT_2: ..., ... }`)
+   */
+  function applyFlightSelectionToState(flightsTransport, flightWinJson, settings) {
+    if (!Array.isArray(flightsTransport) || !flightWinJson || !Array.isArray(flightWinJson.legs)) return flightsTransport;
+    const flt1 = flightsTransport.find((r) => r && r.LegID === 'FLT_1');
+    if (!flt1) return flightsTransport;
+
+    const isBooked = ['Booked', 'Confirmed'].includes(String(flt1.Status || ''));
+    const sel = parseFlightSelection(settings);
+    const pricing = computeFlightSelectionPricing(flightWinJson, sel);
+    if (!pricing) return flightsTransport;
+
+    flt1.FlightWindowsProbedAt = pricing.generatedAtSgt || '';
+    flt1.FlightSourceLabel = pricing.sourceLabel || '';
+
+    if (isBooked) {
+      flt1.FlightPriceSource = 'booked';
+      return flightsTransport;
+    }
+    if (sel && sel.mode === 'manual') {
+      flt1.FlightPriceSource = 'manual';
+      flt1.FlightBreakdown = pricing;
+      return flightsTransport;
+    }
+
+    flightWinJson.legs.forEach((leg) => {
+      const row = flightsTransport.find((r) => r && r.LegID === leg.leg_id);
+      const opt = pricing.pickedByLeg[leg.leg_id];
+      if (!row || !opt) return;
+
+      const depCity = formatAirportCityLabel(opt.dep_airport || leg.origin);
+      const arrCity = formatAirportCityLabel(opt.arr_airport || leg.destination);
+      if (depCity && arrCity) row.Route = `${depCity} → ${arrCity}`;
+
+      const depTz = opt.dep_tz ? ` ${opt.dep_tz}` : '';
+      const arrTz = opt.arr_tz ? ` ${opt.arr_tz}` : '';
+      const nextDayTag = opt.next_day ? ' (+1d)' : '';
+      if (opt.dep_time) row.DepTime = `${opt.dep_time}${depTz}`;
+      if (opt.arr_time) row.ArrTime = `${opt.arr_time}${arrTz}${nextDayTag}`;
+
+      const parts = [opt.flight_number || opt.option_id];
+      if (opt.aircraft) parts.push(opt.aircraft);
+      const durStr = opt.duration ? ` (${opt.duration})` : '';
+      row.FlightOrModel = `${parts.join(' · ')}${durStr}`;
+
+      if (opt.carrier) row.CarrierOrVendor = opt.carrier;
+      if (opt.dep_terminal) row.TerminalOrPickup = opt.dep_terminal;
+      if (opt.arr_terminal) row.Dropoff = opt.arr_terminal;
+
+      row.FlightActiveOptionId = opt.option_id;
+      row.FlightDeltaTotalSgd = opt.delta_total_sgd;
+      row.FlightDeltaPerAdultSgd = opt.delta_per_adult_sgd;
+    });
+
+    flt1.CostCurrency = 'SGD';
+    flt1.CostAmount = pricing.totalSgd;
+    flt1.CostSGD = pricing.totalSgd;
+    flt1.FlightPriceSource = pricing.isLive ? 'live_official' : 'seeded_quote';
+    flt1.FlightBreakdown = pricing;
+    return flightsTransport;
+  }
+
   function buildUpcomingWindowsSummary(state, bwJson, carWinJson) {
     const bookings = (state && state.hotelBookings) || [];
     const transport = (state && state.flightsTransport) || [];
@@ -2188,6 +2364,13 @@
       if (bookedSet.has(r.ItemID)) r.Status = 'BOOKED';
     });
 
+    if (state.carRentalWindows) {
+      applyCarRentalSelectionToState(state.flightsTransport, state.carRentalWindows, state.settings);
+    }
+    if (state.flightWindows) {
+      applyFlightSelectionToState(state.flightsTransport, state.flightWindows, state.settings);
+    }
+
     return state;
   }
 
@@ -2357,6 +2540,7 @@
     fetchLiveFx,
     fetchBookingWindowsJson,
     fetchCarRentalWindowsJson,
+    fetchFlightWindowsJson,
     fetchTripCatalogJson,
     applyStop7PresetToHotels,
     normalizeProbeChannel,
@@ -2367,6 +2551,10 @@
     parseCarRentalPick,
     getCarProviderVariants,
     applyCarRentalSelectionToState,
+    parseFlightSelection,
+    getFlightLegOptions,
+    computeFlightSelectionPricing,
+    applyFlightSelectionToState,
     buildUpcomingWindowsSummary,
     mergeCatalogWithCloud,
     mergeParentsCatalogAndCloud,

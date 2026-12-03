@@ -1435,11 +1435,11 @@
         const flt1 = flights.find((f) => f.LegID === 'FLT_1') || flights[0];
         if (!flt1) return;
         const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
-        const curTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 4198.5;
+        const curTotalSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 6997.5;
         openModal('Edit Singapore Airlines Multi-City Ticket (All 4 Legs)', `
           <form id="multicity-form" class="space-y-3 text-xs">
             <div class="rounded-xl bg-sand/70 border border-stoneLine p-3 text-inkSoft">
-              Updates your shared <strong>PNR</strong> and <strong>Status</strong> across all 4 multi-city legs (<code>FLT_1–FLT_4</code>), and stores the total <strong>3-sibling ticket fare</strong> (parents buy their own tickets) on <code>FLT_1</code>.
+              Updates your shared <strong>PNR</strong> and <strong>Status</strong> across all 4 multi-city legs (<code>FLT_1–FLT_4</code>), and stores the total <strong>5-adult SIA Multi-City fare</strong> on <code>FLT_1</code> (Budget divides by 5 for per-adult share; parents self-pay).
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block"><span class="text-inkSoft">Multi-City PNR / Booking Ref</span><input name="PNR" value="${C.escHtml(flt1.PNR)}" placeholder="e.g. ABC123" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono uppercase" /></label>
@@ -1448,7 +1448,7 @@
                   ${['Waiting', 'WindowOpen', 'Booked', 'Confirmed'].map((st) => `<option value="${st}" ${flt1.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
               </label>
-              <label class="block"><span class="text-inkSoft">Total Fare for 3 Siblings (SGD)</span><input name="TotalSGD" type="number" step="0.01" value="${C.escHtml(curTotalSGD)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">Total Fare for 5 Adults (SGD)</span><input name="TotalSGD" type="number" step="0.01" value="${C.escHtml(curTotalSGD)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
               <label class="block"><span class="text-inkSoft">Mode of Payment</span>
                 <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
                   ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${flt1.PaymentMode === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
@@ -1483,6 +1483,15 @@
             }
             batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f });
           });
+          if (!['Booked', 'Confirmed'].includes(String(status || ''))) {
+            const curSel = C.parseFlightSelection ? C.parseFlightSelection(app.state.settings) : {};
+            const selJson = JSON.stringify({ mode: 'manual', manualTotalSGD: totalSGD, legs: curSel.legs || {} });
+            app.state.settings.flightSelectionJSON = selJson;
+            batchItems.unshift({ sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } });
+          }
+          if (app.state.flightWindows && C.applyFlightSelectionToState) {
+            C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
+          }
           persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
           closeModal();
           renderActiveTab();
@@ -1544,6 +1553,36 @@
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
         if (act === 'edit-multicity-flights') return showEditMultiCityModal();
+        if (act === 'refresh-flight-probe') {
+          showToast('Refreshing SIA flight_windows_2027.json from GitHub…', { persist: true, spinning: true });
+          C.fetchFlightWindowsJson(null, true).then((fwJson) => {
+            if (!fwJson) {
+              showToast('Could not fetch flight_windows_2027.json right now.');
+              return;
+            }
+            app.state.flightWindows = fwJson;
+            C.applyFlightSelectionToState(app.state.flightsTransport, fwJson, app.state.settings);
+            C.saveLocalState(app.state);
+            renderActiveTab();
+            const stamp = fwJson.generated_at_sgt || fwJson.generated_at_jst || 'latest';
+            showToast(`✓ Flights refreshed (${stamp})`);
+          });
+          return;
+        }
+        if (act === 'reset-flight-selection') {
+          const selJson = JSON.stringify({ mode: 'ssot', legs: {} });
+          app.state.settings.flightSelectionJSON = selJson;
+          if (app.state.flightWindows && C.applyFlightSelectionToState) {
+            C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
+          }
+          const flights = (app.state.flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight');
+          const batchItems = [{ sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } }];
+          flights.forEach((f) => batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f }));
+          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
+          renderActiveTab();
+          showToast('Reset flights to SIA Economy Value base timings.');
+          return;
+        }
         if (act === 'select-car-vendor') {
           const prov = (C.CAR_RENTAL_PROVIDERS || []).find((p) => p.id === actEl.dataset.provider);
           const carRow = (app.state.flightsTransport || []).find((t) => t.LegID === 'CAR_1' || t.Type === 'RentalCar');
@@ -1834,6 +1873,29 @@
           showToast(`Active car updated: ${carRow.CarActiveVariantName || carRow.CarrierOrVendor} (${C.formatJpy(carRow.CostAmount)})`);
         }
 
+        if (act === 'pick-flight-leg') {
+          const legId = el.dataset.leg || '';
+          const optId = el.value || '';
+          if (!legId || !optId || !app.state.flightWindows) return;
+          const prevSel = C.parseFlightSelection ? C.parseFlightSelection(app.state.settings) : {};
+          const nextLegs = Object.assign({}, (prevSel && prevSel.legs) || {});
+          nextLegs[legId] = optId;
+          const selJson = JSON.stringify({ mode: 'ssot', legs: nextLegs });
+          app.state.settings.flightSelectionJSON = selJson;
+          C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
+          const flights = (app.state.flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight');
+          const flt1 = flights.find((f) => f.LegID === 'FLT_1') || {};
+          const legRow = flights.find((f) => f.LegID === legId) || {};
+          const batchItems = [
+            { sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } },
+          ];
+          flights.forEach((f) => batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f }));
+          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
+          renderActiveTab();
+          const tot5 = C.toNum(flt1.CostSGD, 0);
+          showToast(`Updated ${legId}: ${legRow.FlightOrModel || optId} → Total ${C.formatSgd(tot5)} (${C.formatSgd(tot5 / 5)}/adult)`);
+        }
+
         if (act === 'toggle-task-done') {
           const t = app.state.checklist.find((x) => x.TaskID === el.dataset.id);
           if (!t) return;
@@ -1913,10 +1975,11 @@
       // BOOT SEQUENCE
       async function boot() {
         renderActiveTab();
-        const [fxLive, bwJson, carWinJson, catalogJson] = await Promise.all([
+        const [fxLive, bwJson, carWinJson, flightWinJson, catalogJson] = await Promise.all([
           C.fetchLiveFx(),
           C.fetchBookingWindowsJson(),
           C.fetchCarRentalWindowsJson(),
+          C.fetchFlightWindowsJson(),
           C.fetchTripCatalogJson(),
         ]);
         if (catalogJson) {
@@ -1931,6 +1994,10 @@
         if (carWinJson) {
           app.state.carRentalWindows = carWinJson;
           C.applyCarRentalSelectionToState(app.state.flightsTransport, carWinJson, app.state.settings);
+        }
+        if (flightWinJson) {
+          app.state.flightWindows = flightWinJson;
+          C.applyFlightSelectionToState(app.state.flightsTransport, flightWinJson, app.state.settings);
         }
         renderActiveTab();
         if (app.state.settings.apiUrl) pullFromCloud(false);
