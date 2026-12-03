@@ -13,6 +13,8 @@
 
   <!-- Tailwind CSS CDN & Exact Editorial Design Tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 4 for Interactive Hoverable Price History Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -143,6 +145,7 @@
       const GH_RAW_BASE = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/';
       const MODULES = [
         'dashboard_core.js',
+        'dashboard_price_charts.js',
         'dashboard_radar_vault.js',
         'dashboard_transport_itinerary.js',
         'dashboard_budget.js',
@@ -253,8 +256,14 @@
       }
 
       function closeModal() {
+        if (window.DashboardPriceCharts && window.DashboardPriceCharts.destroyModalChart) {
+          window.DashboardPriceCharts.destroyModalChart();
+        }
         document.getElementById('app-modal').classList.add('hidden');
       }
+
+      app.openModal = openModal;
+      app.showToast = showToast;
 
       function beginSyncIndicator(kind) {
         app.ui.syncInFlightCount = (app.ui.syncInFlightCount || 0) + 1;
@@ -581,6 +590,11 @@
               if (!p.prevStamp || newStamp !== p.prevStamp) break;
             }
           }
+        }
+
+        const freshHist = await C.fetchPriceHistoryJson(null, true);
+        if (freshHist && freshHist.generated_at_jst) {
+          app.state.priceHistory = freshHist;
         }
 
         p.phase = 'done';
@@ -964,6 +978,10 @@
         else if (app.ui.activeTab === 'budget') window.DashboardModule5.renderBudgetModule(root, app);
         else if (app.ui.activeTab === 'readiness') window.DashboardModule6.renderReadinessModule(root, app);
         else window.DashboardModules12.renderHotelsVaultModule(root, app);
+
+        if (window.DashboardPriceCharts && window.DashboardPriceCharts.mountInlineMiniCharts) {
+          window.DashboardPriceCharts.mountInlineMiniCharts(root);
+        }
 
         updateHeader();
         renderKpiStrip();
@@ -1586,6 +1604,52 @@
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
         if (act === 'edit-multicity-flights') return showEditMultiCityModal();
+        if (act === 'open-price-trend') {
+          if (!window.DashboardPriceCharts || !window.DashboardPriceCharts.renderInteractiveTrendModal) return;
+          const trendKind = actEl.dataset.trendKind || 'hotel';
+          if (trendKind === 'hotel') {
+            const rateKey = actEl.dataset.rateKey || '';
+            const paxKey = actEl.dataset.paxKey || '3p';
+            const roomKey = actEl.dataset.roomKey || '__default__';
+            const bookingKey = actEl.dataset.bookingKey || '';
+            const rm = (app.state.hotelBookings || []).find((h) => h.BookingKey === bookingKey) || null;
+            const isBooked = rm && (rm.Status === 'BookedFreeCancel' || rm.Status === 'BookedNonRefund');
+            const bookedPrice = isBooked
+              ? (Number(rm.ActualJPY) > 0 ? Number(rm.ActualJPY) : Number(rm.PlannedJPY) || 0)
+              : 0;
+            const hotelName = (rm && rm.HotelName)
+              || (app.state.priceHistory && app.state.priceHistory.hotels && app.state.priceHistory.hotels[rateKey] && app.state.priceHistory.hotels[rateKey].hotel)
+              || `Rate ${rateKey}`;
+            const sub = rm
+              ? `Stop ${rm.StopID} · ${rm.CheckIn} → ${rm.CheckOut} · ${paxKey.toUpperCase()} (${rm.RoomGroup || ''})`
+              : `Rate ${rateKey} · ${paxKey.toUpperCase()}`;
+            window.DashboardPriceCharts.renderInteractiveTrendModal(app, {
+              kind: 'hotel',
+              rateKey,
+              paxKey,
+              selectedKey: roomKey,
+              title: `📈 ${hotelName} (${paxKey.toUpperCase()})`,
+              subtitle: sub,
+              bookedPrice,
+            });
+          } else {
+            const providerId = actEl.dataset.provider || '';
+            const variantKey = actEl.dataset.variantKey || 'best_jp';
+            const provObj = (C.CAR_RENTAL_PROVIDERS || []).find((p) => p.id === providerId);
+            const provName = (provObj && provObj.name)
+              || (app.state.carRentalWindows && app.state.carRentalWindows.providers && app.state.carRentalWindows.providers[providerId] && app.state.carRentalWindows.providers[providerId].name)
+              || (app.state.priceHistory && app.state.priceHistory.cars && app.state.priceHistory.cars[providerId] && app.state.priceHistory.cars[providerId].name)
+              || providerId;
+            window.DashboardPriceCharts.renderInteractiveTrendModal(app, {
+              kind: 'car',
+              providerId,
+              selectedKey: variantKey,
+              title: `📈 ${provName} — Car Rental Trend`,
+              subtitle: 'CTS Airport → Hakodate Station · 7 Billing Days (All-In 2WD)',
+            });
+          }
+          return;
+        }
         if (act === 'refresh-flight-probe') {
           showToast('Refreshing SIA flight_windows_2027.json from GitHub…', { persist: true, spinning: true });
           C.fetchFlightWindowsJson(null, true).then((fwJson) => {
@@ -2008,12 +2072,13 @@
       // BOOT SEQUENCE
       async function boot() {
         renderActiveTab();
-        const [fxLive, bwJson, carWinJson, flightWinJson, catalogJson] = await Promise.all([
+        const [fxLive, bwJson, carWinJson, flightWinJson, catalogJson, priceHistJson] = await Promise.all([
           C.fetchLiveFx(),
           C.fetchBookingWindowsJson(),
           C.fetchCarRentalWindowsJson(),
           C.fetchFlightWindowsJson(),
           C.fetchTripCatalogJson(),
+          C.fetchPriceHistoryJson(),
         ]);
         if (catalogJson) {
           app.catalog = catalogJson;
@@ -2031,6 +2096,9 @@
         if (flightWinJson) {
           app.state.flightWindows = flightWinJson;
           C.applyFlightSelectionToState(app.state.flightsTransport, flightWinJson, app.state.settings);
+        }
+        if (priceHistJson) {
+          app.state.priceHistory = priceHistJson;
         }
         renderActiveTab();
         if (app.state.settings.apiUrl) pullFromCloud(false);

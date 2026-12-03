@@ -339,7 +339,7 @@
                       <!-- Interactive Variant Picker (Updates CAR_1 & Tab 4 Budget immediately!) -->
                       ${allVars.length > 0 ? `
                         <div class="pt-1">
-                          <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Pick Scraped Model / Year Variant (${allVars.length} probed · updates Budget)</label>
+                          <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Pick Scraped Model / Year Variant (${allVars.length} probed · updates Budget &amp; Trend)</label>
                           <select data-action="pick-car-variant" data-provider="${C.escHtml(p.id)}" class="w-full px-2.5 py-1.5 rounded-lg text-[11px] bg-white border ${isActive ? 'border-pine font-medium' : 'border-stoneLine'} text-ink cursor-pointer">
                             ${!isActive ? '<option value="">— Select a variant to activate ' + C.escHtml(p.shortName) + ' —</option>' : ''}
                             ${allVars.map((v) => {
@@ -351,6 +351,20 @@
                           </select>
                         </div>
                       ` : `<div class="text-[11px] text-inkSoft">${C.escHtml(p.models)}</div>`}
+
+                      ${(() => {
+                        const PC = global.DashboardPriceCharts;
+                        if (!PC || !C.getCarVariantHistory || !app.state.priceHistory) return '';
+                        const carHistSeries = C.getCarVariantHistory(app.state.priceHistory, p.id, isActive ? activeVariantKey : '', 'jp');
+                        if (!carHistSeries) return '';
+                        return PC.renderInlineRelativityStrip({
+                          kind: 'car',
+                          series: carHistSeries,
+                          fx,
+                          providerId: p.id,
+                          seriesTitle: (isActive && car.CarActiveVariantName) ? car.CarActiveVariantName : carHistSeries.label,
+                        });
+                      })()}
 
                       <div class="text-[10.5px] text-inkMuted tabular-nums">
                         ${isProvLive ? 'Booking window OPEN NOW for Oct 16–22, 2027' : `Est. Oct 2027 open: ${C.escHtml(earliestOpen)}`}

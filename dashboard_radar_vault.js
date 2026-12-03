@@ -337,6 +337,22 @@
                     const roomSplitLine = isParents
                       ? `Parents (2/3): ${C.formatSgd((effJPY * 2) / 3 / fx)} · Sister (1/3): ${C.formatSgd(effJPY / 3 / fx)}`
                       : `Each Bro (1/2): ${C.formatSgd(effJPY / 2 / fx)}`;
+                    const PC = global.DashboardPriceCharts;
+                    const roomHistSeries = (C.getHotelRoomHistory && app.state.priceHistory)
+                      ? C.getHotelRoomHistory(app.state.priceHistory, rm.RateKey, roomOccLabel, rm.SelectedOfficialOption || '__auto__')
+                      : null;
+                    const roomRelativityHtml = (PC && roomHistSeries)
+                      ? PC.renderInlineRelativityStrip({
+                          kind: 'hotel',
+                          series: roomHistSeries,
+                          fx,
+                          bookedPrice: isBookedRm ? effJPY : 0,
+                          rateKey: rm.RateKey,
+                          paxKey: roomOccLabel,
+                          bookingKey: rm.BookingKey,
+                          seriesTitle: rm.SelectedOfficialOption || rm.RoomType,
+                        })
+                      : '';
 
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
@@ -392,6 +408,8 @@
                             <div class="font-medium text-ink mt-0.5 truncate">${C.escHtml(rm.PaymentTiming === 'PayNow' ? 'Pay Now' : 'Pay at Property')} · ${C.escHtml(rm.PaymentMode || 'TBD')}</div>
                           </div>
                         </div>
+
+                        ${roomRelativityHtml}
 
                         <!-- Metadata Details -->
                         <div class="space-y-1 text-xs text-inkSoft">

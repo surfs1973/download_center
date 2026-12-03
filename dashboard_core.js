@@ -1563,6 +1563,224 @@
     return null;
   }
 
+  const PRICE_HISTORY_URL = 'price_history_2027.json';
+
+  async function fetchPriceHistoryJson(customUrl, preferRawFresh) {
+    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
+    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
+    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/price_history_2027.json${bust}`;
+    const localUrl = `${customUrl || PRICE_HISTORY_URL}${bust}`;
+    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, fetchOpts);
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /**
+   * Computes ATL, ATH, range position, previous-day delta, and booked-price savings
+   * for any price series (`[{ d, v, s, p }, ...]`).
+   * Strictly separates `live` Oct 2027 points from `estimate` proxy-date points so
+   * sliding proxy windows never pollute LIVE ATH/ATL baselines.
+   */
+  function computePriceSeriesStats(rawPoints, opts) {
+    const o = opts || {};
+    const allPts = Array.isArray(rawPoints)
+      ? rawPoints
+          .filter((pt) => pt && pt.d && toNum(pt.v, 0) > 0)
+          .map((pt) => ({
+            d: String(pt.d),
+            v: toNum(pt.v, 0),
+            s: String(pt.s || 'estimate').toLowerCase() === 'live' ? 'live' : 'estimate',
+            p: String(pt.p || ''),
+          }))
+          .sort((a, b) => a.d.localeCompare(b.d))
+      : [];
+
+    if (!allPts.length) {
+      return {
+        scope: 'none',
+        points: [],
+        allPoints: [],
+        hasLive: false,
+        hasEstimate: false,
+        count: 0,
+        latest: null,
+        latestDate: '',
+        prev: null,
+        prevDate: '',
+        deltaPrev: null,
+        deltaPrevPct: null,
+        atl: null,
+        atlDate: '',
+        ath: null,
+        athDate: '',
+        pctAboveAtl: null,
+        rangePct: null,
+        isFlat: false,
+        isATL: false,
+        isATH: false,
+        vsBookedDelta: null,
+        rebookSave: 0,
+      };
+    }
+
+    const livePts = allPts.filter((pt) => pt.s === 'live');
+    const estPts = allPts.filter((pt) => pt.s !== 'live');
+    const hasLive = livePts.length > 0;
+    const hasEstimate = estPts.length > 0;
+
+    let scope = hasLive ? 'live' : 'estimate';
+    let pts = hasLive ? livePts : estPts;
+    if (o.includeEstimates && hasLive && hasEstimate) {
+      scope = 'mixed';
+      pts = allPts;
+    }
+
+    const latestPt = pts[pts.length - 1];
+    const prevPt = pts.length >= 2 ? pts[pts.length - 2] : null;
+    let atlPt = pts[0];
+    let athPt = pts[0];
+    pts.forEach((pt) => {
+      if (pt.v <= atlPt.v) atlPt = pt;
+      if (pt.v >= athPt.v) athPt = pt;
+    });
+
+    const latest = latestPt.v;
+    const prev = prevPt ? prevPt.v : null;
+    const deltaPrev = prev !== null ? round2(latest - prev) : null;
+    const deltaPrevPct = prev !== null && prev > 0 ? round2(((latest - prev) / prev) * 100) : null;
+    const atl = atlPt.v;
+    const ath = athPt.v;
+    const span = ath - atl;
+    const isFlat = pts.length >= 2 && Math.abs(span) < 1e-6;
+    const isATL = pts.length >= 2 && span > 0 && Math.abs(latest - atl) < 1e-6;
+    const isATH = pts.length >= 2 && span > 0 && Math.abs(latest - ath) < 1e-6;
+    const pctAboveAtl = atl > 0 ? round2(((latest - atl) / atl) * 100) : 0;
+    const rangePct = span > 0 ? Math.max(0, Math.min(100, Math.round(((latest - atl) / span) * 100))) : null;
+
+    const booked = toNum(o.bookedPrice, 0);
+    const canCompareBooked = booked > 0 && scope === 'live';
+    const vsBookedDelta = canCompareBooked ? round2(latest - booked) : null;
+    const rebookSave = canCompareBooked && latest < booked ? round2(booked - latest) : 0;
+
+    return {
+      scope,
+      points: pts,
+      allPoints: allPts,
+      hasLive,
+      hasEstimate,
+      count: pts.length,
+      latest,
+      latestDate: latestPt.d,
+      latestProxy: latestPt.p,
+      prev,
+      prevDate: prevPt ? prevPt.d : '',
+      deltaPrev,
+      deltaPrevPct,
+      atl,
+      atlDate: atlPt.d,
+      ath,
+      athDate: athPt.d,
+      pctAboveAtl,
+      rangePct,
+      isFlat,
+      isATL,
+      isATH,
+      vsBookedDelta,
+      rebookSave,
+    };
+  }
+
+  function getHotelRoomHistory(priceHistory, rateKey, paxKey, roomOptionName) {
+    const h = priceHistory && priceHistory.hotels && priceHistory.hotels[rateKey];
+    const paxMap = h && h.rooms && h.rooms[paxKey];
+    if (!paxMap || typeof paxMap !== 'object') return null;
+
+    const cleanOpt = String(roomOptionName || '').trim();
+    if (cleanOpt && cleanOpt !== '__auto__' && cleanOpt !== '__manual__' && paxMap[cleanOpt]) {
+      const s = paxMap[cleanOpt];
+      return {
+        key: cleanOpt,
+        label: s.label || cleanOpt,
+        plan: s.plan || '',
+        points: Array.isArray(s.points) ? s.points : [],
+      };
+    }
+    if (paxMap.__default__) {
+      const s = paxMap.__default__;
+      return {
+        key: '__default__',
+        label: s.label || 'Auto Target',
+        plan: s.plan || '',
+        points: Array.isArray(s.points) ? s.points : [],
+      };
+    }
+    const firstKey = Object.keys(paxMap)[0];
+    if (!firstKey) return null;
+    const s = paxMap[firstKey];
+    return { key: firstKey, label: s.label || firstKey, plan: s.plan || '', points: Array.isArray(s.points) ? s.points : [] };
+  }
+
+  function getHotelAllRoomSeries(priceHistory, rateKey, paxKey) {
+    const h = priceHistory && priceHistory.hotels && priceHistory.hotels[rateKey];
+    const paxMap = h && h.rooms && h.rooms[paxKey];
+    if (!paxMap || typeof paxMap !== 'object') return [];
+    const list = [];
+    if (paxMap.__default__) {
+      list.push({
+        key: '__default__',
+        label: `Auto Target (${paxMap.__default__.label || 'Default'})`,
+        shortLabel: 'Auto Target',
+        plan: paxMap.__default__.plan || '',
+        points: Array.isArray(paxMap.__default__.points) ? paxMap.__default__.points : [],
+      });
+    }
+    Object.keys(paxMap).forEach((k) => {
+      if (k === '__default__') return;
+      const s = paxMap[k];
+      if (!s || !Array.isArray(s.points) || !s.points.length) return;
+      list.push({
+        key: k,
+        label: s.label || k,
+        shortLabel: s.label || k,
+        plan: s.plan || '',
+        points: s.points,
+      });
+    });
+    return list;
+  }
+
+  function getCarVariantHistory(priceHistory, providerId, variantKey, portalFallback) {
+    const c = priceHistory && priceHistory.cars && priceHistory.cars[providerId];
+    if (!c || typeof c !== 'object') return null;
+    const cleanKey = String(variantKey || '').trim();
+    if (cleanKey && c.variants && c.variants[cleanKey]) {
+      const s = c.variants[cleanKey];
+      return {
+        key: cleanKey,
+        label: s.label || cleanKey,
+        portal: s.portal || 'jp',
+        points: Array.isArray(s.points) ? s.points : [],
+      };
+    }
+    const pref = portalFallback === 'en' ? 'best_en' : 'best_jp';
+    const alt = pref === 'best_en' ? 'best_jp' : 'best_en';
+    const picked = (c[pref] && Array.isArray(c[pref].points) && c[pref].points.length) ? c[pref]
+      : ((c[alt] && Array.isArray(c[alt].points) && c[alt].points.length) ? c[alt] : null);
+    if (!picked) return null;
+    return {
+      key: picked === c[pref] ? pref : alt,
+      label: picked.label || `${c.name || providerId} Official`,
+      portal: picked.portal || (picked === c.best_en ? 'en' : 'jp'),
+      points: picked.points,
+    };
+  }
+
   const TRIP_CATALOG_URL = 'trip_catalog_2027.json';
 
   async function fetchTripCatalogJson(customUrl) {
@@ -2541,6 +2759,11 @@
     fetchBookingWindowsJson,
     fetchCarRentalWindowsJson,
     fetchFlightWindowsJson,
+    fetchPriceHistoryJson,
+    computePriceSeriesStats,
+    getHotelRoomHistory,
+    getHotelAllRoomSeries,
+    getCarVariantHistory,
     fetchTripCatalogJson,
     applyStop7PresetToHotels,
     normalizeProbeChannel,

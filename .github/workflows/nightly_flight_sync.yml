@@ -76,15 +76,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Commit & Push Updated Flight Windows JSON
+      - name: Commit & Push Updated Flight Windows & Price History JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add flight_windows_2027.json
+          git pull --rebase --autostash origin main
+          python3 record_price_history.py --flights flight_windows_2027.json --out price_history_2027.json
+          git add flight_windows_2027.json price_history_2027.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(hokkaido-2027): nightly SIA multi-city Economy Value flights sync [skip ci]"
-            git pull --rebase --autostash origin main
+            git commit -m "chore(hokkaido-2027): nightly SIA multi-city Economy Value flights & price history sync [skip ci]"
             git push
           fi
