@@ -134,7 +134,7 @@ RE_AIRCRAFT = re.compile(
     re.IGNORECASE,
 )
 RE_SIGNED_SGD = re.compile(
-    r"([+\-\u2212])?\s*(?:SGD|S\$)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)",
+    r"(?P<sign1>[+\-\u2212])?\s*(?:SGD|S\$)\s*(?P<sign2>[+\-\u2212])?\s*(?P<num>[0-9][0-9,]*(?:\.[0-9]{1,2})?)",
     re.IGNORECASE,
 )
 RE_STOPS_BAD = re.compile(r"\b([1-9]\s*stops?|connecting|layover|via\s+[A-Z]{3})\b", re.IGNORECASE)
@@ -223,7 +223,7 @@ RE_COL_CELL = re.compile(
 )
 
 
-def parse_economy_value_amount(text: str) -> Tuple[Optional[float], bool]:
+def parse_economy_value_amount(text: str, allow_single_fare: bool = True) -> Tuple[Optional[float], bool]:
     """
     Extract the SGD price or +/- delta strictly associated with 'Economy Value'
     from a flight card / fare drawer text block.
@@ -233,7 +233,8 @@ def parse_economy_value_amount(text: str) -> Tuple[Optional[float], bool]:
          (ECONOMY LITE / ECONOMY VALUE / ECONOMY STANDARD / ECONOMY FLEXI)
          followed by column-aligned SGD amounts or 'Not applicable' cells.
       2. Inline fare text (e.g. 'Economy Value SGD 6,997.50' or '+SGD 75.00').
-      3. Single-fare-family unlocked Multi-city Legs 2-4 (after Leg 1 locks Economy Value).
+      3. Single-fare-family unlocked Multi-city Legs 2-4 (after Leg 1 locks Economy Value,
+         including collapsed 'Economy From SGD + 0.10 Per adult' cards).
 
     Returns (amount_sgd, is_relative_delta).
     Strictly ignores Economy Lite, Economy Standard, and Economy Flexi.
@@ -295,24 +296,27 @@ def parse_economy_value_amount(text: str) -> Tuple[Optional[float], bool]:
         seg = m_val.group(1)
         if re.search(r"\b(sold\s*out|not\s*available|unavailable)\b", seg, re.IGNORECASE):
             return None, False
-        if re.search(r"\b(included|no\s+additional\s+cost|\+\s*(?:SGD|S\$)\s*0(?:\.00)?)\b", seg, re.IGNORECASE):
+        if re.search(r"\b(included|no\s+additional\s+cost|\+\s*(?:SGD|S\$)\s*0(?:\.00)?|(?:SGD|S\$)\s*\+\s*0(?:\.00)?)\b", seg, re.IGNORECASE):
             return 0.0, True
         m_amt = RE_SIGNED_SGD.search(seg)
         if m_amt:
-            sign_raw, num_raw = m_amt.group(1), m_amt.group(2)
+            sign_raw = m_amt.group("sign1") or m_amt.group("sign2")
+            num_raw = m_amt.group("num")
             val = float(num_raw.replace(",", ""))
             is_rel = bool(sign_raw) or val < 400.0
             if sign_raw in ("-", "\u2212"):
                 val = -abs(val)
             return round2(val), is_rel
 
-    # Strategy 2: Single-fare card (typical on unlocked Multi-city Legs 2-4 once Leg 1 locked Economy Value)
-    if not re.search(r"\b(?:Lite|Standard|Flexi)\b", fare_body, re.IGNORECASE):
+    # Strategy 2: Single-fare card (unlocked Multi-city Legs 2-4 once Leg 1 locked Economy Value,
+    # e.g. collapsed 'Economy From SGD + 0.10 Per adult' or 'Economy From SGD + 101.30 Per adult')
+    if allow_single_fare and not re.search(r"\b(?:Lite|Standard|Flexi)\b", fare_body, re.IGNORECASE):
         if re.search(r"\b(included|lowest\s+fare|no\s+extra\s+cost|no\s+additional\s+cost)\b", fare_body, re.IGNORECASE):
             return 0.0, True
         m_amt = RE_SIGNED_SGD.search(fare_body)
         if m_amt:
-            sign_raw, num_raw = m_amt.group(1), m_amt.group(2)
+            sign_raw = m_amt.group("sign1") or m_amt.group("sign2")
+            num_raw = m_amt.group("num")
             val = float(num_raw.replace(",", ""))
             is_rel = bool(sign_raw) or val < 400.0
             if sign_raw in ("-", "\u2212"):
@@ -354,6 +358,7 @@ def parse_flight_cards_from_blocks(
     leg_cfg: Dict[str, Any],
     adults: int = 5,
     base_total_hint: Optional[float] = None,
+    debug_notes: Optional[List[str]] = None,
 ) -> Tuple[List[Dict[str, Any]], Optional[float]]:
     """
     Parse structured flight card text blocks extracted from SIA's results page
@@ -375,6 +380,9 @@ def parse_flight_cards_from_blocks(
 
         # 1. Strictly enforce Non-Stop only
         if RE_STOPS_BAD.search(txt):
+            if debug_notes is not None:
+                m_f = RE_FLIGHT_NO.search(txt)
+                debug_notes.append(f"skip({m_f.group(0) if m_f else '?'}): connecting/stops")
             continue
         flights_found = RE_FLIGHT_NO.findall(txt)
         # Deduplicate repeated flight number mentions inside the same card
@@ -387,6 +395,8 @@ def parse_flight_cards_from_blocks(
             continue
         # Reject multi-segment connecting itineraries (e.g. SQ 634 + NH 53 inside one leg card)
         if len(unique_flts) > 1 and not RE_NONSTOP_GOOD.search(txt):
+            if debug_notes is not None:
+                debug_notes.append(f"skip({'+'.join(unique_flts)}): multi-segment")
             continue
         flight_number = unique_flts[0]
         opt_id = normalize_flight_id(flight_number)
@@ -396,6 +406,8 @@ def parse_flight_cards_from_blocks(
         # 2. Extract departure & arrival times
         times = RE_TIME.findall(txt)
         if len(times) < 2:
+            if debug_notes is not None:
+                debug_notes.append(f"skip({flight_number}): <2 times")
             continue
         dep_time = f"{int(times[0][0]):02d}:{times[0][1]}"
         arr_time = f"{int(times[1][0]):02d}:{times[1][1]}"
@@ -427,8 +439,13 @@ def parse_flight_cards_from_blocks(
             aircraft = f"Boeing {aircraft}"
 
         # 5. Extract Economy Value price or delta
-        amt, is_rel = parse_economy_value_amount(val_txt or txt)
+        # On Leg 1, require explicit Economy Value column/label (never read collapsed Economy Lite 'From' price).
+        # On Legs 2-4, Leg 1 already locked Economy Value so single-fare collapsed 'Economy From SGD + ...' is valid.
+        amt, is_rel = parse_economy_value_amount(val_txt or txt, allow_single_fare=(leg_index > 1))
         if amt is None:
+            if debug_notes is not None:
+                snippet = re.sub(r"\s+", " ", txt)[-120:]
+                debug_notes.append(f"skip({flight_number} {dep_time}): no Economy Value fare [...{snippet}]")
             continue
         is_per_adult = bool(re.search(r"\bper\s+adult\b", val_txt or txt, re.IGNORECASE))
 
@@ -501,6 +518,8 @@ def parse_flight_cards_from_blocks(
         # Relative delta display (typical on Legs 2, 3, 4 on SIA Multi-City!)
         base_delta = float(base_opt["raw_amount_sgd"])
         delta_scale = float(adults) if (adults > 1 and any(it.get("is_per_adult") for it in raw_items)) else 1.0
+        if resolved_base_total is not None and abs(base_delta) >= 1e-9:
+            resolved_base_total = round2(resolved_base_total + base_delta * delta_scale)
         for it in raw_items:
             delta_tot = round2((float(it["raw_amount_sgd"]) - base_delta) * delta_scale)
             it["delta_total_sgd"] = delta_tot
@@ -1450,41 +1469,67 @@ def try_auto_select_economy_value(sb: Any, preferred_flight: str, leg_index: int
         return False
 
 
-def try_click_show_more_in_section(sb: Any, leg_index: int) -> bool:
+def try_click_show_more_in_section(sb: Any, leg_index: int) -> Tuple[bool, str]:
     """Click 'Show more flights' / 'View more flights' inside Section `leg_index` if present."""
     js = r"""
     return ((legIdx) => {
       const headingRe = new RegExp('(?:^|\\n)\\s*' + legIdx + '\\.\\s+[^\\n]+\\bto\\b[^\\n]+', 'i');
       const nextHeadingRe = new RegExp('(?:^|\\n)\\s*' + (legIdx + 1) + '\\.\\s+[^\\n]+\\bto\\b[^\\n]+', 'i');
       let scope = document;
+      // Require flight numbers inside the candidate container so we pick the full leg section,
+      // NOT the small header div that only wraps the section title.
       const secCands = Array.from(document.querySelectorAll('div, section, article')).filter((el) => {
         if (el.offsetParent === null) return false;
         const t = el.innerText || '';
-        return headingRe.test(t) && !nextHeadingRe.test(t);
+        return headingRe.test(t) && !nextHeadingRe.test(t) && /\b(SQ|NH)\s*\d{2,4}\b/i.test(t);
       });
       if (secCands.length) {
         secCands.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
         scope = secCands[0];
       }
-      const btn = Array.from(scope.querySelectorAll('button, a')).find((b) => {
-        if (b.offsetParent === null) return false;
-        return /^(show|view|load)\s+(more|all)\s+flights?$/i.test((b.innerText || '').trim());
+      const isMoreBtn = (txt) => {
+        const s = (txt || '').trim().replace(/\s+/g, ' ');
+        if (!s || s.length > 60) return false;
+        if (/more\s+details|less\s+details|fare\s+details|flight\s+details|baggage/i.test(s)) return false;
+        return (
+          /^(show|view|load|see)\s+(\d+\s+)?(more|all)(\s+flights?)?(\s*\(\d+\))?$/i.test(s)
+          || /^more\s+flights?(\s*\(\d+\))?$/i.test(s)
+          || /\b(show|view|load|see)\s+(\d+\s+)?(more|all)\s+flights?\b/i.test(s)
+        );
+      };
+      const btn = Array.from(scope.querySelectorAll('button, a, [role="button"]')).find((b) => {
+        if (b.offsetParent === null || b.disabled) return false;
+        return isMoreBtn(b.innerText || b.getAttribute('aria-label') || '');
       });
       if (btn) {
+        const label = (btn.innerText || btn.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ');
         btn.scrollIntoView({block: 'center'});
         btn.click();
-        return true;
+        return { clicked: true, label };
       }
-      return false;
+      return { clicked: false, label: '' };
     })(arguments[0]);
     """
     try:
-        if run_js(sb, js, int(leg_index)):
-            time.sleep(1.2)
-            return True
-        return False
+        res = run_js(sb, js, int(leg_index)) or {}
+        if res.get("clicked"):
+            time.sleep(1.1)
+            return True, str(res.get("label") or "Show more")
+        return False, ""
     except Exception:
-        return False
+        return False, ""
+
+
+def expand_all_flights_in_section(sb: Any, leg_index: int, max_clicks: int = 15) -> int:
+    """Repeatedly click 'Show more flights' inside Section `leg_index` until all flights are loaded."""
+    clicks = 0
+    for _ in range(max_clicks):
+        clicked, label = try_click_show_more_in_section(sb, leg_index)
+        if not clicked:
+            break
+        clicks += 1
+        print(f"  [EXPAND] Leg {leg_index}: clicked '{label}' ({clicks})")
+    return clicks
 
 
 def _save_debug_snapshot(
@@ -1568,6 +1613,7 @@ def wait_for_leg_options(
       - Prints live progress every ~5s and writes a diagnostic debug_*.txt snapshot
         after 12s if flights still aren't parsed.
       - Applies Non-stop filter automatically once flights appear.
+      - Expands all paginated 'Show more flights' pages in the section.
       - Ensures the visible flight list has actually transitioned away from
         `prev_flight_sig` (for Legs 2-4).
     """
@@ -1576,7 +1622,7 @@ def wait_for_leg_options(
     start_ts = time.time()
     deadline = start_ts + timeout_sec
     clicked_nonstop = False
-    clicked_show_more = False
+    expanded_show_more = False
     saved_early_dbg = False
     retried_search = False
     last_log_ts = 0.0
@@ -1634,9 +1680,9 @@ def wait_for_leg_options(
                     print(f"  [WAIT {int(now - start_ts)}s] Section {leg_index} still locked ('Select first flight to view fares')...")
                 time.sleep(1.0)
                 continue
-            if not clicked_show_more:
-                clicked_show_more = True
-                if try_click_show_more_in_section(sb, leg_index):
+            if not expanded_show_more:
+                expanded_show_more = True
+                if expand_all_flights_in_section(sb, leg_index) > 0:
                     continue
             blocks = sec_blocks
         else:
@@ -1650,6 +1696,7 @@ def wait_for_leg_options(
             if not clicked_nonstop:
                 clicked_nonstop = True
                 if try_click_nonstop_filter(sb):
+                    expanded_show_more = False
                     continue
 
             opts, resolved_base = parse_flight_cards_from_blocks(
@@ -1666,18 +1713,26 @@ def wait_for_leg_options(
                         print(f"  [WAIT] Still seeing previous leg flights ({sig}); waiting for {leg_id} to load...")
                     time.sleep(1.0)
                     continue
+                # Ensure any late-rendered 'Show more flights' buttons are also expanded before final capture
+                if found_sec:
+                    expand_all_flights_in_section(sb, leg_index)
                 # Let Angular finish any trailing card animations/prices, then do one final stable capture
                 time.sleep(1.2)
                 snap2 = run_js(sb, JS_EXTRACT_FLIGHT_BLOCKS) or snap
                 pt2 = snap2.get("page_text") or ""
                 sec_blocks2, found_sec2, _ = extract_section_blocks_from_page_text(pt2, leg_index)
                 blocks2 = sec_blocks2 if found_sec2 else (snap2.get("blocks") or fallback_split_page_text_into_blocks(pt2))
+                diag_notes: List[str] = []
                 opts2, resolved_base2 = parse_flight_cards_from_blocks(
                     blocks2,
                     leg_cfg,
                     adults=adults,
                     base_total_hint=base_total_hint,
+                    debug_notes=diag_notes,
                 )
+                print(f"  [DIAG] {leg_id}: raw_blocks={len(blocks2)} ({'sia-section' if found_sec2 else used_mode}) | parsed={len(opts2)} | skipped={len(diag_notes)}")
+                for note in diag_notes[:12]:
+                    print(f"         · {note}")
                 if opts2:
                     sig2 = ",".join(f"{o['option_id']}:{o['dep_time']}" for o in opts2)
                     return opts2, resolved_base2, sig2, snap2
