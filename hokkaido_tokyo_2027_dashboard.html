@@ -86,6 +86,9 @@
         <button type="button" data-action="open-settings" id="hdr-fx-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine hover:bg-sand tabular-nums cursor-pointer" title="FX Rate & Settings">
           ¥123.57
         </button>
+        <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark cursor-pointer" title="Mass sync Wanderlog + all hotel, flight & car selections to Parents View (~15s)">
+          <span>🔄</span><span class="hidden sm:inline">Sync Parents</span>
+        </button>
         <button type="button" data-action="open-travel-day" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-maple text-white hover:opacity-90 cursor-pointer" title="Mobile Travel-Day Quick View">
           <span>📱</span><span class="hidden md:inline">Travel-Day</span>
         </button>
@@ -110,11 +113,17 @@
             <span id="btn-sync-icon" class="inline-block leading-none">↻</span>
             <span id="btn-sync-txt">Sync Sheet</span>
           </button>
+          <button type="button" data-action="trigger-probe" data-probe-kind="wanderlog" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer transition-colors" title="Mass sync Wanderlog + all selected hotels, flights & car to Parents View (~15s)">
+            <span>🔄</span><span>Sync Parents</span>
+          </button>
           <a href="hokkaido_tokyo_2027_parents.html" class="px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold hover:opacity-90">Parents View (No Costs) ↗</a>
         </div>
       </div>
     </div>
   </header>
+
+  <!-- MASS SYNC TO PARENTS PROGRESS SLOT (VISIBLE ACROSS ALL TABS WHEN ACTIVE) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 empty:hidden" data-probe-slot="wanderlog"></section>
 
   <!-- KPI SUMMARY STRIP -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
@@ -278,60 +287,14 @@
         updateHeader();
       }
 
-      const PARENTS_VISIBLE_SHEETS = new Set(['HotelBookings', 'FlightsTransport', 'Itinerary', 'Settings']);
-      let parentsPublishTimer = null;
-
-      function payloadTouchesParentsView(cloudPayload) {
-        if (!cloudPayload || typeof cloudPayload !== 'object') return false;
-        if (cloudPayload.action === 'saveSettings') return true;
-        if (cloudPayload.sheet && PARENTS_VISIBLE_SHEETS.has(cloudPayload.sheet)) return true;
-        if (Array.isArray(cloudPayload.items)) {
-          return cloudPayload.items.some((it) => it && PARENTS_VISIBLE_SHEETS.has(it.sheet || cloudPayload.sheet));
-        }
-        return false;
-      }
-
-      function scheduleParentsSnapshotPublish() {
-        if (['127.0.0.1', 'localhost'].includes(window.location.hostname)) return;
-        const pat = getLocalGhPat();
-        const apiUrl = (app.state.settings.apiUrl || '').trim();
-        if (!pat && !apiUrl) return;
-        clearTimeout(parentsPublishTimer);
-        parentsPublishTimer = setTimeout(async () => {
-          try {
-            if (pat) {
-              await fetch(
-                `https://api.github.com/repos/${GH_REPO}/actions/workflows/sync_wanderlog.yml/dispatches`,
-                {
-                  method: 'POST',
-                  headers: Object.assign(ghApiHeaders(true), {
-                    'Content-Type': 'application/json',
-                    'X-GitHub-Api-Version': '2022-11-28',
-                  }),
-                  body: JSON.stringify({ ref: 'main', inputs: { skip_wanderlog: 'true' } }),
-                }
-              );
-            } else if (apiUrl) {
-              await C.apiPost(apiUrl, {
-                action: 'triggerWorkflow',
-                workflow: 'wanderlog',
-                inputs: { skip_wanderlog: 'true' },
-              });
-            }
-          } catch (_) {}
-        }, 4000);
-      }
-
       function persistLocalAndCloud(cloudPayload) {
         C.saveLocalState(app.state);
         if (cloudPayload && app.state.settings.apiUrl) {
           beginSyncIndicator('push');
-          const shouldPublishParents = payloadTouchesParentsView(cloudPayload);
           C.apiPost(app.state.settings.apiUrl, cloudPayload)
             .then(() => {
               app.state.cloudConnected = true;
               app.state.lastSyncedAt = new Date().toLocaleTimeString();
-              if (shouldPublishParents) scheduleParentsSnapshotPublish();
             })
             .catch((err) => {
               showToast('Saved locally (Cloud sync error: ' + err.message + ')');
@@ -379,8 +342,8 @@
           actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_flight_sync.yml`,
         },
         wanderlog: {
-          label: 'Wanderlog & Parents',
-          title: 'Sync Wanderlog Itinerary & Publish Parents View',
+          label: 'Parents View',
+          title: 'Mass Sync to Parents View (Hotels, Flights, Car & Wanderlog)',
           workflowFile: 'sync_wanderlog.yml',
           estSec: 20,
           actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/sync_wanderlog.yml`,
