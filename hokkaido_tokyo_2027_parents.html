@@ -56,12 +56,18 @@
     </div>
 
     <div class="border-t border-stoneLine/70 bg-paper">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav id="parents-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5" role="tablist" aria-label="Family Guide Sections">
-          <button type="button" data-tab="overview" class="ptab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer">Overview</button>
-          <button type="button" data-tab="hotels" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">Our Hotels (7)</button>
-          <button type="button" data-tab="transport" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">Flights &amp; Transport</button>
-          <button type="button" data-tab="itinerary" class="ptab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap cursor-pointer">17-Day Itinerary &amp; Map</button>
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <nav id="parents-tabs" class="grid grid-cols-4 gap-1 sm:flex sm:items-center sm:gap-1.5 py-2" role="tablist" aria-label="Family Guide Sections">
+          <button type="button" data-tab="overview" class="ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">Overview</button>
+          <button type="button" data-tab="hotels" class="ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer">
+            <span class="sm:hidden">Hotels</span><span class="hidden sm:inline">Our Hotels (7)</span>
+          </button>
+          <button type="button" data-tab="transport" class="ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer">
+            <span class="sm:hidden">Flights</span><span class="hidden sm:inline">Flights &amp; Transport</span>
+          </button>
+          <button type="button" data-tab="itinerary" class="ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer">
+            <span class="sm:hidden">Itinerary</span><span class="hidden sm:inline">17-Day Itinerary &amp; Map</span>
+          </button>
         </nav>
       </div>
     </div>
@@ -104,7 +110,15 @@
 
       const C = window.TripDashboardCore;
       const P = window.ParentsView;
-      const ui = { activeTab: 'overview', activeDay: 1, focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo' };
+      const ui = {
+        activeTab: 'overview',
+        activeDay: 1,
+        focusedQuery: 'Haneda Excel Hotel Tokyu Tokyo',
+        hotelMapTab: 'route',
+        focusedHotelStopId: 1,
+        expandedHotelGuides: {},
+        playingVideos: {},
+      };
 
       const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
       const queryParams = new URLSearchParams(window.location.search);
@@ -131,13 +145,13 @@
         document.querySelectorAll('#parents-tabs .ptab-btn').forEach((btn) => {
           const active = btn.dataset.tab === ui.activeTab;
           btn.className = active
-            ? 'ptab-btn px-4 py-2 rounded-full text-sm font-semibold bg-ink text-paper whitespace-nowrap cursor-pointer'
-            : 'ptab-btn px-4 py-2 rounded-full text-sm font-medium text-inkSoft hover:text-ink hover:bg-sand whitespace-nowrap cursor-pointer';
+            ? 'ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-ink text-paper whitespace-nowrap cursor-pointer transition-colors'
+            : 'ptab-btn text-center px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-inkSoft hover:text-ink hover:bg-sand whitespace-nowrap cursor-pointer transition-colors';
         });
 
         const root = document.getElementById('parents-root');
         if (ui.activeTab === 'overview') P.renderOverview(root, safeData);
-        else if (ui.activeTab === 'hotels') P.renderHotels(root, safeData);
+        else if (ui.activeTab === 'hotels') P.renderHotels(root, safeData, ui);
         else if (ui.activeTab === 'transport') P.renderTransport(root, safeData);
         else if (ui.activeTab === 'itinerary') P.renderItinerary(root, safeData, ui);
       }
@@ -162,6 +176,51 @@
           ui.focusedQuery = actEl.dataset.query;
           return render();
         }
+        if (act === 'switch-parents-map-tab') {
+          ui.hotelMapTab = actEl.dataset.mapTab === 'tokyo' ? 'tokyo' : 'route';
+          if (ui.hotelMapTab === 'tokyo') ui.focusedHotelStopId = 7;
+          return render();
+        }
+        if (act === 'focus-parents-map-stop') {
+          const sid = Number(actEl.dataset.stopId);
+          if (sid >= 1 && sid <= 7) {
+            ui.focusedHotelStopId = sid;
+            return render();
+          }
+        }
+        if (act === 'jump-to-hotel-card') {
+          const sid = Number(actEl.dataset.stopId);
+          if (sid >= 1 && sid <= 7) {
+            ui.focusedHotelStopId = sid;
+            if (ui.activeTab !== 'hotels') {
+              ui.activeTab = 'hotels';
+              render();
+            }
+            requestAnimationFrame(() => {
+              const card = document.getElementById(`parents-hotel-stop-${sid}`);
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }
+          return;
+        }
+        if (act === 'toggle-hotel-guide') {
+          const sid = Number(actEl.dataset.stopId);
+          ui.expandedHotelGuides[sid] = !ui.expandedHotelGuides[sid];
+          return render();
+        }
+        if (act === 'play-hotel-video') {
+          const sid = Number(actEl.dataset.stopId);
+          ui.playingVideos[sid] = true;
+          return render();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const pin = e.target.closest('[data-action="focus-parents-map-stop"]');
+        if (!pin) return;
+        e.preventDefault();
+        pin.click();
       });
 
       render();
