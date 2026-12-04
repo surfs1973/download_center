@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Hokkaido + Tokyo 2027 — Trip Master Dashboard</title>
+  <title>Hokkaido + Tokyo 2027 | Trip Master Dashboard</title>
 
   <!-- Editorial Typography: Newsreader (serif) + Inter (sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -71,7 +71,7 @@
           <div class="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] font-semibold text-maple">
             <span>Hokkaido + Tokyo 2027</span>
             <span class="text-stoneLine">·</span>
-            <span id="hdr-countdown" class="tabular-nums">— days to departure</span>
+            <span id="hdr-countdown" class="tabular-nums">- days to departure</span>
           </div>
           <div class="font-serif text-lg sm:text-xl font-medium text-ink truncate leading-tight">Trip Master Dashboard</div>
         </div>
@@ -602,8 +602,8 @@
           ? 'Pulling synced Wanderlog itinerary into Master…'
           : 'Fetching newly committed live rates…';
         p.message = kind === 'wanderlog'
-          ? 'GitHub Actions finished — refreshing Itinerary in Master & Parents View…'
-          : 'GitHub Actions finished — downloading fresh JSON from main branch…';
+          ? 'GitHub Actions finished: refreshing Itinerary in Master & Parents View…'
+          : 'GitHub Actions finished: downloading fresh JSON from main branch…';
         syncProbeSlotsInDom(kind);
 
         let newStamp = '';
@@ -753,7 +753,7 @@
                 ? (kind === 'wanderlog'
                   ? 'Syncing Wanderlog itinerary into Google Sheet & publishing Parents View (~15s)…'
                   : 'Selenium is probing official sites live on GitHub Actions (~3–4 min typical). You can keep browsing other tabs.')
-                : 'Queued on GitHub Actions — runner starting shortly…';
+                : 'Queued on GitHub Actions, runner starting shortly…';
               syncProbeSlotsInDom(kind);
             } else {
               const waitedSec = Math.floor((Date.now() - (p.dispatchedAt || Date.now())) / 1000);
@@ -765,11 +765,11 @@
                 syncProbeSlotsInDom(kind);
                 return;
               }
-              p.message = `Workflow dispatched — waiting for GitHub Actions to register the run (${waitedSec}s)…`;
+              p.message = `Workflow dispatched, waiting for GitHub Actions to register the run (${waitedSec}s)…`;
               syncProbeSlotsInDom(kind);
             }
           } else if (r.status === 403) {
-            p.message = 'GitHub public API rate-limited while polling — add a Fine-Grained PAT in ⚙ Settings for 5,000 req/hr polling, or watch the GitHub Run link.';
+            p.message = 'GitHub public API rate-limited while polling. Add a Fine-Grained PAT in ⚙ Settings for 5,000 req/hr polling, or watch the GitHub Run link.';
             syncProbeSlotsInDom(kind);
           }
         } catch (_) {}
@@ -857,12 +857,12 @@
           p.message = '';
           const msg = String(err && err.message ? err.message : err);
           if (!pat && /Unknown action|GITHUB_PAT/i.test(msg)) {
-            p.error = `${msg} — Tip: paste a Fine-Grained GitHub PAT in ⚙ Settings to trigger immediately from this browser, or redeploy dashboard_apps_script.gs with GITHUB_PAT in Script Properties.`;
+            p.error = `${msg}. Tip: paste a Fine-Grained GitHub PAT in ⚙ Settings to trigger immediately from this browser, or redeploy dashboard_apps_script.gs with GITHUB_PAT in Script Properties.`;
           } else {
             p.error = msg;
           }
           syncProbeSlotsInDom(kind);
-          showToast(`Could not trigger ${cfg.label} sync — see details in banner.`, { duration: 4500 });
+          showToast(`Could not trigger ${cfg.label} sync (see details in banner).`, { duration: 4500 });
         }
       }
 
@@ -896,7 +896,7 @@
                 endedAt: 0,
                 steps: [],
                 currentStep: 'Attached to live GitHub Actions run…',
-                message: 'A live probe is already running on GitHub Actions — tracking progress automatically.',
+                message: 'A live probe is already running on GitHub Actions; tracking progress automatically.',
                 error: '',
                 prevStamp: kind === 'hotels'
                   ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
@@ -1668,7 +1668,7 @@
               kind: 'car',
               providerId,
               selectedKey: variantKey,
-              title: `📈 ${provName} — Car Rental Trend`,
+              title: `📈 ${provName} · Car Rental Trend`,
               subtitle: 'CTS Airport → Hakodate Station · 7 Billing Days (All-In 2WD)',
             });
           }
@@ -1714,7 +1714,7 @@
             C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
           } else {
             carRow.CarrierOrVendor = prov.vendorName;
-            carRow.FlightOrModel = `${prov.models} — 5 adults + 6 suitcases`;
+            carRow.FlightOrModel = `${prov.models} · 5 adults + 6 suitcases`;
             carRow.TerminalOrPickup = prov.pickup;
             carRow.Dropoff = prov.dropoff;
           }

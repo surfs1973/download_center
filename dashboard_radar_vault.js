@@ -160,7 +160,7 @@
           ${otas.map((ota) => {
             const st = otaStatusShort(ota);
             const host = urlHost(ota.url3p || ota.url2p);
-            const tip = ota.uiHint ? `${host} — ${ota.uiHint}` : host;
+            const tip = ota.uiHint ? `${host}: ${ota.uiHint}` : host;
             return `
               <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-white border border-stoneLine px-2.5 py-1.5" title="${C.escHtml(tip)}">
                 <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-sand text-inkSoft border border-stoneLine">OTA</span>
@@ -254,7 +254,7 @@
                     </div>
                     <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink mt-0.5">${C.escHtml(primary.HotelName)}</h3>
                     <div class="text-xs text-inkMuted mt-0.5">
-                      ${C.escHtml(primary.HotelNameJP)} · MapCode <code class="px-1.5 py-0.5 rounded bg-white border border-stoneLine text-ink">${C.escHtml(primary.MapCode || '—')}</code> · Check-in ${C.escHtml(primary.CheckInTime || '15:00')} / Out ${C.escHtml(primary.CheckOutTime || '11:00')}
+                      ${C.escHtml(primary.HotelNameJP)} · MapCode <code class="px-1.5 py-0.5 rounded bg-white border border-stoneLine text-ink">${C.escHtml(primary.MapCode || '-')}</code> · Check-in ${C.escHtml(primary.CheckInTime || '15:00')} / Out ${C.escHtml(primary.CheckOutTime || '11:00')}
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
@@ -385,7 +385,7 @@
                                   : isParents
                                     ? `Sis ${fmtDelta(dJpy / 3 / fx)} · Par ${fmtDelta((dJpy * 2) / 3 / fx)}`
                                     : `Each Bro ${fmtDelta(dJpy / 2 / fx)}`;
-                                return `<option value="${C.escHtml(opt.name)}" ${rm.SelectedOfficialOption === opt.name ? 'selected' : ''}>${C.escHtml(opt.name)} — ${C.formatJpy(opt.total_jpy)} (${deltaHint})</option>`;
+                                return `<option value="${C.escHtml(opt.name)}" ${rm.SelectedOfficialOption === opt.name ? 'selected' : ''}>${C.escHtml(opt.name)} · ${C.formatJpy(opt.total_jpy)} (${deltaHint})</option>`;
                               }).join('')}
                             </select>
                           </div>

@@ -86,7 +86,7 @@
     } else if (stats.isATH) {
       statusBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-maple text-white">▲ ${scopeTag} ATH</span>`;
     } else if (stats.isFlat) {
-      statusBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-sand text-inkSoft border border-stoneLine">— ${scopeTag} Flat (${stats.count}d)</span>`;
+      statusBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-sand text-inkSoft border border-stoneLine">· ${scopeTag} Flat (${stats.count}d)</span>`;
     } else if (stats.count === 1) {
       statusBadgeHtml = `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold ${stats.scope === 'live' ? 'bg-pine-light text-pine border border-pine-border' : 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'}">● ${scopeTag} Baseline (1d)</span>`;
     } else {
@@ -332,7 +332,7 @@
     const fx = C.toNum(app.state.settings.fxRate, 123.57);
     const ph = app.state.priceHistory || null;
     if (!ph) {
-      app.showToast && app.showToast('Price history is still loading — try again in a moment.');
+      app.showToast && app.showToast('Price history is still loading, please try again in a moment.');
       return;
     }
 
@@ -440,7 +440,7 @@
             <div class="rounded-xl bg-paper border border-stoneLine p-2.5">
               <div class="text-[9.5px] uppercase tracking-wider text-inkMuted">Δ vs Prev</div>
               <div class="text-sm font-bold mt-0.5 ${strictStats.deltaPrev === null ? 'text-inkMuted' : (strictStats.deltaPrev < 0 ? 'text-pine' : (strictStats.deltaPrev > 0 ? 'text-maple' : 'text-inkSoft'))}">
-                ${strictStats.deltaPrev === null ? '—' : fmtSignedJpy(strictStats.deltaPrev)}
+                ${strictStats.deltaPrev === null ? '-' : fmtSignedJpy(strictStats.deltaPrev)}
               </div>
               <div class="text-[10px] text-inkSoft">${strictStats.deltaPrevPct !== null ? fmtSignedPct(strictStats.deltaPrevPct) : '1st snapshot'}</div>
             </div>
@@ -509,7 +509,7 @@
                         </td>
                         <td class="px-3 py-1.5 text-right font-semibold text-ink">${C.formatJpy(pt.v)}</td>
                         <td class="px-3 py-1.5 text-right text-inkSoft">${C.formatSgd(pt.v / fx)}</td>
-                        <td class="px-3 py-1.5 text-right ${diffCls}">${diff === null ? '—' : fmtSignedJpy(diff)}</td>
+                        <td class="px-3 py-1.5 text-right ${diffCls}">${diff === null ? '-' : fmtSignedJpy(diff)}</td>
                       </tr>
                     `;
                   }).join('')}

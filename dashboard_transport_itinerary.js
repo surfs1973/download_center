@@ -210,7 +210,7 @@
                         const arrNext = opt.next_day ? '+1d' : '';
                         const routeAirports = (opt.dep_airport && opt.arr_airport) ? `${opt.dep_airport}→${opt.arr_airport}` : '';
                         const dur = opt.duration ? ` · ${opt.duration}` : '';
-                        const label = `${opt.flight_number || opt.option_id} · ${opt.dep_time || ''}→${opt.arr_time || ''}${arrNext} ${routeAirports}${dur} — ${deltaTxt}`;
+                        const label = `${opt.flight_number || opt.option_id} · ${opt.dep_time || ''}→${opt.arr_time || ''}${arrNext} ${routeAirports}${dur} · ${deltaTxt}`;
                         return `<option value="${C.escHtml(opt.option_id)}" ${opt.option_id === activeOptId ? 'selected' : ''}>${C.escHtml(label)}</option>`;
                       }).join('')}
                     </select>
@@ -250,7 +250,7 @@
                 ${carStatusPill}
               </div>
               <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(car.CarrierOrVendor || 'Hokkaido 8-Seater MPV (CTS → Hakodate Station)')}</h3>
-              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '7–8 Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases · 2WD)')}</p>
+              <p class="text-xs text-inkSoft mt-0.5">${C.escHtml(car.FlightOrModel || '7–8 Seater MPV (Noah / Voxy / Serena / Alphard · 5 adults + 6 suitcases · 2WD)')}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
@@ -341,12 +341,12 @@
                         <div class="pt-1">
                           <label class="block text-[10px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Pick Scraped Model / Year Variant (${allVars.length} probed · updates Budget &amp; Trend)</label>
                           <select data-action="pick-car-variant" data-provider="${C.escHtml(p.id)}" class="w-full px-2.5 py-1.5 rounded-lg text-[11px] bg-white border ${isActive ? 'border-pine font-medium' : 'border-stoneLine'} text-ink cursor-pointer">
-                            ${!isActive ? '<option value="">— Select a variant to activate ' + C.escHtml(p.shortName) + ' —</option>' : ''}
+                            ${!isActive ? '<option value="">Select a variant to activate ' + C.escHtml(p.shortName) + '</option>' : ''}
                             ${allVars.map((v) => {
                               const tag = v.portal === 'jp' ? '[JP]' : '[EN]';
                               const sel = isActive && activeVariantKey === v.key ? 'selected' : '';
                               const unav = !v.available ? ' (Sold Out)' : '';
-                              return `<option value="${C.escHtml(v.key)}" ${sel}>${tag} ${C.escHtml(v.name)} — ${C.formatJpy(v.totalJpy)} (${C.formatSgd(v.totalJpy / fx)})${unav}</option>`;
+                              return `<option value="${C.escHtml(v.key)}" ${sel}>${tag} ${C.escHtml(v.name)} · ${C.formatJpy(v.totalJpy)} (${C.formatSgd(v.totalJpy / fx)})${unav}</option>`;
                             }).join('')}
                           </select>
                         </div>
@@ -412,7 +412,7 @@
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3">
               <div class="font-semibold text-ink">🛣️ Excluded: 7-Day HEP (~¥9,700–¥10k)</div>
-              <p class="text-inkSoft mt-1"><strong>Not rolled into totals above.</strong> Paid at CTS counter with your ETC card — covers CTS → Furano → Noboribetsu → Toya → Hakodate expressways.</p>
+              <p class="text-inkSoft mt-1"><strong>Not rolled into totals above.</strong> Paid at CTS counter with your ETC card. Covers CTS → Furano → Noboribetsu → Toya → Hakodate expressways.</p>
             </div>
             <div class="rounded-xl bg-amberWarm-light/70 border border-amberWarm-border p-3">
               <div class="font-semibold text-amberWarm">❄️ Excluded: Mid-Oct Winter Tires</div>
@@ -577,7 +577,7 @@
                           <span class="text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted">Stops on Day ${dNum} (click any pin to focus Google Map)</span>
                           <button type="button" data-action="add-itinerary-stop" data-day="${dNum}" class="text-xs font-semibold text-pine hover:underline cursor-pointer">+ Add Stop</button>
                         </div>
-                        ${stops.length === 0 ? `<div class="text-xs text-inkMuted italic">No stops pinned yet — click "+ Add Stop" or "Sync Parents" in the top bar.</div>` : stops.map((st, idx) => `
+                        ${stops.length === 0 ? `<div class="text-xs text-inkMuted italic">No stops pinned yet. Click "+ Add Stop" or "Sync Parents" in the top bar.</div>` : stops.map((st, idx) => `
                           <div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-stoneLine px-3 py-2 hover:border-pine/60">
                             <button type="button" data-action="focus-map-stop" data-query="${C.escHtml(st.mapsQuery || st.name)}" class="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer">
                               <span class="w-5 h-5 rounded-full bg-maple text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>

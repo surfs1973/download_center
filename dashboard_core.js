@@ -151,7 +151,7 @@
       FreeCancelCutoff: '2027-10-14 14:59 JST', SpecialRequests: 'Late check-in ~23:00 after SQ 634 landing at T3; request adjacent to Brothers room.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY',
-      ParentNote: 'Directly inside Haneda Terminal 2 departure lobby — step right out to check in for our 08:00 ANA flight to Sapporo.', Notes: 'Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.',
+      ParentNote: 'Directly inside Haneda Terminal 2 departure lobby, letting us step straight out to check in for our 08:00 ANA flight to Sapporo.', Notes: 'Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.',
     },
     {
       BookingKey: 'S1_BROTHERS', StopID: 1, RateKey: '1A', RatePax: '2p', City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
@@ -209,7 +209,7 @@
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'CRITICAL: Secure 1 of 3 en-suite rooms FIRST! Note kaiseki dietary preferences & free onsite parking.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
-      ParentNote: 'Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.', Notes: 'Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.',
+      ParentNote: 'Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen, featuring a milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.', Notes: 'Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.',
     },
     {
       BookingKey: 'S3_BROTHERS', StopID: 3, RateKey: '3B_STD', RatePax: '2p', City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
@@ -293,7 +293,7 @@
       CheckIn: '2027-10-25', CheckOut: '2027-10-28', CheckInTime: '14:00', CheckOutTime: '11:00 (Early ~07:10)',
       PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
-      FreeCancelCutoff: 'TBD (check 2 days prior)', SpecialRequests: 'Scarce Triple inventory — book promptly when Oct 2027 opens! Early checkout Oct 28 for 09:30 NH 54.',
+      FreeCancelCutoff: 'TBD (check 2 days prior)', SpecialRequests: 'Scarce Triple inventory: book promptly when Oct 2027 opens! Early checkout Oct 28 for 09:30 NH 54.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=3&children=0&rooms=1&currency=JPY',
       ParentNote: 'Brand-new stylish hotel (opened Dec 2025) connected directly to Sapporo underground walkway, just 4 min walk to JR Sapporo Station.', Notes: 'Excludes onsite Hokkaido + Sapporo accommodation tax.',
@@ -372,9 +372,9 @@
       DepTime: '09:30 JST', ArrTime: '11:10 JST', CarrierOrVendor: 'ANA (Multi-city leg 3)',
       FlightOrModel: 'NH 54 · Boeing 787-9 (1h 40m)', TerminalOrPickup: 'New Chitose Domestic Terminal (T-D)',
       Dropoff: 'Haneda Terminal 2', PNR: '', Status: 'WindowOpen',
-      BaggageOrLuggage: '2 pieces (⚠️ weight not stated — confirm 23 kg/pc or 25 kg total)', SeatOrOptions: 'Partner airline seat fees may apply · 0 KrisFlyer miles',
+      BaggageOrLuggage: '2 pieces (⚠️ weight not stated; confirm 23 kg/pc or 25 kg total)', SeatOrOptions: 'Partner airline seat fees may apply · 0 KrisFlyer miles',
       PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Morning flight back to Tokyo Haneda T2 — take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Morning flight back to Tokyo Haneda T2. Take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).',
       Notes: 'Included in multi-city Economy Value fare (FLT_1). Verify 2-piece baggage weight rule with SQ/ANA before departure.',
     },
     {
@@ -384,18 +384,18 @@
       Dropoff: 'Singapore Changi Airport', PNR: '', Status: 'WindowOpen',
       BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Free standard seat selection · 1,647 KrisFlyer mi/adult',
       PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Afternoon flight home from Haneda T3 — leisurely final morning in Ginza before heading to the airport.',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Afternoon flight home from Haneda T3, leaving a leisurely final morning in Ginza before heading to the airport.',
       Notes: 'Included in multi-city Economy Value fare (FLT_1). Total KrisFlyer earned: 3,294 mi/adult (1,647 × 2 SQ legs).',
     },
     {
       LegID: 'CAR_1', Type: 'RentalCar', Route: 'CTS Airport → Furano → Noboribetsu → Lake Toya → Hakodate Station', Date: '2027-10-16',
       DepTime: '10:30 JST (Oct 16)', ArrTime: '15:00 JST (Oct 22)', CarrierOrVendor: 'Toyota Rent a Car (JP Website · 20% Off)',
-      FlightOrModel: 'W3 / W4 8-Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases)', TerminalOrPickup: 'New Chitose Airport Poplar/Suzuran Branch (free shuttle from T-D)',
+      FlightOrModel: 'W3 / W4 8-Seater MPV (Noah / Voxy / Serena / Alphard · 5 adults + 6 suitcases)', TerminalOrPickup: 'New Chitose Airport Poplar/Suzuran Branch (free shuttle from T-D)',
       Dropoff: 'Hakodate Ekimae Branch (~3 min walk to JR Hakodate Station & TOKYU STAY)', PNR: '', Status: 'Waiting',
       BaggageOrLuggage: '6 large suitcases + daypacks (fold 3rd row! Noah / Serena / Alphard class)', SeatOrOptions: 'ETC Card + 7-Day Hokkaido Expressway Pass (HEP) · Request Studless Winter Tires (mid/late Oct Furano/mountain passes) · Full CDW + NOC waiver',
       PaidBy: 'me', PaymentMode: 'UOB Visa Signature', CostCurrency: 'JPY', CostAmount: 115000, CostSGD: 930.65,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Spacious 8-seater MPV (Noah / Serena / Alphard class) with plenty of legroom and trunk space for 5 adults + 6 suitcases on our 7-day Hokkaido autumn road trip from New Chitose to Hakodate Station.',
-      Notes: 'Compare Toyota JP (20% off), Nissan (Serena), JR Rent-A-Car Hokkaido, and ORIX — all have branches right by JR Hakodate Station (~2–3 min walk to TOKYU STAY). Opens ~6 months ahead (Apr 16, 2027).',
+      Notes: 'Compare Toyota JP (20% off), Nissan (Serena), JR Rent-A-Car Hokkaido, and ORIX; all have branches right by JR Hakodate Station (~2–3 min walk to TOKYU STAY). Opens ~6 months ahead (Apr 16, 2027).',
     },
     {
       LegID: 'TRN_1', Type: 'Train', Route: 'Hakodate Station → Sapporo Station', Date: '2027-10-25',
@@ -404,7 +404,7 @@
       Dropoff: 'JR Sapporo Station (4 min walk to THE GATE HOTEL)', PNR: '', Status: 'Waiting',
       BaggageOrLuggage: 'Book oversized luggage / rear-row seats for 6 suitcases', SeatOrOptions: 'Reserve 1 month prior (Sep 25, 2027 10:00 JST / 09:00 SGT) on JR-EAST Train Reservation (Eki-net)',
       PaidBy: 'me', PaymentMode: 'UOB Visa Signature', CostCurrency: 'JPY', CostAmount: 48850, CostSGD: 395.32,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Scenic coastal express train straight from Hakodate to Sapporo — sit back, enjoy ekiben lunch boxes, and no highway driving.',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Scenic coastal express train straight from Hakodate to Sapporo. Sit back, enjoy ekiben lunch boxes, and skip the highway driving.',
       Notes: 'Official JR Hokkaido fixed fare ¥9,770/adult (¥6,600 base + ¥3,170 reserved) × 5 = ¥48,850 (check Eki-net Tokudane early discount!).',
     },
   ];
@@ -510,7 +510,7 @@
   // =========================================================================
   const DEFAULT_CHECKLIST = [
     { TaskID: 'CHK_01', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free Tokyu Comfort Members (Stop 1 Haneda Excel)', Owner: 'me', DueDate: '2027-01-15', Status: 'Todo', LinkOrRef: 'https://www.tokyuhotels.co.jp/en/comfort/', Notes: 'Needed before Stop 1 Oct 2027 window opens' },
-    { TaskID: 'CHK_02', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: "Register Free Dormy's Member (Stop 2 La Vista Furano)", Owner: 'me', DueDate: '2026-12-15', Status: 'Todo', LinkOrRef: 'https://dormy-hotels.com/', Notes: 'Open NOW for Oct 2027 — check member discount' },
+    { TaskID: 'CHK_02', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: "Register Free Dormy's Member (Stop 2 La Vista Furano)", Owner: 'me', DueDate: '2026-12-15', Status: 'Todo', LinkOrRef: 'https://dormy-hotels.com/', Notes: 'Open NOW for Oct 2027; check member discount' },
     { TaskID: 'CHK_03', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free Noguchi Kanko N Point (-5% Stop 4 Nonokaze)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://book.noguchi-g.com/', Notes: 'Verified 5% off across both 2p & 3p Club rooms' },
     { TaskID: 'CHK_04', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free Tokyu Stay Member (-10% Stop 5 Hakodate)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.tokyustay.co.jp/en/', Notes: 'Beats JAPANiCAN by -¥5,000+ on Brothers room' },
     { TaskID: 'CHK_05', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free THE GATE HOTEL Member (-3% Stop 6 Sapporo)', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.gate-hotel.jp/en/sapporo/', Notes: 'Needed for 90-day Early Bird 31 m² Triple' },
@@ -1883,11 +1883,11 @@
     let uiHint = ch.ui_hint || '';
     if (!uiHint) {
       if (engine === 'tokyustay' && probeState === 'VERIFIED_OPEN') {
-        uiHint = 'Dates pre-filled — click the SEARCH button on Tokyu Stay’s page to load rooms';
+        uiHint = 'Dates pre-filled. Click the SEARCH button on Tokyu Stay’s page to load rooms';
       } else if (engine === 'ikyu') {
-        uiHint = 'Cloud IP blocked by Ikyu WAF — open directly in your browser';
+        uiHint = 'Cloud IP blocked by Ikyu WAF. Open directly in your browser';
       } else if (engine === 'japanican' && ch.partial_sold_out) {
-        uiHint = 'Some room types show sold out — verify exact room type before booking';
+        uiHint = 'Some room types show sold out. Verify exact room type before booking';
       }
     }
     return {

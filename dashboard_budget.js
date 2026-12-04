@@ -24,7 +24,7 @@
     const s = app.state.settings;
     const sib = ledger.siblings[sibId];
     const lines = [
-      `Hokkaido + Tokyo 2027 — Settlement Summary for ${sib.name}`,
+      `Hokkaido + Tokyo 2027 | Settlement Summary for ${sib.name}`,
       `FX Baseline: S$1 = ¥${ledger.fx}`,
       `-----------------------------------------`,
       `Planned Hotel Share (16 nts, 3+2 room-based): ${C.formatSgd(sib.plannedHotelSGD)}`,
@@ -180,7 +180,7 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Live Projected Bill Breakdown</h3>
-              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong> — hotels &amp; transport swap from estimate to actual as you book in Modules 1 &amp; 2; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
+              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong>: hotels &amp; transport swap from estimate to actual as you book in Modules 1 &amp; 2; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
             </div>
             <button type="button" data-action="toggle-hotel-breakdown" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
               ${showHotelDetails ? 'Hide 7-Stop Hotel Math ▲' : 'Show 7-Stop Hotel Math ▾'}
@@ -441,7 +441,7 @@
 
           ${filteredExp.length === 0 ? `
             <div class="rounded-xl bg-paper border border-dashed border-stoneLine p-6 text-center text-xs text-inkMuted">
-              No expenses logged yet. Click <strong>+ Log Expense (w/ Card/Cash)</strong> when you book flights, hotels, car, or trip spend — every entry captures its exact <strong>Payment Mode</strong> and automatically updates both <strong>My Spend</strong> and <strong>Siblings Owe Me</strong>.
+              No expenses logged yet. Click <strong>+ Log Expense (w/ Card/Cash)</strong> when you book flights, hotels, car, or trip spend. Every entry captures its exact <strong>Payment Mode</strong> and automatically updates both <strong>My Spend</strong> and <strong>Siblings Owe Me</strong>.
             </div>
           ` : `
             <div class="overflow-x-auto">

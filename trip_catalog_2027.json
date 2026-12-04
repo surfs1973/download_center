@@ -169,7 +169,7 @@
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY",
-      "ParentNote": "Directly inside Haneda Terminal 2 departure lobby — step right out to check in for our 08:00 ANA flight to Sapporo.",
+      "ParentNote": "Directly inside Haneda Terminal 2 departure lobby, letting us step straight out to check in for our 08:00 ANA flight to Sapporo.",
       "Notes": "Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.",
       "RateKey": "1A",
       "RatePax": "3p"
@@ -321,7 +321,7 @@
       "AttachmentName": "",
       "FallbackUsed": "FALSE",
       "OfficialURL": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
-      "ParentNote": "Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen — milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.",
+      "ParentNote": "Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen, featuring a milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.",
       "Notes": "Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.",
       "RateKey": "3B_STD",
       "RatePax": "3p"
@@ -543,7 +543,7 @@
       "PaymentMode": "UOB Visa Signature",
       "PaidBy": "me",
       "FreeCancelCutoff": "TBD (check 2 days prior)",
-      "SpecialRequests": "Scarce Triple inventory — book promptly when Oct 2027 opens! Early checkout Oct 28 for 09:30 NH 54.",
+      "SpecialRequests": "Scarce Triple inventory: book promptly when Oct 2027 opens! Early checkout Oct 28 for 09:30 NH 54.",
       "EmailTag": "",
       "AttachmentURL": "",
       "AttachmentName": "",
@@ -733,7 +733,7 @@
       "Dropoff": "Haneda Terminal 2",
       "PNR": "",
       "Status": "WindowOpen",
-      "BaggageOrLuggage": "2 pieces (⚠️ weight not stated — confirm 23 kg/pc or 25 kg total)",
+      "BaggageOrLuggage": "2 pieces (⚠️ weight not stated; confirm 23 kg/pc or 25 kg total)",
       "SeatOrOptions": "Partner airline seat fees may apply · 0 KrisFlyer miles",
       "PaidBy": "me",
       "PaymentMode": "UOB Lady's Card",
@@ -742,7 +742,7 @@
       "CostSGD": 0,
       "EmailTag": "",
       "AttachmentURL": "",
-      "ParentNote": "Morning flight back to Tokyo Haneda T2 — take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).",
+      "ParentNote": "Morning flight back to Tokyo Haneda T2. Take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).",
       "Notes": "Included in multi-city Economy Value fare (FLT_1). Verify 2-piece baggage weight rule with SQ/ANA before departure."
     },
     {
@@ -767,7 +767,7 @@
       "CostSGD": 0,
       "EmailTag": "",
       "AttachmentURL": "",
-      "ParentNote": "Afternoon flight home from Haneda T3 — leisurely final morning in Ginza before heading to the airport.",
+      "ParentNote": "Afternoon flight home from Haneda T3, leaving a leisurely final morning in Ginza before heading to the airport.",
       "Notes": "Included in multi-city Economy Value fare (FLT_1). Total KrisFlyer earned: 3,294 mi/adult (1,647 × 2 SQ legs)."
     },
     {
@@ -778,7 +778,7 @@
       "DepTime": "10:30 JST (Oct 16)",
       "ArrTime": "15:00 JST (Oct 22)",
       "CarrierOrVendor": "Toyota Rent a Car (JP Website · 20% Off)",
-      "FlightOrModel": "W3 / W4 8-Seater MPV (Noah / Voxy / Serena / Alphard — 5 adults + 6 suitcases)",
+      "FlightOrModel": "W3 / W4 8-Seater MPV (Noah / Voxy / Serena / Alphard · 5 adults + 6 suitcases)",
       "TerminalOrPickup": "New Chitose Airport Poplar/Suzuran Branch (free shuttle from T-D)",
       "Dropoff": "Hakodate Ekimae Branch (~3 min walk to JR Hakodate Station & TOKYU STAY)",
       "PNR": "",
@@ -793,7 +793,7 @@
       "EmailTag": "",
       "AttachmentURL": "",
       "ParentNote": "Spacious 8-seater MPV (Noah / Serena / Alphard class) with plenty of legroom and trunk space for 5 adults + 6 suitcases on our 7-day Hokkaido autumn road trip from New Chitose to Hakodate Station.",
-      "Notes": "Compare Toyota JP (20% off), Nissan (Serena), JR Rent-A-Car Hokkaido, ORIX, and Nippon Rent-A-Car — all have branches right by JR Hakodate Station (~1–3 min walk to TOKYU STAY). ORIX opens 12 mo ahead, Nippon 210d ahead, Toyota/Nissan ~6 mo ahead."
+      "Notes": "Compare Toyota JP (20% off), Nissan (Serena), JR Rent-A-Car Hokkaido, ORIX, and Nippon Rent-A-Car; all have branches right by JR Hakodate Station (~1–3 min walk to TOKYU STAY). ORIX opens 12 mo ahead, Nippon 210d ahead, Toyota/Nissan ~6 mo ahead."
     },
     {
       "LegID": "TRN_1",
@@ -817,7 +817,7 @@
       "CostSGD": 395.32,
       "EmailTag": "",
       "AttachmentURL": "",
-      "ParentNote": "Scenic coastal express train straight from Hakodate to Sapporo — sit back, enjoy ekiben lunch boxes, and no highway driving.",
+      "ParentNote": "Scenic coastal express train straight from Hakodate to Sapporo. Sit back, enjoy ekiben lunch boxes, and skip the highway driving.",
       "Notes": "Official JR Hokkaido fixed fare ¥9,770/adult (¥6,600 base + ¥3,170 reserved) × 5 = ¥48,850 (check Eki-net Tokudane early discount!)."
     }
   ],
@@ -1150,7 +1150,7 @@
       "DueDate": "2026-12-15",
       "Status": "Todo",
       "LinkOrRef": "https://dormy-hotels.com/",
-      "Notes": "Open NOW for Oct 2027 — check member discount"
+      "Notes": "Open NOW for Oct 2027; check member discount"
     },
     {
       "TaskID": "CHK_03",
