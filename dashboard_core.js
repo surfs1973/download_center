@@ -2753,6 +2753,129 @@
     return Math.ceil((target.getTime() - now.getTime()) / 86400000);
   }
 
+  const NOTE_TAGS = [
+    'General',
+    'Food',
+    'Furano',
+    'Noboribetsu',
+    'Lake Toya',
+    'Hakodate',
+    'Sapporo',
+    'Tokyo',
+    'Shopping',
+    'Logistics',
+  ];
+
+  function isSafeHttpUrl(url) {
+    const s = String(url || '').trim();
+    if (!s) return false;
+    try {
+      const parsed = new URL(s);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function extractUrlAndText(rawInput) {
+    const text = String(rawInput || '').trim();
+    if (!text) return { url: '', text: '' };
+
+    // Match full http(s) URLs first, then common bare social/travel domains
+    const httpRe = /https?:\/\/[^\s<>"']+/i;
+    const bareRe = /\b((?:www\.|vt\.|vm\.|m\.)?(?:tiktok\.com|instagram\.com|instagr\.am|youtube\.com|youtu\.be|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|tabelog\.com|reddit\.com|redd\.it|x\.com|twitter\.com|xiaohongshu\.com|xhslink\.com)\/[^\s<>"']*)/i;
+
+    let rawMatch = '';
+    let normalizedUrl = '';
+    const mHttp = text.match(httpRe);
+    if (mHttp) {
+      rawMatch = mHttp[0];
+      normalizedUrl = rawMatch;
+    } else {
+      const mBare = text.match(bareRe);
+      if (mBare) {
+        rawMatch = mBare[1];
+        normalizedUrl = 'https://' + rawMatch;
+      }
+    }
+
+    if (normalizedUrl) {
+      // Trim trailing punctuation commonly attached by mobile share sheets
+      const cleaned = normalizedUrl.replace(/[.,;:!?)\]}'"»]+$/, '');
+      if (isSafeHttpUrl(cleaned)) {
+        const rest = text.replace(rawMatch, ' ').replace(/\s{2,}/g, ' ').trim();
+        return { url: cleaned, text: rest };
+      }
+    }
+    return { url: '', text };
+  }
+
+  function detectNoteSource(url) {
+    if (!isSafeHttpUrl(url)) {
+      return { key: 'note', label: 'Note', host: '', cls: 'bg-paper text-inkSoft border border-stoneLine' };
+    }
+    let host = '';
+    try {
+      host = new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+    } catch (_) {
+      return { key: 'web', label: 'Link', host: '', cls: 'bg-sand text-inkSoft border border-stoneLine' };
+    }
+    if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+      return { key: 'tiktok', label: 'TikTok', host, cls: 'bg-ink text-paper border border-ink' };
+    }
+    if (host === 'instagram.com' || host.endsWith('.instagram.com') || host === 'instagr.am') {
+      return { key: 'instagram', label: 'Instagram', host, cls: 'bg-plum-light text-plum border border-plum-border' };
+    }
+    if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') {
+      return { key: 'youtube', label: 'YouTube', host, cls: 'bg-maple/10 text-maple border border-maple/25' };
+    }
+    if (host === 'maps.app.goo.gl' || host.startsWith('maps.google.') || (host === 'goo.gl' && String(url).includes('/maps'))) {
+      return { key: 'maps', label: 'Google Maps', host, cls: 'bg-pine-light text-pine border border-pine-border' };
+    }
+    if (host === 'tabelog.com' || host.endsWith('.tabelog.com')) {
+      return { key: 'tabelog', label: 'Tabelog', host, cls: 'bg-amberWarm-light text-amberWarm border border-amberWarm-border' };
+    }
+    if (host === 'reddit.com' || host.endsWith('.reddit.com') || host === 'redd.it') {
+      return { key: 'reddit', label: 'Reddit', host, cls: 'bg-amberWarm-light text-amberWarm border border-amberWarm-border' };
+    }
+    if (host === 'x.com' || host === 'twitter.com' || host.endsWith('.twitter.com')) {
+      return { key: 'x', label: 'X / Twitter', host, cls: 'bg-sand text-ink border border-stoneLine' };
+    }
+    if (host === 'xiaohongshu.com' || host.endsWith('.xiaohongshu.com') || host === 'xhslink.com' || host.endsWith('.xhslink.com')) {
+      return { key: 'xhs', label: 'Xiaohongshu', host, cls: 'bg-maple/10 text-maple border border-maple/25' };
+    }
+    return { key: 'web', label: host || 'Web Link', host, cls: 'bg-sand text-inkSoft border border-stoneLine' };
+  }
+
+  function parseSavedNotes(settings) {
+    const raw = settings && settings.savedNotesJSON;
+    if (!raw) return [];
+    let arr = [];
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (Array.isArray(parsed)) arr = parsed;
+    } catch (_) {
+      return [];
+    }
+    return arr
+      .filter((item) => item && typeof item === 'object')
+      .map((item, idx) => {
+        const cleanUrl = isSafeHttpUrl(item.url) ? String(item.url).trim() : '';
+        const cleanTag = NOTE_TAGS.includes(item.tag) ? item.tag : 'General';
+        return {
+          id: String(item.id || ('NOTE_' + idx)).trim(),
+          url: cleanUrl,
+          title: String(item.title || '').trim(),
+          note: String(item.note || '').trim(),
+          tag: cleanTag,
+          status: item.status === 'done' ? 'done' : 'open',
+          pinned: Boolean(item.pinned),
+          createdAt: String(item.createdAt || ''),
+          updatedAt: String(item.updatedAt || item.createdAt || ''),
+        };
+      });
+  }
+
   const API = {
     DEFAULT_SPREADSHEET_ID,
     DEFAULT_CONFIRMATIONS_FOLDER_ID,
@@ -2764,6 +2887,7 @@
     CAR_RENTAL_PROVIDERS,
     DEFAULT_ITINERARY,
     DEFAULT_CHECKLIST,
+    NOTE_TAGS,
     round2,
     toNum,
     computePlannedHotels,
@@ -2812,6 +2936,10 @@
     getPersonLabel,
     escHtml,
     daysUntil,
+    isSafeHttpUrl,
+    extractUrlAndText,
+    detectNoteSource,
+    parseSavedNotes,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

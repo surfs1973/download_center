@@ -104,6 +104,7 @@
           <button type="button" data-tab="itinerary" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">3. Itinerary &amp; Map</button>
           <button type="button" data-tab="budget" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">4. Budget &amp; Split</button>
           <button type="button" data-tab="readiness" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">5. Readiness</button>
+          <button type="button" data-tab="notes" class="tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors">6. Notes</button>
         </nav>
         <div class="hidden lg:flex items-center gap-2 shrink-0 text-[11px] text-inkMuted">
           <button type="button" id="btn-sync-cloud" data-action="sync-cloud" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stoneLine hover:bg-sand text-ink font-medium cursor-pointer transition-colors disabled:opacity-75 disabled:cursor-wait">
@@ -168,6 +169,7 @@
         'dashboard_transport_itinerary.js',
         'dashboard_budget.js',
         'dashboard_readiness.js',
+        'dashboard_notes.js',
       ];
 
       async function loadScript(file) {
@@ -241,6 +243,10 @@
           showHotelBreakdown: false,
           checklistPhase: 'All',
           checklistOwner: 'all_filter',
+          notesStatusFilter: 'open',
+          notesTagFilter: 'All',
+          notesSearchQuery: '',
+          notesDraftTag: 'General',
           syncInFlightCount: 0,
           syncKind: '',
           probes: {
@@ -1026,7 +1032,7 @@
       }
 
       function renderActiveTab() {
-        const validTabs = ['hotels', 'transport', 'itinerary', 'budget', 'readiness'];
+        const validTabs = ['hotels', 'transport', 'itinerary', 'budget', 'readiness', 'notes'];
         if (!validTabs.includes(app.ui.activeTab)) app.ui.activeTab = 'hotels';
         C.applyLiveOfficialPricesToUnbooked(
           app.state.hotelBookings,
@@ -1038,11 +1044,15 @@
           C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
         }
 
+        const openNotesCount = C.parseSavedNotes(app.state.settings).filter((n) => n.status !== 'done').length;
         document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === app.ui.activeTab;
           btn.className = active
             ? 'tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold bg-ink text-paper whitespace-nowrap cursor-pointer transition-colors'
             : 'tab-btn px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-inkSoft hover:text-ink hover:bg-sand whitespace-nowrap cursor-pointer transition-colors';
+          if (btn.dataset.tab === 'notes') {
+            btn.textContent = openNotesCount > 0 ? `6. Notes (${openNotesCount})` : '6. Notes';
+          }
         });
 
         const root = document.getElementById('module-root');
@@ -1050,6 +1060,7 @@
         else if (app.ui.activeTab === 'itinerary') window.DashboardModules34.renderItineraryModule(root, app);
         else if (app.ui.activeTab === 'budget') window.DashboardModule5.renderBudgetModule(root, app);
         else if (app.ui.activeTab === 'readiness') window.DashboardModule6.renderReadinessModule(root, app);
+        else if (app.ui.activeTab === 'notes') window.DashboardModule7.renderNotesModule(root, app);
         else window.DashboardModules12.renderHotelsVaultModule(root, app);
 
         if (window.DashboardPriceCharts && window.DashboardPriceCharts.mountInlineMiniCharts) {
@@ -1918,6 +1929,179 @@
             showToast('Added checklist task');
           });
         }
+
+        if (act === 'filter-notes-status') {
+          app.ui.notesStatusFilter = actEl.dataset.val || 'open';
+          return renderActiveTab();
+        }
+
+        if (act === 'reset-notes-filters') {
+          app.ui.notesStatusFilter = 'all';
+          app.ui.notesTagFilter = 'All';
+          app.ui.notesSearchQuery = '';
+          return renderActiveTab();
+        }
+
+        if (act === 'toggle-note-pin') {
+          const id = actEl.dataset.id;
+          const notes = C.parseSavedNotes(app.state.settings);
+          const target = notes.find((n) => n.id === id);
+          if (!target) return;
+          target.pinned = !target.pinned;
+          target.updatedAt = new Date().toISOString();
+          return persistNotesList(notes, target.pinned ? 'Pinned to top' : 'Unpinned note');
+        }
+
+        if (act === 'delete-note') {
+          const id = actEl.dataset.id;
+          const notes = C.parseSavedNotes(app.state.settings).filter((n) => n.id !== id);
+          return persistNotesList(notes, 'Deleted saved note');
+        }
+
+        if (act === 'edit-note') {
+          const id = actEl.dataset.id;
+          const notes = C.parseSavedNotes(app.state.settings);
+          const item = notes.find((n) => n.id === id);
+          if (!item) return;
+          openModal('Edit Saved Note / Link', `
+            <form id="edit-note-form" class="space-y-3 text-xs">
+              <label class="block">
+                <span class="text-inkSoft">Link URL (optional)</span>
+                <input name="url" type="text" value="${C.escHtml(item.url || '')}" placeholder="https://..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" />
+              </label>
+              <label class="block">
+                <span class="text-inkSoft">Title / Short Label</span>
+                <input name="title" value="${C.escHtml(item.title || '')}" placeholder="e.g. Uni don spot near Hakodate Morning Market" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" />
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block">
+                  <span class="text-inkSoft">Tag</span>
+                  <select name="tag" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    ${C.NOTE_TAGS.map((tg) => `<option value="${C.escHtml(tg)}" ${item.tag === tg ? 'selected' : ''}>${C.escHtml(tg)}</option>`).join('')}
+                  </select>
+                </label>
+                <label class="block">
+                  <span class="text-inkSoft">Status</span>
+                  <select name="status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                    <option value="open" ${item.status !== 'done' ? 'selected' : ''}>To Check</option>
+                    <option value="done" ${item.status === 'done' ? 'selected' : ''}>Checked</option>
+                  </select>
+                </label>
+              </div>
+              <label class="block">
+                <span class="text-inkSoft">Notes / Memo</span>
+                <textarea name="note" rows="3" placeholder="Opening hours, reservation tip, who recommended it..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(item.note || '')}</textarea>
+              </label>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Changes</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('edit-note-form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const rawUrl = String(fd.get('url') || '').trim();
+            const parsedUrl = rawUrl ? C.extractUrlAndText(rawUrl).url : '';
+            if (rawUrl && !parsedUrl) {
+              showToast('Please enter a valid http:// or https:// link (or leave URL blank).');
+              return;
+            }
+            const nextTitle = String(fd.get('title') || '').trim();
+            const nextNote = String(fd.get('note') || '').trim();
+            if (!parsedUrl && !nextTitle && !nextNote) {
+              showToast('Enter at least a link, title, or memo.');
+              return;
+            }
+            const latest = C.parseSavedNotes(app.state.settings);
+            const t = latest.find((n) => n.id === id);
+            if (!t) return;
+            t.url = parsedUrl;
+            t.title = nextTitle;
+            t.tag = String(fd.get('tag') || 'General');
+            t.status = fd.get('status') === 'done' ? 'done' : 'open';
+            t.note = nextNote;
+            t.updatedAt = new Date().toISOString();
+            closeModal();
+            persistNotesList(latest, 'Saved note changes');
+          });
+        }
+      });
+
+      function persistNotesList(nextNotes, toastMsg) {
+        const jsonStr = JSON.stringify(nextNotes || []);
+        if (jsonStr.length > 48000) {
+          showToast('Notes inbox is near the Google Sheet cell limit (50k chars). Please delete old checked notes first.', { duration: 5000 });
+          return false;
+        }
+        app.state.settings.savedNotesJSON = jsonStr;
+        persistLocalAndCloud({
+          action: 'upsertRow',
+          sheet: 'Settings',
+          keyCol: 'Key',
+          keyVal: 'savedNotesJSON',
+          row: { Key: 'savedNotesJSON', Value: jsonStr },
+        });
+        renderActiveTab();
+        if (toastMsg) showToast(toastMsg);
+        return true;
+      }
+
+      document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!form || form.id !== 'quick-note-form') return;
+        e.preventDefault();
+        const fd = new FormData(form);
+        const quickRaw = String(fd.get('quickInput') || '').trim();
+        const explicitTitle = String(fd.get('title') || '').trim();
+        const explicitMemo = String(fd.get('memo') || '').trim();
+        const tag = String(fd.get('tag') || 'General');
+        app.ui.notesDraftTag = tag;
+
+        const extracted = C.extractUrlAndText(quickRaw);
+        const url = extracted.url;
+        const extractedText = extracted.text;
+
+        const title = explicitTitle || extractedText;
+        let noteBody = explicitMemo;
+        if (explicitTitle && extractedText) {
+          noteBody = explicitMemo ? `${extractedText}\n${explicitMemo}` : extractedText;
+        }
+        if (!url && !title && !noteBody) {
+          showToast('Paste a link or type a quick note first.');
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const newItem = {
+          id: 'NOTE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          url,
+          title,
+          note: noteBody,
+          tag: C.NOTE_TAGS.includes(tag) ? tag : 'General',
+          status: 'open',
+          pinned: false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        const notes = C.parseSavedNotes(app.state.settings);
+        notes.unshift(newItem);
+        if (app.ui.notesStatusFilter === 'done') app.ui.notesStatusFilter = 'open';
+        if (app.ui.notesTagFilter !== 'All' && app.ui.notesTagFilter !== newItem.tag) {
+          app.ui.notesTagFilter = 'All';
+        }
+        const src = C.detectNoteSource(url);
+        persistNotesList(notes, url ? `Saved ${src.label} link to inbox!` : 'Saved note to inbox!');
+      });
+
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!el || !el.dataset || el.dataset.action !== 'search-notes') return;
+        app.ui.notesSearchQuery = el.value || '';
+        const listRoot = document.getElementById('notes-list-root');
+        if (listRoot && window.DashboardModule7 && window.DashboardModule7.renderNotesListHtml) {
+          listRoot.innerHTML = window.DashboardModule7.renderNotesListHtml(app);
+        }
       });
 
       document.addEventListener('change', async (e) => {
@@ -1927,6 +2111,17 @@
 
         if (act === 'filter-expense-paymode') { app.ui.expensePayFilter = el.value; return renderActiveTab(); }
         if (act === 'filter-checklist-owner') { app.ui.checklistOwner = el.value; return renderActiveTab(); }
+        if (act === 'filter-notes-tag') { app.ui.notesTagFilter = el.value || 'All'; return renderActiveTab(); }
+
+        if (act === 'toggle-note-done') {
+          const id = el.dataset.id;
+          const notes = C.parseSavedNotes(app.state.settings);
+          const target = notes.find((n) => n.id === id);
+          if (!target) return;
+          target.status = el.checked ? 'done' : 'open';
+          target.updatedAt = new Date().toISOString();
+          return persistNotesList(notes, el.checked ? 'Marked as checked' : 'Moved back to To Check');
+        }
 
         if (act === 'quick-hotel-status') {
           const rm = app.state.hotelBookings.find((r) => r.BookingKey === el.dataset.key);
