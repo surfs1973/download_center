@@ -166,11 +166,158 @@ def clean_stops_json(raw_stops) -> str:
     return json.dumps(cleaned, ensure_ascii=False)
 
 
-def sanitize_payload(raw: dict) -> dict:
+AIRPORT_CITY_MAP = {
+    "SIN": "Singapore (SIN)",
+    "HND": "Tokyo (HND)",
+    "NRT": "Tokyo (NRT)",
+    "TYO": "Tokyo (TYO)",
+    "CTS": "Sapporo (CTS)",
+}
+
+
+def _safe_json_loads(val, fallback):
+    if isinstance(val, (dict, list)):
+        return val
+    if not val:
+        return fallback
+    try:
+        parsed = json.loads(str(val))
+        return parsed if isinstance(parsed, type(fallback)) else fallback
+    except Exception:
+        return fallback
+
+
+def _load_optional_json(path: str):
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def _apply_hotel_room_overrides(safe_hotels: list, overrides_raw):
+    overrides = _safe_json_loads(overrides_raw, {})
+    if not overrides:
+        return
+    for h in safe_hotels:
+        bk = str(h.get("BookingKey") or "").strip()
+        ov = overrides.get(bk)
+        if isinstance(ov, dict) and ov.get("mode") == "option" and ov.get("optionName"):
+            h["RoomType"] = strip_currency(ov["optionName"])
+
+
+def _apply_flight_selection(safe_transport: list, flight_sel_raw, flight_win: dict):
+    if not isinstance(flight_win, dict) or not isinstance(flight_win.get("legs"), list):
+        return
+    sel = _safe_json_loads(flight_sel_raw, {})
+    if sel.get("mode") == "manual":
+        return
+    picked_legs = sel.get("legs") if isinstance(sel.get("legs"), dict) else {}
+
+    by_leg_id = {str(t.get("LegID") or ""): t for t in safe_transport}
+    for leg in flight_win.get("legs") or []:
+        leg_id = str(leg.get("leg_id") or "")
+        row = by_leg_id.get(leg_id)
+        if not row:
+            continue
+        if row.get("Status") == "Confirmed" and row.get("FlightOrModel"):
+            continue
+        opts = [o for o in (leg.get("options") or []) if isinstance(o, dict)]
+        if not opts:
+            continue
+        want_id = str(picked_legs.get(leg_id) or "")
+        opt = next((o for o in opts if str(o.get("option_id") or "") == want_id), None) if want_id else None
+        if not opt:
+            opt = next((o for o in opts if o.get("is_base")), None) or opts[0]
+
+        dep_code = str(opt.get("dep_airport") or leg.get("origin") or "").upper()
+        arr_code = str(opt.get("arr_airport") or leg.get("destination") or "").upper()
+        dep_city = AIRPORT_CITY_MAP.get(dep_code, dep_code)
+        arr_city = AIRPORT_CITY_MAP.get(arr_code, arr_code)
+        if dep_city and arr_city:
+            row["Route"] = f"{dep_city} → {arr_city}"
+
+        dep_tz = f" {opt['dep_tz']}" if opt.get("dep_tz") else ""
+        arr_tz = f" {opt['arr_tz']}" if opt.get("arr_tz") else ""
+        next_day = " (+1d)" if opt.get("next_day") else ""
+        if opt.get("dep_time"):
+            row["DepTime"] = strip_currency(f"{opt['dep_time']}{dep_tz}")
+        if opt.get("arr_time"):
+            row["ArrTime"] = strip_currency(f"{opt['arr_time']}{arr_tz}{next_day}")
+
+        parts = [str(opt.get("flight_number") or opt.get("option_id") or "").strip()]
+        if opt.get("aircraft"):
+            parts.append(str(opt["aircraft"]).strip())
+        dur = f" ({opt['duration']})" if opt.get("duration") else ""
+        row["FlightOrModel"] = strip_currency(f"{' · '.join(p for p in parts if p)}{dur}")
+
+        if opt.get("carrier"):
+            row["CarrierOrVendor"] = clean_carrier(opt["carrier"])
+        if opt.get("dep_terminal"):
+            row["TerminalOrPickup"] = strip_currency(opt["dep_terminal"])
+        if opt.get("arr_terminal"):
+            row["Dropoff"] = strip_currency(opt["arr_terminal"])
+
+
+def _apply_car_selection(safe_transport: list, car_pick_raw, car_win: dict):
+    if not isinstance(car_win, dict) or not isinstance(car_win.get("providers"), dict):
+        return
+    car_row = next((t for t in safe_transport if t.get("LegID") == "CAR_1" or t.get("Type") == "RentalCar"), None)
+    if not car_row:
+        return
+    if car_row.get("Status") == "Confirmed" and car_row.get("FlightOrModel"):
+        return
+    pick = _safe_json_loads(car_pick_raw, {})
+    if pick.get("mode") == "manual":
+        return
+
+    providers = car_win.get("providers") or {}
+    pid = str(pick.get("providerId") or "toyota")
+    prov = providers.get(pid) or providers.get("toyota")
+    if not isinstance(prov, dict):
+        return
+
+    all_vars = []
+    for portal_key in ("jp", "en"):
+        portal_obj = prov.get(portal_key)
+        if not isinstance(portal_obj, dict):
+            continue
+        for v in portal_obj.get("variants") or []:
+            if isinstance(v, dict):
+                item = dict(v)
+                item.setdefault("portal", portal_key)
+                all_vars.append(item)
+    if not all_vars:
+        return
+
+    all_vars.sort(key=lambda v: (0 if v.get("available", True) else 1, float(v.get("totalJpy") or 1e12)))
+    vkey = str(pick.get("variantKey") or "")
+    chosen = next((v for v in all_vars if str(v.get("key") or "") == vkey), None) if vkey else None
+    if not chosen:
+        chosen = next((v for v in all_vars if v.get("available", True)), None) or all_vars[0]
+
+    prov_name = clean_carrier(prov.get("name") or pid)
+    var_name = clean_carrier(chosen.get("name") or "")
+    seats = strip_currency(chosen.get("seats") or "7–8 seats")
+    if prov_name:
+        car_row["CarrierOrVendor"] = prov_name
+    if var_name:
+        car_row["FlightOrModel"] = strip_currency(f"{var_name} · {seats} (5 adults + 6 suitcases · 2WD)")
+
+
+def sanitize_payload(raw: dict, selection_settings: dict = None, flight_win: dict = None, car_win: dict = None) -> dict:
     if not isinstance(raw, dict) or not raw.get("ok") or raw.get("view") != "parents":
         raise ValueError("Apps Script did not return a valid { ok: true, view: 'parents' } payload")
 
     raw_settings = raw.get("settings") or {}
+    sel_src = dict(raw_settings)
+    if isinstance(selection_settings, dict):
+        for sk in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON"):
+            if not sel_src.get(sk) and selection_settings.get(sk):
+                sel_src[sk] = selection_settings[sk]
+
     safe_settings = {}
     for k in SETTINGS_ALLOWLIST:
         safe_settings[k] = strip_currency(raw_settings.get(k, ""))
@@ -196,6 +343,8 @@ def sanitize_payload(raw: dict) -> dict:
                 row[k] = strip_currency(val)
         safe_hotels.append(row)
 
+    _apply_hotel_room_overrides(safe_hotels, sel_src.get("hotelRoomOverridesJSON"))
+
     safe_transport = []
     for t in raw.get("transport") or []:
         if not isinstance(t, dict):
@@ -211,6 +360,9 @@ def sanitize_payload(raw: dict) -> dict:
             else:
                 row[k] = strip_currency(val)
         safe_transport.append(row)
+
+    _apply_flight_selection(safe_transport, sel_src.get("flightSelectionJSON"), flight_win)
+    _apply_car_selection(safe_transport, sel_src.get("carRentalPickJSON"), car_win)
 
     safe_itinerary = []
     for d in raw.get("itinerary") or []:
@@ -259,9 +411,9 @@ def sanitize_payload(raw: dict) -> dict:
     return out
 
 
-def fetch_parents_from_apps_script(api_url: str) -> dict:
+def fetch_apps_script_action(api_url: str, action: str) -> dict:
     sep = "&" if "?" in api_url else "?"
-    url = f"{api_url}{sep}action=parents"
+    url = f"{api_url}{sep}action={urllib.parse.quote(action)}"
     req = urllib.request.Request(
         url,
         headers={"User-Agent": "Hokkaido2027-ParentsSnapshot/1.0"},
@@ -272,12 +424,27 @@ def fetch_parents_from_apps_script(api_url: str) -> dict:
     return json.loads(body)
 
 
+def fetch_parents_from_apps_script(api_url: str) -> dict:
+    return fetch_apps_script_action(api_url, "parents")
+
+
 def main():
+    script_dir = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description="Publish sanitized zero-cost Parents View snapshot JSON")
     ap.add_argument(
         "--apps-script-url",
         default=os.environ.get("DASHBOARD_APPS_SCRIPT_URL", ""),
         help="Private Apps Script /exec URL (defaults to env DASHBOARD_APPS_SCRIPT_URL)",
+    )
+    ap.add_argument(
+        "--flights",
+        default=os.path.join(script_dir, "flight_windows_2027.json"),
+        help="Path to flight_windows_2027.json for resolving flight leg selections",
+    )
+    ap.add_argument(
+        "--cars",
+        default=os.path.join(script_dir, "car_rental_windows_2027.json"),
+        help="Path to car_rental_windows_2027.json for resolving rental car variant selections",
     )
     ap.add_argument(
         "--out",
@@ -304,7 +471,31 @@ def main():
         else:
             print(f"[ERROR] Failed to fetch ?action=parents (HTTP {e.code}): {e}", file=sys.stderr)
         return 1
-    sanitized = sanitize_payload(raw)
+
+    # Extract only the 3 non-financial Master selection keys if older ?action=parents did not return them
+    raw_settings = raw.get("settings") or {}
+    selection_settings = {}
+    need_selection_fallback = not any(
+        raw_settings.get(k) for k in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON")
+    )
+    if need_selection_fallback:
+        try:
+            boot = fetch_apps_script_action(api_url, "bootstrap")
+            b_set = (boot or {}).get("settings") or {}
+            for sk in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON"):
+                if b_set.get(sk):
+                    selection_settings[sk] = str(b_set[sk])
+        except Exception as e:
+            print(f"[WARN] Could not fetch Master selection settings fallback: {e}")
+
+    flight_win = _load_optional_json(args.flights)
+    car_win = _load_optional_json(args.cars)
+    sanitized = sanitize_payload(
+        raw,
+        selection_settings=selection_settings,
+        flight_win=flight_win,
+        car_win=car_win,
+    )
 
     # Preserve existing generated_at_jst if content is semantically identical to avoid noisy commits
     if os.path.exists(args.out):
