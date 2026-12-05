@@ -247,6 +247,7 @@
           notesTagFilter: 'All',
           notesSearchQuery: '',
           notesDraftTag: 'General',
+          notesCloudError: '',
           syncInFlightCount: 0,
           syncKind: '',
           probes: {
@@ -1044,7 +1045,7 @@
           C.applyCarRentalSelectionToState(app.state.flightsTransport, app.state.carRentalWindows, app.state.settings);
         }
 
-        const openNotesCount = C.parseSavedNotes(app.state.settings).filter((n) => n.status !== 'done').length;
+        const openNotesCount = (Array.isArray(app.state.notes) ? app.state.notes : []).filter((n) => String(n.Status || '').toLowerCase() !== 'done').length;
         document.querySelectorAll('#main-tabs .tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === app.ui.activeTab;
           btn.className = active
@@ -1942,55 +1943,60 @@
           return renderActiveTab();
         }
 
+        if (act === 'retry-sync-notes') {
+          return retrySyncUnsyncedNotes();
+        }
+
         if (act === 'toggle-note-pin') {
           const id = actEl.dataset.id;
-          const notes = C.parseSavedNotes(app.state.settings);
-          const target = notes.find((n) => n.id === id);
+          if (!Array.isArray(app.state.notes)) app.state.notes = [];
+          const target = app.state.notes.find((n) => n.NoteID === id);
           if (!target) return;
-          target.pinned = !target.pinned;
-          target.updatedAt = new Date().toISOString();
-          return persistNotesList(notes, target.pinned ? 'Pinned to top' : 'Unpinned note');
+          const nowPinned = String(target.Pinned || '').toUpperCase() === 'TRUE';
+          target.Pinned = nowPinned ? 'FALSE' : 'TRUE';
+          target.UpdatedAt = C.formatSheetTimestamp(new Date());
+          return upsertNoteToCloud(target, nowPinned ? 'Unpinned note' : 'Pinned to top');
         }
 
         if (act === 'delete-note') {
           const id = actEl.dataset.id;
-          const notes = C.parseSavedNotes(app.state.settings).filter((n) => n.id !== id);
-          return persistNotesList(notes, 'Deleted saved note');
+          return deleteNoteFromCloud(id, 'Deleted saved note');
         }
 
         if (act === 'edit-note') {
           const id = actEl.dataset.id;
-          const notes = C.parseSavedNotes(app.state.settings);
-          const item = notes.find((n) => n.id === id);
+          if (!Array.isArray(app.state.notes)) app.state.notes = [];
+          const item = app.state.notes.find((n) => n.NoteID === id);
           if (!item) return;
+          const isDone = String(item.Status || '').toLowerCase() === 'done';
           openModal('Edit Saved Note / Link', `
             <form id="edit-note-form" class="space-y-3 text-xs">
               <label class="block">
                 <span class="text-inkSoft">Link URL (optional)</span>
-                <input name="url" type="text" value="${C.escHtml(item.url || '')}" placeholder="https://..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" />
+                <input name="url" type="text" value="${C.escHtml(item.URL || '')}" placeholder="https://..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono text-[11px]" />
               </label>
               <label class="block">
                 <span class="text-inkSoft">Title / Short Label</span>
-                <input name="title" value="${C.escHtml(item.title || '')}" placeholder="e.g. Uni don spot near Hakodate Morning Market" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" />
+                <input name="title" value="${C.escHtml(item.Title || '')}" placeholder="e.g. Uni don spot near Hakodate Morning Market" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" />
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label class="block">
                   <span class="text-inkSoft">Tag</span>
                   <select name="tag" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                    ${C.NOTE_TAGS.map((tg) => `<option value="${C.escHtml(tg)}" ${item.tag === tg ? 'selected' : ''}>${C.escHtml(tg)}</option>`).join('')}
+                    ${C.NOTE_TAGS.map((tg) => `<option value="${C.escHtml(tg)}" ${item.Tag === tg ? 'selected' : ''}>${C.escHtml(tg)}</option>`).join('')}
                   </select>
                 </label>
                 <label class="block">
                   <span class="text-inkSoft">Status</span>
                   <select name="status" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                    <option value="open" ${item.status !== 'done' ? 'selected' : ''}>To Check</option>
-                    <option value="done" ${item.status === 'done' ? 'selected' : ''}>Checked</option>
+                    <option value="Open" ${!isDone ? 'selected' : ''}>To Check</option>
+                    <option value="Done" ${isDone ? 'selected' : ''}>Checked</option>
                   </select>
                 </label>
               </div>
               <label class="block">
                 <span class="text-inkSoft">Notes / Memo</span>
-                <textarea name="note" rows="3" placeholder="Opening hours, reservation tip, who recommended it..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(item.note || '')}</textarea>
+                <textarea name="note" rows="3" placeholder="Opening hours, reservation tip, who recommended it..." class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(item.Notes || '')}</textarea>
               </label>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
@@ -2013,38 +2019,136 @@
               showToast('Enter at least a link, title, or memo.');
               return;
             }
-            const latest = C.parseSavedNotes(app.state.settings);
-            const t = latest.find((n) => n.id === id);
+            const t = (app.state.notes || []).find((n) => n.NoteID === id);
             if (!t) return;
-            t.url = parsedUrl;
-            t.title = nextTitle;
-            t.tag = String(fd.get('tag') || 'General');
-            t.status = fd.get('status') === 'done' ? 'done' : 'open';
-            t.note = nextNote;
-            t.updatedAt = new Date().toISOString();
+            const src = C.detectNoteSource(parsedUrl);
+            t.URL = parsedUrl;
+            t.Source = src.label;
+            t.Title = nextTitle;
+            t.Tag = C.NOTE_TAGS.includes(String(fd.get('tag') || '')) ? String(fd.get('tag')) : 'General';
+            t.Status = fd.get('status') === 'Done' ? 'Done' : 'Open';
+            t.Notes = nextNote;
+            t.UpdatedAt = C.formatSheetTimestamp(new Date());
             closeModal();
-            persistNotesList(latest, 'Saved note changes');
+            upsertNoteToCloud(t, 'Saved note changes');
           });
         }
       });
 
-      function persistNotesList(nextNotes, toastMsg) {
-        const jsonStr = JSON.stringify(nextNotes || []);
-        if (jsonStr.length > 48000) {
-          showToast('Notes inbox is near the Google Sheet cell limit (50k chars). Please delete old checked notes first.', { duration: 5000 });
-          return false;
-        }
-        app.state.settings.savedNotesJSON = jsonStr;
-        persistLocalAndCloud({
-          action: 'upsertRow',
-          sheet: 'Settings',
-          keyCol: 'Key',
-          keyVal: 'savedNotesJSON',
-          row: { Key: 'savedNotesJSON', Value: jsonStr },
-        });
+      function upsertNoteToCloud(noteObj, toastMsg) {
+        if (!Array.isArray(app.state.notes)) app.state.notes = [];
+        noteObj._unsynced = true;
+        C.saveLocalState(app.state);
         renderActiveTab();
         if (toastMsg) showToast(toastMsg);
-        return true;
+
+        const apiUrl = (app.state.settings && app.state.settings.apiUrl) || '';
+        if (!apiUrl) return;
+
+        const rowPayload = C.toNotesSheetRow(noteObj);
+        beginSyncIndicator('push');
+        C.apiPost(apiUrl, {
+          action: 'upsertRow',
+          sheet: 'Notes',
+          keyCol: 'NoteID',
+          keyVal: rowPayload.NoteID,
+          row: rowPayload,
+        })
+          .then(() => {
+            delete noteObj._unsynced;
+            app.ui.notesCloudError = '';
+            app.state.notesCloudSupported = true;
+            app.state.cloudConnected = true;
+            app.state.lastSyncedAt = new Date().toLocaleTimeString();
+            C.saveLocalState(app.state);
+            if (app.ui.activeTab === 'notes') renderActiveTab();
+          })
+          .catch((err) => {
+            const msg = String((err && err.message) || err || 'Sync failed');
+            app.ui.notesCloudError = msg;
+            if (/Disallowed sheet tab:\s*Notes/i.test(msg)) {
+              app.state.notesCloudSupported = false;
+            }
+            C.saveLocalState(app.state);
+            if (app.ui.activeTab === 'notes') renderActiveTab();
+            showToast('Saved locally only (Notes Sheet sync error: ' + msg + ')', { duration: 5500 });
+          })
+          .finally(() => {
+            endSyncIndicator();
+          });
+      }
+
+      function deleteNoteFromCloud(noteId, toastMsg) {
+        if (!Array.isArray(app.state.notes)) app.state.notes = [];
+        app.state.notes = app.state.notes.filter((n) => n.NoteID !== noteId);
+        C.saveLocalState(app.state);
+        renderActiveTab();
+        if (toastMsg) showToast(toastMsg);
+
+        const apiUrl = (app.state.settings && app.state.settings.apiUrl) || '';
+        if (!apiUrl) return;
+
+        beginSyncIndicator('push');
+        C.apiPost(apiUrl, {
+          action: 'deleteRow',
+          sheet: 'Notes',
+          keyCol: 'NoteID',
+          keyVal: noteId,
+        })
+          .then(() => {
+            app.ui.notesCloudError = '';
+            app.state.cloudConnected = true;
+            app.state.lastSyncedAt = new Date().toLocaleTimeString();
+            C.saveLocalState(app.state);
+          })
+          .catch((err) => {
+            const msg = String((err && err.message) || err || 'Delete sync failed');
+            app.ui.notesCloudError = msg;
+            if (app.ui.activeTab === 'notes') renderActiveTab();
+            showToast('Removed locally (Notes Sheet delete sync error: ' + msg + ')', { duration: 5000 });
+          })
+          .finally(() => {
+            endSyncIndicator();
+          });
+      }
+
+      async function retrySyncUnsyncedNotes() {
+        const apiUrl = (app.state.settings && app.state.settings.apiUrl) || '';
+        if (!apiUrl) {
+          showToast('Add your Apps Script /exec URL in ⚙ Settings first.');
+          return showSettingsModal();
+        }
+        const unsynced = (app.state.notes || []).filter((n) => n && n._unsynced);
+        if (unsynced.length > 0) {
+          beginSyncIndicator('push');
+          showToast(`Syncing ${unsynced.length} note${unsynced.length === 1 ? '' : 's'} to Notes sheet…`, { persist: true, spinning: true });
+          try {
+            const items = unsynced.map((n) => {
+              const row = C.toNotesSheetRow(n);
+              return { sheet: 'Notes', keyCol: 'NoteID', keyVal: row.NoteID, row };
+            });
+            await C.apiPost(apiUrl, { action: 'batchUpsert', items });
+            unsynced.forEach((n) => { delete n._unsynced; });
+            app.ui.notesCloudError = '';
+            app.state.notesCloudSupported = true;
+            C.saveLocalState(app.state);
+            endSyncIndicator();
+            await pullFromCloud(true);
+            return;
+          } catch (err) {
+            const msg = String((err && err.message) || err || 'Sync failed');
+            app.ui.notesCloudError = msg;
+            if (/Disallowed sheet tab:\s*Notes/i.test(msg)) {
+              app.state.notesCloudSupported = false;
+            }
+            endSyncIndicator();
+            renderActiveTab();
+            showToast('Notes Sheet sync error: ' + msg, { duration: 5500 });
+            return;
+          }
+        }
+        app.ui.notesCloudError = '';
+        await pullFromCloud(true);
       }
 
       document.addEventListener('submit', (e) => {
@@ -2072,26 +2176,27 @@
           return;
         }
 
-        const nowIso = new Date().toISOString();
-        const newItem = {
-          id: 'NOTE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          url,
-          title,
-          note: noteBody,
-          tag: C.NOTE_TAGS.includes(tag) ? tag : 'General',
-          status: 'open',
-          pinned: false,
-          createdAt: nowIso,
-          updatedAt: nowIso,
-        };
-        const notes = C.parseSavedNotes(app.state.settings);
-        notes.unshift(newItem);
+        const nowStamp = C.formatSheetTimestamp(new Date());
+        const src = C.detectNoteSource(url);
+        const newItem = C.normalizeNoteRow({
+          NoteID: 'NOTE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          CreatedAt: nowStamp,
+          Tag: C.NOTE_TAGS.includes(tag) ? tag : 'General',
+          Source: src.label,
+          Title: title,
+          URL: url,
+          Notes: noteBody,
+          Status: 'Open',
+          Pinned: 'FALSE',
+          UpdatedAt: nowStamp,
+        });
+        if (!Array.isArray(app.state.notes)) app.state.notes = [];
+        app.state.notes.unshift(newItem);
         if (app.ui.notesStatusFilter === 'done') app.ui.notesStatusFilter = 'open';
-        if (app.ui.notesTagFilter !== 'All' && app.ui.notesTagFilter !== newItem.tag) {
+        if (app.ui.notesTagFilter !== 'All' && app.ui.notesTagFilter !== newItem.Tag) {
           app.ui.notesTagFilter = 'All';
         }
-        const src = C.detectNoteSource(url);
-        persistNotesList(notes, url ? `Saved ${src.label} link to inbox!` : 'Saved note to inbox!');
+        upsertNoteToCloud(newItem, url ? `Saved ${src.label} link to Notes!` : 'Saved note to Notes!');
       });
 
       document.addEventListener('input', (e) => {
@@ -2115,12 +2220,12 @@
 
         if (act === 'toggle-note-done') {
           const id = el.dataset.id;
-          const notes = C.parseSavedNotes(app.state.settings);
-          const target = notes.find((n) => n.id === id);
+          if (!Array.isArray(app.state.notes)) app.state.notes = [];
+          const target = app.state.notes.find((n) => n.NoteID === id);
           if (!target) return;
-          target.status = el.checked ? 'done' : 'open';
-          target.updatedAt = new Date().toISOString();
-          return persistNotesList(notes, el.checked ? 'Marked as checked' : 'Moved back to To Check');
+          target.Status = el.checked ? 'Done' : 'Open';
+          target.UpdatedAt = C.formatSheetTimestamp(new Date());
+          return upsertNoteToCloud(target, el.checked ? 'Marked as checked' : 'Moved back to To Check');
         }
 
         if (act === 'quick-hotel-status') {

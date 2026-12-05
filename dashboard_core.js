@@ -1446,6 +1446,8 @@
       fxLockins: [],
       checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
       paymentModes: JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES)),
+      notes: [],
+      notesCloudSupported: null,
       bookingWindows: NODE_SSOT_BW || null,
       bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
       carRentalWindows: NODE_SSOT_CAR || null,
@@ -1463,9 +1465,28 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return base;
       const parsed = JSON.parse(raw);
-      return Object.assign(base, parsed, {
+      const merged = Object.assign(base, parsed, {
         settings: Object.assign({}, base.settings, parsed.settings || {}),
       });
+      const existingNotes = Array.isArray(merged.notes)
+        ? merged.notes.map((n, i) => normalizeNoteRow(n, i)).filter(Boolean)
+        : [];
+      // One-time migration from legacy settings.savedNotesJSON if present locally
+      if (merged.settings && merged.settings.savedNotesJSON) {
+        const legacy = parseSavedNotes(merged.settings);
+        const seen = new Set(existingNotes.map((n) => n.NoteID));
+        legacy.forEach((ln) => {
+          const converted = normalizeNoteRow(ln);
+          if (converted && !seen.has(converted.NoteID)) {
+            converted._unsynced = true;
+            existingNotes.push(converted);
+            seen.add(converted.NoteID);
+          }
+        });
+        delete merged.settings.savedNotesJSON;
+      }
+      merged.notes = existingNotes;
+      return merged;
     } catch (_) {
       return base;
     }
@@ -1485,6 +1506,7 @@
           fxLockins: st.fxLockins,
           checklist: st.checklist,
           paymentModes: st.paymentModes,
+          notes: Array.isArray(st.notes) ? st.notes : [],
           lastSyncedAt: st.lastSyncedAt,
         }));
       }
@@ -2574,6 +2596,23 @@
     if (cloudData && Array.isArray(cloudData.settlements)) state.settlements = cloudData.settlements;
     if (cloudData && Array.isArray(cloudData.fxLockins)) state.fxLockins = cloudData.fxLockins;
 
+    if (cloudData) {
+      if (Array.isArray(cloudData.notes)) {
+        state.notesCloudSupported = true;
+        const cloudNotes = cloudData.notes.map((n, i) => normalizeNoteRow(n, i)).filter(Boolean);
+        const cloudIds = new Set(cloudNotes.map((n) => n.NoteID));
+        const pendingLocal = (Array.isArray(state.notes) ? state.notes : [])
+          .filter((n) => n && n._unsynced && !cloudIds.has(n.NoteID));
+        state.notes = pendingLocal.concat(cloudNotes);
+      } else {
+        // Older Apps Script deployment without dedicated Notes sheet wired in yet: keep local notes intact
+        state.notesCloudSupported = false;
+        if (!Array.isArray(state.notes)) state.notes = [];
+      }
+    } else if (!Array.isArray(state.notes)) {
+      state.notes = [];
+    }
+
     if (cloudData && Array.isArray(cloudData.bookingRadar) && cloudData.bookingRadar.length) {
       state.bookingRadar = cloudData.bookingRadar;
     }
@@ -2847,6 +2886,64 @@
     return { key: 'web', label: host || 'Web Link', host, cls: 'bg-sand text-inkSoft border border-stoneLine' };
   }
 
+  function formatSheetTimestamp(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function normalizeNoteRow(raw, idx) {
+    if (!raw || typeof raw !== 'object') return null;
+    const rawId = raw.NoteID !== undefined ? raw.NoteID : raw.id;
+    const rawUrl = raw.URL !== undefined ? raw.URL : raw.url;
+    const rawTitle = raw.Title !== undefined ? raw.Title : raw.title;
+    const rawNotes = raw.Notes !== undefined ? raw.Notes : raw.note;
+    const rawTag = raw.Tag !== undefined ? raw.Tag : raw.tag;
+    const rawStatus = raw.Status !== undefined ? raw.Status : raw.status;
+    const rawPinned = raw.Pinned !== undefined ? raw.Pinned : raw.pinned;
+    const rawCreated = raw.CreatedAt !== undefined ? raw.CreatedAt : raw.createdAt;
+    const rawUpdated = raw.UpdatedAt !== undefined ? raw.UpdatedAt : raw.updatedAt;
+
+    const cleanUrl = isSafeHttpUrl(rawUrl) ? String(rawUrl).trim() : '';
+    const src = detectNoteSource(cleanUrl);
+    const cleanTag = NOTE_TAGS.includes(rawTag) ? rawTag : 'General';
+    const statusLower = String(rawStatus || '').trim().toLowerCase();
+    const cleanStatus = statusLower === 'done' || statusLower === 'checked' ? 'Done' : 'Open';
+    const isPinned = rawPinned === true || String(rawPinned || '').trim().toUpperCase() === 'TRUE';
+
+    const row = {
+      NoteID: String(rawId || ('NOTE_' + (idx || 0))).trim(),
+      CreatedAt: String(rawCreated || '').trim(),
+      Tag: cleanTag,
+      Source: String(raw.Source || src.label || 'Note').trim(),
+      Title: String(rawTitle || '').trim(),
+      URL: cleanUrl,
+      Notes: String(rawNotes || '').trim(),
+      Status: cleanStatus,
+      Pinned: isPinned ? 'TRUE' : 'FALSE',
+      UpdatedAt: String(rawUpdated || rawCreated || '').trim(),
+    };
+    if (raw._unsynced) row._unsynced = true;
+    return row;
+  }
+
+  function toNotesSheetRow(noteObj) {
+    const n = normalizeNoteRow(noteObj);
+    if (!n) return {};
+    return {
+      NoteID: n.NoteID,
+      CreatedAt: n.CreatedAt,
+      Tag: n.Tag,
+      Source: n.Source,
+      Title: n.Title,
+      URL: n.URL,
+      Notes: n.Notes,
+      Status: n.Status,
+      Pinned: n.Pinned,
+      UpdatedAt: n.UpdatedAt,
+    };
+  }
+
   function parseSavedNotes(settings) {
     const raw = settings && settings.savedNotesJSON;
     if (!raw) return [];
@@ -2858,22 +2955,8 @@
       return [];
     }
     return arr
-      .filter((item) => item && typeof item === 'object')
-      .map((item, idx) => {
-        const cleanUrl = isSafeHttpUrl(item.url) ? String(item.url).trim() : '';
-        const cleanTag = NOTE_TAGS.includes(item.tag) ? item.tag : 'General';
-        return {
-          id: String(item.id || ('NOTE_' + idx)).trim(),
-          url: cleanUrl,
-          title: String(item.title || '').trim(),
-          note: String(item.note || '').trim(),
-          tag: cleanTag,
-          status: item.status === 'done' ? 'done' : 'open',
-          pinned: Boolean(item.pinned),
-          createdAt: String(item.createdAt || ''),
-          updatedAt: String(item.updatedAt || item.createdAt || ''),
-        };
-      });
+      .map((item, idx) => normalizeNoteRow(item, idx))
+      .filter(Boolean);
   }
 
   const API = {
@@ -2939,6 +3022,9 @@
     isSafeHttpUrl,
     extractUrlAndText,
     detectNoteSource,
+    formatSheetTimestamp,
+    normalizeNoteRow,
+    toNotesSheetRow,
     parseSavedNotes,
   };
 
