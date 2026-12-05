@@ -527,14 +527,62 @@
     `;
   }
 
-  function renderHotels(container, data, uiState) {
-    const C = global.TripDashboardCore;
-    const s = data.settings;
-    const ui = uiState || { hotelMapTab: 'route', focusedHotelStopId: 1, expandedHotelGuides: {}, playingVideos: {} };
-    const groups = groupHotelsByStop(data.hotels);
-    const sortedSids = Object.keys(groups).map(Number).sort((a, b) => a - b);
-    const anyTentativeHotel = sortedSids.some((sid) => !groups[sid].every((r) => isConfirmedStatus(r.Status)));
+  function resolveActiveVideoStopId(ui) {
+    if (!ui || typeof ui !== 'object') return null;
+    if (ui.activeVideoStopId !== undefined && ui.activeVideoStopId !== null && Number(ui.activeVideoStopId) >= 1) {
+      return Number(ui.activeVideoStopId);
+    }
+    if (ui.playingVideos && typeof ui.playingVideos === 'object') {
+      const activeKeys = Object.keys(ui.playingVideos)
+        .filter((k) => Boolean(ui.playingVideos[k]))
+        .map(Number)
+        .filter((n) => Number.isFinite(n) && n >= 1);
+      if (activeKeys.length > 0) return activeKeys[activeKeys.length - 1];
+    }
+    return null;
+  }
 
+  function renderHotelVideoInnerHtml(sid, profile, isPlaying, C) {
+    if (!profile || !profile.videoId) return '';
+    if (isPlaying) {
+      const videoEmbedUrl = `https://www.youtube-nocookie.com/embed/${profile.videoId}?rel=0&autoplay=1`;
+      return `<iframe src="${C.escHtml(videoEmbedUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${C.escHtml(profile.videoCaption)}"></iframe>`;
+    }
+    const thumbUrl = `https://i.ytimg.com/vi/${profile.videoId}/hqdefault.jpg`;
+    return `
+      <button type="button" data-action="play-hotel-video" data-stop-id="${sid}" class="group w-full h-full relative block cursor-pointer text-left" aria-label="Play ${C.escHtml(profile.videoCaption)}">
+        <img src="${C.escHtml(thumbUrl)}" alt="${C.escHtml(profile.videoCaption)}" loading="lazy" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent flex flex-col justify-between p-3">
+          <span class="self-start px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink/75 text-paper backdrop-blur-xs">YouTube Tour</span>
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-full bg-maple text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+              <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            <span class="text-xs font-semibold text-white leading-snug line-clamp-2">${C.escHtml(profile.videoCaption)}</span>
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  function renderHotelGuideInnerHtml(sid, profile, isOpen, C) {
+    if (!profile || !profile.highlights || !profile.highlights.length) return '';
+    return `
+      <button type="button" data-action="toggle-hotel-guide" data-stop-id="${sid}" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-ink hover:bg-sand/60 transition-colors cursor-pointer">
+        <span>More about this stay</span>
+        <span class="text-inkMuted">${isOpen ? 'Hide ▲' : 'Read highlights ▼'}</span>
+      </button>
+      ${isOpen ? `
+        <div class="px-4 pb-3.5 pt-2 border-t border-stoneLine/70 space-y-2 text-xs sm:text-[13px] text-inkSoft leading-relaxed">
+          ${profile.highlights.map((item) => `
+            <div><strong class="text-ink">${C.escHtml(item.label)}:</strong> ${C.escHtml(item.text)}</div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderHotelsMapExplorerInnerHtml(groups, sortedSids, ui, C) {
     const isTokyoTab = ui.hotelMapTab === 'tokyo';
     const focusedSid = isTokyoTab ? 7 : (groups[ui.focusedHotelStopId] ? Number(ui.focusedHotelStopId) : (sortedSids[0] || 1));
     const focusedPair = groups[focusedSid] || [];
@@ -552,6 +600,125 @@
       </span>
     `).join('');
 
+    return `
+      <div class="px-4 sm:px-5 py-3.5 bg-sand/60 border-b border-stoneLine flex flex-wrap items-center justify-between gap-2.5">
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.14em] font-semibold text-maple">Interactive Map Explorer</div>
+          <div class="text-sm font-semibold text-ink">${isTokyoTab ? 'Tokyo Base &amp; Nearby Train Lines' : 'Our 7-Stop Hokkaido &amp; Tokyo Route'}</div>
+        </div>
+        <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine text-xs">
+          <button type="button" data-action="switch-parents-map-tab" data-map-tab="route" class="px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${!isTokyoTab ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">
+            7-Stop Route
+          </button>
+          <button type="button" data-action="switch-parents-map-tab" data-map-tab="tokyo" class="px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${isTokyoTab ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">
+            Tokyo Area Map
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left: Editorial SVG Map -->
+        <div class="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-stoneLine bg-paper">
+          <div class="w-full aspect-[760/370] bg-paper">
+            ${isTokyoTab ? tokyoMap.svg : routeSvgHtml}
+          </div>
+          <div class="px-4 py-2.5 bg-white border-t border-stoneLine/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-inkSoft">
+            ${isTokyoTab ? `
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1 font-semibold text-pine"><span class="w-2 h-2 rounded-full bg-pine"></span>Our Hotel</span>
+                ${tokyoLineLegend}
+              </div>
+              <span class="text-inkMuted">${C.escHtml(tokyoMap.meta.shortName)} (~${(tokyoMap.distToTokyo / 1000).toFixed(1)} km to Tokyo Stn)</span>
+            ` : `
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1 font-semibold text-pine"><span class="w-2 h-2 rounded-full bg-pine"></span>Selected Stop</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-pine inline-block"></span>Rental Car</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#E08A1E] inline-block"></span>JR Hokuto Train</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 border-t border-dashed border-inkMuted inline-block"></span>Flights</span>
+              </div>
+              <span class="text-inkMuted">Tap any stop pin to zoom Google Maps</span>
+            `}
+          </div>
+        </div>
+
+        <!-- Right: Paired Live Google Maps Embed -->
+        <div class="lg:col-span-5 flex flex-col bg-sand/30">
+          <div class="px-4 py-2.5 bg-white border-b border-stoneLine/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop ${focusedSid} · ${C.escHtml(focusedMain.City || '')}</div>
+              <div class="text-xs sm:text-sm font-semibold text-ink truncate">${C.escHtml(focusedMain.HotelName || '')}</div>
+            </div>
+            <button type="button" data-action="jump-to-hotel-card" data-stop-id="${focusedSid}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
+              Details ↓
+            </button>
+          </div>
+          <div class="w-full h-[250px] lg:flex-1 lg:min-h-[260px] bg-sand">
+            <iframe src="${C.escHtml(mapIframeSrc)}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Hotel Google Map"></iframe>
+          </div>
+          <div class="px-4 py-2 bg-white border-t border-stoneLine/80 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-inkMuted truncate">${isTokyoTab && tokyoMap ? C.escHtml(tokyoMap.meta.transitSummary) : `${C.escHtml(focusedMain.CheckIn || '')} → ${C.escHtml(focusedMain.CheckOut || '')}`}</span>
+            <a href="${C.escHtml(buildGoogleMapsSearchUrl(focusedQuery))}" target="_blank" rel="noopener" class="shrink-0 font-semibold text-pine hover:underline">Open in Google Maps ↗</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setPlayingHotelVideo(container, targetStopId) {
+    if (!container || typeof container.querySelectorAll !== 'function') return false;
+    const C = global.TripDashboardCore;
+    const sid = Number(targetStopId);
+    const slots = container.querySelectorAll('[data-video-slot]');
+    if (!slots || !slots.length) return false;
+    let foundTarget = false;
+    slots.forEach((slot) => {
+      const slotSid = Number(slot.dataset.videoSlot);
+      const profile = PARENTS_HOTEL_PROFILES[slotSid] || null;
+      if (!profile || !profile.videoId) return;
+      if (slotSid === sid) {
+        foundTarget = true;
+        slot.dataset.videoPlaying = '1';
+        slot.innerHTML = renderHotelVideoInnerHtml(slotSid, profile, true, C);
+      } else if (slot.dataset.videoPlaying === '1' || (typeof slot.querySelector === 'function' && slot.querySelector('iframe'))) {
+        slot.dataset.videoPlaying = '0';
+        slot.innerHTML = renderHotelVideoInnerHtml(slotSid, profile, false, C);
+      }
+    });
+    return foundTarget;
+  }
+
+  function updateHotelGuide(container, targetStopId, isOpen) {
+    if (!container || typeof container.querySelector !== 'function') return false;
+    const C = global.TripDashboardCore;
+    const sid = Number(targetStopId);
+    const profile = PARENTS_HOTEL_PROFILES[sid] || null;
+    const slot = container.querySelector(`[data-hotel-guide-slot="${sid}"]`);
+    if (!slot || !profile || !profile.highlights || !profile.highlights.length) return false;
+    slot.innerHTML = renderHotelGuideInnerHtml(sid, profile, Boolean(isOpen), C);
+    return true;
+  }
+
+  function updateHotelsMapExplorer(container, data, uiState) {
+    if (!container || typeof container.querySelector !== 'function') return false;
+    const C = global.TripDashboardCore;
+    const section = container.querySelector('#parents-hotels-map-explorer');
+    if (!section) return false;
+    const ui = uiState || { hotelMapTab: 'route', focusedHotelStopId: 1 };
+    const groups = groupHotelsByStop(data && data.hotels);
+    const sortedSids = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    section.innerHTML = renderHotelsMapExplorerInnerHtml(groups, sortedSids, ui, C);
+    return true;
+  }
+
+  function renderHotels(container, data, uiState) {
+    const C = global.TripDashboardCore;
+    const s = data.settings;
+    const ui = uiState || { hotelMapTab: 'route', focusedHotelStopId: 1, expandedHotelGuides: {}, playingVideos: {} };
+    const groups = groupHotelsByStop(data.hotels);
+    const sortedSids = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    const anyTentativeHotel = sortedSids.some((sid) => !groups[sid].every((r) => isConfirmedStatus(r.Status)));
+    const activeVideoSid = resolveActiveVideoStopId(ui);
+
     container.innerHTML = `
       <div class="space-y-6">
         <div>
@@ -563,67 +730,8 @@
         </div>
 
         <!-- INLINE ROUTE & TOKYO MAP EXPLORER (FINALIZED 7 HOTELS ONLY) -->
-        <section class="rounded-3xl bg-white border border-stoneLine overflow-hidden shadow-xs">
-          <div class="px-4 sm:px-5 py-3.5 bg-sand/60 border-b border-stoneLine flex flex-wrap items-center justify-between gap-2.5">
-            <div>
-              <div class="text-[10.5px] uppercase tracking-[0.14em] font-semibold text-maple">Interactive Map Explorer</div>
-              <div class="text-sm font-semibold text-ink">${isTokyoTab ? 'Tokyo Base &amp; Nearby Train Lines' : 'Our 7-Stop Hokkaido &amp; Tokyo Route'}</div>
-            </div>
-            <div class="inline-flex p-0.5 rounded-xl bg-white border border-stoneLine text-xs">
-              <button type="button" data-action="switch-parents-map-tab" data-map-tab="route" class="px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${!isTokyoTab ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">
-                7-Stop Route
-              </button>
-              <button type="button" data-action="switch-parents-map-tab" data-map-tab="tokyo" class="px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${isTokyoTab ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">
-                Tokyo Area Map
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12">
-            <!-- Left: Editorial SVG Map -->
-            <div class="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-stoneLine bg-paper">
-              <div class="w-full aspect-[760/370] bg-paper">
-                ${isTokyoTab ? tokyoMap.svg : routeSvgHtml}
-              </div>
-              <div class="px-4 py-2.5 bg-white border-t border-stoneLine/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-inkSoft">
-                ${isTokyoTab ? `
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span class="inline-flex items-center gap-1 font-semibold text-pine"><span class="w-2 h-2 rounded-full bg-pine"></span>Our Hotel</span>
-                    ${tokyoLineLegend}
-                  </div>
-                  <span class="text-inkMuted">${C.escHtml(tokyoMap.meta.shortName)} (~${(tokyoMap.distToTokyo / 1000).toFixed(1)} km to Tokyo Stn)</span>
-                ` : `
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span class="inline-flex items-center gap-1 font-semibold text-pine"><span class="w-2 h-2 rounded-full bg-pine"></span>Selected Stop</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-pine inline-block"></span>Rental Car</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#E08A1E] inline-block"></span>JR Hokuto Train</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-3 border-t border-dashed border-inkMuted inline-block"></span>Flights</span>
-                  </div>
-                  <span class="text-inkMuted">Tap any stop pin to zoom Google Maps</span>
-                `}
-              </div>
-            </div>
-
-            <!-- Right: Paired Live Google Maps Embed -->
-            <div class="lg:col-span-5 flex flex-col bg-sand/30">
-              <div class="px-4 py-2.5 bg-white border-b border-stoneLine/80 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[10px] uppercase tracking-wider font-semibold text-maple">Stop ${focusedSid} · ${C.escHtml(focusedMain.City || '')}</div>
-                  <div class="text-xs sm:text-sm font-semibold text-ink truncate">${C.escHtml(focusedMain.HotelName || '')}</div>
-                </div>
-                <button type="button" data-action="jump-to-hotel-card" data-stop-id="${focusedSid}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
-                  Details ↓
-                </button>
-              </div>
-              <div class="w-full h-[250px] lg:flex-1 lg:min-h-[260px] bg-sand">
-                <iframe src="${C.escHtml(mapIframeSrc)}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Hotel Google Map"></iframe>
-              </div>
-              <div class="px-4 py-2 bg-white border-t border-stoneLine/80 flex items-center justify-between gap-2 text-[11px]">
-                <span class="text-inkMuted truncate">${isTokyoTab && tokyoMap ? C.escHtml(tokyoMap.meta.transitSummary) : `${C.escHtml(focusedMain.CheckIn || '')} → ${C.escHtml(focusedMain.CheckOut || '')}`}</span>
-                <a href="${C.escHtml(buildGoogleMapsSearchUrl(focusedQuery))}" target="_blank" rel="noopener" class="shrink-0 font-semibold text-pine hover:underline">Open in Google Maps ↗</a>
-              </div>
-            </div>
-          </div>
+        <section id="parents-hotels-map-explorer" class="rounded-3xl bg-white border border-stoneLine overflow-hidden shadow-xs">
+          ${renderHotelsMapExplorerInnerHtml(groups, sortedSids, ui, C)}
         </section>
 
         <!-- 7 VISUAL HOTEL CARDS -->
@@ -638,11 +746,9 @@
             const partialConfirmed = confirmedCount > 0 && confirmedCount < pair.length;
             const profile = PARENTS_HOTEL_PROFILES[sid] || null;
             const isGuideOpen = Boolean(ui.expandedHotelGuides && ui.expandedHotelGuides[sid]);
-            const isVideoPlaying = Boolean(ui.playingVideos && ui.playingVideos[sid]);
+            const isVideoPlaying = activeVideoSid === sid;
             const mapsUrl = buildGoogleMapsSearchUrl(`${main.HotelNameJP || main.HotelName} ${main.City || 'Japan'}`);
             const videoWatchUrl = profile && profile.videoId ? `https://www.youtube.com/watch?v=${profile.videoId}` : '';
-            const videoEmbedUrl = profile && profile.videoId ? `https://www.youtube-nocookie.com/embed/${profile.videoId}?rel=0&autoplay=1` : '';
-            const thumbUrl = profile && profile.videoId ? `https://i.ytimg.com/vi/${profile.videoId}/hqdefault.jpg` : '';
 
             return `
               <article id="parents-hotel-stop-${sid}" class="scroll-mt-36 rounded-3xl bg-white border ${allConfirmed ? 'border-stoneLine' : 'border-dashed border-amberWarm/60'} p-5 sm:p-6 space-y-4 shadow-xs">
@@ -703,18 +809,8 @@
                     </div>
 
                     ${profile && profile.highlights && profile.highlights.length ? `
-                      <div class="rounded-2xl bg-paper border border-stoneLine overflow-hidden">
-                        <button type="button" data-action="toggle-hotel-guide" data-stop-id="${sid}" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-ink hover:bg-sand/60 transition-colors cursor-pointer">
-                          <span>More about this stay</span>
-                          <span class="text-inkMuted">${isGuideOpen ? 'Hide ▲' : 'Read highlights ▼'}</span>
-                        </button>
-                        ${isGuideOpen ? `
-                          <div class="px-4 pb-3.5 pt-2 border-t border-stoneLine/70 space-y-2 text-xs sm:text-[13px] text-inkSoft leading-relaxed">
-                            ${profile.highlights.map((item) => `
-                              <div><strong class="text-ink">${C.escHtml(item.label)}:</strong> ${C.escHtml(item.text)}</div>
-                            `).join('')}
-                          </div>
-                        ` : ''}
+                      <div data-hotel-guide-slot="${sid}" class="rounded-2xl bg-paper border border-stoneLine overflow-hidden">
+                        ${renderHotelGuideInnerHtml(sid, profile, isGuideOpen, C)}
                       </div>
                     ` : ''}
                   </div>
@@ -722,23 +818,8 @@
                   <!-- Right Column: Lazy-Loaded YouTube Walkthrough + Quick Short -->
                   ${profile && profile.videoId ? `
                     <div class="lg:col-span-5 space-y-2">
-                      <div class="rounded-2xl overflow-hidden border border-stoneLine bg-ink aspect-video relative">
-                        ${isVideoPlaying ? `
-                          <iframe src="${C.escHtml(videoEmbedUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${C.escHtml(profile.videoCaption)}"></iframe>
-                        ` : `
-                          <button type="button" data-action="play-hotel-video" data-stop-id="${sid}" class="group w-full h-full relative block cursor-pointer text-left" aria-label="Play ${C.escHtml(profile.videoCaption)}">
-                            <img src="${C.escHtml(thumbUrl)}" alt="${C.escHtml(profile.videoCaption)}" loading="lazy" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent flex flex-col justify-between p-3">
-                              <span class="self-start px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ink/75 text-paper backdrop-blur-xs">YouTube Tour</span>
-                              <div class="flex items-center gap-2.5">
-                                <span class="w-10 h-10 rounded-full bg-maple text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
-                                  <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                                </span>
-                                <span class="text-xs font-semibold text-white leading-snug line-clamp-2">${C.escHtml(profile.videoCaption)}</span>
-                              </div>
-                            </div>
-                          </button>
-                        `}
+                      <div data-video-slot="${sid}" data-video-playing="${isVideoPlaying ? '1' : '0'}" class="rounded-2xl overflow-hidden border border-stoneLine bg-ink aspect-video relative">
+                        ${renderHotelVideoInnerHtml(sid, profile, isVideoPlaying, C)}
                       </div>
                       <div class="flex flex-wrap items-center gap-2 text-xs">
                         <a href="${C.escHtml(videoWatchUrl)}" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-1.5 rounded-xl font-semibold bg-paper border border-stoneLine hover:bg-sand text-ink">
@@ -927,5 +1008,13 @@
     `;
   }
 
-  global.ParentsView = { renderOverview, renderHotels, renderTransport, renderItinerary };
+  global.ParentsView = {
+    renderOverview,
+    renderHotels,
+    renderTransport,
+    renderItinerary,
+    setPlayingHotelVideo,
+    updateHotelGuide,
+    updateHotelsMapExplorer,
+  };
 })(window);
