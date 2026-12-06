@@ -354,6 +354,8 @@
                         })
                       : '';
 
+                    const displayRoomType = (!isBookedRm && rm.SelectedOfficialOption) ? rm.SelectedOfficialOption : rm.RoomType;
+
                     return `
                       <div class="p-4 sm:p-5 space-y-3">
                         <div class="flex items-start justify-between gap-2">
@@ -365,7 +367,7 @@
                               ${rm.FallbackUsed === 'TRUE' ? '<span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Regular Room + Public Bath</span>' : ''}
                             </div>
                             <div class="text-xs font-medium text-inkSoft mt-1">${groupLabel}</div>
-                            <div class="text-sm font-semibold text-ink mt-0.5">${C.escHtml(rm.RoomType)}</div>
+                            <div class="text-sm font-semibold text-ink mt-0.5">${C.escHtml(displayRoomType)}</div>
                           </div>
                           <select data-action="quick-hotel-status" data-key="${C.escHtml(rm.BookingKey)}" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border cursor-pointer ${stMeta.cls}">
                             ${PIPELINE_STAGES.map((ps) => `<option value="${ps.id}" ${rm.Status === ps.id ? 'selected' : ''}>${ps.label}</option>`).join('')}

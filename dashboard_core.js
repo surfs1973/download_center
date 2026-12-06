@@ -1359,32 +1359,39 @@
         stop7ActiveCode: s.stop7ActiveCode,
         wanderlogShareUrl: s.wanderlogShareUrl,
       },
-      hotels: (fullState.hotelBookings || []).map((h) => {
-        const sid = Number(h.StopID);
-        const infoUrl = (sid === 7 && String(h.HotelName || '').toLowerCase().includes('sotetsu'))
-          ? PARENTS_HOTEL_INFO_URLS['7C']
-          : (PARENTS_HOTEL_INFO_URLS[sid] || '');
-        return {
-          BookingKey: h.BookingKey,
-          StopID: h.StopID,
-          City: h.City,
-          HotelName: h.HotelName,
-          HotelNameJP: h.HotelNameJP,
-          AddressJP: h.AddressJP,
-          MapCode: h.MapCode,
-          PhoneJP: h.PhoneJP,
-          RoomGroup: h.RoomGroup,
-          RoomType: stripCurrencyTokens(h.RoomType),
-          MealPlan: h.MealPlan,
-          Status: ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(h.Status) ? 'Confirmed' : 'Planned',
-          CheckIn: h.CheckIn,
-          CheckOut: h.CheckOut,
-          CheckInTime: h.CheckInTime,
-          CheckOutTime: h.CheckOutTime,
-          OfficialURL: infoUrl,
-          Notes: stripCurrencyTokens(h.ParentNote || ''),
-        };
-      }),
+      hotels: (() => {
+        const roomOverrides = parseRoomOverrides(s);
+        return (fullState.hotelBookings || []).map((h) => {
+          const sid = Number(h.StopID);
+          const infoUrl = (sid === 7 && String(h.HotelName || '').toLowerCase().includes('sotetsu'))
+            ? PARENTS_HOTEL_INFO_URLS['7C']
+            : (PARENTS_HOTEL_INFO_URLS[sid] || '');
+          const ov = roomOverrides[h.BookingKey] || null;
+          const resolvedRoomType = (ov && ov.mode === 'option' && ov.optionName)
+            ? String(ov.optionName).trim()
+            : h.RoomType;
+          return {
+            BookingKey: h.BookingKey,
+            StopID: h.StopID,
+            City: h.City,
+            HotelName: h.HotelName,
+            HotelNameJP: h.HotelNameJP,
+            AddressJP: h.AddressJP,
+            MapCode: h.MapCode,
+            PhoneJP: h.PhoneJP,
+            RoomGroup: h.RoomGroup,
+            RoomType: stripCurrencyTokens(resolvedRoomType),
+            MealPlan: h.MealPlan,
+            Status: ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(h.Status) ? 'Confirmed' : 'Planned',
+            CheckIn: h.CheckIn,
+            CheckOut: h.CheckOut,
+            CheckInTime: h.CheckInTime,
+            CheckOutTime: h.CheckOutTime,
+            OfficialURL: infoUrl,
+            Notes: stripCurrencyTokens(h.ParentNote || ''),
+          };
+        });
+      })(),
       transport: (fullState.flightsTransport || []).map((t) => ({
         LegID: t.LegID,
         Type: t.Type,
@@ -2008,6 +2015,19 @@
 
     hotelBookings.forEach((row) => {
       if (!row) return;
+      if (!row.DefaultRoomType && row.RoomType) row.DefaultRoomType = row.RoomType;
+      const ov = overrides[row.BookingKey] || null;
+      const optionOverrideName = (ov && ov.mode === 'option' && ov.optionName) ? String(ov.optionName).trim() : '';
+      const syncRoomTypeFromOption = (pickedName) => {
+        if (pickedName) {
+          row.RoomType = pickedName;
+          row._RoomTypeFromOption = true;
+        } else if (row._RoomTypeFromOption && row.DefaultRoomType) {
+          row.RoomType = row.DefaultRoomType;
+          row._RoomTypeFromOption = false;
+        }
+      };
+
       const sid = Number(row.StopID);
       const isParents = String(row.RoomGroup || '').toLowerCase().includes('parent');
       const paxKey = row.RatePax || (isParents ? '3p' : '2p');
@@ -2044,6 +2064,9 @@
 
       const hasActual = toNum(row.ActualJPY, 0) > 0;
       if (hasActual || isBooked(row.Status)) {
+        if (optionOverrideName && (!row.RoomType || row.RoomType === row.DefaultRoomType || row._RoomTypeFromOption)) {
+          syncRoomTypeFromOption(optionOverrideName);
+        }
         if (!toNum(row.PlannedJPY, 0) && roomRate) row.PlannedJPY = toNum(roomRate.defaultJpy, 0);
         if (!toNum(row.OnsiteTaxEstJPY, 0)) {
           row.OnsiteTaxEstJPY = defaultTaxForRoom(hasActual ? toNum(row.ActualJPY, 0) : toNum(row.PlannedJPY, 0));
@@ -2053,8 +2076,8 @@
         return;
       }
 
-      const ov = overrides[row.BookingKey] || null;
       if (ov && ov.mode === 'manual' && toNum(ov.manualPlannedJPY, 0) > 0) {
+        syncRoomTypeFromOption('');
         row.PlannedJPY = toNum(ov.manualPlannedJPY, 0);
         if (tokyoPct > 0) row.OnsiteTaxEstJPY = Math.round(row.PlannedJPY * tokyoPct);
         else if (!toNum(row.OnsiteTaxEstJPY, 0)) row.OnsiteTaxEstJPY = defaultTaxForRoom(row.PlannedJPY);
@@ -2069,12 +2092,13 @@
       if (roomRate && toNum(roomRate.defaultJpy, 0) > 0) {
         const opts = Array.isArray(roomRate.options) ? roomRate.options : [];
         let pickedOpt = null;
-        if (opts.length > 0 && ov && ov.mode === 'option' && ov.optionName) {
-          pickedOpt = opts.find((o) => String(o.name) === String(ov.optionName)) || null;
+        if (opts.length > 0 && optionOverrideName) {
+          pickedOpt = opts.find((o) => String(o.name) === optionOverrideName) || null;
         }
         const effJPY = pickedOpt ? toNum(pickedOpt.total_jpy, 0) : toNum(roomRate.defaultJpy, 0);
         row.PlannedJPY = effJPY;
         row.OnsiteTaxEstJPY = defaultTaxForRoom(effJPY);
+        syncRoomTypeFromOption(pickedOpt ? pickedOpt.name : (opts.length === 0 ? optionOverrideName : ''));
 
         if (roomRate.status === 'live') {
           const liveLbl = pickedOpt
@@ -2103,8 +2127,8 @@
       if (off && off.probeState === 'VERIFIED_OPEN') {
         const opts = isParents ? (off.roomOptions3p || []) : (off.roomOptions2p || []);
         let pickedOpt = null;
-        if (ov && ov.mode === 'option' && ov.optionName) {
-          pickedOpt = opts.find((o) => String(o.name) === String(ov.optionName)) || null;
+        if (optionOverrideName) {
+          pickedOpt = opts.find((o) => String(o.name) === optionOverrideName) || null;
         }
         const liveJPY = pickedOpt ? toNum(pickedOpt.total_jpy, 0) : (isParents ? off.matchedTotal3pJPY : off.matchedTotal2pJPY);
         const liveLbl = pickedOpt
@@ -2113,6 +2137,7 @@
         if (liveJPY && liveJPY > 0) {
           row.PlannedJPY = liveJPY;
           if (tokyoPct > 0) row.OnsiteTaxEstJPY = Math.round(liveJPY * tokyoPct);
+          syncRoomTypeFromOption(pickedOpt ? pickedOpt.name : '');
           row.LiveOfficialPriceApplied = true;
           row.PriceSource = 'live_official';
           row.SelectedOfficialOption = pickedOpt ? pickedOpt.name : '';
@@ -2126,6 +2151,7 @@
         row.PlannedJPY = row.CatalogBenchmarkJPY;
         if (tokyoPct > 0 && row.PlannedJPY > 0) row.OnsiteTaxEstJPY = Math.round(row.PlannedJPY * tokyoPct);
       }
+      syncRoomTypeFromOption(optionOverrideName);
       row.LiveOfficialPriceApplied = false;
       row.PriceSource = 'benchmark';
       row.SelectedOfficialOption = '';

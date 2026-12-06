@@ -1218,9 +1218,11 @@
         document.getElementById('hotel-edit-form').addEventListener('submit', (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
+          const prevRoomType = rm.RoomType;
           ['RoomType', 'Status', 'BookingRef', 'Channel', 'ActualJPY', 'OnsiteTaxEstJPY', 'PaymentTiming', 'PaymentMode', 'FreeCancelCutoff', 'EmailTag', 'SpecialRequests'].forEach((k) => {
             rm[k] = fd.get(k);
           });
+          if (rm.RoomType !== prevRoomType) rm._RoomTypeFromOption = false;
           const nextPlanJPY = Number(fd.get('PlannedJPY') || 0);
           const wantLock = Boolean(fd.get('lockManualPlanned'));
           const nextOv = Object.assign({}, C.parseRoomOverrides(app.state.settings));
@@ -2249,10 +2251,15 @@
             const defRow = catList.find((r) => r.BookingKey === rm.BookingKey);
             if (defRow && defRow.RoomType) {
               rm.RoomType = defRow.RoomType;
+            } else if (rm.DefaultRoomType) {
+              rm.RoomType = rm.DefaultRoomType;
             }
+            rm._RoomTypeFromOption = false;
           } else {
             nextOv[rm.BookingKey] = { mode: 'option', optionName: val };
+            if (!rm.DefaultRoomType && rm.RoomType) rm.DefaultRoomType = rm.RoomType;
             rm.RoomType = val;
+            rm._RoomTypeFromOption = true;
           }
           const ovJson = JSON.stringify(nextOv);
           app.state.settings.hotelRoomOverridesJSON = ovJson;
