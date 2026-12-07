@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Hokkaido + Tokyo 2027 | Flight Options Comparison</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F4',
+            sand: '#F2EFE9',
+            stoneLine: '#E4DFD5',
+            ink: '#1E211F',
+            inkSoft: '#575B57',
+            inkMuted: '#838781',
+            maple: '#9E4A35',
+            pine: { DEFAULT: '#2E5A47', dark: '#234738', light: '#EDF4F0', border: '#C7DDD2' },
+            plum: { DEFAULT: '#6B4E71', light: '#F6F1F7', border: '#DFD2E2' },
+            amberWarm: { DEFAULT: '#9A6324', light: '#FBF5EC', border: '#EBD9BE' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background-color: #FAF8F4; color: #1E211F; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-clip">
+
+  <!-- WARM, STANDALONE PARENTS FLIGHT COMPARISON HEADER (FLIGHTS ONLY) -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] uppercase tracking-[0.16em] font-semibold text-maple">Flight Options · Oct 15 – 31, 2027</div>
+        <h1 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight truncate">Hokkaido + Tokyo Flights</h1>
+      </div>
+      <div id="header-total-badge" class="shrink-0 text-right">
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">2 Adults Total</div>
+        <div id="header-total-amt" class="font-serif text-lg sm:text-xl font-semibold text-pine tabular-nums leading-tight">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Compact Sticky Selected Flights Strip -->
+    <div id="sticky-selection-bar" class="border-t border-stoneLine/70 bg-white/90">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="sticky-leg-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-reset-top" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sand hover:bg-stoneLine/70 text-inkSoft cursor-pointer transition-colors">
+            Reset Suggested
+          </button>
+          <button type="button" id="btn-copy-top" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer transition-colors">
+            Copy Picks for WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="flights-root" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+    <div class="rounded-3xl bg-white border border-stoneLine p-8 text-center text-sm text-inkSoft">
+      Loading live Singapore Airlines &amp; ANA flight options...
+    </div>
+  </main>
+
+  <div id="toast-pill" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 px-4 py-2.5 rounded-full bg-ink text-paper text-xs font-semibold shadow-lg">
+    Copied flight preferences!
+  </div>
+
+  <script>
+    (async function () {
+      'use strict';
+
+      const GH_RAW_BASE = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/';
+      const STORAGE_KEY = 'hokkaido_2027_parents_flight_picks_v1';
+
+      const LEG_META = {
+        FLT_1: {
+          stepTitle: 'Flight 1 · Outbound to Tokyo',
+          routeTitle: 'Singapore (SIN) → Tokyo Haneda (HND)',
+          dateLabel: 'Fri, Oct 15, 2027',
+          guidance: 'All three options are non-stop on Singapore Airlines. Afternoon flight (SQ 634) arrives in time to rest at the airport hotel; morning flight gives an extra evening in Tokyo; late-night flight is an overnight red-eye.',
+        },
+        FLT_2: {
+          stepTitle: 'Flight 2 · Tokyo to Hokkaido',
+          routeTitle: 'Tokyo Haneda (HND) → Sapporo New Chitose (CTS)',
+          dateLabel: 'Sat, Oct 16, 2027',
+          guidance: 'Our Night 1 hotel is inside Haneda Terminal 2, steps from departure check-in. Earlier flights give more afternoon daylight in Hokkaido (sunset ~16:40); later flights allow a slower morning.',
+        },
+        FLT_3: {
+          stepTitle: 'Flight 3 · Hokkaido back to Tokyo',
+          routeTitle: 'Sapporo New Chitose (CTS) → Tokyo Haneda (HND)',
+          dateLabel: 'Thu, Oct 28, 2027',
+          guidance: 'Allow ~40 minutes by direct train from Sapporo Station to New Chitose Airport. Earlier flights reach Tokyo by late morning; later flights allow a more relaxed morning checkout.',
+        },
+        FLT_4: {
+          stepTitle: 'Flight 4 · Return Home to Singapore',
+          routeTitle: 'Tokyo Haneda (HND) → Singapore (SIN)',
+          dateLabel: 'Sun, Oct 31, 2027',
+          guidance: 'Direct Singapore Airlines flights home from Haneda Terminal 3. Morning flight lands mid-afternoon; afternoon flight lets us enjoy one final morning in Tokyo; late-night flight lands early Monday morning.',
+        },
+      };
+
+      const OPTION_NOTES = {
+        SQ632: 'Early morning departure from Changi; arrives in Tokyo by late afternoon.',
+        SQ634: 'Relaxed afternoon departure; arrives in Tokyo at night to rest before Hokkaido.',
+        SQ636: 'Overnight red-eye flight arriving in Tokyo early Saturday morning.',
+        NH51: 'Earliest morning flight; maximizes daylight for our first day in Hokkaido.',
+        NH53: 'Comfortable early-morning flight with plenty of afternoon daylight.',
+        NH55: 'Mid-morning departure for an unhurried breakfast at Haneda Terminal 2.',
+        NH57: 'Most relaxed morning departure while still landing before noon.',
+        NH50: 'Early morning start from Sapporo; arrives in Tokyo mid-morning.',
+        NH52: 'Mid-morning flight; reaches Tokyo comfortably before lunch.',
+        NH54: 'Balanced morning departure with no rushed early alarm in Sapporo.',
+        NH56: 'Latest morning option; arrives in Tokyo shortly after noon.',
+        SQ631: 'Morning flight home; reaches Singapore by mid-afternoon Sunday.',
+        SQ633: 'Afternoon flight home; enjoy a relaxed final morning in Tokyo and land before midnight.',
+        SQ635: 'Late-night overnight flight; full last day in Tokyo, lands early Monday morning.',
+      };
+
+      function escHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function round2(n) {
+        return Math.round((Number(n) || 0) * 100) / 100;
+      }
+
+      function fmtSgd(n) {
+        const val = round2(n);
+        return 'S$' + val.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtSignedSgd(n) {
+        const val = round2(n);
+        if (Math.abs(val) < 0.005) return 'S$0';
+        const sign = val > 0 ? '+' : '-';
+        return sign + fmtSgd(Math.abs(val));
+      }
+
+      function normalizeOptionCode(str) {
+        const m = String(str || '').toUpperCase().match(/\b([A-Z]{2})\s*(\d{2,4})\b/);
+        return m ? (m[1] + m[2]) : '';
+      }
+
+      async function fetchJsonFresh(filename) {
+        const isGhPages = typeof window !== 'undefined' && window.location && /\.github\.io$/i.test(window.location.hostname || '');
+        const bust = 't=' + Date.now();
+        const rawUrl = GH_RAW_BASE + filename + '?' + bust;
+        const localUrl = filename + '?' + bust;
+        const urls = isGhPages ? [rawUrl, localUrl] : [localUrl, rawUrl];
+        for (const u of urls) {
+          try {
+            const res = await fetch(u, { cache: 'no-store' });
+            if (!res.ok) continue;
+            return await res.json();
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      function getLegOptions(leg) {
+        if (!leg || !Array.isArray(leg.options)) return [];
+        return leg.options.filter((opt) => opt && opt.available !== false && opt.non_stop !== false);
+      }
+
+      function getOptionDeltaPerAdult(opt, adultsCount) {
+        if (!opt) return 0;
+        if (opt.delta_per_adult_sgd !== undefined && opt.delta_per_adult_sgd !== null) {
+          return round2(opt.delta_per_adult_sgd);
+        }
+        return round2((Number(opt.delta_total_sgd) || 0) / (Number(adultsCount) || 5));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-pill');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.opacity = '1';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+      }
+
+      const [flightData, snapshotData] = await Promise.all([
+        fetchJsonFresh('flight_windows_2027.json'),
+        fetchJsonFresh('parents_snapshot_2027.json'),
+      ]);
+
+      if (!flightData || !Array.isArray(flightData.legs) || !flightData.legs.length) {
+        document.getElementById('flights-root').innerHTML = `
+          <div class="rounded-3xl bg-white border border-stoneLine p-6 text-sm text-maple">
+            Could not load live flight options right now. Please refresh the page in a moment.
+          </div>
+        `;
+        return;
+      }
+
+      const parent1Name = (snapshotData && snapshotData.settings && snapshotData.settings.parent1Name) || 'Dad';
+      const parent2Name = (snapshotData && snapshotData.settings && snapshotData.settings.parent2Name) || 'Mum';
+      const adultsQuoted = Number(flightData.adults) || 5;
+      const basePerAdultSgd = flightData.base_per_adult_sgd !== undefined
+        ? round2(flightData.base_per_adult_sgd)
+        : round2((Number(flightData.base_total_sgd) || 0) / adultsQuoted);
+      const base2AdultsSgd = round2(basePerAdultSgd * 2);
+
+      // Extract current suggested flight per leg from parents_snapshot_2027.json (falls back to leg.default_option_id)
+      const suggestedByLeg = {};
+      if (snapshotData && Array.isArray(snapshotData.transport)) {
+        snapshotData.transport.forEach((tr) => {
+          if (tr && tr.LegID && /^FLT_[1-4]$/.test(tr.LegID)) {
+            const code = normalizeOptionCode(tr.FlightOrModel);
+            if (code) suggestedByLeg[tr.LegID] = code;
+          }
+        });
+      }
+      flightData.legs.forEach((leg) => {
+        const opts = getLegOptions(leg);
+        const snapId = suggestedByLeg[leg.leg_id];
+        if (!snapId || !opts.some((o) => o.option_id === snapId)) {
+          const defOpt = opts.find((o) => o.option_id === leg.default_option_id) || opts.find((o) => o.is_base) || opts[0];
+          if (defOpt) suggestedByLeg[leg.leg_id] = defOpt.option_id;
+        }
+      });
+
+      // Load saved parent comparison selections (defaulting to current suggested picks)
+      const selectedByLeg = Object.assign({}, suggestedByLeg);
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          flightData.legs.forEach((leg) => {
+            const opts = getLegOptions(leg);
+            if (saved[leg.leg_id] && opts.some((o) => o.option_id === saved[leg.leg_id])) {
+              selectedByLeg[leg.leg_id] = saved[leg.leg_id];
+            }
+          });
+        }
+      } catch (_) {}
+
+      function saveSelections() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedByLeg)); } catch (_) {}
+      }
+
+      function computeTotals() {
+        let deltaPerAdult = 0;
+        const pickedOpts = {};
+        flightData.legs.forEach((leg) => {
+          const opts = getLegOptions(leg);
+          const opt = opts.find((o) => o.option_id === selectedByLeg[leg.leg_id]) || opts[0] || null;
+          pickedOpts[leg.leg_id] = opt;
+          if (opt) deltaPerAdult += getOptionDeltaPerAdult(opt, adultsQuoted);
+        });
+        deltaPerAdult = round2(deltaPerAdult);
+        const perAdultSgd = round2(basePerAdultSgd + deltaPerAdult);
+        const parentsTotalSgd = round2(perAdultSgd * 2);
+        const delta2AdultsSgd = round2(deltaPerAdult * 2);
+        const isDifferentFromSuggested = flightData.legs.some((leg) => selectedByLeg[leg.leg_id] !== suggestedByLeg[leg.leg_id]);
+        return {
+          pickedOpts,
+          deltaPerAdult,
+          delta2AdultsSgd,
+          perAdultSgd,
+          parentsTotalSgd,
+          isDifferentFromSuggested,
+        };
+      }
+
+      function buildShareText() {
+        const totals = computeTotals();
+        const lines = [
+          `Hokkaido + Tokyo 2027 (${parent1Name} & ${parent2Name} Preferred Flights):`,
+        ];
+        flightData.legs.forEach((leg, idx) => {
+          const opt = totals.pickedOpts[leg.leg_id];
+          const meta = LEG_META[leg.leg_id] || {};
+          if (!opt) return;
+          const nextDayTxt = opt.next_day ? ' (+1 day)' : '';
+          const dPer = getOptionDeltaPerAdult(opt, adultsQuoted);
+          const d2 = round2(dPer * 2);
+          const deltaNote = Math.abs(d2) < 0.005 ? 'same base fare' : `${fmtSignedSgd(d2)} for 2`;
+          lines.push(`${idx + 1}. ${meta.dateLabel || leg.date} (${leg.label}): ${opt.flight_number} (${opt.dep_time} -> ${opt.arr_time}${nextDayTxt}, ${deltaNote})`);
+        });
+        lines.push(`Estimated Total for 2 Adults: ${fmtSgd(totals.parentsTotalSgd)} (${fmtSgd(totals.perAdultSgd)} per person, Economy Value)`);
+        return lines.join('\n');
+      }
+
+      async function copyPreferences() {
+        const text = buildShareText();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('Copied! Paste into WhatsApp to share.');
+        } catch (_) {
+          showToast('Select and copy the summary box below.');
+        }
+      }
+
+      function render() {
+        const totals = computeTotals();
+        const updatedStamp = flightData.generated_at_sgt || flightData.generated_at_jst || '';
+
+        const headerAmt = document.getElementById('header-total-amt');
+        if (headerAmt) headerAmt.textContent = fmtSgd(totals.parentsTotalSgd);
+
+        const resetTopBtn = document.getElementById('btn-reset-top');
+        if (resetTopBtn) {
+          resetTopBtn.classList.toggle('hidden', !totals.isDifferentFromSuggested);
+        }
+
+        const stickyPills = document.getElementById('sticky-leg-pills');
+        if (stickyPills) {
+          stickyPills.innerHTML = flightData.legs.map((leg, idx) => {
+            const opt = totals.pickedOpts[leg.leg_id];
+            const d2 = opt ? round2(getOptionDeltaPerAdult(opt, adultsQuoted) * 2) : 0;
+            return `
+              <a href="#leg-section-${escHtml(leg.leg_id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper border border-stoneLine hover:border-pine text-[11px] font-semibold text-ink whitespace-nowrap">
+                <span class="text-inkMuted">${idx + 1}.</span>
+                <span>${escHtml((opt && opt.flight_number) || '')}</span>
+                ${Math.abs(d2) >= 0.005 ? `<span class="text-maple">${escHtml(fmtSignedSgd(d2))}</span>` : ''}
+              </a>
+            `;
+          }).join('');
+        }
+
+        const root = document.getElementById('flights-root');
+        root.innerHTML = `
+          <div class="space-y-6">
+            <!-- Warm Welcome & 2-Adult Fare Overview -->
+            <section class="rounded-3xl bg-white border border-stoneLine p-5 sm:p-7 shadow-xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs uppercase tracking-[0.15em] font-semibold text-maple">
+                  Singapore Airlines Multi-City · Economy Value · Non-Stop
+                </span>
+                ${updatedStamp ? `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-pine-light text-pine border border-pine-border tabular-nums">
+                    <span class="w-1.5 h-1.5 rounded-full bg-pine"></span>Live fare checked ${escHtml(updatedStamp)}
+                  </span>
+                ` : ''}
+              </div>
+
+              <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink leading-tight">
+                  Hi ${escHtml(parent1Name)} &amp; ${escHtml(parent2Name)}, compare our 4 flight options below
+                </h2>
+                <p class="text-sm sm:text-[15px] text-inkSoft leading-relaxed mt-1.5 max-w-3xl">
+                  All 4 non-stop flights are booked together on one Singapore Airlines multi-city ticket. Tap any timing for each flight to see how it changes your total fare for 2 adults, then tap <strong>Copy Picks for WhatsApp</strong> to send us your preference.
+                </p>
+              </div>
+
+              <!-- Parents' 2-Adult Cost Summary Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="rounded-2xl bg-pine-light/70 border border-pine-border p-4">
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-pine">Total for 2 Adults (${escHtml(parent1Name)} &amp; ${escHtml(parent2Name)})</div>
+                  <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">${escHtml(fmtSgd(totals.parentsTotalSgd))}</div>
+                  <div class="text-xs mt-1 ${Math.abs(totals.delta2AdultsSgd) < 0.005 ? 'text-pine font-medium' : 'text-maple font-semibold'}">
+                    ${Math.abs(totals.delta2AdultsSgd) < 0.005
+                      ? `Base fare (${escHtml(fmtSgd(base2AdultsSgd))} for 2)`
+                      : `${escHtml(fmtSignedSgd(totals.delta2AdultsSgd))} vs. base fare (${escHtml(fmtSgd(base2AdultsSgd))})`}
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-paper border border-stoneLine p-4">
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-inkMuted">Price Per Adult</div>
+                  <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">${escHtml(fmtSgd(totals.perAdultSgd))}</div>
+                  <div class="text-xs text-inkSoft mt-1">
+                    ${Math.abs(totals.deltaPerAdult) < 0.005
+                      ? 'Includes all 4 non-stop flights'
+                      : `${escHtml(fmtSignedSgd(totals.deltaPerAdult))} per adult vs. base`}
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-paper border border-stoneLine p-4">
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-amberWarm">Included in Economy Value</div>
+                  <div class="text-sm font-semibold text-ink mt-1.5">25 kg checked baggage / person</div>
+                  <div class="text-xs text-inkSoft mt-1 leading-snug">
+                    Applies to all 4 legs (including ANA domestic flights) + free standard seat selection on SQ flights.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4 Interactive Flight Leg Sections -->
+            ${flightData.legs.map((leg, idx) => {
+              const meta = LEG_META[leg.leg_id] || {};
+              const opts = getLegOptions(leg);
+              const selectedId = selectedByLeg[leg.leg_id];
+              const suggestedId = suggestedByLeg[leg.leg_id];
+              const pickedOpt = totals.pickedOpts[leg.leg_id];
+              const pickedDelta2 = pickedOpt ? round2(getOptionDeltaPerAdult(pickedOpt, adultsQuoted) * 2) : 0;
+
+              return `
+                <section id="leg-section-${escHtml(leg.leg_id)}" class="scroll-mt-32 rounded-3xl bg-white border border-stoneLine p-5 sm:p-6 shadow-xs space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-stoneLine">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                        <span class="px-2.5 py-0.5 rounded-full bg-ink text-paper">Flight ${idx + 1} of ${flightData.legs.length}</span>
+                        <span class="text-maple">${escHtml(meta.dateLabel || leg.date)}</span>
+                      </div>
+                      <h3 class="font-serif text-2xl font-medium text-ink mt-1">${escHtml(meta.routeTitle || leg.label)}</h3>
+                      ${meta.guidance ? `<p class="text-xs sm:text-sm text-inkSoft leading-relaxed mt-1">${escHtml(meta.guidance)}</p>` : ''}
+                    </div>
+                    <div class="shrink-0 sm:text-right">
+                      <div class="text-[10.5px] uppercase tracking-wider text-inkMuted font-semibold">Selected</div>
+                      <div class="text-sm font-semibold text-pine tabular-nums">
+                        ${escHtml((pickedOpt && pickedOpt.flight_number) || '-')}
+                        <span class="text-inkSoft font-normal">(${escHtml((pickedOpt && pickedOpt.dep_time) || '')} → ${escHtml((pickedOpt && pickedOpt.arr_time) || '')}${pickedOpt && pickedOpt.next_day ? ' +1d' : ''})</span>
+                      </div>
+                      <div class="text-[11px] font-semibold ${Math.abs(pickedDelta2) < 0.005 ? 'text-pine' : 'text-maple'}">
+                        ${Math.abs(pickedDelta2) < 0.005 ? 'No extra cost' : `${escHtml(fmtSignedSgd(pickedDelta2))} for 2 adults`}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Clickable Option Cards -->
+                  <div class="grid grid-cols-1 ${opts.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3" role="radiogroup" aria-label="${escHtml(meta.routeTitle || leg.label)} options">
+                    ${opts.map((opt) => {
+                      const isSelected = opt.option_id === selectedId;
+                      const isSuggested = opt.option_id === suggestedId;
+                      const dPerAdult = getOptionDeltaPerAdult(opt, adultsQuoted);
+                      const d2Adults = round2(dPerAdult * 2);
+                      const isZeroDelta = Math.abs(d2Adults) < 0.005;
+                      const note = OPTION_NOTES[opt.option_id] || '';
+                      const carrierShort = opt.operated_by || opt.carrier || '';
+
+                      return `
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked="${isSelected ? 'true' : 'false'}"
+                          data-action="pick-leg-option"
+                          data-leg-id="${escHtml(leg.leg_id)}"
+                          data-option-id="${escHtml(opt.option_id)}"
+                          class="text-left rounded-2xl p-4 border-2 transition-all cursor-pointer flex flex-col justify-between gap-3 ${isSelected ? 'bg-pine-light/65 border-pine shadow-xs' : 'bg-paper/70 border-stoneLine hover:border-pine/50 hover:bg-white'}"
+                        >
+                          <div class="space-y-2.5">
+                            <!-- Top Row: Radio Dot + Flight Number + Cost Pill -->
+                            <div class="flex items-start justify-between gap-2">
+                              <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? 'border-pine bg-pine text-white' : 'border-inkMuted/60 bg-white'}">
+                                  ${isSelected ? '<svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>' : ''}
+                                </span>
+                                <div>
+                                  <div class="font-semibold text-base text-ink leading-tight">${escHtml(opt.flight_number || opt.option_id)}</div>
+                                  <div class="text-[11px] text-inkSoft">${escHtml(carrierShort)}${opt.aircraft ? ` · ${escHtml(opt.aircraft)}` : ''}</div>
+                                </div>
+                              </div>
+
+                              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${isZeroDelta ? 'bg-white text-pine border border-pine-border' : 'bg-maple/10 text-maple border border-maple/25'}">
+                                ${isZeroDelta ? 'Same base fare' : `${escHtml(fmtSignedSgd(d2Adults))} for 2`}
+                              </span>
+                            </div>
+
+                            <!-- Badges -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              ${isSuggested ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Current Suggested Pick</span>' : ''}
+                              ${opt.next_day ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-plum-light text-plum border border-plum-border">Overnight (+1 day)</span>' : ''}
+                              ${!isZeroDelta ? `<span class="text-[10.5px] text-maple font-medium tabular-nums">(${escHtml(fmtSignedSgd(dPerAdult))} / adult)</span>` : ''}
+                            </div>
+
+                            <!-- Departure & Arrival Times -->
+                            <div class="rounded-xl bg-white border border-stoneLine/80 p-3 flex items-center justify-between gap-2">
+                              <div>
+                                <div class="text-lg sm:text-xl font-semibold text-ink tabular-nums leading-none">${escHtml(opt.dep_time)}</div>
+                                <div class="text-[11px] text-inkMuted mt-1">${escHtml(opt.dep_airport)} · ${escHtml(opt.dep_tz)}</div>
+                              </div>
+                              <div class="text-center px-1">
+                                <div class="text-[11px] font-medium text-inkSoft tabular-nums">${escHtml(opt.duration || '')}</div>
+                                <div class="text-[10px] text-pine font-semibold">Non-stop →</div>
+                              </div>
+                              <div class="text-right">
+                                <div class="text-lg sm:text-xl font-semibold text-ink tabular-nums leading-none">
+                                  ${escHtml(opt.arr_time)}${opt.next_day ? '<sup class="text-[10px] font-bold text-plum ml-0.5">+1d</sup>' : ''}
+                                </div>
+                                <div class="text-[11px] text-inkMuted mt-1">${escHtml(opt.arr_airport)} · ${escHtml(opt.arr_tz)}</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="space-y-1.5 pt-1">
+                            <div class="text-[11px] text-inkMuted">
+                              ${escHtml(opt.dep_terminal || '')} → ${escHtml(opt.arr_terminal || '')}
+                            </div>
+                            ${note ? `<p class="text-xs text-inkSoft leading-relaxed">${escHtml(note)}</p>` : ''}
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+
+            <!-- Final Summary & Share Back Section -->
+            <section class="rounded-3xl bg-white border border-pine-border p-5 sm:p-7 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
+                <div>
+                  <div class="text-xs uppercase tracking-[0.14em] font-semibold text-pine">Your Selected Itinerary</div>
+                  <h3 class="font-serif text-2xl font-medium text-ink mt-0.5">${escHtml(parent1Name)} &amp; ${escHtml(parent2Name)}'s Flight Summary</h3>
+                </div>
+                <div class="sm:text-right">
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-inkMuted">Estimated Total (2 Adults)</div>
+                  <div class="font-serif text-3xl font-semibold text-pine tabular-nums">${escHtml(fmtSgd(totals.parentsTotalSgd))}</div>
+                  <div class="text-xs text-inkSoft tabular-nums">${escHtml(fmtSgd(totals.perAdultSgd))} per adult</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${flightData.legs.map((leg, idx) => {
+                  const opt = totals.pickedOpts[leg.leg_id];
+                  const meta = LEG_META[leg.leg_id] || {};
+                  if (!opt) return '';
+                  const d2 = round2(getOptionDeltaPerAdult(opt, adultsQuoted) * 2);
+                  return `
+                    <div class="rounded-2xl bg-paper border border-stoneLine p-3.5 space-y-1">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-maple">Flight ${idx + 1} · ${escHtml(meta.dateLabel || leg.date)}</span>
+                        <span class="font-semibold tabular-nums ${Math.abs(d2) < 0.005 ? 'text-pine' : 'text-maple'}">
+                          ${Math.abs(d2) < 0.005 ? 'Base fare' : `${escHtml(fmtSignedSgd(d2))} for 2`}
+                        </span>
+                      </div>
+                      <div class="font-semibold text-sm text-ink">${escHtml(leg.label)} · ${escHtml(opt.flight_number)}</div>
+                      <div class="text-xs text-inkSoft tabular-nums">
+                        ${escHtml(opt.dep_time)} ${escHtml(opt.dep_tz)} → ${escHtml(opt.arr_time)} ${escHtml(opt.arr_tz)}${opt.next_day ? ' (+1 day)' : ''} (${escHtml(opt.duration)})
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Fare Rules & Action Buttons -->
+              <div class="rounded-2xl bg-amberWarm-light/65 border border-amberWarm-border p-4 text-xs text-inkSoft space-y-1">
+                <div class="font-semibold text-amberWarm">Ticket Details (Singapore Airlines Economy Value)</div>
+                <div><strong>Baggage:</strong> ${escHtml(flightData.baggage_note || '25 kg checked baggage per adult')}</div>
+                <div><strong>Fare Rules:</strong> ${escHtml(flightData.fare_rules || 'Change S$70 + fare diff · Cancel S$200 · Free standard seat selection on SQ legs')}</div>
+                <div class="text-[11px] text-inkMuted pt-0.5">
+                  Fares are live quotes from Singapore Airlines and may change until ticketed.
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="button" data-action="copy-picks" class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer transition-colors">
+                  Copy Picks for WhatsApp
+                </button>
+                ${totals.isDifferentFromSuggested ? `
+                  <button type="button" data-action="reset-picks" class="px-4 py-2.5 rounded-2xl text-sm font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer transition-colors">
+                    Reset to Suggested Picks
+                  </button>
+                ` : ''}
+                ${flightData.booking_url ? `
+                  <a href="${escHtml(flightData.booking_url)}" target="_blank" rel="noopener" class="ml-auto text-xs font-semibold text-pine hover:underline">
+                    View on Singapore Airlines ↗
+                  </a>
+                ` : ''}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      document.addEventListener('click', (e) => {
+        const pickBtn = e.target.closest('[data-action="pick-leg-option"]');
+        if (pickBtn) {
+          const legId = pickBtn.dataset.legId;
+          const optId = pickBtn.dataset.optionId;
+          if (legId && optId) {
+            selectedByLeg[legId] = optId;
+            saveSelections();
+            render();
+          }
+          return;
+        }
+        if (e.target.closest('[data-action="copy-picks"]') || e.target.closest('#btn-copy-top')) {
+          copyPreferences();
+          return;
+        }
+        if (e.target.closest('[data-action="reset-picks"]') || e.target.closest('#btn-reset-top')) {
+          Object.keys(suggestedByLeg).forEach((k) => { selectedByLeg[k] = suggestedByLeg[k]; });
+          saveSelections();
+          render();
+          showToast('Reset to current suggested flights.');
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
