@@ -1756,12 +1756,17 @@
 
         if (act === 'select-itinerary-day') {
           const dn = Number(actEl.dataset.day);
-          app.ui.activeItineraryDay = dn;
-          const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
-          if (dRow) {
-            let stops = [];
-            try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
-            app.ui.focusedMapQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+          if (Number(app.ui.activeItineraryDay) === dn) {
+            app.ui.activeItineraryDay = null;
+          } else {
+            app.ui.activeItineraryDay = dn;
+            app.ui.lastFocusedItineraryDay = dn;
+            const dRow = app.state.itinerary.find((d) => Number(d.Day) === dn);
+            if (dRow) {
+              let stops = [];
+              try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+              app.ui.focusedMapQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+            }
           }
           renderActiveTab();
         }

@@ -920,9 +920,9 @@
   function renderItinerary(container, data, ui) {
     const C = global.TripDashboardCore;
     const days = (data.itinerary || []).slice().sort((a, b) => Number(a.Day) - Number(b.Day));
-    const activeDayNum = Number(ui.activeDay || 1);
-    const activeDay = days.find((d) => Number(d.Day) === activeDayNum) || days[0] || {};
-    const focusedQuery = ui.focusedQuery || `${activeDay.Location || 'Hokkaido'} Japan`;
+    const openDayNum = (ui && ui.activeDay === null) ? null : Number((ui && ui.activeDay) || 1);
+    const activeDay = (openDayNum !== null ? days.find((d) => Number(d.Day) === openDayNum) : null) || days[0] || {};
+    const focusedQuery = (ui && ui.focusedQuery) || `${activeDay.Location || 'Hokkaido'} Japan`;
     const iframeSrc = buildGoogleMapsEmbedUrl(focusedQuery);
 
     container.innerHTML = `
@@ -944,12 +944,12 @@
           <div class="lg:col-span-7 space-y-2.5">
             ${days.map((d) => {
               const dn = Number(d.Day);
-              const isOpen = dn === activeDayNum;
+              const isOpen = openDayNum !== null && dn === openDayNum;
               let stops = [];
               try { stops = JSON.parse(d.StopsJSON || '[]'); } catch (_) {}
               return `
                 <article class="rounded-2xl bg-white border ${isOpen ? 'border-pine shadow-sm' : 'border-stoneLine'} overflow-hidden">
-                  <button type="button" data-action="select-day" data-day="${dn}" class="w-full text-left px-4 py-4 flex items-center justify-between gap-3 hover:bg-paper cursor-pointer">
+                  <button type="button" data-action="select-day" data-day="${dn}" aria-expanded="${isOpen ? 'true' : 'false'}" class="w-full text-left px-4 py-4 flex items-center justify-between gap-3 hover:bg-paper cursor-pointer">
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-2 text-xs">
                         <span class="px-2.5 py-0.5 rounded-md font-semibold ${isOpen ? 'bg-pine text-white' : 'bg-sand text-ink'}">Day ${dn}</span>

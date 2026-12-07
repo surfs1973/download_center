@@ -171,12 +171,17 @@
         if (!actEl) return;
         const act = actEl.dataset.action;
         if (act === 'select-day') {
-          ui.activeDay = Number(actEl.dataset.day);
-          const dRow = (safeData.itinerary || []).find((d) => Number(d.Day) === ui.activeDay);
-          if (dRow) {
-            let stops = [];
-            try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
-            ui.focusedQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+          const dn = Number(actEl.dataset.day);
+          if (Number(ui.activeDay) === dn) {
+            ui.activeDay = null;
+          } else {
+            ui.activeDay = dn;
+            const dRow = (safeData.itinerary || []).find((d) => Number(d.Day) === ui.activeDay);
+            if (dRow) {
+              let stops = [];
+              try { stops = JSON.parse(dRow.StopsJSON || '[]'); } catch (_) {}
+              ui.focusedQuery = (stops[0] && (stops[0].mapsQuery || stops[0].name)) || `${dRow.Location} Japan`;
+            }
           }
           return render();
         }

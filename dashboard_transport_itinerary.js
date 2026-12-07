@@ -512,8 +512,9 @@
   function renderItineraryModule(container, app) {
     const C = global.TripDashboardCore;
     const days = (app.state.itinerary || []).slice().sort((a, b) => Number(a.Day) - Number(b.Day));
-    const activeDayNum = Number(app.ui.activeItineraryDay || 1);
-    const activeDay = days.find((d) => Number(d.Day) === activeDayNum) || days[0] || {};
+    const openDayNum = app.ui.activeItineraryDay === null ? null : Number(app.ui.activeItineraryDay || 1);
+    const mapDayNum = openDayNum !== null ? openDayNum : Number(app.ui.lastFocusedItineraryDay || 1);
+    const activeDay = days.find((d) => Number(d.Day) === mapDayNum) || days[0] || {};
     const focusedQuery = app.ui.focusedMapQuery || (activeDay.Location ? `${activeDay.Location} Japan` : 'Hokkaido Japan');
     const wanderlogUrl = app.state.settings.wanderlogShareUrl || '';
     const activeIframeSrc = buildGoogleMapsEmbedUrl(focusedQuery);
@@ -540,13 +541,13 @@
           <div class="lg:col-span-7 space-y-2.5">
             ${days.map((d) => {
               const dNum = Number(d.Day);
-              const isOpen = dNum === activeDayNum;
+              const isOpen = openDayNum !== null && dNum === openDayNum;
               let stops = [];
               try { stops = JSON.parse(d.StopsJSON || '[]'); } catch (_) {}
 
               return `
                 <article class="rounded-2xl bg-white border ${isOpen ? 'border-pine shadow-sm' : 'border-stoneLine'} overflow-hidden transition-all">
-                  <button type="button" data-action="select-itinerary-day" data-day="${dNum}" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-paper cursor-pointer">
+                  <button type="button" data-action="select-itinerary-day" data-day="${dNum}" aria-expanded="${isOpen ? 'true' : 'false'}" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-paper cursor-pointer">
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-2 text-[11px]">
                         <span class="px-2 py-0.5 rounded-md font-semibold ${isOpen ? 'bg-pine text-white' : 'bg-sand text-ink'}">Day ${dNum}</span>
@@ -635,7 +636,7 @@
               </div>
 
               <div class="px-4 py-2.5 bg-paper border-t border-stoneLine flex items-center justify-between text-[11px] text-inkSoft shrink-0">
-                <span>Day ${activeDayNum} · Sunset ${C.escHtml(activeDay.SunsetJST || '16:40 JST')}</span>
+                <span>Day ${mapDayNum} · Sunset ${C.escHtml(activeDay.SunsetJST || '16:40 JST')}</span>
                 <a href="${C.escHtml(buildDayRouteUrl(activeDay))}" target="_blank" rel="noopener" class="font-semibold text-pine hover:underline">Open Full Route in Google Maps ↗</a>
               </div>
             </div>
