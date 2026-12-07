@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at_jst": "2026-12-07 03:18 JST",
-  "generated_at_sgt": "2026-12-07 02:18 SGT",
-  "probe_date_sgt": "2026-12-07",
+  "generated_at_jst": "2026-12-08 03:18 JST",
+  "generated_at_sgt": "2026-12-08 02:18 SGT",
+  "probe_date_sgt": "2026-12-08",
   "source_mode": "live_probe",
-  "source_label": "SIA Official Multi-City Economy Value (2026-12-07 02:18 SGT)",
+  "source_label": "SIA Official Multi-City Economy Value (2026-12-08 02:18 SGT)",
   "airline": "Singapore Airlines (Multi-City · Non-Stop)",
   "fare_family": "Economy Value",
   "currency": "SGD",
   "adults": 5,
-  "base_total_sgd": 6996.5,
-  "base_per_adult_sgd": 1399.3,
+  "base_total_sgd": 6997.0,
+  "base_per_adult_sgd": 1399.4,
   "baggage_note": "25 kg checked / adult (Economy Value)",
   "fare_rules": "Change S$70 + fare diff · Cancel S$200 · Free standard seat selection on SQ legs",
   "booking_url": "https://www.singaporeair.com/en_UK/sg/plan-travel/yourbooking/book-flights/",
@@ -45,7 +45,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -69,7 +69,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": true
         },
         {
@@ -93,7 +93,7 @@
           "available": true,
           "delta_total_sgd": 500.0,
           "delta_per_adult_sgd": 100.0,
-          "quoted_total_sgd": 7496.5,
+          "quoted_total_sgd": 7497.0,
           "is_base": false
         }
       ]
@@ -128,7 +128,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -152,7 +152,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": true
         },
         {
@@ -176,7 +176,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -200,7 +200,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         }
       ]
@@ -235,7 +235,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -259,7 +259,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -283,7 +283,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": true
         },
         {
@@ -307,7 +307,7 @@
           "available": true,
           "delta_total_sgd": 506.5,
           "delta_per_adult_sgd": 101.3,
-          "quoted_total_sgd": 7503.0,
+          "quoted_total_sgd": 7503.5,
           "is_base": false
         }
       ]
@@ -342,7 +342,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         },
         {
@@ -366,7 +366,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": true
         },
         {
@@ -390,7 +390,7 @@
           "available": true,
           "delta_total_sgd": 0.0,
           "delta_per_adult_sgd": 0.0,
-          "quoted_total_sgd": 6996.5,
+          "quoted_total_sgd": 6997.0,
           "is_base": false
         }
       ]
