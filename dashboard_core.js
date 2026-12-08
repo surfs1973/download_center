@@ -790,34 +790,34 @@
     { id: 'st_biei_gardens', name: 'Shikisai-no-Oka & Blue Pond', day: 3, area: 'Biei', source: 'starter', currency: 'JPY', costPerPax: 500, included: true },
     // Noboribetsu (Days 4-5)
     { id: 'st_hell_valley', name: 'Jigokudani (Hell Valley) & Footbath', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 0, included: true },
-    { id: 'st_bear_park', name: 'Noboribetsu Bear Park (Ropeway)', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 3000, included: false },
-    { id: 'st_date_jidaimura', name: 'Noboribetsu Date Jidaimura', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 3300, included: false },
+    { id: 'st_date_jidaimura', name: 'Noboribetsu Date Jidaimura', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 3300, included: true },
     // Lake Toya (Days 6-7)
     { id: 'st_usuzan_ropeway', name: 'Mt. Usu Ropeway', day: 6, area: 'Lake Toya', source: 'starter', currency: 'JPY', costPerPax: 2000, included: true },
     { id: 'st_toya_cruise', name: 'Lake Toya Sightseeing Cruise', day: 7, area: 'Lake Toya', source: 'starter', currency: 'JPY', costPerPax: 1600, included: true },
     // Hakodate (Days 8-10)
     { id: 'st_hakodate_ropeway', name: 'Mt. Hakodate Ropeway (Round-Trip)', day: 8, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 1800, included: true },
     { id: 'st_goryokaku_tower', name: 'Goryokaku Tower', day: 9, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 1200, included: true },
+    { id: 'st_hakodate_tram', name: 'Hakodate Tram 1-Day Pass', day: 9, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 600, included: true },
     // Sapporo / Otaru (Days 11-13)
     { id: 'st_moiwa_ropeway', name: 'Mt. Moiwa Ropeway & Cable Car', day: 11, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 2100, included: true },
     { id: 'st_shiroi_koibito', name: 'Shiroi Koibito Park', day: 12, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 800, included: true },
     { id: 'st_sapporo_tv', name: 'Sapporo TV Tower', day: 12, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 1000, included: true },
-    { id: 'st_otaru_cruise', name: 'Otaru Canal Cruise (Day Trip)', day: 13, area: 'Otaru', source: 'starter', currency: 'JPY', costPerPax: 1800, included: false },
+    { id: 'st_otaru_cruise', name: 'Otaru Canal Cruise (Day Trip)', day: 13, area: 'Otaru', source: 'starter', currency: 'JPY', costPerPax: 1800, included: true },
     // Tokyo (Days 14-16)
     { id: 'st_teamlab', name: 'teamLab Planets / Borderless', day: 15, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 4800, included: true },
     { id: 'st_shibuya_sky', name: 'Shibuya Sky Observation Deck', day: 15, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 2700, included: true },
-    { id: 'st_disneysea', name: 'Tokyo DisneySea (1-Day Passport)', day: 16, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 10900, included: false },
+    { id: 'st_disneysea', name: 'Tokyo DisneySea (1-Day Passport)', day: 16, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 10900, included: true },
   ];
 
-  const POT_BOUNDARY_RULE_TEXT = 'Eat / Experience = Pot (burn-to-zero; leftovers upgrade our Day 16 Ginza A5 Wagyu farewell dinner). Wear / Keep (clothes, luxury goods, jewelry, skincare, non-food shopping) = Own card.';
+  const POT_BOUNDARY_RULE_TEXT = 'Eat & Experience = Shared Pot (JPY 175,000/pax upfront, burn-to-zero; optional Day 16 Ginza A5 Wagyu only if excess remains at Day 14; Hard Stop at ¥0 -> balance goes negative for pay-as-we-go / end split; 1/5 refund only if a major ticket is cancelled and excess > ~S$500 / ¥62,000). Wear, Keep & Move (shopping, personal Suica/IC taps, insurance, eSIM) = Own card.';
 
   const DEFAULT_SHARED_POT_CONFIG = {
-    version: 2,
-    foodMode: 'flat', // 'flat' | 'day_types'
-    flatFoodPerPaxSGD: 1000,
+    version: 3,
+    foodMode: 'day_types', // 'day_types' | 'flat'
+    flatFoodPerPaxSGD: 860,
     dayTypes: {
-      fullDays: { count: 9, rateSGD: 75 },
-      bfDays: { count: 2, rateSGD: 60 },
+      fullDays: { count: 9, rateSGD: 60 },
+      bfDays: { count: 2, rateSGD: 40 },
       hbDays: { count: 4, rateSGD: 25 },
       flightDays: { count: 2, totalSGD: 40 },
       snackBufferSGD: 100,
@@ -826,13 +826,14 @@
     attractions: DEFAULT_STARTER_ATTRACTIONS,
     includeHotelTaxesInPot: true,
     includeJrHokutoInPot: true,
-    perPersonContributionSGD: 1400,
-    cashPouchTargetJPY: 180000,
+    perPersonContributionJPY: 175000,
+    cashPouchTargetJPY: 120000,
+    cashPouchActualCountJPY: null, // null = uncounted / pre-trip (equals cashPouchTargetJPY)
+    cashPouchCountUpdatedAt: '',
     fundingStatus: {
       cyFunded: false,
       qyFunded: false,
     },
-    splitPotOverrunWithSiblings: false,
     activeTripDayOverride: null,
   };
 
@@ -966,9 +967,19 @@
       ? p.attractions.map((a, i) => normalizeAttractionItem(a, i)).filter(Boolean)
       : DEFAULT_STARTER_ATTRACTIONS.map((a, i) => normalizeAttractionItem(a, i));
 
+    const hasExplicitJpyContrib = p.perPersonContributionJPY !== undefined && p.perPersonContributionJPY !== null && p.perPersonContributionJPY !== '' && Number.isFinite(Number(p.perPersonContributionJPY));
+    const perPersonContributionJPY = hasExplicitJpyContrib
+      ? Math.max(0, Math.round(Number(p.perPersonContributionJPY)))
+      : DEFAULT_SHARED_POT_CONFIG.perPersonContributionJPY;
+
+    const hasManualCashCount = p.cashPouchActualCountJPY !== undefined && p.cashPouchActualCountJPY !== null && p.cashPouchActualCountJPY !== '' && Number.isFinite(Number(p.cashPouchActualCountJPY));
+    const cashPouchActualCountJPY = hasManualCashCount
+      ? Math.max(0, Math.round(Number(p.cashPouchActualCountJPY)))
+      : null;
+
     const cfg = {
-      version: 1,
-      foodMode: p.foodMode === 'day_types' ? 'day_types' : 'flat',
+      version: 3,
+      foodMode: p.foodMode === 'flat' ? 'flat' : (p.foodMode === 'day_types' ? 'day_types' : DEFAULT_SHARED_POT_CONFIG.foodMode),
       flatFoodPerPaxSGD: Math.max(0, round2(toNum(p.flatFoodPerPaxSGD, DEFAULT_SHARED_POT_CONFIG.flatFoodPerPaxSGD))),
       dayTypes: {
         fullDays: {
@@ -993,13 +1004,14 @@
       attractions: rawAttractions,
       includeHotelTaxesInPot: p.includeHotelTaxesInPot !== undefined ? Boolean(p.includeHotelTaxesInPot) : DEFAULT_SHARED_POT_CONFIG.includeHotelTaxesInPot,
       includeJrHokutoInPot: p.includeJrHokutoInPot !== undefined ? Boolean(p.includeJrHokutoInPot) : DEFAULT_SHARED_POT_CONFIG.includeJrHokutoInPot,
-      perPersonContributionSGD: Math.max(0, round2(toNum(p.perPersonContributionSGD, DEFAULT_SHARED_POT_CONFIG.perPersonContributionSGD))),
+      perPersonContributionJPY,
       cashPouchTargetJPY: Math.max(0, Math.round(toNum(p.cashPouchTargetJPY, DEFAULT_SHARED_POT_CONFIG.cashPouchTargetJPY))),
+      cashPouchActualCountJPY,
+      cashPouchCountUpdatedAt: String(p.cashPouchCountUpdatedAt || '').trim(),
       fundingStatus: {
         cyFunded: Boolean(fsObj.cyFunded),
         qyFunded: Boolean(fsObj.qyFunded),
       },
-      splitPotOverrunWithSiblings: Boolean(p.splitPotOverrunWithSiblings),
       activeTripDayOverride: (p.activeTripDayOverride !== null && p.activeTripDayOverride !== undefined && p.activeTripDayOverride !== '' && Number(p.activeTripDayOverride) >= 1 && Number(p.activeTripDayOverride) <= 17)
         ? Math.round(Number(p.activeTripDayOverride))
         : null,
@@ -1215,36 +1227,46 @@
     const jrPerPaxSGD = round2(jrTotalSGD / 5);
     const jrInPotPerPaxSGD = cfg.includeJrHokutoInPot ? jrPerPaxSGD : 0;
 
-    // 4. Total Pre-Trip Estimate & Match-to-Nearest-S$50
-    const estPerPaxSGD = round2(foodPerPaxSGD + attrPerPaxSGD + taxesInPotPerPaxSGD + jrInPotPerPaxSGD);
-    const estPerPaxJPY = Math.round(estPerPaxSGD * rate);
-    const estTotalSGD = round2(estPerPaxSGD * 5);
-    const estTotalJPY = Math.round(estTotalSGD * rate);
+    // 4. Total Pre-Trip Estimate & Match-to-Nearest-JPY-5000 (JPY Primary, Live SGD Equivalent)
+    const taxesInPotPerPaxJPY = cfg.includeHotelTaxesInPot ? (taxesTotalJPY / 5) : 0;
+    const jrInPotPerPaxJPY = cfg.includeJrHokutoInPot ? (jrTotalJPY / 5) : 0;
+    const estPerPaxJPY = Math.round((foodPerPaxSGD * rate) + attrPerPaxExactJPY + taxesInPotPerPaxJPY + jrInPotPerPaxJPY);
+    const estPerPaxSGD = round2(estPerPaxJPY / rate);
+    const estTotalJPY = Math.round(estPerPaxJPY * 5);
+    const estTotalSGD = round2(estTotalJPY / rate);
+    const matchedRound5000JPY = Math.max(0, Math.round(estPerPaxJPY / 5000) * 5000);
     const matchedRound50SGD = Math.max(0, Math.round(estPerPaxSGD / 50) * 50);
 
-    // 5. Per-Person Contribution & Funding Summary (QY=1, CY=1, ZY=3 [1 Own + 2 Parents])
-    const perPaxFundedSGD = cfg.perPersonContributionSGD;
-    const perPaxFundedJPY = Math.round(perPaxFundedSGD * rate);
-    const totalPotSGD = round2(perPaxFundedSGD * 5);
-    const totalPotJPY = Math.round(totalPotSGD * rate);
+    // 5. Per-Person Contribution & Funding Summary (JPY-Primary: QY=1, CY=1, ZY=3 [1 Own + 2 Parents])
+    const perPaxFundedJPY = cfg.perPersonContributionJPY;
+    const totalPotJPY = Math.round(perPaxFundedJPY * 5);
+    const perPaxFundedSGD = round2(perPaxFundedJPY / rate);
+    const totalPotSGD = round2(totalPotJPY / rate);
 
-    const surplusPerPaxSGD = round2(perPaxFundedSGD - estPerPaxSGD);
-    const surplusPerPaxJPY = Math.round(surplusPerPaxSGD * rate);
-    const surplusTotalSGD = round2(totalPotSGD - estTotalSGD);
-    const surplusTotalJPY = Math.round(surplusTotalSGD * rate);
+    const surplusPerPaxJPY = Math.round(perPaxFundedJPY - estPerPaxJPY);
+    const surplusTotalJPY = Math.round(totalPotJPY - estTotalJPY);
+    const surplusPerPaxSGD = round2(surplusPerPaxJPY / rate);
+    const surplusTotalSGD = round2(surplusTotalJPY / rate);
 
-    // 6. Cash Pouch (JPY) vs. Card Pool Target Split
+    // 6. Physical Cash Pouch (Manual Note Count) vs. Card Pool (Raw JPY Receipts) Target Split
     const cashPouchTargetJPY = cfg.cashPouchTargetJPY;
     const cashPouchTargetSGD = round2(cashPouchTargetJPY / rate);
     const cardPoolTargetJPY = Math.round(totalPotJPY - cashPouchTargetJPY);
-    const cardPoolTargetSGD = round2(totalPotSGD - cashPouchTargetSGD);
+    const cardPoolTargetSGD = round2(cardPoolTargetJPY / rate);
 
-    // 7. On-Trip Actuals from Shared_Pot Expenses
-    let potCount = 0;
-    let cashPouchSpentJPY = 0;
-    let cashPouchSpentSGD = 0;
+    // 7. On-Trip Actuals:
+    //    - Cash Pouch: tracked strictly by manual note count (no per-receipt Cash JPY logging!)
+    //    - Card Pool: tracked strictly by RAW JPY receipt amounts across ZY's personal cards
+    //      (ZY absorbs bank FX fees for miles; no waiting for SGD bank posting)
+    const hasManualCashCount = cfg.cashPouchActualCountJPY !== null;
+    const cashPouchRemainingJPY = hasManualCashCount ? cfg.cashPouchActualCountJPY : cashPouchTargetJPY;
+    const cashPouchSpentJPY = Math.max(0, Math.round(cashPouchTargetJPY - cashPouchRemainingJPY));
+    const cashPouchSpentSGD = round2(cashPouchSpentJPY / rate);
+    const cashPouchRemainingSGD = round2(cashPouchRemainingJPY / rate);
+    const cashPouchPctUsed = cashPouchTargetJPY > 0 ? Math.round((cashPouchSpentJPY / cashPouchTargetJPY) * 100) : 0;
+
+    let potCardCount = 0;
     let cardPoolSpentJPY = 0;
-    let cardPoolSpentSGD = 0;
     let frontedByBro2SGD = 0;
     let frontedBySisterSGD = 0;
 
@@ -1252,35 +1274,31 @@
       if (String(exp.Status || 'Paid') === 'Cancelled') return;
       if (getExpenseAllocationType(exp) !== 'shared_pot') return;
       const al = allocateExpense(exp, rate);
-      potCount += 1;
       const isCashJpy = String(exp.PaymentMode || '').trim() === 'Cash (JPY)';
-      if (isCashJpy) {
-        cashPouchSpentJPY += al.amountJPY;
-        cashPouchSpentSGD = round2(cashPouchSpentSGD + al.amountSGD);
-      } else {
+      // Cash Pouch is tracked via manual note count; Card Pool tracks all non-Cash-JPY receipts strictly in raw JPY
+      if (!isCashJpy) {
+        potCardCount += 1;
         cardPoolSpentJPY += al.amountJPY;
-        cardPoolSpentSGD = round2(cardPoolSpentSGD + al.amountSGD);
       }
       const payer = String(exp.PaidBy || 'me').toLowerCase();
       if (payer === 'bro2') frontedByBro2SGD = round2(frontedByBro2SGD + al.amountSGD);
       else if (payer === 'sister') frontedBySisterSGD = round2(frontedBySisterSGD + al.amountSGD);
     });
 
-    const spentSGD = round2(cashPouchSpentSGD + cardPoolSpentSGD);
-    const spentJPY = Math.round(cashPouchSpentJPY + cardPoolSpentJPY);
-    const remainingSGD = round2(totalPotSGD - spentSGD);
-    const remainingJPY = Math.round(totalPotJPY - spentJPY);
-    const pctUsed = totalPotSGD > 0 ? Math.round((spentSGD / totalPotSGD) * 100) : 0;
-    const isOverrun = remainingSGD < -0.005;
-    const overrunSGD = isOverrun ? round2(spentSGD - totalPotSGD) : 0;
-
-    const cashPouchRemainingJPY = Math.round(cashPouchTargetJPY - cashPouchSpentJPY);
-    const cashPouchRemainingSGD = round2(cashPouchRemainingJPY / rate);
-    const cashPouchPctUsed = cashPouchTargetJPY > 0 ? Math.round((cashPouchSpentJPY / cashPouchTargetJPY) * 100) : 0;
-
+    cardPoolSpentJPY = Math.round(cardPoolSpentJPY);
+    const cardPoolSpentSGD = round2(cardPoolSpentJPY / rate);
     const cardPoolRemainingJPY = Math.round(cardPoolTargetJPY - cardPoolSpentJPY);
-    const cardPoolRemainingSGD = round2(cardPoolTargetSGD - cardPoolSpentSGD);
-    const cardPoolPctUsed = cardPoolTargetSGD > 0 ? Math.round((cardPoolSpentSGD / cardPoolTargetSGD) * 100) : 0;
+    const cardPoolRemainingSGD = round2(cardPoolRemainingJPY / rate);
+    const cardPoolPctUsed = cardPoolTargetJPY > 0 ? Math.round((cardPoolSpentJPY / cardPoolTargetJPY) * 100) : 0;
+
+    const spentJPY = Math.round(cashPouchSpentJPY + cardPoolSpentJPY);
+    const spentSGD = round2(spentJPY / rate);
+    const remainingJPY = Math.round(totalPotJPY - spentJPY); // Intentionally goes negative on overrun!
+    const remainingSGD = round2(remainingJPY / rate);
+    const pctUsed = totalPotJPY > 0 ? Math.round((spentJPY / totalPotJPY) * 100) : 0;
+    const isOverrun = remainingJPY < 0;
+    const overrunJPY = isOverrun ? Math.abs(remainingJPY) : 0;
+    const overrunSGD = isOverrun ? round2(overrunJPY / rate) : 0;
 
     // 8. Remaining Daily Pace (Trip Day Auto-Detect or Simulator Override)
     const dayProg = computeTripDayProgress(cfg.activeTripDayOverride);
@@ -1289,12 +1307,16 @@
     const perPaxPerDayJPY = dayProg.remainingDays > 0 ? Math.round(groupPerDayJPY / 5) : 0;
     const perPaxPerDaySGD = dayProg.remainingDays > 0 ? round2(groupPerDaySGD / 5) : 0;
 
-    // 9. Burn-to-Zero Day 14 Tokyo Finale / A5 Wagyu Sizer & Overrun Policy
-    // STRICT BURN-TO-ZERO: Unspent pot NEVER creates a surplus refund owed back to QY/CY.
-    // Overruns default to 100% absorbed by ZY unless splitPotOverrunWithSiblings is explicitly toggled ON.
-    const overrunPerPaxSGD = isOverrun ? round2(overrunSGD / 5) : 0;
-    const overrunSiblingChargeSGD = (isOverrun && cfg.splitPotOverrunWithSiblings) ? overrunPerPaxSGD : 0;
-    const overrunZyAbsorbedSGD = (isOverrun && !cfg.splitPotOverrunWithSiblings) ? overrunSGD : 0;
+    // 9. Burn-to-Zero Day 14 Tokyo Optional Finale Sizer & Hard-Stop Negative Overrun Math
+    // - Normal leftovers: no post-trip refunds; Day 16 Ginza A5 Wagyu is STRICTLY OPTIONAL if excess remains at Day 14.
+    // - Optional cancellation refund floor: only if a major ticket (e.g. DisneySea) is cancelled and excess > ~S$500 (~¥62,000), refund 1/5th flat.
+    // - Hard Stop / Negative Overrun: once pot hits ¥0, balance goes negative cleanly; remaining meals switch to pay-as-we-go or simple 3-way end split.
+    const overrunSplit3WaysJPY = isOverrun ? Math.round(overrunJPY / 3) : 0;
+    const overrunSplit3WaysSGD = isOverrun ? round2(overrunSGD / 3) : 0;
+    const overrunSplit5WaysJPY = isOverrun ? Math.round(overrunJPY / 5) : 0;
+    const overrunSplit5WaysSGD = isOverrun ? round2(overrunSGD / 5) : 0;
+    const refundFloorJPY = 62000;
+    const refundFloorSGD = round2(refundFloorJPY / rate);
 
     const finaleSizer = {
       cashPouchBurnFirstJPY: Math.max(0, cashPouchRemainingJPY),
@@ -1303,6 +1325,9 @@
       wagyuTotalSGD: Math.max(0, remainingSGD),
       wagyuPerPaxJPY: Math.max(0, Math.round(remainingJPY / 5)),
       wagyuPerPaxSGD: Math.max(0, round2(remainingSGD / 5)),
+      refundFloorJPY,
+      refundFloorSGD,
+      exceedsRefundFloor: remainingJPY > refundFloorJPY,
     };
 
     return {
@@ -1341,33 +1366,39 @@
         jrPerPaxSGD,
       },
       estimate: {
-        perPaxSGD: estPerPaxSGD,
         perPaxJPY: estPerPaxJPY,
-        totalSGD: estTotalSGD,
+        perPaxSGD: estPerPaxSGD,
         totalJPY: estTotalJPY,
+        totalSGD: estTotalSGD,
+        matchedRound5000JPY,
         matchedRound50SGD,
       },
       funding: {
-        perPaxSGD: perPaxFundedSGD,
         perPaxJPY: perPaxFundedJPY,
-        totalPotSGD,
+        perPaxSGD: perPaxFundedSGD,
         totalPotJPY,
+        totalPotSGD,
         shares: {
+          qyJPY: perPaxFundedJPY,
+          cyJPY: perPaxFundedJPY,
+          zyOwnJPY: perPaxFundedJPY,
+          parentsJPY: Math.round(perPaxFundedJPY * 2),
+          zyTotalJPY: Math.round(perPaxFundedJPY * 3),
           qySGD: perPaxFundedSGD,
           cySGD: perPaxFundedSGD,
           zyOwnSGD: perPaxFundedSGD,
           parentsSGD: round2(perPaxFundedSGD * 2),
           zyTotalSGD: round2(perPaxFundedSGD * 3),
         },
-        finaleBufferPerPaxSGD: surplusPerPaxSGD,
         finaleBufferPerPaxJPY: surplusPerPaxJPY,
-        finaleBufferTotalSGD: surplusTotalSGD,
+        finaleBufferPerPaxSGD: surplusPerPaxSGD,
         finaleBufferTotalJPY: surplusTotalJPY,
-        surplusPerPaxSGD,
+        finaleBufferTotalSGD: surplusTotalSGD,
         surplusPerPaxJPY,
-        surplusTotalSGD,
+        surplusPerPaxSGD,
         surplusTotalJPY,
-        isShortfall: surplusPerPaxSGD < -0.005,
+        surplusTotalSGD,
+        isShortfall: surplusPerPaxJPY < 0,
         cyFunded: cfg.fundingStatus.cyFunded,
         qyFunded: cfg.fundingStatus.qyFunded,
       },
@@ -1379,20 +1410,24 @@
         cashPouchExceedsPot: cashPouchTargetJPY > totalPotJPY,
       },
       actuals: {
-        count: potCount,
-        spentSGD,
+        count: potCardCount,
+        cardCount: potCardCount,
+        hasManualCashCount,
+        cashPouchCountUpdatedAt: cfg.cashPouchCountUpdatedAt,
         spentJPY,
+        spentSGD,
         pctUsed,
-        remainingSGD,
         remainingJPY,
+        remainingSGD,
         isOverrun,
+        overrunJPY,
         overrunSGD,
-        cashPouchSpentJPY: Math.round(cashPouchSpentJPY),
+        cashPouchSpentJPY,
         cashPouchSpentSGD,
         cashPouchRemainingJPY,
         cashPouchRemainingSGD,
         cashPouchPctUsed,
-        cardPoolSpentJPY: Math.round(cardPoolSpentJPY),
+        cardPoolSpentJPY,
         cardPoolSpentSGD,
         cardPoolRemainingJPY,
         cardPoolRemainingSGD,
@@ -1414,12 +1449,12 @@
       finaleSizer,
       overrun: {
         isOverrun,
+        overrunTotalJPY: overrunJPY,
         overrunTotalSGD: overrunSGD,
-        overrunTotalJPY: isOverrun ? Math.round(overrunSGD * rate) : 0,
-        overrunPerPaxSGD,
-        splitWithSiblings: cfg.splitPotOverrunWithSiblings,
-        siblingChargeSGD: overrunSiblingChargeSGD,
-        zyAbsorbedSGD: overrunZyAbsorbedSGD,
+        split3WaysJPY: overrunSplit3WaysJPY,
+        split3WaysSGD: overrunSplit3WaysSGD,
+        split5WaysJPY: overrunSplit5WaysJPY,
+        split5WaysSGD: overrunSplit5WaysSGD,
       },
     };
   }
@@ -1609,29 +1644,24 @@
     const trnBaselineMyTotal = round2(trnBaselinePerAdultSGD * 3);
     const extrasMyTotal = round2(extrasMeOwn + extrasParentsCov);
 
-    // Effective Shared Trip Pot in Projected Bill (Burn-to-Zero):
-    // - Under/at budget: fixed at Funded Pot (zero surplus refunds!)
-    // - Overrun with splitWithSiblings OFF (default): ZY Own absorbs 100% of overrun; CY & QY stay at 1 share
-    // - Overrun with splitWithSiblings ON: overrun splits 1/5 CY, 1/5 QY, 3/5 ZY (1 own + 2 parents)
+    // Effective Shared Trip Pot in Projected Bill (Burn-to-Zero + Hard Stop at ¥0):
+    // - Under/at budget: fixed at Funded Pot (no refunds for normal leftovers)
+    // - Overrun (pot goes negative past ¥0): overrun shown cleanly and split 3 ways (CY / QY / ZY) in projected bill
     const effPotTotalSGD = Math.max(sharedPot.funding.totalPotSGD, sharedPot.actuals.spentSGD);
     let effPotBro2SGD = sharedPot.funding.perPaxSGD;
     let effPotSisterSGD = sharedPot.funding.perPaxSGD;
     let effPotParentsSGD = sharedPot.funding.shares.parentsSGD;
     let effPotMeOwnSGD = sharedPot.funding.shares.zyOwnSGD;
     if (sharedPot.overrun.isOverrun) {
-      if (sharedPot.overrun.splitWithSiblings) {
-        effPotBro2SGD = round2(effPotTotalSGD / 5);
-        effPotSisterSGD = round2(effPotTotalSGD / 5);
-        effPotParentsSGD = round2((effPotTotalSGD * 2) / 5);
-        effPotMeOwnSGD = round2(effPotTotalSGD - effPotParentsSGD - effPotBro2SGD - effPotSisterSGD);
-      } else {
-        effPotMeOwnSGD = round2(sharedPot.funding.shares.zyOwnSGD + sharedPot.overrun.overrunTotalSGD);
-      }
+      const thirdSGD = sharedPot.overrun.split3WaysSGD;
+      effPotBro2SGD = round2(effPotBro2SGD + thirdSGD);
+      effPotSisterSGD = round2(effPotSisterSGD + thirdSGD);
+      effPotMeOwnSGD = round2(effPotTotalSGD - effPotParentsSGD - effPotBro2SGD - effPotSisterSGD);
     }
     const effPotMyTotalSGD = round2(effPotMeOwnSGD + effPotParentsSGD);
     const potOverrunMyDeltaSGD = round2(effPotMyTotalSGD - sharedPot.funding.shares.zyTotalSGD);
 
-    const potIncludedParts = ['All meals, snacks, konbini & take-home food', `${sharedPot.attractions.includedCount} Wanderlog/group attractions`];
+    const potIncludedParts = ['All group meals, cafes, snacks, konbini & shared snack boxes', `${sharedPot.attractions.includedCount} group attractions`];
     if (taxesFolded) potIncludedParts.push('Hotel onsite taxes');
     if (jrFolded) potIncludedParts.push('JR Hokuto');
 
@@ -1720,15 +1750,15 @@
       },
       {
         id: 'shared_pot',
-        label: 'Shared Trip Pot (Burn-to-Zero 5-Way Fund)',
-        detail: `${formatSgd(sharedPot.funding.perPaxSGD)}/pax × 5 = ${formatSgd(sharedPot.funding.totalPotSGD)} (${formatJpy(sharedPot.funding.totalPotJPY)}) · Includes ${potIncludedParts.join(', ')}`,
+        label: 'Shared Trip Pot (JPY-Primary 5-Way Fund)',
+        detail: `${formatJpy(sharedPot.funding.perPaxJPY)}/pax × 5 = ${formatJpy(sharedPot.funding.totalPotJPY)} (≈ ${formatSgd(sharedPot.funding.totalPotSGD)}) · Includes ${potIncludedParts.join(', ')}`,
         status: sharedPot.actuals.isOverrun
-          ? `Overrun +${formatSgd(sharedPot.actuals.overrunSGD)}`
-          : (sharedPot.actuals.count > 0 ? `${sharedPot.actuals.pctUsed}% Burned` : 'Burn-to-Zero Target'),
-        isBooked: sharedPot.actuals.count > 0 && !sharedPot.actuals.isOverrun,
-        splitRule: sharedPot.overrun.isOverrun && !sharedPot.overrun.splitWithSiblings
-          ? '5-way upfront (1/1/3) · Minor overrun absorbed by ZY'
-          : '5-way burn-to-zero (QY 1 · CY 1 · ZY 3 [Own + Parents])',
+          ? `Hard Stop · -${formatJpy(sharedPot.actuals.overrunJPY)}`
+          : (sharedPot.actuals.spentJPY > 0 ? `${sharedPot.actuals.pctUsed}% Burned` : 'JPY Target'),
+        isBooked: sharedPot.actuals.spentJPY > 0 && !sharedPot.actuals.isOverrun,
+        splitRule: sharedPot.overrun.isOverrun
+          ? '5-way JPY upfront (1/1/3) · Hard Stop at ¥0 (overrun split 3 ways at end)'
+          : '5-way JPY upfront (QY 1 · CY 1 · ZY 3 [Own + Parents]) · Hard Stop at ¥0',
         meOwnSGD: effPotMeOwnSGD,
         parentsCovSGD: effPotParentsSGD,
         myTotalSGD: effPotMyTotalSGD,
@@ -1795,16 +1825,13 @@
       if (fr === 'me' && to === 'sister') sisterRepaidToMe -= amt;
     });
 
-    // Burn-to-Zero Settlement Ledger (Tracker B):
-    // - Zero surplus refunds EVER (unspent pot balance never creates a refund owed to QY/CY).
+    // Burn-to-Zero & Hard Stop Settlement Ledger (Tracker B):
+    // - Zero surplus refunds for normal leftovers (only if a major ticket is cancelled and excess > ~S$500 / ¥62,000, refund 1/5 flat manually).
     // - Direct 1:1 out-of-pocket reimbursement (-potFrontedByBro2 / -potFrontedBySister) when CY or QY
     //   pays a Shared Pot expense on their own card/cash.
-    // - Overruns default to 100% ZY absorbed (S$0 charge to siblings); optional splitPotOverrunWithSiblings
-    //   toggle adds +overrun/5 per sibling only when pot spend exceeds Total Funded Pot.
-    const potOverrunChargeBro2 = sharedPot.overrun.siblingChargeSGD;
-    const potOverrunChargeSister = sharedPot.overrun.siblingChargeSGD;
-    const bro2NetOwedToMe = round2(actualBro2NonPotFair - paidByBro2NonPot - potFrontedByBro2 - bro2RepaidToMe + potOverrunChargeBro2);
-    const sisterNetOwedToMe = round2(actualSisterNonPotFair - paidBySisterNonPot - potFrontedBySister - sisterRepaidToMe + potOverrunChargeSister);
+    // - Hard Stop at ¥0: pot balance goes negative cleanly in the Pot Tracker for pay-as-we-go or simple 3-way end split.
+    const bro2NetOwedToMe = round2(actualBro2NonPotFair - paidByBro2NonPot - potFrontedByBro2 - bro2RepaidToMe);
+    const sisterNetOwedToMe = round2(actualSisterNonPotFair - paidBySisterNonPot - potFrontedBySister - sisterRepaidToMe);
     const totalOwedToMe = round2(bro2NetOwedToMe + sisterNetOwedToMe);
 
     // FX Lock-ins summary
@@ -1848,6 +1875,8 @@
       extrasByCategory,
       siblingFormula: {
         flightPerAdultSGD: flightPerAdult,
+        potPerPersonJPY: sharedPot.funding.perPaxJPY,
+        potTotalJPY: sharedPot.funding.totalPotJPY,
         potPerPersonSGD: sharedPot.funding.perPaxSGD,
         includeHotelTaxesInPot: taxesFolded,
         includeJrHokutoInPot: jrFolded,
@@ -1900,9 +1929,9 @@
           actualFairShareSGD: round2(actualBro2NonPotFair),
           paidDirectlySGD: round2(paidByBro2NonPot),
           potFrontedSGD: round2(potFrontedByBro2),
+          potContributionJPY: sharedPot.funding.perPaxJPY,
           potContributionSGD: sharedPot.funding.perPaxSGD,
           potFunded: sharedPot.funding.cyFunded,
-          potOverrunChargeSGD: potOverrunChargeBro2,
           repaidToMeSGD: round2(bro2RepaidToMe),
           netOwedToMeSGD: bro2NetOwedToMe,
         },
@@ -1916,9 +1945,9 @@
           actualFairShareSGD: round2(actualSisterNonPotFair),
           paidDirectlySGD: round2(paidBySisterNonPot),
           potFrontedSGD: round2(potFrontedBySister),
+          potContributionJPY: sharedPot.funding.perPaxJPY,
           potContributionSGD: sharedPot.funding.perPaxSGD,
           potFunded: sharedPot.funding.qyFunded,
-          potOverrunChargeSGD: potOverrunChargeSister,
           repaidToMeSGD: round2(sisterRepaidToMe),
           netOwedToMeSGD: sisterNetOwedToMe,
         },

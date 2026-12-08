@@ -35,11 +35,12 @@
 
     const lines = [
       `Hokkaido + Tokyo 2027 | Full Trip Formula for ${sib.name}`,
-      `FX Baseline: S$1 = ¥${ledger.fx}`,
+      `FX Reference: S$1 = ¥${ledger.fx}`,
       `-----------------------------------------`,
       `1. Hotels (16 nights, 3+2 room-based): ${C.formatSgd(hotelShare)}`,
       `2. Flights (SIN <-> HND <-> CTS, 1 ticket): ${C.formatSgd(sf.flightPerAdultSGD)}`,
-      `3. Shared Trip Pot (1 share · Burn-to-Zero): ${C.formatSgd(sf.potPerPersonSGD)}`,
+      `3. Shared Trip Pot (1 share · JPY-Primary): ${C.formatJpy(sf.potPerPersonJPY)} (≈ ${C.formatSgd(sf.potPerPersonSGD)})`,
+      `   Collection: Aug/Sep 2027 (1-2 mo pre-trip; optional early FX lock-in)`,
       `   Includes: ${potItemsText}`,
     ];
     if (!sf.includeHotelTaxesInPot) {
@@ -49,11 +50,11 @@
       lines.push(`4. JR Limited Express Hokuto (1/5 share): ${C.formatSgd(sf.standaloneJrPerPaxSGD)}`);
     }
     lines.push(
-      `Rental Car + Driving Costs (fuel, HEP/tolls, parking): S$0 (100% ${s.meName})`,
+      `Rental Car + Driving Costs (fuel, HEP, tolls, parking): S$0`,
       `-----------------------------------------`,
       `ESTIMATED FULL TRIP TOTAL (${sib.name.toUpperCase()}): ${C.formatSgd(fullTotal)}`,
       `Pot Rule: ${sf.potBoundaryRule}`,
-      `(Local city transit / personal Suica, travel insurance & SIM/eSIM also own pocket)`
+      `(Wear, Keep & Move: personal shopping, Apple Pay Suica/IC taps, travel insurance & eSIM are own pocket)`
     );
     return lines.join('\n');
   }
@@ -65,13 +66,13 @@
     const sf = ledger.siblingFormula;
     const lines = [
       `Hokkaido + Tokyo 2027 | Settlement Summary for ${sib.name}`,
-      `FX Baseline: S$1 = ¥${ledger.fx}`,
+      `FX Reference: S$1 = ¥${ledger.fx}`,
       `-----------------------------------------`,
       `Projected Hotels (16 nts, 3+2 room-based): ${C.formatSgd(sib.projectedHotelSGD)}`,
-      `Shared Trip Pot (1 share · Burn-to-Zero · ${sib.potFunded ? 'Funded' : 'Pending Transfer'}): ${C.formatSgd(sib.potContributionSGD)}`,
+      `Shared Trip Pot (1 share · ${sib.potFunded ? 'Funded' : 'Collect Aug/Sep 2027'}): ${C.formatJpy(sib.potContributionJPY)} (≈ ${C.formatSgd(sib.potContributionSGD)})`,
       `   Pot covers: ${sf.potIncludedItems.join(', ')}`,
       `   Rule: ${sf.potBoundaryRule}`,
-      `Rental Car + Driving Costs: S$0 (100% ${s.meName})`,
+      `Rental Car + Driving Costs: S$0`,
       `Projected Full Trip Total: ${C.formatSgd(sib.projectedTotalSGD)}`,
       ``,
       `CORE & NON-POT SETTLEMENT TO DATE:`,
@@ -82,9 +83,6 @@
       lines.push(`• Less Shared Pot Bills You Fronted (1:1 reimbursement): -${C.formatSgd(sib.potFrontedSGD)}`);
     }
     lines.push(`• Less Repayments Received: -${C.formatSgd(sib.repaidToMeSGD)}`);
-    if ((sib.potOverrunChargeSGD || 0) >= 0.01) {
-      lines.push(`• Shared Pot Overrun Split (1/5): +${C.formatSgd(sib.potOverrunChargeSGD)}`);
-    }
     lines.push(
       `-----------------------------------------`,
       sib.netOwedToMeSGD >= 0
@@ -241,7 +239,7 @@
                     <div class="flex items-center gap-1.5">
                       <span class="font-semibold text-sm text-ink">${C.escHtml(sib.name)}</span>
                       <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${sib.potFunded ? 'bg-pine-light text-pine border border-pine-border' : 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'}">
-                        ${sib.potFunded ? 'Pot Funded ✓' : `Pot ${C.formatSgd(sib.potContributionSGD)}`}
+                        ${sib.potFunded ? 'Pot Funded ✓' : `Pot ${C.formatJpy(sib.potContributionJPY)}`}
                       </span>
                     </div>
                     <button type="button" data-action="copy-sibling-summary" data-sib="${sib.id}" class="text-[11px] font-semibold text-pine hover:underline cursor-pointer">Copy PayNow</button>
@@ -250,52 +248,54 @@
                     ${C.formatSgd(sib.netOwedToMeSGD)}
                   </div>
                   <div class="text-[11px] text-inkSoft space-y-0.5 tabular-nums">
-                    <div>Projected Full Trip: <strong class="text-ink">${C.formatSgd(sib.projectedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.projectedHotelSGD)} + Pot ${C.formatSgd(sib.potContributionSGD)})</span></div>
+                    <div>Projected Full Trip: <strong class="text-ink">${C.formatSgd(sib.projectedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.projectedHotelSGD)} + Pot ${C.formatJpy(sib.potContributionJPY)})</span></div>
                     <div>Logged Core/Custom Share: <strong class="text-ink">${C.formatSgd(sib.actualFairShareSGD)}</strong></div>
                     ${sib.potFrontedSGD > 0 ? `<div>Fronted Shared Pot Bills (1:1 reimbursement): <strong class="text-pine">-${C.formatSgd(sib.potFrontedSGD)}</strong></div>` : ''}
                     <div>Paid Directly / Repaid: <strong class="text-pine">-${C.formatSgd(sib.paidDirectlySGD + sib.repaidToMeSGD)}</strong></div>
-                    ${(sib.potOverrunChargeSGD || 0) >= 0.01 ? `<div>Shared Pot Overrun Split (1/5): <strong class="text-maple">+${C.formatSgd(sib.potOverrunChargeSGD)}</strong></div>` : ''}
                   </div>
                 </div>
               `).join('')}
             </div>
 
             <div class="text-[11px] text-inkMuted bg-plum-light/50 border border-plum-border/60 rounded-xl px-3 py-2">
-              <strong>Burn-to-Zero Accounting:</strong> Zero surplus refunds - unspent pot upgrades our Day 16 Ginza A5 Wagyu dinner. Pot bills paid by ${C.escHtml(s.meName)} burn down the pot bar below; if ${C.escHtml(s.bro2Name)} or ${C.escHtml(s.sisterName)} taps their own card for a Shared Pot bill, they receive a direct 1:1 reimbursement here. Minor overruns are absorbed by ${C.escHtml(s.meName)} by default.
+              <strong>Burn-to-Zero &amp; Hard Stop Accounting:</strong> No refunds for normal leftovers (1/5 refund only if a major ticket is cancelled and excess &gt; ~S$500 / ¥62,000). Card Pool swipes deduct in raw JPY below; if ${C.escHtml(s.bro2Name)} or ${C.escHtml(s.sisterName)} taps their own card for a Shared Pot bill, they receive a direct 1:1 reimbursement here. Once the pot hits ¥0, it goes negative and switches to pay-as-we-go or a simple end-of-trip split.
             </div>
           </section>
         </div>
 
         <!-- ================================================================ -->
-        <!-- CRYSTAL-CLEAR POT BOUNDARY: "EAT / EXPERIENCE vs. WEAR / KEEP"   -->
+        <!-- CRYSTAL-CLEAR POT BOUNDARY: "EAT & EXPERIENCE vs. WEAR, KEEP & MOVE" -->
         <!-- ================================================================ -->
         <section class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Shared Trip Pot Boundary · Burn-to-Zero Rule</span>
-              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink mt-0.5">"Eat / Experience vs. Wear / Keep"</h3>
+              <span class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Shared Trip Pot Boundary · JPY-Primary · Hard Stop at ¥0</span>
+              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink mt-0.5">"Eat &amp; Experience" vs. "Wear, Keep &amp; Move"</h3>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">No Post-Trip Surplus Refunds · Leftovers → Day 16 A5 Wagyu</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Burn-to-Zero · Day 16 Finale Strictly Optional · Hard Stop at ¥0</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="rounded-xl bg-pine-light/55 border border-pine-border p-3.5 space-y-1">
-              <div class="font-semibold text-pine uppercase tracking-wider text-[10.5px]">✓ In the Pot (Eat / Experience)</div>
+              <div class="font-semibold text-pine uppercase tracking-wider text-[10.5px]">✓ In the Pot ("Eat &amp; Experience")</div>
               <p class="text-inkSoft leading-relaxed">
-                All group meals (breakfast, lunch, dinner, cafes, bars), street snacks, konbini runs, bottled drinks, take-home food/snack boxes (biscuits, pastries, Hokkaido snacks), Wanderlog attractions/tickets, plus toggled JR Hokuto &amp; Hotel Onsite Taxes.
+                All group meals, cafes, izakayas, street food, konbini runs, bottled drinks, and shared take-home food/snack boxes (Shiroi Koibito, LeTAO, Rokkatei, etc.); all group attractions &amp; entry tickets (incl. Tokyo DisneySea &amp; Hakodate Tram 1-Day Pass); plus Hotel on-site bath &amp; city taxes (est. ¥34,264) &amp; JR Hokuto Day 11 (¥9,770 × 5 = ¥48,850).
               </p>
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-1">
-              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">✕ Outside the Pot (Wear / Keep - Own Card)</div>
+              <div class="font-semibold text-ink uppercase tracking-wider text-[10.5px]">✕ Outside the Pot ("Wear, Keep &amp; Move")</div>
               <p class="text-inkSoft leading-relaxed">
-                Anything you wear, carry, or keep: clothes, streetwear (Supreme), luxury/jewelry (Van Cleef), bags, sneakers, electronics, skincare/cosmetics, anime merch, non-food souvenirs, plus local city transit (personal Apple Pay Suica / IC taps).
+                Personal shopping (clothes, streetwear, luxury/jewelry, bags, sneakers, electronics, skincare, anime merch, non-food souvenirs), personal local transit (Apple Pay Suica / IC card taps), travel insurance, eSIMs, plus 16-night Hotels and Flights (SIN-HND-CTS-HND-SIN).
               </p>
             </div>
             <div class="rounded-xl bg-amberWarm-light/50 border border-amberWarm-border p-3.5 space-y-1">
-              <div class="font-semibold text-amberWarm uppercase tracking-wider text-[10.5px]">Separate (100% ${C.escHtml(s.meName)} · Excluded)</div>
+              <div class="font-semibold text-amberWarm uppercase tracking-wider text-[10.5px]">7-Day Hokkaido MPV &amp; Driving Costs (S$0 to Siblings)</div>
               <p class="text-inkSoft leading-relaxed">
-                Hokkaido rental car and ALL driving charges (7-day MPV rental, fuel, HEP expressway pass, tolls, and parking) are 100% covered by ${C.escHtml(s.meName)} (S$0 for siblings &amp; parents, never drawn from the pot).
+                7-day Hokkaido MPV rental, fuel, HEP expressway pass, tolls, and parking are covered separately by ${C.escHtml(s.meName)} (S$0 line item for siblings &amp; parents; excluded from the Shared Trip Pot).
               </p>
             </div>
+          </div>
+          <div class="rounded-xl bg-sand/50 border border-stoneLine px-3.5 py-2 text-[11px] text-inkSoft leading-relaxed">
+            <strong class="text-ink">Pot TnCs:</strong> Collect <strong>¥175,000/pax</strong> (¥875,000 total) 1 to 2 months before departure (Aug/Sep 2027; optional early transfer to lock FX). <strong>Hard Stop at ¥0:</strong> once the pot hits ¥0, balance goes negative and remaining meals switch to pay-as-we-go or simple split at trip end. <strong>Burn-to-Zero:</strong> no refunds for normal leftovers; Day 16 Ginza A5 Wagyu is strictly optional (only if excess remains at Day 14 Tokyo checkpoint). <strong>Cancellation Refund Floor:</strong> only if a major ticket (e.g. DisneySea) is cancelled and unspent excess exceeds ~S$500 (~¥62,000), refund a flat 1/5th split.
           </div>
         </section>
 
@@ -310,12 +310,12 @@
                 <span class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Shared Trip Pot · Step 1 (Pre-Trip Sizing)</span>
                 <div class="flex flex-wrap items-center gap-2 mt-0.5">
                   <h3 class="font-serif text-xl font-medium text-ink">Pre-Trip Pot Cost Estimator</h3>
-                  <button type="button" data-action="pot-reset-defaults" class="px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-sand hover:bg-stoneLine/70 text-inkSoft cursor-pointer whitespace-nowrap" title="Reset pot estimator to Burn-to-Zero defaults (S$1,000 food, S$100 snack buffer, S$1,400 pot)">Reset Defaults</button>
+                  <button type="button" data-action="pot-reset-defaults" class="px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-sand hover:bg-stoneLine/70 text-inkSoft cursor-pointer whitespace-nowrap" title="Reset pot estimator to finalized defaults (S$860/pax day-type food, 17 attractions = ¥38,200/pax, ¥175,000/pax pot, ¥120,000 cash pouch)">Reset Defaults</button>
                 </div>
               </div>
               <div class="text-left sm:text-right tabular-nums shrink-0">
                 <div class="text-[10px] uppercase text-inkMuted">Estimated Need / Pax</div>
-                <div class="font-serif text-xl font-semibold text-ink">${C.formatSgd(sp.estimate.perPaxSGD)} <span class="text-xs font-sans font-normal text-inkMuted">(${C.formatJpy(sp.estimate.perPaxJPY)})</span></div>
+                <div class="font-serif text-xl font-semibold text-ink">${C.formatJpy(sp.estimate.perPaxJPY)} <span class="text-xs font-sans font-normal text-inkMuted">(≈ ${C.formatSgd(sp.estimate.perPaxSGD)})</span></div>
               </div>
             </div>
 
@@ -323,8 +323,8 @@
             <div class="rounded-xl bg-paper border border-stoneLine p-3 sm:p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs font-semibold text-ink">1. Food, Drinks, Konbini &amp; Take-Home Snacks (17 Days)</div>
-                  <div class="text-[11px] text-inkMuted">Toggle between Flat Target (default S$1,000/pax) or Day-Type Breakdown + Snack Buffer.</div>
+                  <div class="text-xs font-semibold text-ink">1. Food, Drinks, Konbini &amp; Shared Snack Boxes (17 Days)</div>
+                  <div class="text-[11px] text-inkMuted">Finalized Day-Type base = S$860/pax (S$4,300 all 5), or toggle Flat Target.</div>
                 </div>
                 <div class="inline-flex rounded-lg bg-sand p-0.5 border border-stoneLine text-[11px] font-semibold shrink-0">
                   <button type="button" data-action="pot-food-mode" data-mode="flat" class="px-2.5 py-1 rounded-md cursor-pointer transition-colors ${sp.food.mode === 'flat' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Flat Target</button>
@@ -584,137 +584,146 @@
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stoneLine/70 text-xs tabular-nums">
                 <span class="font-semibold text-ink">Total Estimated Pot (Food + Attractions${sp.fixedItems.includeHotelTaxes ? ' + Taxes' : ''}${sp.fixedItems.includeJrHokuto ? ' + JR' : ''}):</span>
-                <span class="font-serif text-base font-semibold text-pine">${C.formatSgd(sp.estimate.perPaxSGD)}/pax · All 5: ${C.formatSgd(sp.estimate.totalSGD)} <span class="font-sans text-[11px] font-normal text-inkMuted">(${C.formatJpy(sp.estimate.totalJPY)})</span></span>
+                <span class="font-serif text-base font-semibold text-pine">${C.formatJpy(sp.estimate.perPaxJPY)}/pax · All 5: ${C.formatJpy(sp.estimate.totalJPY)} <span class="font-sans text-[11px] font-normal text-inkMuted">(≈ ${C.formatSgd(sp.estimate.totalSGD)})</span></span>
               </div>
             </div>
           </section>
 
-          <!-- RIGHT CARD: PER-PERSON CONTRIBUTION SETTER & FUNDING SUMMARY -->
+          <!-- RIGHT CARD: PER-PERSON CONTRIBUTION SETTER & FUNDING SUMMARY (JPY-PRIMARY) -->
           <section class="lg:col-span-5 rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 space-y-4 shadow-xs flex flex-col justify-between min-w-0">
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
                 <div class="min-w-0">
-                  <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Shared Trip Pot · Step 2 (Pot Sizing)</span>
+                  <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Shared Trip Pot · Step 2 (JPY Pot Sizing)</span>
                   <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Contribution &amp; Funding Summary</h3>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkSoft border border-stoneLine shrink-0 whitespace-nowrap">5 Adults Flat</span>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkSoft border border-stoneLine shrink-0 whitespace-nowrap">JPY Primary</span>
               </div>
 
-              <!-- Editable Per-Person Contribution + Quick Pills + Match S$50 -->
+              <!-- Editable Per-Person Contribution (JPY Primary) + Quick Pills + Match Nearest ¥5,000 -->
               <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="text-xs font-semibold text-ink">Per-Person Contribution (SGD)</label>
-                  <button type="button" data-action="pot-match-50" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
-                    Match Estimate (Round to Nearest S$50 → ${C.formatSgd(sp.estimate.matchedRound50SGD)})
+                  <label class="text-xs font-semibold text-ink">Per-Person Contribution (JPY)</label>
+                  <button type="button" data-action="pot-match-5000" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
+                    Match Estimate (Nearest ¥5,000 → ${C.formatJpy(sp.estimate.matchedRound5000JPY)})
                   </button>
                 </div>
                 <div class="flex items-center gap-2">
                   <div class="relative flex-1">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-inkMuted">S$</span>
-                    <input type="number" step="50" min="0" data-pot-input="perPersonContributionSGD" value="${sp.funding.perPaxSGD}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-stoneLine font-serif text-xl font-semibold text-ink tabular-nums" />
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-inkMuted">¥</span>
+                    <input type="number" step="5000" min="0" data-pot-input="perPersonContributionJPY" value="${sp.funding.perPaxJPY}" class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-stoneLine font-serif text-xl font-semibold text-ink tabular-nums" />
                   </div>
                   <div class="text-right tabular-nums text-xs text-inkMuted shrink-0">
-                    <div>≈ <strong class="text-ink">${C.formatJpy(sp.funding.perPaxJPY)}</strong></div>
-                    <div>per adult</div>
+                    <div>≈ <strong class="text-ink">${C.formatSgd(sp.funding.perPaxSGD)}</strong></div>
+                    <div>per adult (@ ¥${ledger.fx})</div>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${[1200, 1300, 1400, 1500].map((amt) => `
-                    <button type="button" data-action="pot-set-contrib" data-amount="${amt}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer tabular-nums ${Math.abs(sp.funding.perPaxSGD - amt) < 0.01 ? 'bg-ink text-paper border-ink' : 'bg-white text-inkSoft border-stoneLine hover:border-ink/40'}">
-                      S$${amt.toLocaleString('en-SG')}
+                  ${[160000, 170000, 175000, 185000].map((amt) => `
+                    <button type="button" data-action="pot-set-contrib-jpy" data-amount="${amt}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer tabular-nums ${sp.funding.perPaxJPY === amt ? 'bg-ink text-paper border-ink' : 'bg-white text-inkSoft border-stoneLine hover:border-ink/40'}">
+                      ¥${(amt / 1000).toLocaleString('en-US')}k
                     </button>
                   `).join('')}
                 </div>
               </div>
 
-              <!-- Total 5-Person Funded Pot -->
+              <!-- Total 5-Person Funded Pot (JPY Primary + Live SGD Equivalent) -->
               <div class="rounded-xl bg-pine-light/60 border border-pine-border p-4 tabular-nums">
-                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Total 5-Person Funded Pot</div>
+                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Total 5-Person Funded Pot (JPY Locked)</div>
                 <div class="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-                  <div class="font-serif text-3xl font-semibold text-ink">${C.formatSgd(sp.funding.totalPotSGD)}</div>
-                  <div class="font-serif text-xl font-semibold text-pine">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+                  <div class="font-serif text-3xl font-semibold text-ink">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+                  <div class="font-serif text-xl font-semibold text-pine">≈ ${C.formatSgd(sp.funding.totalPotSGD)}</div>
                 </div>
-                <div class="text-[11px] text-inkSoft mt-1">Converted at live FX S$1 = ¥${ledger.fx} · Burn-to-zero (no post-trip refunds)</div>
+                <div class="text-[11px] text-inkSoft mt-1">Collect 1 to 2 months pre-departure (Aug/Sep 2027) · Optional early transfer to lock FX · Live S$1 = ¥${ledger.fx}</div>
               </div>
 
               <!-- Funding Shares (QY=1, CY=1, ZY=3 [Own + Parents]) -->
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs tabular-nums">
-                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
+                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1">
                   <div class="text-[10px] uppercase font-semibold text-plum leading-snug">${C.escHtml(s.sisterName)} · 1 Share</div>
-                  <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.qySGD)}</div>
-                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
+                  <div class="font-serif text-lg font-semibold text-ink">${C.formatJpy(sp.funding.shares.qyJPY)}</div>
+                  <div class="text-[10.5px] text-inkMuted">≈ ${C.formatSgd(sp.funding.shares.qySGD)}</div>
+                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer pt-0.5">
                     <input type="checkbox" data-pot-toggle="qyFunded" ${sp.funding.qyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
                     <span>${sp.funding.qyFunded ? 'Funded ✓' : 'Mark funded'}</span>
                   </label>
                 </div>
-                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
+                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1">
                   <div class="text-[10px] uppercase font-semibold text-inkSoft leading-snug">${C.escHtml(s.bro2Name)} · 1 Share</div>
-                  <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.cySGD)}</div>
-                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
+                  <div class="font-serif text-lg font-semibold text-ink">${C.formatJpy(sp.funding.shares.cyJPY)}</div>
+                  <div class="text-[10.5px] text-inkMuted">≈ ${C.formatSgd(sp.funding.shares.cySGD)}</div>
+                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer pt-0.5">
                     <input type="checkbox" data-pot-toggle="cyFunded" ${sp.funding.cyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
                     <span>${sp.funding.cyFunded ? 'Funded ✓' : 'Mark funded'}</span>
                   </label>
                 </div>
                 <div class="col-span-2 sm:col-span-1 rounded-xl bg-pine-light/40 border border-pine-border p-2.5 space-y-1">
                   <div class="text-[10px] uppercase font-semibold text-pine leading-snug">${C.escHtml(s.meName)} · 3 Shares</div>
-                  <div class="font-serif text-lg font-semibold text-pine">${C.formatSgd(sp.funding.shares.zyTotalSGD)}</div>
-                  <div class="text-[10.5px] text-inkSoft">Own ${C.formatSgd(sp.funding.shares.zyOwnSGD)} + Parents ${C.formatSgd(sp.funding.shares.parentsSGD)}</div>
+                  <div class="font-serif text-lg font-semibold text-pine">${C.formatJpy(sp.funding.shares.zyTotalJPY)}</div>
+                  <div class="text-[10.5px] text-inkSoft">≈ ${C.formatSgd(sp.funding.shares.zyTotalSGD)} (Own + Parents)</div>
                 </div>
               </div>
 
-              <!-- Projected Ginza A5 Wagyu / Finale Buffer vs. Shortfall -->
+              <!-- Projected Buffer vs. Shortfall (Day 16 Finale Strictly Optional) -->
               <div class="rounded-xl border p-3.5 tabular-nums ${sp.funding.isShortfall ? 'bg-maple/10 border-maple/40' : 'bg-pine-light/50 border-pine-border'}">
                 <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
-                    ${sp.funding.isShortfall ? 'Projected Shortfall vs. Estimates' : 'Projected Ginza A5 Wagyu / Finale Buffer'}
+                    ${sp.funding.isShortfall ? 'Projected Shortfall vs. Estimates' : 'Projected Pot Buffer (Optional Day 14/16 Headroom)'}
                   </span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 whitespace-nowrap ${sp.funding.isShortfall ? 'bg-maple text-white' : 'bg-pine text-white'}">
-                    ${sp.funding.isShortfall ? 'Under-funded' : 'Burn-to-Zero Finale'}
+                    ${sp.funding.isShortfall ? 'Under-funded' : 'Cushion OK'}
                   </span>
                 </div>
                 <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
                   <div>
                     <div class="text-[10px] uppercase text-inkMuted">Per Person</div>
                     <div class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
-                      ${sp.funding.finaleBufferPerPaxSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.finaleBufferPerPaxSGD))}
-                      <span class="font-normal text-inkSoft">(${sp.funding.finaleBufferPerPaxJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.finaleBufferPerPaxJPY))})</span>
+                      ${sp.funding.finaleBufferPerPaxJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.finaleBufferPerPaxJPY))}
+                      <span class="font-normal text-inkSoft">(${sp.funding.finaleBufferPerPaxSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.finaleBufferPerPaxSGD))})</span>
                     </div>
                   </div>
                   <div>
                     <div class="text-[10px] uppercase text-inkMuted">All 5 Adults</div>
                     <div class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
-                      ${sp.funding.finaleBufferTotalSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.finaleBufferTotalSGD))}
-                      <span class="font-normal text-inkSoft">(${sp.funding.finaleBufferTotalJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.finaleBufferTotalJPY))})</span>
+                      ${sp.funding.finaleBufferTotalJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.finaleBufferTotalJPY))}
+                      <span class="font-normal text-inkSoft">(${sp.funding.finaleBufferTotalSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.finaleBufferTotalSGD))})</span>
                     </div>
                   </div>
                 </div>
                 <div class="text-[10.5px] text-inkSoft mt-1.5">
                   ${sp.funding.isShortfall
-                    ? 'Raise contribution or trim estimates so the pot comfortably covers food, attractions, taxes & JR Hokuto.'
-                    : 'No post-trip refunds: unspent buffer upgrades our Day 16 Ginza A5 Wagyu farewell dinner & Day 17 Haneda snacks.'}
+                    ? 'Raise JPY contribution or trim estimates so the pot comfortably covers food, attractions, taxes & JR Hokuto.'
+                    : 'Burn-to-Zero: no refunds for normal leftovers. Optional Day 16 Ginza A5 Wagyu is only triggered if excess remains at Day 14.'}
                 </div>
               </div>
 
-              <!-- Cash Pouch vs. Card Pool Split -->
+              <!-- Physical Cash Pouch (¥100k-¥120k) vs. Card Pool Remainder -->
               <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5 text-xs tabular-nums">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-semibold text-ink">Cash Pouch (JPY) vs. Card Pool Split</span>
-                  ${ledger.fxLockinsSummary.cashJpyTotal > 0 ? `
-                    <button type="button" data-action="pot-sync-cash-fx" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">
-                      Use Cash Lock-Ins (${C.formatJpy(ledger.fxLockinsSummary.cashJpyTotal)})
-                    </button>
-                  ` : ''}
+                  <span class="font-semibold text-ink">Physical Cash Pouch vs. Card Pool Split</span>
+                  <div class="flex items-center gap-1.5">
+                    ${[100000, 120000].map((cAmt) => `
+                      <button type="button" data-action="pot-set-cash-target" data-amount="${cAmt}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${sp.pools.cashPouchTargetJPY === cAmt ? 'bg-ink text-paper border-ink' : 'bg-white text-inkSoft border-stoneLine hover:border-ink/40'}">
+                        ¥${(cAmt / 1000)}k
+                      </button>
+                    `).join('')}
+                    ${ledger.fxLockinsSummary.cashJpyTotal > 0 ? `
+                      <button type="button" data-action="pot-sync-cash-fx" class="text-[10px] font-semibold text-pine hover:underline cursor-pointer">
+                        Sync FX (${C.formatJpy(ledger.fxLockinsSummary.cashJpyTotal)})
+                      </button>
+                    ` : ''}
+                  </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="rounded-lg bg-white border ${sp.pools.cashPouchExceedsPot ? 'border-maple' : 'border-stoneLine'} p-2.5">
                     <label class="block text-[10px] uppercase text-inkMuted">Physical Cash Pouch (JPY)</label>
                     <input type="number" step="10000" min="0" data-pot-input="cashPouchTargetJPY" value="${sp.pools.cashPouchTargetJPY}" class="mt-1 w-full px-2 py-1 rounded bg-paper border border-stoneLine font-semibold text-ink text-sm tabular-nums" />
-                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cashPouchTargetSGD)} · Konbini, stalls &amp; taxes</div>
+                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cashPouchTargetSGD)} · Konbini, stalls, rural cash &amp; onsen taxes (manual note count)</div>
                   </div>
                   <div class="rounded-lg bg-white border border-stoneLine p-2.5">
-                    <label class="block text-[10px] uppercase text-inkMuted">Card Pool Remainder</label>
+                    <label class="block text-[10px] uppercase text-inkMuted">Card Pool Remainder (Raw JPY)</label>
                     <div class="font-serif text-lg font-semibold ${sp.pools.cardPoolTargetJPY < 0 ? 'text-maple' : 'text-ink'} mt-1">${C.formatJpy(sp.pools.cardPoolTargetJPY)}</div>
-                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cardPoolTargetSGD)} · Sit-down meals &amp; tickets</div>
+                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cardPoolTargetSGD)} · Multi-card raw JPY receipts (ZY absorbs bank FX fees for miles)</div>
                   </div>
                 </div>
                 ${sp.pools.cashPouchExceedsPot ? `<div class="text-[11px] font-semibold text-maple">Cash Pouch exceeds Total Pot. Lower Cash Pouch JPY or raise Per-Person Contribution.</div>` : ''}
@@ -724,13 +733,13 @@
         </div>
 
         <!-- ================================================================ -->
-        <!-- ON-TRIP LIVE POT STATUS BAR & REMAINING DAILY PACE               -->
+        <!-- ON-TRIP LIVE POT TRACKER (MANUAL CASH COUNT + RAW JPY CARD POOL) -->
         <!-- ================================================================ -->
-        <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
+        <section class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 space-y-4 shadow-xs">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
-              <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">On-Trip Live Pot Tracker · Cash Pouch &amp; Card Pool</span>
-              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Live Pot Balance &amp; Daily Food/Spend Pace</h3>
+              <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">On-Trip Live Pot Tracker · JPY Primary · Hard Stop at ¥0</span>
+              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Live Pot Balance, Note Count &amp; Daily Pace</h3>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="inline-flex items-center gap-1.5 text-inkSoft">
@@ -740,35 +749,39 @@
                 </select>
               </label>
               <button type="button" data-action="open-add-expense" data-alloc="shared_pot" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
-                + Log Pot Spend
+                + Log Card Pot Swipe (JPY)
               </button>
             </div>
           </div>
 
-          <!-- Top 4 Pot KPI Cards -->
+          <!-- Top 4 Pot KPI Cards (JPY Primary, Live SGD Secondary; Negative Allowed on Overrun) -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
             <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
               <div class="text-[10px] uppercase tracking-wider text-inkMuted">Total Funded Pot</div>
-              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatSgd(sp.funding.totalPotSGD)}</div>
-              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+              <div class="text-[11px] text-inkSoft">≈ ${C.formatSgd(sp.funding.totalPotSGD)}</div>
             </div>
             <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
-              <div class="text-[10px] uppercase tracking-wider text-inkMuted">Spent So Far (${sp.actuals.count} txns)</div>
-              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatSgd(sp.actuals.spentSGD)}</div>
-              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.actuals.spentJPY)} · ${sp.actuals.pctUsed}% used</div>
+              <div class="text-[10px] uppercase tracking-wider text-inkMuted">Spent (${sp.actuals.cardCount} card + cash)</div>
+              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatJpy(sp.actuals.spentJPY)}</div>
+              <div class="text-[11px] text-inkSoft">≈ ${C.formatSgd(sp.actuals.spentSGD)} · ${sp.actuals.pctUsed}% used</div>
             </div>
             <div class="rounded-xl ${sp.actuals.isOverrun ? 'bg-maple/10 border-maple/40' : 'bg-pine-light/60 border-pine-border'} border p-3.5">
-              <div class="text-[10px] uppercase tracking-wider ${potRemTone}">${sp.actuals.isOverrun ? 'Pot Overrun' : 'Remaining Balance'}</div>
-              <div class="font-serif text-xl font-semibold ${potRemTone} mt-1">${C.formatSgd(sp.actuals.remainingSGD)}</div>
-              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.actuals.remainingJPY)}</div>
+              <div class="text-[10px] uppercase tracking-wider ${potRemTone}">${sp.actuals.isOverrun ? 'Hard Stop · Negative Balance' : 'Remaining Balance'}</div>
+              <div class="font-serif text-xl font-semibold ${potRemTone} mt-1">${sp.actuals.remainingJPY < 0 ? '-' : ''}${C.formatJpy(Math.abs(sp.actuals.remainingJPY))}</div>
+              <div class="text-[11px] text-inkSoft">≈ ${sp.actuals.remainingSGD < 0 ? '-' : ''}${C.formatSgd(Math.abs(sp.actuals.remainingSGD))}</div>
             </div>
             <div class="rounded-xl bg-amberWarm-light/60 border border-amberWarm-border p-3.5">
               <div class="text-[10px] uppercase tracking-wider text-amberWarm">Remaining Daily Pace</div>
-              <div class="font-serif text-xl font-semibold text-ink mt-1">${sp.pace.remainingDays > 0 ? `${C.formatJpy(sp.pace.groupPerDayJPY)}/d` : 'Trip Done'}</div>
+              <div class="font-serif text-xl font-semibold ${sp.actuals.isOverrun ? 'text-maple' : 'text-ink'} mt-1">
+                ${sp.actuals.isOverrun ? 'Pay-As-We-Go' : (sp.pace.remainingDays > 0 ? `${C.formatJpy(sp.pace.groupPerDayJPY)}/d` : 'Trip Done')}
+              </div>
               <div class="text-[11px] text-inkSoft">
-                ${sp.pace.remainingDays > 0
-                  ? `${C.formatSgd(sp.pace.groupPerDaySGD)}/d all 5 · ${C.formatSgd(sp.pace.perPaxPerDaySGD)}/pax (${sp.pace.remainingDays}d left)`
-                  : `Final balance: ${C.formatSgd(sp.actuals.remainingSGD)}`}
+                ${sp.actuals.isOverrun
+                  ? `3-way split: ${C.formatJpy(sp.overrun.split3WaysJPY)} (${C.formatSgd(sp.overrun.split3WaysSGD)}) ea`
+                  : (sp.pace.remainingDays > 0
+                      ? `≈ ${C.formatSgd(sp.pace.groupPerDaySGD)}/d all 5 · ${C.formatJpy(sp.pace.perPaxPerDayJPY)}/pax (${sp.pace.remainingDays}d left)`
+                      : `Final balance: ${C.formatJpy(sp.actuals.remainingJPY)}`)}
               </div>
             </div>
           </div>
@@ -784,46 +797,67 @@
             </div>
           </div>
 
-          <!-- Cash Pouch Remaining vs. Card Pool Remaining -->
+          <!-- Physical Cash Pouch (Manual Note Count) vs. Card Pool (Raw JPY Receipts) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 tabular-nums">
-            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-ink">Physical Cash Pouch (Cash JPY)</span>
-                <span class="font-semibold ${sp.actuals.cashPouchRemainingJPY < 0 ? 'text-maple' : 'text-pine'}">Left: ${C.formatJpy(sp.actuals.cashPouchRemainingJPY)} <span class="font-normal text-inkMuted">(${C.formatSgd(sp.actuals.cashPouchRemainingSGD)})</span></span>
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div>
+                  <span class="font-semibold text-ink">Physical Cash Pouch (Manual Note Count)</span>
+                  <div class="text-[10px] text-inkMuted">Do not log individual cash receipts · count physical yen notes periodically</div>
+                </div>
+                <span class="font-semibold text-pine">Left: ${C.formatJpy(sp.actuals.cashPouchRemainingJPY)} <span class="font-normal text-inkMuted">(≈ ${C.formatSgd(sp.actuals.cashPouchRemainingSGD)})</span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 bg-white rounded-lg border border-stoneLine px-2.5 py-2 text-xs">
+                <label class="flex items-center gap-1.5 flex-1 min-w-[180px]">
+                  <span class="text-[11px] font-medium text-inkSoft whitespace-nowrap">Notes Left (¥):</span>
+                  <input type="number" step="1000" min="0" data-pot-input="cashPouchActualCountJPY" value="${sp.actuals.cashPouchRemainingJPY}" class="w-full px-2 py-1 rounded bg-paper border border-stoneLine font-semibold text-ink text-right tabular-nums" aria-label="Current Cash Pouch Note Count in JPY" />
+                </label>
+                ${sp.actuals.hasManualCashCount ? `
+                  <button type="button" data-action="pot-reset-cash-count" class="px-2 py-1 rounded bg-sand hover:bg-stoneLine/70 text-[10.5px] font-semibold text-inkSoft cursor-pointer whitespace-nowrap">Reset to ¥${(sp.pools.cashPouchTargetJPY / 1000)}k</button>
+                ` : ''}
               </div>
               <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
-                <div class="h-full ${sp.actuals.cashPouchRemainingJPY < 0 ? 'bg-maple' : 'bg-amberWarm'}" style="width:${cashBarPct}%"></div>
+                <div class="h-full bg-amberWarm" style="width:${cashBarPct}%"></div>
               </div>
-              <div class="flex justify-between text-[10.5px] text-inkMuted">
-                <span>Spent: ${C.formatJpy(sp.actuals.cashPouchSpentJPY)} (${C.formatSgd(sp.actuals.cashPouchSpentSGD)})</span>
-                <span>Target: ${C.formatJpy(sp.pools.cashPouchTargetJPY)}</span>
+              <div class="flex flex-wrap justify-between gap-1 text-[10.5px] text-inkMuted">
+                <span>Implied Cash Spent: ${C.formatJpy(sp.actuals.cashPouchSpentJPY)} (≈ ${C.formatSgd(sp.actuals.cashPouchSpentSGD)})</span>
+                <span>${sp.actuals.cashPouchCountUpdatedAt ? `Counted: ${C.escHtml(sp.actuals.cashPouchCountUpdatedAt)}` : `Target: ${C.formatJpy(sp.pools.cashPouchTargetJPY)}`}</span>
               </div>
             </div>
 
-            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-ink">Card Pool (5 Cards + Cash SGD)</span>
-                <span class="font-semibold ${sp.actuals.cardPoolRemainingSGD < 0 ? 'text-maple' : 'text-pine'}">Left: ${C.formatJpy(sp.actuals.cardPoolRemainingJPY)} <span class="font-normal text-inkMuted">(${C.formatSgd(sp.actuals.cardPoolRemainingSGD)})</span></span>
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                  <div>
+                    <span class="font-semibold text-ink">Card Pool (Multi-Card Raw JPY Receipts)</span>
+                    <div class="text-[10px] text-inkMuted">Log exact JPY receipt amounts across your 5 cards · ZY absorbs 3.25-3.5% FX fee for miles</div>
+                  </div>
+                  <span class="font-semibold ${sp.actuals.cardPoolRemainingJPY < 0 ? 'text-maple' : 'text-pine'}">
+                    Left: ${sp.actuals.cardPoolRemainingJPY < 0 ? '-' : ''}${C.formatJpy(Math.abs(sp.actuals.cardPoolRemainingJPY))} <span class="font-normal text-inkMuted">(≈ ${sp.actuals.cardPoolRemainingSGD < 0 ? '-' : ''}${C.formatSgd(Math.abs(sp.actuals.cardPoolRemainingSGD))})</span>
+                  </span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
+                  <div class="h-full ${sp.actuals.cardPoolRemainingJPY < 0 ? 'bg-maple' : 'bg-pine'}" style="width:${cardBarPct}%"></div>
+                </div>
               </div>
-              <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
-                <div class="h-full ${sp.actuals.cardPoolRemainingSGD < 0 ? 'bg-maple' : 'bg-pine'}" style="width:${cardBarPct}%"></div>
-              </div>
-              <div class="flex justify-between text-[10.5px] text-inkMuted">
-                <span>Spent: ${C.formatJpy(sp.actuals.cardPoolSpentJPY)} (${C.formatSgd(sp.actuals.cardPoolSpentSGD)})</span>
-                <span>Target: ${C.formatJpy(sp.pools.cardPoolTargetJPY)} (${C.formatSgd(sp.pools.cardPoolTargetSGD)})</span>
+              <div class="flex flex-wrap justify-between gap-1 text-[10.5px] text-inkMuted pt-1">
+                <span>Card Swipes (${sp.actuals.cardCount}): ${C.formatJpy(sp.actuals.cardPoolSpentJPY)} (≈ ${C.formatSgd(sp.actuals.cardPoolSpentSGD)})</span>
+                <span>Target: ${C.formatJpy(sp.pools.cardPoolTargetJPY)} (≈ ${C.formatSgd(sp.pools.cardPoolTargetSGD)})</span>
               </div>
             </div>
           </div>
 
-          <!-- Dedicated Day 14 Tokyo Finale / A5 Wagyu Sizer + Burn-to-Zero Overrun Policy -->
+          <!-- Day 14 Tokyo Checkpoint: Optional Finale Sizer & Hard Stop / Refund Floor Policy -->
           <div class="rounded-xl border ${sp.overrun.isOverrun ? 'bg-maple/10 border-maple/40' : 'bg-amberWarm-light/40 border-amberWarm-border'} p-4 space-y-3 tabular-nums">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-[10px] uppercase tracking-wider font-semibold ${sp.overrun.isOverrun ? 'text-maple' : 'text-amberWarm'}">Day 14 Tokyo Finale / A5 Wagyu Sizer</span>
-                <h4 class="font-serif text-base font-medium text-ink">Burn-to-Zero Tokyo Finale Guide (${C.escHtml(sp.pace.label)})</h4>
+                <span class="text-[10px] uppercase tracking-wider font-semibold ${sp.overrun.isOverrun ? 'text-maple' : 'text-amberWarm'}">Day 14 Tokyo Checkpoint · Burn-to-Zero &amp; Hard Stop</span>
+                <h4 class="font-serif text-base font-medium text-ink">
+                  ${sp.overrun.isOverrun ? 'Hard Stop Reached: Pot Closed (Negative Balance)' : `Tokyo Checkpoint & Optional Finale Guide (${C.escHtml(sp.pace.label)})`}
+                </h4>
               </div>
               <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${sp.overrun.isOverrun ? 'bg-maple text-white' : 'bg-pine text-white'}">
-                ${sp.overrun.isOverrun ? 'Over Budget' : 'No Post-Trip Refunds'}
+                ${sp.overrun.isOverrun ? `Overrun -${C.formatJpy(sp.overrun.overrunTotalJPY)}` : 'Day 16 Finale Strictly Optional'}
               </span>
             </div>
 
@@ -832,36 +866,36 @@
                 <div class="text-[10px] uppercase tracking-wider font-semibold text-amberWarm">1. Physical Cash Pouch to Burn First (Days 14-17)</div>
                 <div class="font-serif text-lg font-semibold text-ink mt-1">
                   ${C.formatJpy(sp.finaleSizer.cashPouchBurnFirstJPY)}
-                  <span class="font-sans text-xs font-normal text-inkSoft">(${C.formatSgd(sp.finaleSizer.cashPouchBurnFirstSGD)})</span>
+                  <span class="font-sans text-xs font-normal text-inkSoft">(≈ ${C.formatSgd(sp.finaleSizer.cashPouchBurnFirstSGD)})</span>
                 </div>
-                <div class="text-[10.5px] text-inkMuted mt-0.5">Use leftover yen notes &amp; coins on Tokyo stalls, Ginza snacks &amp; Day 17 Haneda airport food/omiyage boxes.</div>
+                <div class="text-[10.5px] text-inkMuted mt-0.5">Spend remaining physical yen notes &amp; coins on Tokyo snacks, stalls &amp; Day 17 Haneda airport food/snack boxes.</div>
               </div>
               <div class="rounded-lg bg-white/90 border border-stoneLine p-3">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">2. Day 16 Ginza A5 Wagyu Farewell Dinner Fund</div>
-                <div class="font-serif text-lg font-semibold ${sp.overrun.isOverrun ? 'text-maple' : 'text-pine'} mt-1">
-                  ${C.formatJpy(sp.finaleSizer.wagyuTotalJPY)}
-                  <span class="font-sans text-xs font-normal text-inkSoft">(${C.formatSgd(sp.finaleSizer.wagyuTotalSGD)} all 5 · ${C.formatJpy(sp.finaleSizer.wagyuPerPaxJPY)} / ${C.formatSgd(sp.finaleSizer.wagyuPerPaxSGD)} per pax)</span>
+                <div class="text-[10px] uppercase tracking-wider font-semibold ${sp.overrun.isOverrun ? 'text-maple' : 'text-pine'}">
+                  ${sp.overrun.isOverrun ? '2. Negative Overrun End-of-Trip Split' : '2. Optional Day 16 Ginza A5 Wagyu (Only If Excess Remains)'}
                 </div>
-                <div class="text-[10.5px] text-inkMuted mt-0.5">
-                  ${sp.overrun.isOverrun
-                    ? `Pot is overrun by ${C.formatSgd(sp.overrun.overrunTotalSGD)} (${C.formatJpy(sp.overrun.overrunTotalJPY)}).`
-                    : 'Total remaining pot available to upgrade our Day 16 Ginza farewell dinner + final Tokyo meals.'}
-                </div>
+                ${sp.overrun.isOverrun ? `
+                  <div class="font-serif text-lg font-semibold text-maple mt-1">
+                    -${C.formatJpy(sp.overrun.overrunTotalJPY)}
+                    <span class="font-sans text-xs font-normal text-inkSoft">(≈ -${C.formatSgd(sp.overrun.overrunTotalSGD)})</span>
+                  </div>
+                  <div class="text-[10.5px] text-inkSoft mt-0.5">
+                    <strong>3-way sibling split (CY / QY / ZY):</strong> ${C.formatJpy(sp.overrun.split3WaysJPY)} (≈ ${C.formatSgd(sp.overrun.split3WaysSGD)}) each · <span class="text-inkMuted">5-way ref: ${C.formatJpy(sp.overrun.split5WaysJPY)}/pax</span>
+                  </div>
+                ` : `
+                  <div class="font-serif text-lg font-semibold text-pine mt-1">
+                    ${C.formatJpy(sp.finaleSizer.wagyuTotalJPY)}
+                    <span class="font-sans text-xs font-normal text-inkSoft">(≈ ${C.formatSgd(sp.finaleSizer.wagyuTotalSGD)} all 5 · ${C.formatJpy(sp.finaleSizer.wagyuPerPaxJPY)} / ${C.formatSgd(sp.finaleSizer.wagyuPerPaxSGD)} per pax)</span>
+                  </div>
+                  <div class="text-[10.5px] text-inkMuted mt-0.5">
+                    Strictly optional: only triggered if excess remains after Day 14 Tokyo check-in.
+                  </div>
+                `}
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-stoneLine/70 text-[11px]">
-              <div class="text-inkSoft">
-                ${sp.overrun.isOverrun
-                  ? (sp.overrun.splitWithSiblings
-                      ? `<strong class="text-maple">Overrun split ON (1/1/3):</strong> ${C.escHtml(s.bro2Name)} &amp; ${C.escHtml(s.sisterName)} each billed +${C.formatSgd(sp.overrun.siblingChargeSGD)} in Tracker B.`
-                      : `<strong class="text-ink">Burn-to-Zero default:</strong> ${C.escHtml(s.meName)} absorbs the ${C.formatSgd(sp.overrun.zyAbsorbedSGD)} overrun so siblings get S$0 surprise bills.`)
-                  : `Burn-to-Zero policy: unspent pot never triggers sibling refunds; any minor overrun defaults to 100% ${C.escHtml(s.meName)} unless toggled on.`}
-              </div>
-              <label class="inline-flex items-center gap-1.5 font-medium text-ink shrink-0 cursor-pointer">
-                <input type="checkbox" data-pot-toggle="splitPotOverrunWithSiblings" ${sp.overrun.splitWithSiblings ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#A3423C] cursor-pointer" />
-                <span>Split Overrun 1/1/3 with Siblings (Overrun Only)</span>
-              </label>
+            <div class="pt-2 border-t border-stoneLine/70 text-[11px] text-inkSoft leading-relaxed">
+              <strong class="text-ink">Hard Stop &amp; Refund Floor:</strong> Once the pot hits ¥0, balance goes negative and remaining meals switch to pay-as-we-go or a simple 3-way split at trip end. No refunds for normal leftovers; only if a major ticket (e.g. DisneySea) is cancelled and unspent excess exceeds ~S$500 (~¥62,000), refund a flat 1/5th split.
             </div>
           </div>
         </section>
@@ -1032,17 +1066,20 @@
                 <div class="space-y-1.5">
                   <div class="flex justify-between"><span class="text-inkSoft">Hotels (16 nights, 3+2 split)</span><strong class="text-ink">${C.formatSgd(item.sib.projectedHotelSGD)}</strong></div>
                   <div class="flex justify-between"><span class="text-inkSoft">Flights (SIN ⇄ HND ⇄ CTS)</span><strong class="text-ink">${C.formatSgd(sf.flightPerAdultSGD)}</strong></div>
-                  <div class="flex justify-between">
+                  <div class="flex justify-between gap-2">
                     <div>
-                      <span class="font-medium text-ink">Shared Trip Pot (1 share · burn-to-zero)</span>
-                      <div class="text-[10.5px] text-inkMuted">${C.escHtml(sf.potIncludedItems.join(', '))}</div>
+                      <span class="font-medium text-ink">Shared Trip Pot (1 share · JPY-primary)</span>
+                      <div class="text-[10.5px] text-inkMuted">${C.escHtml(sf.potIncludedItems.join(', '))} · Collect Aug/Sep 2027</div>
                     </div>
-                    <strong class="text-pine">${C.formatSgd(sf.potPerPersonSGD)}</strong>
+                    <div class="text-right shrink-0">
+                      <strong class="text-pine">${C.formatJpy(sf.potPerPersonJPY)}</strong>
+                      <div class="text-[10px] text-inkMuted">≈ ${C.formatSgd(sf.potPerPersonSGD)}</div>
+                    </div>
                   </div>
                   ${!sf.includeHotelTaxesInPot ? `<div class="flex justify-between"><span class="text-inkSoft">Hotel On-Site Taxes</span><strong class="text-ink">${C.formatSgd(item.taxVal)}</strong></div>` : ''}
                   ${!sf.includeJrHokutoInPot ? `<div class="flex justify-between"><span class="text-inkSoft">JR Limited Express Hokuto</span><strong class="text-ink">${C.formatSgd(sf.standaloneJrPerPaxSGD)}</strong></div>` : ''}
-                  <div class="flex justify-between"><span class="text-inkSoft">Rental Car + Driving Costs (fuel, HEP/tolls, parking)</span><strong class="text-pine">S$0</strong></div>
-                  <div class="flex justify-between"><span class="text-inkMuted">Wear / Keep Shopping &amp; Local Suica Taps</span><span class="text-inkMuted">Own card (outside pot)</span></div>
+                  <div class="flex justify-between"><span class="text-inkSoft">Rental Car + Driving Costs (fuel, HEP, tolls, parking)</span><strong class="text-pine">S$0</strong></div>
+                  <div class="flex justify-between"><span class="text-inkMuted">Wear, Keep &amp; Move (Shopping, Personal Suica, Insurance, eSIM)</span><span class="text-inkMuted shrink-0">Own card</span></div>
                 </div>
                 <div class="pt-2 border-t border-stoneLine flex items-baseline justify-between">
                   <span class="font-semibold text-ink">Est. Full Trip Total</span>

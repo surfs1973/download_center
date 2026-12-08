@@ -74,12 +74,14 @@
     openMathDrawers: {},
     openGuideDrawers: {},
     sharedPot: {
-      perPersonSGD: 1400,
-      syncedPerPersonSGD: 1400,
+      perPersonJPY: 175000,
+      syncedPerPersonJPY: 175000,
+      perPersonSGD: 1408,
+      syncedPerPersonSGD: 1408,
       includeHotelTaxesInPot: true,
       includeJrHokutoInPot: true,
-      includedAttractionsCount: 13,
-      sourceLabel: 'Default (S$1,400)',
+      includedAttractionsCount: 17,
+      sourceLabel: 'Default (¥175,000)',
       isCustomLocal: false,
     },
   };
@@ -91,11 +93,22 @@
       try { parsed = JSON.parse(rawCfg); } catch (_) { return false; }
     }
     if (!parsed || typeof parsed !== 'object') return false;
-    const contrib = Number(parsed.perPersonContributionSGD);
-    if (Number.isFinite(contrib) && contrib >= 0) {
-      state.sharedPot.syncedPerPersonSGD = Math.round(contrib * 100) / 100;
+    const fx = Number(state.fxRate) > 0 ? Number(state.fxRate) : 124.28;
+    const contribJpy = Number(parsed.perPersonContributionJPY);
+    const contribSgd = Number(parsed.perPersonContributionSGD);
+    if (Number.isFinite(contribJpy) && contribJpy >= 0) {
+      state.sharedPot.syncedPerPersonJPY = Math.round(contribJpy);
+      state.sharedPot.syncedPerPersonSGD = Math.round((contribJpy / fx) * 100) / 100;
+      if (!state.sharedPot.isCustomLocal) {
+        state.sharedPot.perPersonJPY = state.sharedPot.syncedPerPersonJPY;
+        state.sharedPot.perPersonSGD = state.sharedPot.syncedPerPersonSGD;
+      }
+    } else if (Number.isFinite(contribSgd) && contribSgd >= 0) {
+      state.sharedPot.syncedPerPersonSGD = Math.round(contribSgd * 100) / 100;
+      state.sharedPot.syncedPerPersonJPY = Math.round(contribSgd * fx);
       if (!state.sharedPot.isCustomLocal) {
         state.sharedPot.perPersonSGD = state.sharedPot.syncedPerPersonSGD;
+        state.sharedPot.perPersonJPY = state.sharedPot.syncedPerPersonJPY;
       }
     }
     if (parsed.includeHotelTaxesInPot !== undefined) {
@@ -117,12 +130,18 @@
 
   function hydrateSharedPotFromMasterStorage() {
     const def = (CONFIG && CONFIG.sharedPotDefault) || {};
-    const defVal = Number.isFinite(Number(def.perPersonContributionSGD)) ? Number(def.perPersonContributionSGD) : 1400;
-    state.sharedPot.syncedPerPersonSGD = defVal;
-    if (!state.sharedPot.isCustomLocal) state.sharedPot.perPersonSGD = defVal;
+    const fx = Number(state.fxRate) > 0 ? Number(state.fxRate) : 124.28;
+    const defJpy = Number.isFinite(Number(def.perPersonContributionJPY)) ? Math.round(Number(def.perPersonContributionJPY)) : 175000;
+    const defSgd = Math.round((defJpy / fx) * 100) / 100;
+    state.sharedPot.syncedPerPersonJPY = defJpy;
+    state.sharedPot.syncedPerPersonSGD = defSgd;
+    if (!state.sharedPot.isCustomLocal) {
+      state.sharedPot.perPersonJPY = defJpy;
+      state.sharedPot.perPersonSGD = defSgd;
+    }
     state.sharedPot.includeHotelTaxesInPot = def.includeHotelTaxesInPot !== false;
     state.sharedPot.includeJrHokutoInPot = def.includeJrHokutoInPot !== false;
-    state.sharedPot.sourceLabel = `Default (${formatSgd(defVal)})`;
+    state.sharedPot.sourceLabel = `Default (¥${defJpy.toLocaleString('en-US')})`;
 
     try {
       const rawDash = global.localStorage && global.localStorage.getItem('hokkaido_2027_master_dashboard_v1');
@@ -145,14 +164,19 @@
   function setLocalSharedPot(amountSgd) {
     const num = Number(amountSgd);
     if (!Number.isFinite(num) || num < 0) return;
+    const fx = Number(state.fxRate) > 0 ? Number(state.fxRate) : 124.28;
     const clamped = Math.round(num * 100) / 100;
     state.sharedPot.perPersonSGD = clamped;
-    state.sharedPot.isCustomLocal = Math.abs(clamped - state.sharedPot.syncedPerPersonSGD) >= 0.01;
+    state.sharedPot.perPersonJPY = Math.round(clamped * fx);
+    const syncedLiveSgd = Math.round((state.sharedPot.syncedPerPersonJPY / fx) * 100) / 100;
+    state.sharedPot.isCustomLocal = Math.abs(clamped - syncedLiveSgd) >= 1;
     if (state.dataLoaded) renderTotalsAndSummary(false);
   }
 
   function resetLocalSharedPot() {
-    state.sharedPot.perPersonSGD = state.sharedPot.syncedPerPersonSGD;
+    const fx = Number(state.fxRate) > 0 ? Number(state.fxRate) : 124.28;
+    state.sharedPot.perPersonJPY = state.sharedPot.syncedPerPersonJPY;
+    state.sharedPot.perPersonSGD = Math.round((state.sharedPot.syncedPerPersonJPY / fx) * 100) / 100;
     state.sharedPot.isCustomLocal = false;
     if (state.dataLoaded) renderTotalsAndSummary(false);
   }
@@ -2088,11 +2112,13 @@
     const brotherPerNightSgd = Math.round((brotherTotalJpy / fx) / CONFIG.totalNights);
 
     const potDef = (CONFIG && CONFIG.sharedPotDefault) || {};
-    const sharedPotSgdExact = round2(
-      Number.isFinite(Number(state.sharedPot.perPersonSGD))
-        ? Number(state.sharedPot.perPersonSGD)
-        : (Number(potDef.perPersonContributionSGD) || 1400)
-    );
+    const defaultPotJpy = Number.isFinite(Number(potDef.perPersonContributionJPY)) ? Math.round(Number(potDef.perPersonContributionJPY)) : 175000;
+    const sharedPotJpy = state.sharedPot.isCustomLocal
+      ? Math.round((Number(state.sharedPot.perPersonSGD) || 0) * fx)
+      : (Number.isFinite(Number(state.sharedPot.perPersonJPY)) ? Math.round(Number(state.sharedPot.perPersonJPY)) : defaultPotJpy);
+    const sharedPotSgdExact = state.sharedPot.isCustomLocal
+      ? round2(Number(state.sharedPot.perPersonSGD) || 0)
+      : round2(sharedPotJpy / fx);
     const sharedPotSgd = Math.round(sharedPotSgdExact);
     const includeHotelTaxesInPot = state.sharedPot.includeHotelTaxesInPot !== false;
     const includeJrHokutoInPot = state.sharedPot.includeJrHokutoInPot !== false;
@@ -2128,6 +2154,7 @@
       brotherPerNightSgd,
       breakfastMornings,
       halfBoardDinners,
+      sharedPotJpy,
       sharedPotSgd,
       sharedPotSgdExact,
       includeHotelTaxesInPot,
@@ -4132,11 +4159,11 @@
     bdFullTotalEl.innerHTML = `<div class="text-right leading-tight"><div class="text-ink text-xl sm:text-2xl">Bros: ${formatSgd(totals.brotherFullTripSgd)} <span class="font-sans text-xs font-normal text-inkMuted">ea</span></div><div class="text-plum text-lg sm:text-xl">Sister: ${formatSgd(totals.sisterFullTripSgd)}</div></div>`;
 
     const potItemsList = [
-      'All meals, snacks, konbini & take-home food (17 days)',
+      'All group meals, cafes, snacks, konbini & shared snack boxes (17 days)',
       `Group attractions (${state.sharedPot.includedAttractionsCount || 0} active)`,
     ];
-    if (totals.includeHotelTaxesInPot) potItemsList.push('Hotel on-site bath & city taxes');
-    if (totals.includeJrHokutoInPot) potItemsList.push('JR Limited Express Hokuto');
+    if (totals.includeHotelTaxesInPot) potItemsList.push('Hotel on-site bath & city taxes (est. ¥34,264)');
+    if (totals.includeJrHokutoInPot) potItemsList.push('JR Limited Express Hokuto (¥9,770 × 5)');
 
     const bdPotValEl = document.getElementById('bd-pot-val');
     if (bdPotValEl) bdPotValEl.textContent = formatSgd(totals.sharedPotSgd);
@@ -4147,7 +4174,7 @@
     const bdPotSourceEl = document.getElementById('bd-pot-source');
     if (bdPotSourceEl) {
       bdPotSourceEl.textContent = state.sharedPot.isCustomLocal
-        ? `Custom tweak (Base: ${formatSgd(state.sharedPot.syncedPerPersonSGD)})`
+        ? `Custom tweak (Base: ¥${Math.round(state.sharedPot.syncedPerPersonJPY || 175000).toLocaleString('en-US')})`
         : state.sharedPot.sourceLabel;
     }
     const bdPotResetBtn = document.getElementById('bd-pot-reset-btn');
@@ -4170,7 +4197,7 @@
       bdJrVal.textContent = formatSgd(totals.standaloneJrSgd);
     }
     const fpPotVal = document.getElementById('fp-pot-val');
-    if (fpPotVal) fpPotVal.textContent = `${formatSgd(totals.sharedPotSgd)} / pax`;
+    if (fpPotVal) fpPotVal.textContent = `¥${Math.round(totals.sharedPotJpy || 175000).toLocaleString('en-US')} (≈ ${formatSgd(totals.sharedPotSgd)})`;
     const fpPotFixed = document.getElementById('fp-pot-fixed');
     if (fpPotFixed) {
       const fixedBits = [];
@@ -4178,7 +4205,7 @@
       if (totals.includeJrHokutoInPot) fixedBits.push('JR Hokuto');
       fpPotFixed.textContent = fixedBits.length > 0 ? `${fixedBits.join(' + ')} in Pot` : 'Taxes & JR separate';
     }
-    document.getElementById('bd-fx-caption').textContent = `At 1 SGD = ¥${formatFx(state.fxRate)} JPY · excl. Wear/Keep shopping, Suica, insurance & SIM`;
+    document.getElementById('bd-fx-caption').textContent = `At 1 SGD = ¥${formatFx(state.fxRate)} JPY · excl. Wear/Keep/Move shopping, Suica, insurance & eSIM`;
 
     // Desktop Sticky Companion Rail
     const railHotelEl = document.getElementById('rail-hotel-total');
@@ -4415,12 +4442,12 @@
       `16-Night Sibling Hotel Pool: ${formatSgd(totals.poolHotelSgd)} (2× Bros + Sister)`,
       `Sister Solo Room: ${totals.soloNights} of ${CONFIG.totalNights} nights${soloDetail}`,
       `Flights (est.): ${formatSgd(CONFIG.flightsEstSgd)}`,
-      `Shared Trip Pot (1 share · burn-to-zero): ${formatSgd(totals.sharedPotSgd)} (includes all meals, snacks, konbini & take-home food, group attractions${totals.includeHotelTaxesInPot ? ', hotel onsite taxes' : ''}${totals.includeJrHokutoInPot ? ', JR Hokuto' : ''})`,
-      'Pot Rule: Eat / Experience = Pot (burn-to-zero; leftovers upgrade our Day 16 Ginza A5 Wagyu farewell dinner). Wear / Keep (clothes, luxury goods, jewelry, skincare, non-food shopping) = Own card.',
+      `Shared Trip Pot (1 share · JPY-primary · collect Aug/Sep 2027): ¥${Math.round(totals.sharedPotJpy || 175000).toLocaleString('en-US')} (≈ ${formatSgd(totals.sharedPotSgd)}) (includes all meals, cafes, snacks, konbini & shared snack boxes, group attractions${totals.includeHotelTaxesInPot ? ', hotel onsite taxes' : ''}${totals.includeJrHokutoInPot ? ', JR Hokuto' : ''})`,
+      'Pot Rule: Eat & Experience = Shared Pot (burn-to-zero; optional Day 16 Ginza A5 Wagyu only if excess remains at Day 14; Hard Stop at ¥0 -> pay-as-we-go / simple end split; 1/5 refund only if a major ticket is cancelled and excess > ~S$500 / ¥62,000). Wear, Keep & Move (shopping, personal Suica/IC taps, insurance, eSIM) = Own card.',
       ...(!totals.includeJrHokutoInPot ? [`JR Limited Express Hokuto (1/5 share): ${formatSgd(totals.standaloneJrSgd)}`] : []),
-      'Rental Car + Driving Costs (fuel, HEP/tolls, parking): S$0',
-      `Est. Full Trip Total (Each Brother): ${formatSgd(totals.brotherFullTripSgd)} (excl. Wear/Keep shopping, personal Suica, own insurance & SIM/eSIM)`,
-      `Est. Full Trip Total (Sister): ${formatSgd(totals.sisterFullTripSgd)} (excl. Wear/Keep shopping, personal Suica, own insurance & SIM/eSIM)`
+      '7-Day Hokkaido MPV + Driving Costs (fuel, HEP, tolls, parking): S$0',
+      `Est. Full Trip Total (Each Brother): ${formatSgd(totals.brotherFullTripSgd)} (excl. Wear/Keep/Move shopping, personal Suica, own insurance & eSIM)`,
+      `Est. Full Trip Total (Sister): ${formatSgd(totals.sisterFullTripSgd)} (excl. Wear/Keep/Move shopping, personal Suica, own insurance & eSIM)`
     );
 
     return lines.join('\n');
