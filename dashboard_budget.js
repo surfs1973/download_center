@@ -304,37 +304,37 @@
         <!-- ================================================================ -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- LEFT CARD: PRE-TRIP SHARED POT ESTIMATOR -->
-          <section class="lg:col-span-7 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
-            <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-stoneLine">
-              <div>
+          <section class="lg:col-span-7 rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 space-y-4 shadow-xs min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 pb-3 border-b border-stoneLine">
+              <div class="min-w-0">
                 <span class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Shared Trip Pot · Step 1 (Pre-Trip Sizing)</span>
                 <div class="flex flex-wrap items-center gap-2 mt-0.5">
                   <h3 class="font-serif text-xl font-medium text-ink">Pre-Trip Pot Cost Estimator</h3>
-                  <button type="button" data-action="pot-reset-defaults" class="px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-sand hover:bg-stoneLine/70 text-inkSoft cursor-pointer" title="Reset pot estimator to Burn-to-Zero defaults (S$1,000 food, S$100 snack buffer, S$1,400 pot)">Reset Defaults</button>
+                  <button type="button" data-action="pot-reset-defaults" class="px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-sand hover:bg-stoneLine/70 text-inkSoft cursor-pointer whitespace-nowrap" title="Reset pot estimator to Burn-to-Zero defaults (S$1,000 food, S$100 snack buffer, S$1,400 pot)">Reset Defaults</button>
                 </div>
               </div>
-              <div class="text-right tabular-nums">
+              <div class="text-left sm:text-right tabular-nums shrink-0">
                 <div class="text-[10px] uppercase text-inkMuted">Estimated Need / Pax</div>
                 <div class="font-serif text-xl font-semibold text-ink">${C.formatSgd(sp.estimate.perPaxSGD)} <span class="text-xs font-sans font-normal text-inkMuted">(${C.formatJpy(sp.estimate.perPaxJPY)})</span></div>
               </div>
             </div>
 
             <!-- 1A. Food, Drinks & Snacks Base -->
-            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
+            <div class="rounded-xl bg-paper border border-stoneLine p-3 sm:p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div class="min-w-0">
                   <div class="text-xs font-semibold text-ink">1. Food, Drinks, Konbini &amp; Take-Home Snacks (17 Days)</div>
                   <div class="text-[11px] text-inkMuted">Toggle between Flat Target (default S$1,000/pax) or Day-Type Breakdown + Snack Buffer.</div>
                 </div>
-                <div class="inline-flex rounded-lg bg-sand p-0.5 border border-stoneLine text-[11px] font-semibold">
+                <div class="inline-flex rounded-lg bg-sand p-0.5 border border-stoneLine text-[11px] font-semibold shrink-0">
                   <button type="button" data-action="pot-food-mode" data-mode="flat" class="px-2.5 py-1 rounded-md cursor-pointer transition-colors ${sp.food.mode === 'flat' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Flat Target</button>
                   <button type="button" data-action="pot-food-mode" data-mode="day_types" class="px-2.5 py-1 rounded-md cursor-pointer transition-colors ${sp.food.mode === 'day_types' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Day-Type Breakdown</button>
                 </div>
               </div>
 
               ${sp.food.mode === 'flat' ? `
-                <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-stoneLine p-3">
-                  <label class="flex items-center gap-2 text-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-white rounded-xl border border-stoneLine p-3">
+                  <label class="flex flex-wrap items-center justify-between sm:justify-start gap-2 text-xs">
                     <span class="font-medium text-inkSoft">Flat Food, Drinks &amp; Snacks / Pax (SGD):</span>
                     <input type="number" step="10" min="0" data-pot-input="flatFoodPerPaxSGD" value="${sp.food.flatPerPaxSGD}" class="w-24 px-2.5 py-1.5 rounded-lg bg-paper border border-stoneLine font-semibold text-ink tabular-nums text-right" />
                   </label>
@@ -343,7 +343,90 @@
                   </div>
                 </div>
               ` : `
-                <div class="rounded-xl bg-white border border-stoneLine overflow-hidden text-xs tabular-nums">
+                <!-- Mobile Stacked Day-Type Breakdown (< sm) - Zero horizontal overflow or narrow wrapping -->
+                <div class="sm:hidden rounded-xl bg-white border border-stoneLine divide-y divide-stoneLine/60 text-xs tabular-nums overflow-hidden">
+                  <div class="p-2.5 space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-medium text-ink">Full eating days</span>
+                      <strong class="text-ink shrink-0">${C.formatSgd(dt.fullDays.count * dt.fullDays.rateSGD)}</strong>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-inkMuted">
+                      <input type="number" min="0" max="17" data-pot-input="dt_fullDays_count" value="${dt.fullDays.count}" aria-label="Full eating days count" class="w-14 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>days × S$</span>
+                      <input type="number" step="5" min="0" data-pot-input="dt_fullDays_rateSGD" value="${dt.fullDays.rateSGD}" aria-label="Full eating days SGD rate" class="w-16 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>/day</span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <div>
+                        <span class="font-medium text-ink">Breakfast-included days</span>
+                        <span class="text-[10.5px] text-inkMuted"> (Furano BF)</span>
+                      </div>
+                      <strong class="text-ink shrink-0">${C.formatSgd(dt.bfDays.count * dt.bfDays.rateSGD)}</strong>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-inkMuted">
+                      <input type="number" min="0" max="17" data-pot-input="dt_bfDays_count" value="${dt.bfDays.count}" aria-label="Breakfast-included days count" class="w-14 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>days × S$</span>
+                      <input type="number" step="5" min="0" data-pot-input="dt_bfDays_rateSGD" value="${dt.bfDays.rateSGD}" aria-label="Breakfast-included days SGD rate" class="w-16 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>/day</span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <div>
+                        <span class="font-medium text-ink">Half-board resort days</span>
+                        <span class="text-[10.5px] text-inkMuted"> (Tamanoyu + Nonokaze)</span>
+                      </div>
+                      <strong class="text-ink shrink-0">${C.formatSgd(dt.hbDays.count * dt.hbDays.rateSGD)}</strong>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-inkMuted">
+                      <input type="number" min="0" max="17" data-pot-input="dt_hbDays_count" value="${dt.hbDays.count}" aria-label="Half-board resort days count" class="w-14 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>days × S$</span>
+                      <input type="number" step="5" min="0" data-pot-input="dt_hbDays_rateSGD" value="${dt.hbDays.rateSGD}" aria-label="Half-board resort days SGD rate" class="w-16 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>/day</span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 space-y-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <div>
+                        <span class="font-medium text-ink">Flight days</span>
+                        <span class="text-[10.5px] text-inkMuted"> (Oct 15 &amp; Oct 31 total)</span>
+                      </div>
+                      <strong class="text-ink shrink-0">${C.formatSgd(dt.flightDays.totalSGD)}</strong>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-inkMuted">
+                      <input type="number" min="0" max="17" data-pot-input="dt_flightDays_count" value="${dt.flightDays.count}" aria-label="Flight days count" class="w-14 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>days · S$</span>
+                      <input type="number" step="5" min="0" data-pot-input="dt_flightDays_totalSGD" value="${dt.flightDays.totalSGD}" aria-label="Flight days total SGD" class="w-16 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink" />
+                      <span>total</span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 space-y-1.5 bg-pine-light/20">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-medium text-ink">Konbini / Street Snacks / Take-Home Food Buffer</span>
+                      <strong class="text-pine shrink-0">${C.formatSgd(sp.food.snackBufferSGD)}</strong>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-inkMuted">
+                      <span>Trip buffer: S$</span>
+                      <input type="number" step="10" min="0" data-pot-input="dt_snackBufferSGD" value="${sp.food.snackBufferSGD}" aria-label="Snack buffer SGD per pax" class="w-20 px-2 py-1 rounded bg-white border border-stoneLine text-right font-medium text-ink" />
+                      <span>/pax</span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 bg-sand/40 flex flex-wrap items-center justify-between gap-1.5 font-semibold">
+                    <div>
+                      <span class="text-ink">Food &amp; Snacks Total</span>
+                      <span class="ml-1 ${sp.food.dayTypesTotalDays === 17 ? 'text-pine' : 'text-amberWarm'}">(${sp.food.dayTypesTotalDays}/17d)</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-pine">${C.formatSgd(sp.food.activePerPaxSGD)}/pax</span>
+                      <span class="font-normal text-inkMuted text-[11px]"> · 5 pax ${C.formatSgd(sp.food.activeTotalSGD)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Desktop / Tablet 4-Column Day-Type Table (sm+) -->
+                <div class="hidden sm:block rounded-xl bg-white border border-stoneLine overflow-x-auto text-xs tabular-nums">
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-sand/50 border-b border-stoneLine text-[10px] uppercase tracking-wider text-inkMuted">
@@ -357,40 +440,40 @@
                       <tr>
                         <td class="py-1.5 px-2.5 font-medium text-ink">Full eating days</td>
                         <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_fullDays_count" value="${dt.fullDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
-                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_fullDays_rateSGD" value="${dt.fullDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
-                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.fullDays.count * dt.fullDays.rateSGD)}</td>
+                        <td class="py-1.5 px-2 text-right whitespace-nowrap"><input type="number" step="5" min="0" data-pot-input="dt_fullDays_rateSGD" value="${dt.fullDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold whitespace-nowrap">${C.formatSgd(dt.fullDays.count * dt.fullDays.rateSGD)}</td>
                       </tr>
                       <tr>
                         <td class="py-1.5 px-2.5 font-medium text-ink">Breakfast-included days <span class="text-[10.5px] text-inkMuted">(Furano BF)</span></td>
                         <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_bfDays_count" value="${dt.bfDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
-                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_bfDays_rateSGD" value="${dt.bfDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
-                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.bfDays.count * dt.bfDays.rateSGD)}</td>
+                        <td class="py-1.5 px-2 text-right whitespace-nowrap"><input type="number" step="5" min="0" data-pot-input="dt_bfDays_rateSGD" value="${dt.bfDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold whitespace-nowrap">${C.formatSgd(dt.bfDays.count * dt.bfDays.rateSGD)}</td>
                       </tr>
                       <tr>
                         <td class="py-1.5 px-2.5 font-medium text-ink">Half-board resort days <span class="text-[10.5px] text-inkMuted">(Tamanoyu + Nonokaze)</span></td>
                         <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_hbDays_count" value="${dt.hbDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
-                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_hbDays_rateSGD" value="${dt.hbDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
-                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.hbDays.count * dt.hbDays.rateSGD)}</td>
+                        <td class="py-1.5 px-2 text-right whitespace-nowrap"><input type="number" step="5" min="0" data-pot-input="dt_hbDays_rateSGD" value="${dt.hbDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold whitespace-nowrap">${C.formatSgd(dt.hbDays.count * dt.hbDays.rateSGD)}</td>
                       </tr>
                       <tr>
                         <td class="py-1.5 px-2.5 font-medium text-ink">Flight days <span class="text-[10.5px] text-inkMuted">(Oct 15 &amp; Oct 31 total)</span></td>
                         <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_flightDays_count" value="${dt.flightDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
-                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_flightDays_totalSGD" value="${dt.flightDays.totalSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">tot</span></td>
-                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.flightDays.totalSGD)}</td>
+                        <td class="py-1.5 px-2 text-right whitespace-nowrap"><input type="number" step="5" min="0" data-pot-input="dt_flightDays_totalSGD" value="${dt.flightDays.totalSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">tot</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold whitespace-nowrap">${C.formatSgd(dt.flightDays.totalSGD)}</td>
                       </tr>
                       <tr class="bg-pine-light/20">
                         <td class="py-1.5 px-2.5 font-medium text-ink">Konbini / Street Snacks / Take-Home Food Buffer</td>
                         <td class="py-1.5 px-2 text-right text-inkMuted">Trip</td>
-                        <td class="py-1.5 px-2 text-right"><input type="number" step="10" min="0" data-pot-input="dt_snackBufferSGD" value="${sp.food.snackBufferSGD}" class="w-16 px-1.5 py-1 rounded bg-white border border-stoneLine text-right" /> <span class="text-inkMuted">/pax</span></td>
-                        <td class="py-1.5 px-2.5 text-right font-semibold text-pine">${C.formatSgd(sp.food.snackBufferSGD)}</td>
+                        <td class="py-1.5 px-2 text-right whitespace-nowrap"><input type="number" step="10" min="0" data-pot-input="dt_snackBufferSGD" value="${sp.food.snackBufferSGD}" class="w-16 px-1.5 py-1 rounded bg-white border border-stoneLine text-right" /> <span class="text-inkMuted">/pax</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold text-pine whitespace-nowrap">${C.formatSgd(sp.food.snackBufferSGD)}</td>
                       </tr>
                     </tbody>
                     <tfoot>
                       <tr class="bg-sand/40 border-t border-stoneLine font-semibold">
                         <td class="py-1.5 px-2.5">Food &amp; Snacks Base Total</td>
-                        <td class="py-1.5 px-2 text-right ${sp.food.dayTypesTotalDays === 17 ? 'text-pine' : 'text-amberWarm'}">${sp.food.dayTypesTotalDays}/17d</td>
-                        <td class="py-1.5 px-2 text-right text-inkMuted">5 pax: ${C.formatSgd(sp.food.activeTotalSGD)}</td>
-                        <td class="py-1.5 px-2.5 text-right text-pine">${C.formatSgd(sp.food.activePerPaxSGD)}</td>
+                        <td class="py-1.5 px-2 text-right ${sp.food.dayTypesTotalDays === 17 ? 'text-pine' : 'text-amberWarm'} whitespace-nowrap">${sp.food.dayTypesTotalDays}/17d</td>
+                        <td class="py-1.5 px-2 text-right text-inkMuted whitespace-nowrap">5 pax: ${C.formatSgd(sp.food.activeTotalSGD)}</td>
+                        <td class="py-1.5 px-2.5 text-right text-pine whitespace-nowrap">${C.formatSgd(sp.food.activePerPaxSGD)}</td>
                       </tr>
                     </tfoot>
                   </table>
@@ -399,9 +482,9 @@
             </div>
 
             <!-- 1B. Editable Attractions List (Wanderlog + Pre-Seeded Toggleable Simulator) -->
-            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
+            <div class="rounded-xl bg-paper border border-stoneLine p-3 sm:p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div class="min-w-0">
                   <div class="text-xs font-semibold text-ink">2. Group Attractions &amp; Activities (${sp.attractions.includedCount}/${sp.attractions.visibleItems.length} active)</div>
                   <div class="text-[11px] text-inkMuted">Toggle big-ticket items like Tokyo DisneySea on/off, or switch to Wanderlog-Only once your itinerary fills out.</div>
                 </div>
@@ -410,44 +493,48 @@
                     <button type="button" data-action="pot-attr-mode" data-mode="all" class="px-2 py-1 rounded cursor-pointer ${sp.attractions.sourceMode === 'all' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Starter + Wanderlog</button>
                     <button type="button" data-action="pot-attr-mode" data-mode="wanderlog_only" class="px-2 py-1 rounded cursor-pointer ${sp.attractions.sourceMode === 'wanderlog_only' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Wanderlog Only (${sp.attractions.wanderlogCount})</button>
                   </div>
-                  <button type="button" data-action="pot-sync-wanderlog" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-stoneLine hover:bg-sand text-pine cursor-pointer" title="Pull newly synced sight stops from Module 3 Itinerary">
+                  <button type="button" data-action="pot-sync-wanderlog" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-stoneLine hover:bg-sand text-pine cursor-pointer whitespace-nowrap" title="Pull newly synced sight stops from Module 3 Itinerary">
                     ↻ Sync Wanderlog
                   </button>
                 </div>
               </div>
 
-              <div class="rounded-xl bg-white border border-stoneLine divide-y divide-stoneLine/60 max-h-64 overflow-y-auto rail-scroll text-xs">
+              <div class="rounded-xl bg-white border border-stoneLine divide-y divide-stoneLine/60 max-h-72 sm:max-h-64 overflow-y-auto rail-scroll text-xs">
                 ${sp.attractions.visibleItems.length === 0 ? `
                   <div class="p-4 text-center text-inkMuted italic">
                     No Wanderlog sightseeing stops synced yet. Click <strong>Starter + Wanderlog</strong> to simulate with pre-seeded stops, or add items below.
                   </div>
                 ` : sp.attractions.visibleItems.map((item) => {
                   const srcBadge = item.source === 'wanderlog'
-                    ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-pine-light text-pine border border-pine-border">Wanderlog</span>'
+                    ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-pine-light text-pine border border-pine-border whitespace-nowrap">Wanderlog</span>'
                     : item.source === 'starter'
-                      ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-sand text-inkMuted border border-stoneLine">Starter</span>'
-                      : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-plum-light text-plum border border-plum-border">Custom</span>';
+                      ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-sand text-inkMuted border border-stoneLine whitespace-nowrap">Starter</span>'
+                      : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-plum-light text-plum border border-plum-border whitespace-nowrap">Custom</span>';
                   return `
-                    <div class="px-2.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${item.included ? '' : 'opacity-60 bg-paper/50'}">
-                      <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                        <input type="checkbox" data-pot-attr-toggle="${C.escHtml(item.id)}" ${item.included ? 'checked' : ''} class="w-4 h-4 rounded accent-[#2E5A47] shrink-0 cursor-pointer" />
-                        <div class="min-w-0">
-                          <div class="font-medium text-ink truncate ${item.included ? '' : 'line-through text-inkSoft'}">${C.escHtml(item.name)}</div>
-                          <div class="flex items-center gap-1.5 text-[10px] text-inkMuted mt-0.5">
-                            ${item.day ? `<span>Day ${item.day}</span>` : ''}
-                            ${item.area ? `<span>· ${C.escHtml(item.area)}</span>` : ''}
+                    <div class="px-2.5 py-2.5 sm:py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${item.included ? '' : 'opacity-60 bg-paper/50'}">
+                      <label class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                        <input type="checkbox" data-pot-attr-toggle="${C.escHtml(item.id)}" ${item.included ? 'checked' : ''} class="mt-0.5 sm:mt-0 w-4 h-4 rounded accent-[#2E5A47] shrink-0 cursor-pointer" />
+                        <div class="min-w-0 flex-1">
+                          <div class="font-medium text-ink leading-snug sm:truncate ${item.included ? '' : 'line-through text-inkSoft'}">${C.escHtml(item.name)}</div>
+                          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-inkMuted mt-0.5">
+                            ${item.day ? `<span class="whitespace-nowrap">Day ${item.day}</span>` : ''}
+                            ${item.area ? `<span class="whitespace-nowrap">· ${C.escHtml(item.area)}</span>` : ''}
                             ${srcBadge}
                           </div>
                         </div>
                       </label>
-                      <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
-                        <select data-pot-attr-currency="${C.escHtml(item.id)}" class="px-1.5 py-1 rounded bg-paper border border-stoneLine text-[11px] font-medium text-ink">
-                          <option value="JPY" ${item.currency === 'JPY' ? 'selected' : ''}>¥</option>
-                          <option value="SGD" ${item.currency === 'SGD' ? 'selected' : ''}>S$</option>
-                        </select>
-                        <input type="number" min="0" step="${item.currency === 'JPY' ? '100' : '1'}" data-pot-attr-cost="${C.escHtml(item.id)}" value="${item.costPerPax}" class="w-20 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink text-[11.5px]" aria-label="Per person cost for ${C.escHtml(item.name)}" />
-                        <span class="w-16 text-right text-[10.5px] text-inkMuted">${C.formatSgd(item.perPaxSGD)}</span>
-                        <button type="button" data-action="pot-delete-attr" data-id="${C.escHtml(item.id)}" class="text-inkMuted hover:text-maple px-1 cursor-pointer" title="Remove attraction">✕</button>
+                      <div class="flex items-center justify-between sm:justify-end gap-1.5 pl-6 sm:pl-0 shrink-0 tabular-nums">
+                        <div class="flex items-center gap-1.5">
+                          <select data-pot-attr-currency="${C.escHtml(item.id)}" class="px-1.5 py-1 rounded bg-paper border border-stoneLine text-[11px] font-medium text-ink">
+                            <option value="JPY" ${item.currency === 'JPY' ? 'selected' : ''}>¥</option>
+                            <option value="SGD" ${item.currency === 'SGD' ? 'selected' : ''}>S$</option>
+                          </select>
+                          <input type="number" min="0" step="${item.currency === 'JPY' ? '100' : '1'}" data-pot-attr-cost="${C.escHtml(item.id)}" value="${item.costPerPax}" class="w-24 sm:w-20 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink text-[11.5px]" aria-label="Per person cost for ${C.escHtml(item.name)}" />
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="min-w-[3.75rem] text-right text-[11px] text-inkMuted">${C.formatSgd(item.perPaxSGD)}</span>
+                          <button type="button" data-action="pot-delete-attr" data-id="${C.escHtml(item.id)}" class="text-inkMuted hover:text-maple px-1.5 py-0.5 cursor-pointer" title="Remove attraction">✕</button>
+                        </div>
                       </div>
                     </div>
                   `;
@@ -455,28 +542,30 @@
               </div>
 
               <!-- Inline Quick Add Attraction Form -->
-              <form id="pot-add-attr-form" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs">
-                <input name="name" type="text" placeholder="Add attraction (e.g. Asahiyama Zoo, Shibuya Sky)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-ink" required />
-                <select name="currency" class="px-2 py-1.5 rounded-lg bg-white border border-stoneLine text-ink">
-                  <option value="JPY">JPY (¥)</option>
-                  <option value="SGD">SGD (S$)</option>
-                </select>
-                <input name="costPerPax" type="number" min="0" step="100" placeholder="Cost / pax" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine tabular-nums text-right" required />
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer whitespace-nowrap">+ Add</button>
+              <form id="pot-add-attr-form" class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+                <input name="name" type="text" placeholder="Add attraction (e.g. Asahiyama Zoo, Shibuya Sky)" class="w-full sm:flex-1 sm:min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-ink" required />
+                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                  <select name="currency" class="px-2 py-1.5 rounded-lg bg-white border border-stoneLine text-ink shrink-0">
+                    <option value="JPY">JPY (¥)</option>
+                    <option value="SGD">SGD (S$)</option>
+                  </select>
+                  <input name="costPerPax" type="number" min="0" step="100" placeholder="Cost / pax" class="flex-1 sm:flex-none sm:w-24 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine tabular-nums text-right" required />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer whitespace-nowrap shrink-0">+ Add</button>
+                </div>
               </form>
 
-              <div class="flex justify-between items-center text-xs pt-1 border-t border-stoneLine/70 tabular-nums">
+              <div class="flex flex-wrap justify-between items-center gap-1 text-xs pt-1 border-t border-stoneLine/70 tabular-nums">
                 <span class="text-inkSoft">Active Attractions Subtotal (${sp.attractions.includedCount} checked):</span>
                 <strong class="text-ink">${C.formatSgd(sp.attractions.totalPerPaxSGD)}/pax <span class="font-normal text-inkMuted">(${C.formatJpy(sp.attractions.totalPerPaxJPY)} · 5 pax: ${C.formatSgd(sp.attractions.total5PaxSGD)})</span></strong>
               </div>
             </div>
 
             <!-- 1C. Fixed Group Items Toggles (Hotel Onsite Taxes & JR Hokuto) -->
-            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5">
+            <div class="rounded-xl bg-paper border border-stoneLine p-3 sm:p-3.5 space-y-2.5">
               <div class="text-xs font-semibold text-ink">3. Fold Fixed Group Items into Shared Trip Pot (Zero Double-Counting)</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs tabular-nums">
                 <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border ${sp.fixedItems.includeHotelTaxes ? 'border-pine bg-pine-light/30' : 'border-stoneLine'} cursor-pointer">
-                  <input type="checkbox" data-pot-toggle="includeHotelTaxesInPot" ${sp.fixedItems.includeHotelTaxes ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] cursor-pointer" />
+                  <input type="checkbox" data-pot-toggle="includeHotelTaxesInPot" ${sp.fixedItems.includeHotelTaxes ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] shrink-0 cursor-pointer" />
                   <div class="min-w-0">
                     <div class="font-semibold text-ink">Hotel On-Site Bath &amp; City Taxes</div>
                     <div class="text-[11px] text-inkSoft mt-0.5">${C.formatSgd(sp.fixedItems.taxesPerPaxSGD)}/pax · Total ${C.formatJpy(sp.fixedItems.taxesTotalJPY)} (${C.formatSgd(sp.fixedItems.taxesTotalSGD)})</div>
@@ -485,7 +574,7 @@
                 </label>
 
                 <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border ${sp.fixedItems.includeJrHokuto ? 'border-pine bg-pine-light/30' : 'border-stoneLine'} cursor-pointer">
-                  <input type="checkbox" data-pot-toggle="includeJrHokutoInPot" ${sp.fixedItems.includeJrHokuto ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] cursor-pointer" />
+                  <input type="checkbox" data-pot-toggle="includeJrHokutoInPot" ${sp.fixedItems.includeJrHokuto ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] shrink-0 cursor-pointer" />
                   <div class="min-w-0">
                     <div class="font-semibold text-ink">JR Limited Express Hokuto</div>
                     <div class="text-[11px] text-inkSoft mt-0.5">${C.formatSgd(sp.fixedItems.jrPerPaxSGD)}/pax · ¥9,770 × 5 = ${C.formatJpy(sp.fixedItems.jrTotalJPY)}</div>
@@ -501,19 +590,19 @@
           </section>
 
           <!-- RIGHT CARD: PER-PERSON CONTRIBUTION SETTER & FUNDING SUMMARY -->
-          <section class="lg:col-span-5 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs flex flex-col justify-between">
+          <section class="lg:col-span-5 rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 space-y-4 shadow-xs flex flex-col justify-between min-w-0">
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
-                <div>
+                <div class="min-w-0">
                   <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Shared Trip Pot · Step 2 (Pot Sizing)</span>
                   <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Contribution &amp; Funding Summary</h3>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkSoft border border-stoneLine">5 Adults Flat</span>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkSoft border border-stoneLine shrink-0 whitespace-nowrap">5 Adults Flat</span>
               </div>
 
               <!-- Editable Per-Person Contribution + Quick Pills + Match S$50 -->
               <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <label class="text-xs font-semibold text-ink">Per-Person Contribution (SGD)</label>
                   <button type="button" data-action="pot-match-50" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
                     Match Estimate (Round to Nearest S$50 → ${C.formatSgd(sp.estimate.matchedRound50SGD)})
@@ -541,7 +630,7 @@
               <!-- Total 5-Person Funded Pot -->
               <div class="rounded-xl bg-pine-light/60 border border-pine-border p-4 tabular-nums">
                 <div class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Total 5-Person Funded Pot</div>
-                <div class="flex items-baseline justify-between gap-2 mt-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mt-1">
                   <div class="font-serif text-3xl font-semibold text-ink">${C.formatSgd(sp.funding.totalPotSGD)}</div>
                   <div class="font-serif text-xl font-semibold text-pine">${C.formatJpy(sp.funding.totalPotJPY)}</div>
                 </div>
@@ -549,9 +638,9 @@
               </div>
 
               <!-- Funding Shares (QY=1, CY=1, ZY=3 [Own + Parents]) -->
-              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs tabular-nums">
                 <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
-                  <div class="text-[10px] uppercase font-semibold text-plum">${C.escHtml(s.sisterName)} · 1 Share</div>
+                  <div class="text-[10px] uppercase font-semibold text-plum leading-snug">${C.escHtml(s.sisterName)} · 1 Share</div>
                   <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.qySGD)}</div>
                   <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
                     <input type="checkbox" data-pot-toggle="qyFunded" ${sp.funding.qyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
@@ -559,27 +648,27 @@
                   </label>
                 </div>
                 <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
-                  <div class="text-[10px] uppercase font-semibold text-inkSoft">${C.escHtml(s.bro2Name)} · 1 Share</div>
+                  <div class="text-[10px] uppercase font-semibold text-inkSoft leading-snug">${C.escHtml(s.bro2Name)} · 1 Share</div>
                   <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.cySGD)}</div>
                   <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
                     <input type="checkbox" data-pot-toggle="cyFunded" ${sp.funding.cyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
                     <span>${sp.funding.cyFunded ? 'Funded ✓' : 'Mark funded'}</span>
                   </label>
                 </div>
-                <div class="rounded-xl bg-pine-light/40 border border-pine-border p-2.5 space-y-1">
-                  <div class="text-[10px] uppercase font-semibold text-pine">${C.escHtml(s.meName)} · 3 Shares</div>
+                <div class="col-span-2 sm:col-span-1 rounded-xl bg-pine-light/40 border border-pine-border p-2.5 space-y-1">
+                  <div class="text-[10px] uppercase font-semibold text-pine leading-snug">${C.escHtml(s.meName)} · 3 Shares</div>
                   <div class="font-serif text-lg font-semibold text-pine">${C.formatSgd(sp.funding.shares.zyTotalSGD)}</div>
-                  <div class="text-[10px] text-inkSoft">Own ${C.formatSgd(sp.funding.shares.zyOwnSGD)} + Par ${C.formatSgd(sp.funding.shares.parentsSGD)}</div>
+                  <div class="text-[10.5px] text-inkSoft">Own ${C.formatSgd(sp.funding.shares.zyOwnSGD)} + Parents ${C.formatSgd(sp.funding.shares.parentsSGD)}</div>
                 </div>
               </div>
 
               <!-- Projected Ginza A5 Wagyu / Finale Buffer vs. Shortfall -->
               <div class="rounded-xl border p-3.5 tabular-nums ${sp.funding.isShortfall ? 'bg-maple/10 border-maple/40' : 'bg-pine-light/50 border-pine-border'}">
-                <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
                     ${sp.funding.isShortfall ? 'Projected Shortfall vs. Estimates' : 'Projected Ginza A5 Wagyu / Finale Buffer'}
                   </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sp.funding.isShortfall ? 'bg-maple text-white' : 'bg-pine text-white'}">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 whitespace-nowrap ${sp.funding.isShortfall ? 'bg-maple text-white' : 'bg-pine text-white'}">
                     ${sp.funding.isShortfall ? 'Under-funded' : 'Burn-to-Zero Finale'}
                   </span>
                 </div>
@@ -608,7 +697,7 @@
 
               <!-- Cash Pouch vs. Card Pool Split -->
               <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5 text-xs tabular-nums">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold text-ink">Cash Pouch (JPY) vs. Card Pool Split</span>
                   ${ledger.fxLockinsSummary.cashJpyTotal > 0 ? `
                     <button type="button" data-action="pot-sync-cash-fx" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">
@@ -616,7 +705,7 @@
                     </button>
                   ` : ''}
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="rounded-lg bg-white border ${sp.pools.cashPouchExceedsPot ? 'border-maple' : 'border-stoneLine'} p-2.5">
                     <label class="block text-[10px] uppercase text-inkMuted">Physical Cash Pouch (JPY)</label>
                     <input type="number" step="10000" min="0" data-pot-input="cashPouchTargetJPY" value="${sp.pools.cashPouchTargetJPY}" class="mt-1 w-full px-2 py-1 rounded bg-paper border border-stoneLine font-semibold text-ink text-sm tabular-nums" />
@@ -818,10 +907,10 @@
                     : '';
                   return `
                     <tr class="hover:bg-paper/60 ${row.foldedIntoPot ? 'opacity-70 bg-paper/40' : ''}">
-                      <td class="py-2.5 pr-3">
-                        <div class="font-semibold text-ink flex items-center gap-2">
+                      <td class="py-2.5 pr-3 min-w-[180px]">
+                        <div class="font-semibold text-ink flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>${C.escHtml(row.label)}</span>
-                          ${row.expandable ? `<button type="button" data-action="toggle-hotel-breakdown" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">${showHotelDetails ? 'Hide stops ▲' : '7 stops ▾'}</button>` : ''}
+                          ${row.expandable ? `<button type="button" data-action="toggle-hotel-breakdown" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer whitespace-nowrap shrink-0">${showHotelDetails ? 'Hide stops ▲' : '7 stops ▾'}</button>` : ''}
                         </div>
                         <div class="text-[10.5px] text-inkMuted">${C.escHtml(row.detail)} · <span class="text-inkSoft">${C.escHtml(row.splitRule)}</span></div>
                       </td>
