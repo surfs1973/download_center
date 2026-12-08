@@ -79,12 +79,15 @@
       animation: syncSlide 1.25s ease-in-out infinite;
     }
 
-    /* Hide native number input spinners so FX inputs stay clean */
+    /* Hide native number input spinners so FX and pot amount inputs stay clean */
+    input[type="number"],
     #fx-input,
     #audit-fx-input {
       -moz-appearance: textfield;
       appearance: textfield;
     }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button,
     #fx-input::-webkit-outer-spin-button,
     #fx-input::-webkit-inner-spin-button,
     #audit-fx-input::-webkit-outer-spin-button,
