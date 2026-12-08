@@ -476,6 +476,9 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isBooked(train.Status) ? 'bg-pine text-white' : 'bg-plum-light text-plum border border-plum-border'} tabular-nums">
                 ${isBooked(train.Status) ? '✓ Booked' : `Opens ${C.escHtml(rl.earliest_open_sgt || '2027-09-25 09:00 SGT')} (1 mo prior)`}
               </span>
+              ${(C.parseSharedPotConfig && C.parseSharedPotConfig(app.state.settings, app.state.itinerary).includeJrHokutoInPot)
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">✓ Folded into Shared Pot</span>`
+                : ''}
             </div>
             <h3 class="font-serif text-xl font-medium text-ink">${C.escHtml(train.CarrierOrVendor || 'JR Hokkaido · Limited Express Hokuto')}</h3>
             <p class="text-xs text-inkSoft">${C.escHtml(train.Route)} · ${C.escHtml(train.FlightOrModel)} · Fixed JR Tariff: <strong>${C.formatJpy(train.CostAmount || 48850)}</strong> (${C.formatSgd(trnLiveSGD)} for 5 adults)</p>

@@ -417,7 +417,12 @@
                         <div class="space-y-1 text-xs text-inkSoft">
                           <div><strong class="text-ink">Member Login:</strong> ${C.escHtml(rm.MemberAccount)}</div>
                           <div><strong class="text-ink">Free Cancel Cutoff:</strong> <span class="text-maple font-medium">${C.escHtml(rm.FreeCancelCutoff || 'Verify on booking')}</span></div>
-                          <div><strong class="text-ink">Onsite Tax (incl. in Budget):</strong> ${C.formatJpy(rm.OnsiteTaxEstJPY || 0)} est. (paid onsite in JPY)</div>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span><strong class="text-ink">Onsite Tax (${(C.parseSharedPotConfig ? C.parseSharedPotConfig(app.state.settings, app.state.itinerary).includeHotelTaxesInPot : false) ? 'Paid from Shared Pot' : 'Standalone Budget'}):</strong> ${C.formatJpy(rm.OnsiteTaxEstJPY || 0)} est. (paid onsite in JPY)</span>
+                            ${(C.parseSharedPotConfig && C.parseSharedPotConfig(app.state.settings, app.state.itinerary).includeHotelTaxesInPot)
+                              ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-pine-light text-pine border border-pine-border">✓ Folded into Shared Pot</span>`
+                              : ''}
+                          </div>
                           ${rm.SpecialRequests ? `<div><strong class="text-ink">Requests:</strong> ${C.escHtml(rm.SpecialRequests)}</div>` : ''}
                         </div>
 

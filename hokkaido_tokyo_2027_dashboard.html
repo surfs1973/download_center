@@ -1309,6 +1309,9 @@
           .filter(([k]) => k !== 'Shared_Pot' && k !== 'ZY_Car_Expense');
         openModal('Log Expense (Shared Pot / ZY Car / Custom Split)', `
           <form id="expense-form" class="space-y-3 text-xs">
+            <div class="rounded-xl bg-paper border border-stoneLine px-3 py-2 text-[11px] text-inkSoft leading-relaxed">
+              <strong class="text-pine">Eat / Experience = Pot (burn-to-zero)</strong> · <strong class="text-ink">Wear / Keep</strong> (clothes, luxury/jewelry, skincare, retail shopping, personal Suica) = <strong class="text-ink">Own Card</strong> · <strong class="text-amberWarm">Car</strong> = 100% ${C.escHtml(s.meName)}
+            </div>
             <!-- Expense Allocation Type Selector -->
             <div class="space-y-1.5">
               <div class="text-[11px] font-semibold text-ink">Expense Allocation Type</div>
@@ -1317,7 +1320,7 @@
                   <input type="radio" name="AllocationType" value="shared_pot" ${initAlloc === 'shared_pot' ? 'checked' : ''} class="mt-0.5 accent-[#2E5A47]" />
                   <div>
                     <div class="font-semibold text-ink">Shared Pot</div>
-                    <div class="text-[10px] text-inkSoft">5-way flat · Cash Pouch or Card Pool</div>
+                    <div class="text-[10px] text-inkSoft">Eat / Experience · Cash Pouch or Card Pool</div>
                   </div>
                 </label>
                 <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'zy_car' ? 'border-amberWarm bg-amberWarm-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
@@ -2072,6 +2075,13 @@
           return;
         }
 
+        if (act === 'pot-reset-defaults') {
+          const fresh = C.parseSharedPotConfig({ sharedPotConfigJSON: '' }, app.state.itinerary);
+          saveSharedPotConfig(fresh);
+          showToast('Reset Shared Trip Pot to Burn-to-Zero defaults (S$1,000 flat food, S$100 snack buffer, S$1,400/pax pot)');
+          return;
+        }
+
         if (act === 'copy-text') {
           navigator.clipboard.writeText(actEl.dataset.text || '').then(() => showToast('Copied: ' + (actEl.dataset.text || '')));
         }
@@ -2476,6 +2486,7 @@
           else if (field === 'dt_hbDays_rateSGD') cfg.dayTypes.hbDays.rateSGD = C.round2(val);
           else if (field === 'dt_flightDays_count') cfg.dayTypes.flightDays.count = Math.round(val);
           else if (field === 'dt_flightDays_totalSGD') cfg.dayTypes.flightDays.totalSGD = C.round2(val);
+          else if (field === 'dt_snackBufferSGD') cfg.dayTypes.snackBufferSGD = C.round2(val);
           return saveSharedPotConfig(cfg);
         }
 
@@ -2487,7 +2498,7 @@
           else if (key === 'includeJrHokutoInPot') cfg.includeJrHokutoInPot = checked;
           else if (key === 'cyFunded') cfg.fundingStatus.cyFunded = checked;
           else if (key === 'qyFunded') cfg.fundingStatus.qyFunded = checked;
-          else if (key === 'includePotTrueUpInSettlement') cfg.includePotTrueUpInSettlement = checked;
+          else if (key === 'splitPotOverrunWithSiblings') cfg.splitPotOverrunWithSiblings = checked;
           return saveSharedPotConfig(cfg);
         }
 

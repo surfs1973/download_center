@@ -9,7 +9,7 @@
     "breakfastValueSgd": 12,
     "halfBoardDinnerValueSgd": 25,
     "sharedPotDefault": {
-      "perPersonContributionSGD": 1300,
+      "perPersonContributionSGD": 1400,
       "includeHotelTaxesInPot": true,
       "includeJrHokutoInPot": true,
       "jrHokutoPerPaxJpy": 9770
