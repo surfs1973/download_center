@@ -62,6 +62,8 @@
     parent1Name: 'Dad',
     parent2Name: 'Mum',
     fxRate: '123.57',
+    fxRateLocked: 'FALSE',
+    sharedPotConfigJSON: '',
     stop7ActiveCode: '7A', // '7A' (Gracery Ginza) | '7C' (Sotetsu Fresa Connecting)
     apiUrl: DEFAULT_API_URL,
     spreadsheetId: DEFAULT_SPREADSHEET_ID,
@@ -778,10 +780,298 @@
     };
   }
 
+  // =========================================================================
+  // SHARED TRIP POT ENGINE (PRE-TRIP ESTIMATOR, FUNDING & ON-TRIP TRACKER)
+  // =========================================================================
+  const DEFAULT_STARTER_ATTRACTIONS = [
+    // Furano / Biei (Days 2-3)
+    { id: 'wl_ningle_terrace', name: 'Ningle Terrace', day: 2, area: 'Furano', source: 'wanderlog', currency: 'JPY', costPerPax: 0, included: true },
+    { id: 'st_furano_ropeway', name: 'Furano Ropeway (Autumn Views)', day: 3, area: 'Furano', source: 'starter', currency: 'JPY', costPerPax: 3100, included: true },
+    { id: 'st_biei_gardens', name: 'Shikisai-no-Oka & Blue Pond', day: 3, area: 'Biei', source: 'starter', currency: 'JPY', costPerPax: 500, included: true },
+    // Noboribetsu (Days 4-5)
+    { id: 'st_hell_valley', name: 'Jigokudani (Hell Valley) & Footbath', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 0, included: true },
+    { id: 'st_bear_park', name: 'Noboribetsu Bear Park (Ropeway)', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 3000, included: false },
+    { id: 'st_date_jidaimura', name: 'Noboribetsu Date Jidaimura', day: 5, area: 'Noboribetsu', source: 'starter', currency: 'JPY', costPerPax: 3300, included: false },
+    // Lake Toya (Days 6-7)
+    { id: 'st_usuzan_ropeway', name: 'Mt. Usu Ropeway', day: 6, area: 'Lake Toya', source: 'starter', currency: 'JPY', costPerPax: 2000, included: true },
+    { id: 'st_toya_cruise', name: 'Lake Toya Sightseeing Cruise', day: 7, area: 'Lake Toya', source: 'starter', currency: 'JPY', costPerPax: 1600, included: true },
+    // Hakodate (Days 8-10)
+    { id: 'st_hakodate_ropeway', name: 'Mt. Hakodate Ropeway (Round-Trip)', day: 8, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 1800, included: true },
+    { id: 'st_goryokaku_tower', name: 'Goryokaku Tower', day: 9, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 1200, included: true },
+    { id: 'st_hakodate_tram', name: 'Hakodate Tram 1-Day Pass', day: 9, area: 'Hakodate', source: 'starter', currency: 'JPY', costPerPax: 600, included: true },
+    // Sapporo / Otaru (Days 11-13)
+    { id: 'st_moiwa_ropeway', name: 'Mt. Moiwa Ropeway & Cable Car', day: 11, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 2100, included: true },
+    { id: 'st_shiroi_koibito', name: 'Shiroi Koibito Park', day: 12, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 800, included: true },
+    { id: 'st_sapporo_tv', name: 'Sapporo TV Tower', day: 12, area: 'Sapporo', source: 'starter', currency: 'JPY', costPerPax: 1000, included: true },
+    { id: 'st_otaru_cruise', name: 'Otaru Canal Cruise (Day Trip)', day: 13, area: 'Otaru', source: 'starter', currency: 'JPY', costPerPax: 1800, included: false },
+    // Tokyo (Days 14-16)
+    { id: 'st_teamlab', name: 'teamLab Planets / Borderless', day: 15, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 4800, included: true },
+    { id: 'st_shibuya_sky', name: 'Shibuya Sky Observation Deck', day: 15, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 2700, included: true },
+    { id: 'st_disneysea', name: 'Tokyo DisneySea (1-Day Passport)', day: 16, area: 'Tokyo', source: 'starter', currency: 'JPY', costPerPax: 10900, included: false },
+  ];
+
+  const DEFAULT_SHARED_POT_CONFIG = {
+    version: 1,
+    foodMode: 'flat', // 'flat' | 'day_types'
+    flatFoodPerPaxSGD: 900,
+    dayTypes: {
+      fullDays: { count: 9, rateSGD: 75 },
+      bfDays: { count: 2, rateSGD: 60 },
+      hbDays: { count: 4, rateSGD: 25 },
+      flightDays: { count: 2, totalSGD: 40 },
+    },
+    attractionsSourceMode: 'all', // 'all' (Starter + Wanderlog + Custom) | 'wanderlog_only'
+    attractions: DEFAULT_STARTER_ATTRACTIONS,
+    includeHotelTaxesInPot: true,
+    includeJrHokutoInPot: true,
+    perPersonContributionSGD: 1300,
+    cashPouchTargetJPY: 180000,
+    fundingStatus: {
+      cyFunded: false,
+      qyFunded: false,
+    },
+    includePotTrueUpInSettlement: false,
+    activeTripDayOverride: null,
+  };
+
+  function slugifyAttractionName(name) {
+    return String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 48) || 'item';
+  }
+
+  function normalizeAttractionItem(raw, idx) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = String(raw.name || '').trim();
+    if (!name) return null;
+    const src = ['wanderlog', 'starter', 'custom'].includes(raw.source) ? raw.source : 'custom';
+    const cur = String(raw.currency || 'JPY').toUpperCase() === 'SGD' ? 'SGD' : 'JPY';
+    const id = String(raw.id || `${src === 'wanderlog' ? 'wl' : src === 'starter' ? 'st' : 'cu'}_${slugifyAttractionName(name)}_${idx || 0}`).trim();
+    const dayNum = raw.day !== '' && raw.day !== null && raw.day !== undefined && Number.isFinite(Number(raw.day)) && Number(raw.day) > 0
+      ? Math.round(Number(raw.day))
+      : null;
+    return {
+      id,
+      name,
+      day: dayNum,
+      area: String(raw.area || '').trim(),
+      source: src,
+      currency: cur,
+      costPerPax: Math.max(0, round2(toNum(raw.costPerPax, 0))),
+      included: raw.included !== false,
+    };
+  }
+
+  function extractWanderlogSights(itinerary) {
+    const seenNames = new Set();
+    const out = [];
+    (itinerary || []).forEach((dayRow) => {
+      const dayNum = Number(dayRow && dayRow.Day) || null;
+      const loc = String((dayRow && dayRow.Location) || '').trim();
+      let stops = [];
+      try {
+        stops = typeof dayRow.StopsJSON === 'string'
+          ? JSON.parse(dayRow.StopsJSON || '[]')
+          : (Array.isArray(dayRow.StopsJSON) ? dayRow.StopsJSON : []);
+      } catch (_) {
+        stops = [];
+      }
+      if (!Array.isArray(stops)) return;
+      stops.forEach((st) => {
+        if (!st || typeof st !== 'object') return;
+        const cat = String(st.category || 'sight').toLowerCase();
+        if (cat !== 'sight') return;
+        const name = String(st.name || '').trim();
+        if (!name) return;
+        const normKey = name.toLowerCase().replace(/\s+/g, ' ');
+        if (seenNames.has(normKey)) return;
+        seenNames.add(normKey);
+        out.push({
+          id: `wl_${slugifyAttractionName(name)}`,
+          name,
+          day: dayNum,
+          area: loc.split('→').pop().trim().slice(0, 24),
+          source: 'wanderlog',
+          currency: 'JPY',
+          costPerPax: 0,
+          included: true,
+        });
+      });
+    });
+    return out;
+  }
+
+  function syncWanderlogAttractions(config, itinerary, options) {
+    const opts = options || {};
+    const baseCfg = Object.assign({}, config || {});
+    const existing = Array.isArray(baseCfg.attractions)
+      ? baseCfg.attractions.map((a, i) => normalizeAttractionItem(a, i)).filter(Boolean)
+      : DEFAULT_STARTER_ATTRACTIONS.map((a, i) => normalizeAttractionItem(a, i));
+
+    const wlSights = extractWanderlogSights(itinerary);
+    const byId = {};
+    const byNormName = {};
+    existing.forEach((item) => {
+      byId[item.id] = item;
+      byNormName[item.name.toLowerCase().replace(/\s+/g, ' ')] = item;
+    });
+
+    let addedCount = 0;
+    wlSights.forEach((ws) => {
+      const normKey = ws.name.toLowerCase().replace(/\s+/g, ' ');
+      const match = byId[ws.id] || byNormName[normKey];
+      if (match) {
+        // Promote matching item to wanderlog source and update day tag while keeping user's cost & toggle intact
+        if (match.source === 'starter') match.source = 'wanderlog';
+        if (ws.day && !match.day) match.day = ws.day;
+        if (ws.area && !match.area) match.area = ws.area;
+      } else {
+        existing.push(ws);
+        byId[ws.id] = ws;
+        byNormName[normKey] = ws;
+        addedCount += 1;
+      }
+    });
+
+    baseCfg.attractions = existing;
+    if (opts.sourceMode === 'wanderlog_only' || opts.sourceMode === 'all') {
+      baseCfg.attractionsSourceMode = opts.sourceMode;
+    }
+    return { config: baseCfg, addedCount, wanderlogTotal: wlSights.length };
+  }
+
+  function parseSharedPotConfig(settings, itinerary) {
+    const rawStr = settings && settings.sharedPotConfigJSON;
+    let parsed = null;
+    if (rawStr && typeof rawStr === 'string') {
+      try {
+        parsed = JSON.parse(rawStr);
+      } catch (_) {
+        parsed = null;
+      }
+    } else if (rawStr && typeof rawStr === 'object') {
+      parsed = rawStr;
+    }
+
+    const p = (parsed && typeof parsed === 'object') ? parsed : {};
+    const dt = (p.dayTypes && typeof p.dayTypes === 'object') ? p.dayTypes : {};
+    const fsObj = (p.fundingStatus && typeof p.fundingStatus === 'object') ? p.fundingStatus : {};
+
+    const hasSavedAttractions = Array.isArray(p.attractions);
+    const rawAttractions = hasSavedAttractions
+      ? p.attractions.map((a, i) => normalizeAttractionItem(a, i)).filter(Boolean)
+      : DEFAULT_STARTER_ATTRACTIONS.map((a, i) => normalizeAttractionItem(a, i));
+
+    const cfg = {
+      version: 1,
+      foodMode: p.foodMode === 'day_types' ? 'day_types' : 'flat',
+      flatFoodPerPaxSGD: Math.max(0, round2(toNum(p.flatFoodPerPaxSGD, DEFAULT_SHARED_POT_CONFIG.flatFoodPerPaxSGD))),
+      dayTypes: {
+        fullDays: {
+          count: Math.max(0, Math.round(toNum(dt.fullDays && dt.fullDays.count, DEFAULT_SHARED_POT_CONFIG.dayTypes.fullDays.count))),
+          rateSGD: Math.max(0, round2(toNum(dt.fullDays && dt.fullDays.rateSGD, DEFAULT_SHARED_POT_CONFIG.dayTypes.fullDays.rateSGD))),
+        },
+        bfDays: {
+          count: Math.max(0, Math.round(toNum(dt.bfDays && dt.bfDays.count, DEFAULT_SHARED_POT_CONFIG.dayTypes.bfDays.count))),
+          rateSGD: Math.max(0, round2(toNum(dt.bfDays && dt.bfDays.rateSGD, DEFAULT_SHARED_POT_CONFIG.dayTypes.bfDays.rateSGD))),
+        },
+        hbDays: {
+          count: Math.max(0, Math.round(toNum(dt.hbDays && dt.hbDays.count, DEFAULT_SHARED_POT_CONFIG.dayTypes.hbDays.count))),
+          rateSGD: Math.max(0, round2(toNum(dt.hbDays && dt.hbDays.rateSGD, DEFAULT_SHARED_POT_CONFIG.dayTypes.hbDays.rateSGD))),
+        },
+        flightDays: {
+          count: Math.max(0, Math.round(toNum(dt.flightDays && dt.flightDays.count, DEFAULT_SHARED_POT_CONFIG.dayTypes.flightDays.count))),
+          totalSGD: Math.max(0, round2(toNum(dt.flightDays && dt.flightDays.totalSGD, DEFAULT_SHARED_POT_CONFIG.dayTypes.flightDays.totalSGD))),
+        },
+      },
+      attractionsSourceMode: p.attractionsSourceMode === 'wanderlog_only' ? 'wanderlog_only' : 'all',
+      attractions: rawAttractions,
+      includeHotelTaxesInPot: p.includeHotelTaxesInPot !== undefined ? Boolean(p.includeHotelTaxesInPot) : DEFAULT_SHARED_POT_CONFIG.includeHotelTaxesInPot,
+      includeJrHokutoInPot: p.includeJrHokutoInPot !== undefined ? Boolean(p.includeJrHokutoInPot) : DEFAULT_SHARED_POT_CONFIG.includeJrHokutoInPot,
+      perPersonContributionSGD: Math.max(0, round2(toNum(p.perPersonContributionSGD, DEFAULT_SHARED_POT_CONFIG.perPersonContributionSGD))),
+      cashPouchTargetJPY: Math.max(0, Math.round(toNum(p.cashPouchTargetJPY, DEFAULT_SHARED_POT_CONFIG.cashPouchTargetJPY))),
+      fundingStatus: {
+        cyFunded: Boolean(fsObj.cyFunded),
+        qyFunded: Boolean(fsObj.qyFunded),
+      },
+      includePotTrueUpInSettlement: Boolean(p.includePotTrueUpInSettlement),
+      activeTripDayOverride: (p.activeTripDayOverride !== null && p.activeTripDayOverride !== undefined && p.activeTripDayOverride !== '' && Number(p.activeTripDayOverride) >= 1 && Number(p.activeTripDayOverride) <= 17)
+        ? Math.round(Number(p.activeTripDayOverride))
+        : null,
+    };
+
+    if (Array.isArray(itinerary) && itinerary.length > 0) {
+      return syncWanderlogAttractions(cfg, itinerary).config;
+    }
+    return cfg;
+  }
+
+  function getExpenseAllocationType(exp) {
+    if (!exp || typeof exp !== 'object') return 'custom';
+    const allocField = String(exp.AllocationType || '').trim().toLowerCase();
+    const rule = String(exp.SplitRule || '').trim();
+    if (allocField === 'shared_pot' || rule === 'Shared_Pot') return 'shared_pot';
+    if (allocField === 'zy_car' || rule === 'ZY_Car_Expense') return 'zy_car';
+    return 'custom';
+  }
+
+  function computeTripDayProgress(activeTripDayOverride, nowDate) {
+    const TOTAL_DAYS = 17;
+    if (activeTripDayOverride !== null && activeTripDayOverride !== undefined && Number(activeTripDayOverride) >= 1 && Number(activeTripDayOverride) <= TOTAL_DAYS) {
+      const d = Math.round(Number(activeTripDayOverride));
+      const rem = TOTAL_DAYS - d + 1;
+      return {
+        currentDay: d,
+        remainingDays: rem,
+        totalDays: TOTAL_DAYS,
+        isSimulated: true,
+        label: `Day ${d} Check-In (${rem} day${rem === 1 ? '' : 's'} left)`,
+      };
+    }
+
+    const now = nowDate instanceof Date ? nowDate : new Date();
+    // Compute JST calendar date offset from 2027-10-15
+    const jstMs = now.getTime() + 9 * 3600 * 1000;
+    const jstDate = new Date(jstMs);
+    const todayUtcMid = Date.UTC(jstDate.getUTCFullYear(), jstDate.getUTCMonth(), jstDate.getUTCDate());
+    const startUtcMid = Date.UTC(2027, 9, 15); // Oct 15, 2027
+    const diffDays = Math.floor((todayUtcMid - startUtcMid) / 86400000);
+
+    if (diffDays < 0) {
+      return {
+        currentDay: 0,
+        remainingDays: TOTAL_DAYS,
+        totalDays: TOTAL_DAYS,
+        isSimulated: false,
+        label: `Pre-Trip (${TOTAL_DAYS} full trip days)`,
+      };
+    }
+    if (diffDays >= TOTAL_DAYS) {
+      return {
+        currentDay: TOTAL_DAYS + 1,
+        remainingDays: 0,
+        totalDays: TOTAL_DAYS,
+        isSimulated: false,
+        label: 'Trip Complete (Final Settle-Up)',
+      };
+    }
+    const curDay = diffDays + 1;
+    const rem = TOTAL_DAYS - curDay + 1;
+    return {
+      currentDay: curDay,
+      remainingDays: rem,
+      totalDays: TOTAL_DAYS,
+      isSimulated: false,
+      label: `Live Day ${curDay} (${rem} day${rem === 1 ? '' : 's'} left)`,
+    };
+  }
+
   /**
    * Allocates a single expense row into exact SGD shares for:
    *  - meShareSGD (Organizer's own personal share)
-   *  - parentsShareSGD (Parents' share — ALWAYS attributed to Me's total cost!)
+   *  - parentsShareSGD (Parents' share - ALWAYS attributed to Me's total cost!)
    *  - bro2ShareSGD (Brother 2's liability)
    *  - sisterShareSGD (Sister's liability)
    */
@@ -792,11 +1082,27 @@
     const amountSGD = toNum(exp.AmountSGD, 0) > 0
       ? round2(toNum(exp.AmountSGD, 0))
       : round2(currency === 'JPY' ? orig / fx : orig);
+    const amountJPY = currency === 'JPY'
+      ? Math.round(orig)
+      : Math.round(amountSGD * fx);
 
     const rule = String(exp.SplitRule || 'Equal_3_Siblings');
+    const allocationType = getExpenseAllocationType(exp);
     let me = 0, parents = 0, bro2 = 0, sister = 0;
 
-    if (rule === 'Custom') {
+    if (rule === 'Shared_Pot' || allocationType === 'shared_pot') {
+      // Strict 5-way flat split drawn from the Shared Trip Pot (ZY 3/5 [1 own + 2 parents], CY 1/5, QY 1/5)
+      parents = round2((amountSGD * 2) / 5);
+      bro2 = round2(amountSGD / 5);
+      sister = round2(amountSGD / 5);
+      me = round2(amountSGD - parents - bro2 - sister);
+    } else if (rule === 'ZY_Car_Expense' || allocationType === 'zy_car') {
+      // 100% ZY Own, S$0 siblings, S$0 parents, excluded from Shared Trip Pot
+      me = amountSGD;
+      parents = 0;
+      bro2 = 0;
+      sister = 0;
+    } else if (rule === 'Custom') {
       me = round2(toNum(exp.MeShareSGD, 0));
       parents = round2(toNum(exp.ParentsShareSGD, 0));
       bro2 = round2(toNum(exp.Bro2ShareSGD, 0));
@@ -835,7 +1141,9 @@
     }
 
     return {
+      allocationType,
       amountSGD,
+      amountJPY,
       meShareSGD: me,
       parentsShareSGD: parents,
       bro2ShareSGD: bro2,
@@ -844,10 +1152,260 @@
     };
   }
 
+  function evaluateSharedPot(state, hotelSummary, trnInfo, fx) {
+    const cfg = parseSharedPotConfig(state && state.settings, state && state.itinerary);
+    const rate = toNum(fx, 123.57) || 123.57;
+
+    // 1. Food & Konbini Base
+    const dt = cfg.dayTypes;
+    const dayTypesTotalDays = dt.fullDays.count + dt.bfDays.count + dt.hbDays.count + dt.flightDays.count;
+    const dayTypesPerPaxSGD = round2(
+      dt.fullDays.count * dt.fullDays.rateSGD +
+      dt.bfDays.count * dt.bfDays.rateSGD +
+      dt.hbDays.count * dt.hbDays.rateSGD +
+      dt.flightDays.totalSGD
+    );
+    const foodPerPaxSGD = cfg.foodMode === 'day_types' ? dayTypesPerPaxSGD : cfg.flatFoodPerPaxSGD;
+    const foodTotalSGD = round2(foodPerPaxSGD * 5);
+    const foodTotalJPY = Math.round(foodTotalSGD * rate);
+
+    // 2. Attractions List (Filtered by sourceMode: 'all' vs 'wanderlog_only')
+    const visibleAttractions = cfg.attractionsSourceMode === 'wanderlog_only'
+      ? cfg.attractions.filter((a) => a.source !== 'starter')
+      : cfg.attractions;
+    const wanderlogCount = cfg.attractions.filter((a) => a.source === 'wanderlog').length;
+
+    let attrPerPaxExactSGD = 0;
+    let attrPerPaxExactJPY = 0;
+    let includedAttrCount = 0;
+    const enrichedVisible = visibleAttractions.map((a) => {
+      const perPaxSGD = a.currency === 'JPY' ? round2(a.costPerPax / rate) : round2(a.costPerPax);
+      const perPaxJPY = a.currency === 'JPY' ? Math.round(a.costPerPax) : Math.round(a.costPerPax * rate);
+      if (a.included) {
+        includedAttrCount += 1;
+        attrPerPaxExactSGD += a.currency === 'JPY' ? (a.costPerPax / rate) : a.costPerPax;
+        attrPerPaxExactJPY += a.currency === 'JPY' ? a.costPerPax : (a.costPerPax * rate);
+      }
+      return Object.assign({}, a, {
+        perPaxSGD,
+        perPaxJPY,
+        total5PaxSGD: round2(perPaxSGD * 5),
+        total5PaxJPY: Math.round(perPaxJPY * 5),
+      });
+    });
+    const attrPerPaxSGD = round2(attrPerPaxExactSGD);
+    const attrPerPaxJPY = Math.round(attrPerPaxExactJPY);
+    const attrTotal5PaxSGD = round2(attrPerPaxExactSGD * 5);
+    const attrTotal5PaxJPY = Math.round(attrPerPaxExactJPY * 5);
+
+    // 3. Fixed Group Items Folded into Pot
+    const taxObj = (hotelSummary && hotelSummary.onsiteTax) || { totalJPY: 0, totalSGD: 0 };
+    const taxesTotalJPY = Math.round(toNum(taxObj.totalJPY, 0));
+    const taxesTotalSGD = round2(taxesTotalJPY / rate);
+    const taxesPerPaxSGD = round2(taxesTotalSGD / 5);
+    const taxesInPotPerPaxSGD = cfg.includeHotelTaxesInPot ? taxesPerPaxSGD : 0;
+
+    const jrTotalJPY = Math.round(toNum(trnInfo && trnInfo.totalJPY, 48850));
+    const jrTotalSGD = round2(toNum(trnInfo && trnInfo.totalSGD, jrTotalJPY / rate));
+    const jrPerPaxSGD = round2(jrTotalSGD / 5);
+    const jrInPotPerPaxSGD = cfg.includeJrHokutoInPot ? jrPerPaxSGD : 0;
+
+    // 4. Total Pre-Trip Estimate & Match-to-Nearest-S$50
+    const estPerPaxSGD = round2(foodPerPaxSGD + attrPerPaxSGD + taxesInPotPerPaxSGD + jrInPotPerPaxSGD);
+    const estPerPaxJPY = Math.round(estPerPaxSGD * rate);
+    const estTotalSGD = round2(estPerPaxSGD * 5);
+    const estTotalJPY = Math.round(estTotalSGD * rate);
+    const matchedRound50SGD = Math.max(0, Math.round(estPerPaxSGD / 50) * 50);
+
+    // 5. Per-Person Contribution & Funding Summary (QY=1, CY=1, ZY=3 [1 Own + 2 Parents])
+    const perPaxFundedSGD = cfg.perPersonContributionSGD;
+    const perPaxFundedJPY = Math.round(perPaxFundedSGD * rate);
+    const totalPotSGD = round2(perPaxFundedSGD * 5);
+    const totalPotJPY = Math.round(totalPotSGD * rate);
+
+    const surplusPerPaxSGD = round2(perPaxFundedSGD - estPerPaxSGD);
+    const surplusPerPaxJPY = Math.round(surplusPerPaxSGD * rate);
+    const surplusTotalSGD = round2(totalPotSGD - estTotalSGD);
+    const surplusTotalJPY = Math.round(surplusTotalSGD * rate);
+
+    // 6. Cash Pouch (JPY) vs. Card Pool Target Split
+    const cashPouchTargetJPY = cfg.cashPouchTargetJPY;
+    const cashPouchTargetSGD = round2(cashPouchTargetJPY / rate);
+    const cardPoolTargetJPY = Math.round(totalPotJPY - cashPouchTargetJPY);
+    const cardPoolTargetSGD = round2(totalPotSGD - cashPouchTargetSGD);
+
+    // 7. On-Trip Actuals from Shared_Pot Expenses
+    let potCount = 0;
+    let cashPouchSpentJPY = 0;
+    let cashPouchSpentSGD = 0;
+    let cardPoolSpentJPY = 0;
+    let cardPoolSpentSGD = 0;
+    let frontedByBro2SGD = 0;
+    let frontedBySisterSGD = 0;
+
+    (state && state.expenses ? state.expenses : []).forEach((exp) => {
+      if (String(exp.Status || 'Paid') === 'Cancelled') return;
+      if (getExpenseAllocationType(exp) !== 'shared_pot') return;
+      const al = allocateExpense(exp, rate);
+      potCount += 1;
+      const isCashJpy = String(exp.PaymentMode || '').trim() === 'Cash (JPY)';
+      if (isCashJpy) {
+        cashPouchSpentJPY += al.amountJPY;
+        cashPouchSpentSGD = round2(cashPouchSpentSGD + al.amountSGD);
+      } else {
+        cardPoolSpentJPY += al.amountJPY;
+        cardPoolSpentSGD = round2(cardPoolSpentSGD + al.amountSGD);
+      }
+      const payer = String(exp.PaidBy || 'me').toLowerCase();
+      if (payer === 'bro2') frontedByBro2SGD = round2(frontedByBro2SGD + al.amountSGD);
+      else if (payer === 'sister') frontedBySisterSGD = round2(frontedBySisterSGD + al.amountSGD);
+    });
+
+    const spentSGD = round2(cashPouchSpentSGD + cardPoolSpentSGD);
+    const spentJPY = Math.round(cashPouchSpentJPY + cardPoolSpentJPY);
+    const remainingSGD = round2(totalPotSGD - spentSGD);
+    const remainingJPY = Math.round(totalPotJPY - spentJPY);
+    const pctUsed = totalPotSGD > 0 ? Math.round((spentSGD / totalPotSGD) * 100) : 0;
+    const isOverrun = remainingSGD < -0.005;
+    const overrunSGD = isOverrun ? round2(spentSGD - totalPotSGD) : 0;
+
+    const cashPouchRemainingJPY = Math.round(cashPouchTargetJPY - cashPouchSpentJPY);
+    const cashPouchRemainingSGD = round2(cashPouchRemainingJPY / rate);
+    const cashPouchPctUsed = cashPouchTargetJPY > 0 ? Math.round((cashPouchSpentJPY / cashPouchTargetJPY) * 100) : 0;
+
+    const cardPoolRemainingJPY = Math.round(cardPoolTargetJPY - cardPoolSpentJPY);
+    const cardPoolRemainingSGD = round2(cardPoolTargetSGD - cardPoolSpentSGD);
+    const cardPoolPctUsed = cardPoolTargetSGD > 0 ? Math.round((cardPoolSpentSGD / cardPoolTargetSGD) * 100) : 0;
+
+    // 8. Remaining Daily Pace (Trip Day Auto-Detect or Simulator Override)
+    const dayProg = computeTripDayProgress(cfg.activeTripDayOverride);
+    const groupPerDayJPY = dayProg.remainingDays > 0 ? Math.round(remainingJPY / dayProg.remainingDays) : 0;
+    const groupPerDaySGD = dayProg.remainingDays > 0 ? round2(remainingSGD / dayProg.remainingDays) : 0;
+    const perPaxPerDayJPY = dayProg.remainingDays > 0 ? Math.round(groupPerDayJPY / 5) : 0;
+    const perPaxPerDaySGD = dayProg.remainingDays > 0 ? round2(groupPerDaySGD / 5) : 0;
+
+    // 9. End-of-Trip True-Up (Positive remaining = refund per pax; Negative remaining = top-up owed per pax)
+    const trueUpSignedOwedPerPaxSGD = round2((spentSGD - totalPotSGD) / 5);
+    const trueUpRemainingPerPaxSGD = round2(remainingSGD / 5);
+    const trueUpRemainingPerPaxJPY = Math.round(remainingJPY / 5);
+
+    return {
+      fx: rate,
+      config: cfg,
+      food: {
+        mode: cfg.foodMode,
+        flatPerPaxSGD: cfg.flatFoodPerPaxSGD,
+        dayTypesTotalDays,
+        dayTypesPerPaxSGD,
+        activePerPaxSGD: foodPerPaxSGD,
+        activeTotalSGD: foodTotalSGD,
+        activeTotalJPY: foodTotalJPY,
+      },
+      attractions: {
+        sourceMode: cfg.attractionsSourceMode,
+        allItems: cfg.attractions,
+        visibleItems: enrichedVisible,
+        wanderlogCount,
+        includedCount: includedAttrCount,
+        totalPerPaxSGD: attrPerPaxSGD,
+        totalPerPaxJPY: attrPerPaxJPY,
+        total5PaxSGD: attrTotal5PaxSGD,
+        total5PaxJPY: attrTotal5PaxJPY,
+      },
+      fixedItems: {
+        includeHotelTaxes: cfg.includeHotelTaxesInPot,
+        taxesTotalJPY,
+        taxesTotalSGD,
+        taxesPerPaxSGD,
+        includeJrHokuto: cfg.includeJrHokutoInPot,
+        jrTotalJPY,
+        jrTotalSGD,
+        jrPerPaxSGD,
+      },
+      estimate: {
+        perPaxSGD: estPerPaxSGD,
+        perPaxJPY: estPerPaxJPY,
+        totalSGD: estTotalSGD,
+        totalJPY: estTotalJPY,
+        matchedRound50SGD,
+      },
+      funding: {
+        perPaxSGD: perPaxFundedSGD,
+        perPaxJPY: perPaxFundedJPY,
+        totalPotSGD,
+        totalPotJPY,
+        shares: {
+          qySGD: perPaxFundedSGD,
+          cySGD: perPaxFundedSGD,
+          zyOwnSGD: perPaxFundedSGD,
+          parentsSGD: round2(perPaxFundedSGD * 2),
+          zyTotalSGD: round2(perPaxFundedSGD * 3),
+        },
+        surplusPerPaxSGD,
+        surplusPerPaxJPY,
+        surplusTotalSGD,
+        surplusTotalJPY,
+        isShortfall: surplusPerPaxSGD < -0.005,
+        cyFunded: cfg.fundingStatus.cyFunded,
+        qyFunded: cfg.fundingStatus.qyFunded,
+      },
+      pools: {
+        cashPouchTargetJPY,
+        cashPouchTargetSGD,
+        cardPoolTargetJPY,
+        cardPoolTargetSGD,
+        cashPouchExceedsPot: cashPouchTargetJPY > totalPotJPY,
+      },
+      actuals: {
+        count: potCount,
+        spentSGD,
+        spentJPY,
+        pctUsed,
+        remainingSGD,
+        remainingJPY,
+        isOverrun,
+        overrunSGD,
+        cashPouchSpentJPY: Math.round(cashPouchSpentJPY),
+        cashPouchSpentSGD,
+        cashPouchRemainingJPY,
+        cashPouchRemainingSGD,
+        cashPouchPctUsed,
+        cardPoolSpentJPY: Math.round(cardPoolSpentJPY),
+        cardPoolSpentSGD,
+        cardPoolRemainingJPY,
+        cardPoolRemainingSGD,
+        cardPoolPctUsed,
+        frontedByBro2SGD,
+        frontedBySisterSGD,
+      },
+      pace: {
+        currentDay: dayProg.currentDay,
+        remainingDays: dayProg.remainingDays,
+        totalDays: dayProg.totalDays,
+        isSimulated: dayProg.isSimulated,
+        label: dayProg.label,
+        groupPerDayJPY,
+        groupPerDaySGD,
+        perPaxPerDayJPY,
+        perPaxPerDaySGD,
+      },
+      trueUp: {
+        signedOwedPerPaxSGD: trueUpSignedOwedPerPaxSGD,
+        remainingPerPaxSGD: trueUpRemainingPerPaxSGD,
+        remainingPerPaxJPY: trueUpRemainingPerPaxJPY,
+        totalRemainingSGD: remainingSGD,
+        totalRemainingJPY: remainingJPY,
+        isRefund: remainingSGD >= 0,
+        includeInSettlement: cfg.includePotTrueUpInSettlement,
+      },
+    };
+  }
+
   /**
    * Master Dual-Ledger Calculator:
    *  - Computes "My Total Spend" (My Own Share + Parents' Coverage + Outflow vs. Net Out-of-Pocket)
-   *  - Computes "What Siblings Owe Me" (Bro 2 & Sister itemized balances minus direct spend & repayments)
+   *  - Computes Shared Trip Pot (Pre-Trip Estimator, Funding Shares, Live Pot Status & Daily Pace)
+   *  - Computes "What Siblings Owe Me" (Mushed-Pot aware: Core & Non-Pot splits + sibling-fronted pot reimbursements)
    *  - Computes Payment Mode spend totals & monthly card cap utilization
    *  - Computes weighted average FX Lock-In rate
    */
@@ -869,41 +1427,79 @@
     };
 
     // Flights (SQ/ANA): Parents buy their own plane tickets (S$0 charged to ZY).
-    // Read dynamically from FLT_1 (5-adult baseline S$6,997.50 -> S$1,399.50/adult), fallback S$1,399.50.
     const fltRow = (state.flightsTransport || []).find((t) => t.LegID === 'FLT_1') || {};
     const fltTotal5Pax = resolveTransportSGD(fltRow, 0) || 6997.50;
     const flightPerAdult = round2(fltTotal5Pax / 5);
     const fltIsBooked = isBookedTransport(fltRow);
     const baselineFlightPerAdult = 1399.50;
 
-    // Rental Car (CAR_1): 100% covered by Me (ZY Own, not Parents Coverage).
+    // Rental Car (CAR_1): 100% covered by Me (ZY Own, S$0 siblings and parents).
     const carRow = (state.flightsTransport || []).find((t) => t.LegID === 'CAR_1') || {};
     const carEstSGD = resolveTransportSGD(carRow, 115000);
     const carBaselineSGD = round2(115000 / fx);
     const carIsBooked = isBookedTransport(carRow);
 
-    // JR Limited Express Hokuto (TRN_1): Official JR Hokkaido fixed fare ¥9,770/adult × 5 = ¥48,850.
-    // Covered by Me (ZY Own + Parents' 2 tickets); siblings pay 1/5 each.
+    // JR Limited Express Hokuto (TRN_1): Official JR Hokkaido fixed fare ¥9,770/adult x 5 = ¥48,850.
     const trnRow = (state.flightsTransport || []).find((t) => t.LegID === 'TRN_1') || {};
+    const trnTotalJPY = String((trnRow && trnRow.CostCurrency) || 'JPY').toUpperCase() === 'JPY'
+      ? (toNum(trnRow && trnRow.CostAmount, 0) || 48850)
+      : Math.round(resolveTransportSGD(trnRow, 48850) * fx);
     const trnTotalSGD = resolveTransportSGD(trnRow, 48850);
     const trnPerAdultSGD = round2(trnTotalSGD / 5);
     const trnBaselinePerAdultSGD = round2((48850 / fx) / 5);
     const trnIsBooked = isBookedTransport(trnRow);
 
-    // Original Planned Baseline (before any hotel ActualJPY shifts or added attractions/food/local transit)
+    // Evaluate Shared Trip Pot (auto-links live Taxes & JR Hokuto + Shared_Pot expenses)
+    const sharedPot = evaluateSharedPot(state, hotelSummary, { totalJPY: trnTotalJPY, totalSGD: trnTotalSGD }, fx);
+    const taxesFolded = sharedPot.fixedItems.includeHotelTaxes;
+    const jrFolded = sharedPot.fixedItems.includeJrHokuto;
+
+    // Original Planned Baseline (Hotels + Taxes/JR if not folded + Flights + Car + Funded Pot)
+    const potFundedPerPax = sharedPot.funding.perPaxSGD;
     const plannedBaseline = {
-      meOwnSGD: round2(hotelSummary.planned.meShareSGD + tax.meShareSGD + baselineFlightPerAdult + carBaselineSGD + trnBaselinePerAdultSGD),
-      parentsCoverageSGD: round2(hotelSummary.planned.parentsCoverageSGD + tax.parentsCoverageSGD + trnBaselinePerAdultSGD * 2),
-      bro2SGD: round2(hotelSummary.planned.bro2ShareSGD + tax.bro2ShareSGD + baselineFlightPerAdult + trnBaselinePerAdultSGD),
-      sisterSGD: round2(hotelSummary.planned.sisterShareSGD + tax.sisterShareSGD + baselineFlightPerAdult + trnBaselinePerAdultSGD),
+      meOwnSGD: round2(
+        hotelSummary.planned.meShareSGD +
+        (taxesFolded ? 0 : tax.meShareSGD) +
+        baselineFlightPerAdult +
+        carBaselineSGD +
+        (jrFolded ? 0 : trnBaselinePerAdultSGD) +
+        potFundedPerPax
+      ),
+      parentsCoverageSGD: round2(
+        hotelSummary.planned.parentsCoverageSGD +
+        (taxesFolded ? 0 : tax.parentsCoverageSGD) +
+        (jrFolded ? 0 : trnBaselinePerAdultSGD * 2) +
+        potFundedPerPax * 2
+      ),
+      bro2SGD: round2(
+        hotelSummary.planned.bro2ShareSGD +
+        (taxesFolded ? 0 : tax.bro2ShareSGD) +
+        baselineFlightPerAdult +
+        (jrFolded ? 0 : trnBaselinePerAdultSGD) +
+        potFundedPerPax
+      ),
+      sisterSGD: round2(
+        hotelSummary.planned.sisterShareSGD +
+        (taxesFolded ? 0 : tax.sisterShareSGD) +
+        baselineFlightPerAdult +
+        (jrFolded ? 0 : trnBaselinePerAdultSGD) +
+        potFundedPerPax
+      ),
     };
     plannedBaseline.myTrueTotalSGD = round2(plannedBaseline.meOwnSGD + plannedBaseline.parentsCoverageSGD);
 
-    // Actual logged expenses (all non-cancelled expenses for Card Caps, Cash Flow, & Sibling PayNow ledger)
-    // Plus separate additive tracking for extras NOT already represented in Modules 2 & 3 baselines
+    // Actual logged expenses:
+    //  - Card Caps & Payment Mode breakdown include ALL non-cancelled expenses (including Shared_Pot & ZY_Car_Expense)
+    //  - Mushed-Pot Tracker B: Shared_Pot paid by ZY does NOT add per-meal noise to siblings;
+    //    Shared_Pot paid directly by CY/QY credits them 100% reimbursement from the pot.
+    //  - ZY_Car_Expense: 100% ZY Own, S$0 siblings/parents, S$0 pot; non-base car charges (Fuel/Tolls/Parking)
+    //    add cleanly to ZY Car Operating Costs without double-counting CAR_1.
     const BASELINE_CATEGORIES = new Set(['hotel', 'flight', 'car', 'tax']);
-    let actualMeOwn = 0, actualParentsCov = 0, actualBro2Fair = 0, actualSisterFair = 0;
-    let paidByMe = 0, paidByBro2 = 0, paidBySister = 0, paidByParents = 0;
+    let actualMeOwn = 0, actualParentsCov = 0;
+    let actualBro2NonPotFair = 0, actualSisterNonPotFair = 0;
+    let paidByMe = 0, paidByBro2NonPot = 0, paidBySisterNonPot = 0, paidByParents = 0;
+    let potFrontedByBro2 = 0, potFrontedBySister = 0;
+    let carOpsCount = 0, carOpsTotalSGD = 0;
     let extrasCount = 0, extrasMeOwn = 0, extrasParentsCov = 0, extrasBro2 = 0, extrasSister = 0, extrasTotal = 0;
     const extrasByCategory = {};
     const byPaymentMode = {};
@@ -913,16 +1509,28 @@
     (state.expenses || []).forEach((exp) => {
       if (String(exp.Status || 'Paid') === 'Cancelled') return;
       const alloc = allocateExpense(exp, fx);
+      const allocType = alloc.allocationType;
+
       actualMeOwn += alloc.meShareSGD;
       actualParentsCov += alloc.parentsShareSGD;
-      actualBro2Fair += alloc.bro2ShareSGD;
-      actualSisterFair += alloc.sisterShareSGD;
 
       const payer = String(exp.PaidBy || 'me').toLowerCase();
-      if (payer === 'me') paidByMe += alloc.amountSGD;
-      else if (payer === 'bro2') paidByBro2 += alloc.amountSGD;
-      else if (payer === 'sister') paidBySister += alloc.amountSGD;
-      else paidByParents += alloc.amountSGD;
+      if (payer === 'me') {
+        paidByMe += alloc.amountSGD;
+      } else if (payer === 'bro2') {
+        if (allocType === 'shared_pot') potFrontedByBro2 += alloc.amountSGD;
+        else paidByBro2NonPot += alloc.amountSGD;
+      } else if (payer === 'sister') {
+        if (allocType === 'shared_pot') potFrontedBySister += alloc.amountSGD;
+        else paidBySisterNonPot += alloc.amountSGD;
+      } else {
+        paidByParents += alloc.amountSGD;
+      }
+
+      if (allocType !== 'shared_pot') {
+        actualBro2NonPotFair += alloc.bro2ShareSGD;
+        actualSisterNonPotFair += alloc.sisterShareSGD;
+      }
 
       const mode = String(exp.PaymentMode || 'Unspecified');
       if (!byPaymentMode[mode]) byPaymentMode[mode] = { mode, count: 0, totalSGD: 0, totalJPY: 0 };
@@ -940,9 +1548,22 @@
       const cat = String(exp.Category || 'Other');
       byCategory[cat] = round2((byCategory[cat] || 0) + alloc.amountSGD);
 
-      // Additive to Live Projected Bill if NOT already tracked in Modules 2 & 3 (avoid double-counting!)
+      // Projected Bill additive routing (strict zero double-counting)
       const catLow = cat.toLowerCase();
       const descLow = String(exp.Description || '').toLowerCase();
+      if (allocType === 'shared_pot') {
+        // Already represented by the Shared Trip Pot row (zero double-counting!)
+        return;
+      }
+      if (allocType === 'zy_car') {
+        // Base rental ('car') is already represented in CAR_1; fuel/tolls/parking/HEP add to ZY Car Operating Costs
+        if (catLow !== 'car') {
+          carOpsCount += 1;
+          carOpsTotalSGD = round2(carOpsTotalSGD + alloc.amountSGD);
+        }
+        return;
+      }
+
       const isBaselineHokuto = catLow === 'train' && descLow.includes('hokuto');
       const isBaselineOverlap = BASELINE_CATEGORIES.has(catLow) || isBaselineHokuto;
       if (!isBaselineOverlap) {
@@ -956,7 +1577,7 @@
       }
     });
 
-    // Live Projected Breakdown (Single Source of Truth for Hero Cards, Breakdown Table, & Top KPI Strip)
+    // Live Projected Breakdown (Single Source of Truth with strict zero double-counting)
     const projHotelMyTotal = round2(hotelSummary.projected.meShareSGD + hotelSummary.projected.parentsCoverageSGD);
     const planHotelMyTotal = round2(hotelSummary.planned.meShareSGD + hotelSummary.planned.parentsCoverageSGD);
     const taxMyTotal = round2(tax.meShareSGD + tax.parentsCoverageSGD);
@@ -964,6 +1585,18 @@
     const trnMyTotal = round2(trnPerAdultSGD + trnParentsSGD);
     const trnBaselineMyTotal = round2(trnBaselinePerAdultSGD * 3);
     const extrasMyTotal = round2(extrasMeOwn + extrasParentsCov);
+
+    // Effective Shared Trip Pot in Projected Bill: Funded Pot (or Actual Spent if overspent)
+    const effPotTotalSGD = Math.max(sharedPot.funding.totalPotSGD, sharedPot.actuals.spentSGD);
+    const effPotPerPaxSGD = round2(effPotTotalSGD / 5);
+    const effPotParentsSGD = round2((effPotTotalSGD * 2) / 5);
+    const effPotMeOwnSGD = round2(effPotTotalSGD - effPotParentsSGD - effPotPerPaxSGD * 2);
+    const effPotMyTotalSGD = round2(effPotMeOwnSGD + effPotParentsSGD);
+    const potOverrunMyDeltaSGD = round2(effPotMyTotalSGD - sharedPot.funding.shares.zyTotalSGD);
+
+    const potIncludedParts = ['Food & konbini', `${sharedPot.attractions.includedCount} attractions`];
+    if (taxesFolded) potIncludedParts.push('Hotel taxes');
+    if (jrFolded) potIncludedParts.push('JR Hokuto');
 
     const projectedBreakdown = [
       {
@@ -985,16 +1618,19 @@
       {
         id: 'taxes',
         label: 'Hotel On-Site Bath & City Taxes',
-        detail: `¥${Math.round(tax.totalJPY).toLocaleString('en-US')} total across 7 stops (@ ¥${fx})`,
-        status: 'Included Est.',
+        detail: taxesFolded
+          ? `¥${Math.round(tax.totalJPY).toLocaleString('en-US')} (${formatSgd(tax.totalSGD)}) folded into Shared Trip Pot (zero double-count)`
+          : `¥${Math.round(tax.totalJPY).toLocaleString('en-US')} total across 7 stops (@ ¥${fx})`,
+        status: taxesFolded ? 'Folded into Pot' : 'Included Est.',
         isBooked: false,
-        splitRule: 'Room-based tax split (Bros t_D · Sis t_T · Parents 2×t_T→Me)',
-        meOwnSGD: tax.meShareSGD,
-        parentsCovSGD: tax.parentsCoverageSGD,
-        myTotalSGD: taxMyTotal,
-        bro2SGD: tax.bro2ShareSGD,
-        sisterSGD: tax.sisterShareSGD,
-        tripTotalSGD: tax.totalSGD,
+        foldedIntoPot: taxesFolded,
+        splitRule: taxesFolded ? 'Inside 5-way Shared Trip Pot' : 'Room-based tax split (Bros t_D · Sis t_T · Parents 2×t_T→Me)',
+        meOwnSGD: taxesFolded ? 0 : tax.meShareSGD,
+        parentsCovSGD: taxesFolded ? 0 : tax.parentsCoverageSGD,
+        myTotalSGD: taxesFolded ? 0 : taxMyTotal,
+        bro2SGD: taxesFolded ? 0 : tax.bro2ShareSGD,
+        sisterSGD: taxesFolded ? 0 : tax.sisterShareSGD,
+        tripTotalSGD: taxesFolded ? 0 : tax.totalSGD,
         deltaMyTotalSGD: 0,
       },
       {
@@ -1018,7 +1654,7 @@
         detail: `${String(carRow.CostCurrency || 'JPY').toUpperCase() === 'JPY' ? `¥${Math.round(toNum(carRow.CostAmount, 115000)).toLocaleString('en-US')} @ ¥${fx}` : formatSgd(carEstSGD)} · CTS → Hakodate`,
         status: carIsBooked ? 'Booked' : 'Est. Rate',
         isBooked: carIsBooked,
-        splitRule: '100% covered by Me',
+        splitRule: '100% covered by Me (S$0 siblings & parents)',
         meOwnSGD: carEstSGD,
         parentsCovSGD: 0,
         myTotalSGD: carEstSGD,
@@ -1030,25 +1666,60 @@
       {
         id: 'train',
         label: 'JR Limited Express Hokuto',
-        detail: `Official fixed fare ¥9,770/adult × 5 = ¥${Math.round(toNum(trnRow.CostAmount, 48850)).toLocaleString('en-US')} (@ ¥${fx})`,
-        status: trnIsBooked ? 'Booked' : 'Fixed JR Fare',
-        isBooked: trnIsBooked,
-        splitRule: '÷ 5 adults (Me covers Own + Parents)',
-        meOwnSGD: trnPerAdultSGD,
-        parentsCovSGD: trnParentsSGD,
-        myTotalSGD: trnMyTotal,
-        bro2SGD: trnPerAdultSGD,
-        sisterSGD: trnPerAdultSGD,
-        tripTotalSGD: trnTotalSGD,
-        deltaMyTotalSGD: round2(trnMyTotal - trnBaselineMyTotal),
+        detail: jrFolded
+          ? `¥${Math.round(trnTotalJPY).toLocaleString('en-US')} (${formatSgd(trnTotalSGD)}) folded into Shared Trip Pot (zero double-count)`
+          : `Official fixed fare ¥9,770/adult × 5 = ¥${Math.round(trnTotalJPY).toLocaleString('en-US')} (@ ¥${fx})`,
+        status: jrFolded ? 'Folded into Pot' : (trnIsBooked ? 'Booked' : 'Fixed JR Fare'),
+        isBooked: !jrFolded && trnIsBooked,
+        foldedIntoPot: jrFolded,
+        splitRule: jrFolded ? 'Inside 5-way Shared Trip Pot' : '÷ 5 adults (Me covers Own + Parents)',
+        meOwnSGD: jrFolded ? 0 : trnPerAdultSGD,
+        parentsCovSGD: jrFolded ? 0 : trnParentsSGD,
+        myTotalSGD: jrFolded ? 0 : trnMyTotal,
+        bro2SGD: jrFolded ? 0 : trnPerAdultSGD,
+        sisterSGD: jrFolded ? 0 : trnPerAdultSGD,
+        tripTotalSGD: jrFolded ? 0 : trnTotalSGD,
+        deltaMyTotalSGD: jrFolded ? 0 : round2(trnMyTotal - trnBaselineMyTotal),
+      },
+      {
+        id: 'shared_pot',
+        label: 'Shared Trip Pot (5-Way Flat Fund)',
+        detail: `${formatSgd(sharedPot.funding.perPaxSGD)}/pax × 5 = ${formatSgd(sharedPot.funding.totalPotSGD)} (${formatJpy(sharedPot.funding.totalPotJPY)}) · Includes ${potIncludedParts.join(', ')}`,
+        status: sharedPot.actuals.isOverrun
+          ? `Overrun +${formatSgd(sharedPot.actuals.overrunSGD)}`
+          : (sharedPot.actuals.count > 0 ? `${sharedPot.actuals.pctUsed}% Used` : 'Funded Target'),
+        isBooked: sharedPot.actuals.count > 0 && !sharedPot.actuals.isOverrun,
+        splitRule: '5-way flat (QY 1 · CY 1 · ZY 3 [Own + Parents])',
+        meOwnSGD: effPotMeOwnSGD,
+        parentsCovSGD: effPotParentsSGD,
+        myTotalSGD: effPotMyTotalSGD,
+        bro2SGD: effPotPerPaxSGD,
+        sisterSGD: effPotPerPaxSGD,
+        tripTotalSGD: effPotTotalSGD,
+        deltaMyTotalSGD: potOverrunMyDeltaSGD,
+      },
+      {
+        id: 'car_operating',
+        label: 'ZY Car Operating Costs (Fuel / HEP / Tolls / Parking)',
+        detail: carOpsCount > 0 ? `${carOpsCount} logged car charge${carOpsCount === 1 ? '' : 's'} (excluded from Shared Pot & siblings)` : 'Fuel, HEP expressway pass, tolls & parking (always 100% ZY)',
+        status: carOpsCount > 0 ? `${carOpsCount} Logged` : 'S$0 Added',
+        isBooked: carOpsCount > 0,
+        splitRule: '100% ZY Own · Excluded from Pot & Siblings',
+        meOwnSGD: carOpsTotalSGD,
+        parentsCovSGD: 0,
+        myTotalSGD: carOpsTotalSGD,
+        bro2SGD: 0,
+        sisterSGD: 0,
+        tripTotalSGD: carOpsTotalSGD,
+        deltaMyTotalSGD: carOpsTotalSGD,
       },
       {
         id: 'extras',
-        label: 'Attractions, Local Trains & Extras',
-        detail: extrasCount > 0 ? `${extrasCount} logged item${extrasCount === 1 ? '' : 's'} (excludes Hotel/Flight/Car/Tax/Hokuto to avoid double-counting)` : 'Log attractions, local trains, food, fuel/tolls to watch bill shift live',
+        label: 'Non-Pot Extras & Custom Splits',
+        detail: extrasCount > 0 ? `${extrasCount} custom split item${extrasCount === 1 ? '' : 's'} (excludes Pot, Car, Hotel, Flight, Tax & Hokuto)` : 'Rare non-pot individual/custom splits appear here',
         status: extrasCount > 0 ? `${extrasCount} Logged` : 'S$0 Added',
         isBooked: extrasCount > 0,
-        splitRule: 'Per logged expense split rule',
+        splitRule: 'Per custom expense split rule',
         meOwnSGD: extrasMeOwn,
         parentsCovSGD: extrasParentsCov,
         myTotalSGD: extrasMyTotal,
@@ -1062,8 +1733,9 @@
     const projectedBill = {
       meOwnSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.meOwnSGD, 0)),
       parentsCoverageSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.parentsCovSGD, 0)),
-      extrasMyTotalSGD: extrasMyTotal,
-      extrasCount,
+      extrasMyTotalSGD: round2(extrasMyTotal + carOpsTotalSGD),
+      extrasCount: extrasCount + carOpsCount,
+      carOpsTotalSGD,
       bro2SGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.bro2SGD, 0)),
       sisterSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.sisterSGD, 0)),
       tripTotalSGD: round2(projectedBreakdown.reduce((sum, r) => sum + r.tripTotalSGD, 0)),
@@ -1084,17 +1756,24 @@
       if (fr === 'me' && to === 'sister') sisterRepaidToMe -= amt;
     });
 
-    // Net Owed to Me (Positive = Sibling owes Me; Negative = I owe Sibling)
-    const bro2NetOwedToMe = round2(actualBro2Fair - paidByBro2 - bro2RepaidToMe);
-    const sisterNetOwedToMe = round2(actualSisterFair - paidBySister - sisterRepaidToMe);
+    // Mushed-Pot Settlement Ledger (Tracker B):
+    // Core/Non-Pot fair share minus direct non-pot payments minus 100% of any Shared Pot expenses
+    // fronted directly by a sibling, minus PayNow repayments, plus optional end-of-trip Pot True-Up.
+    const potTrueUpBro2 = sharedPot.trueUp.includeInSettlement ? sharedPot.trueUp.signedOwedPerPaxSGD : 0;
+    const potTrueUpSister = sharedPot.trueUp.includeInSettlement ? sharedPot.trueUp.signedOwedPerPaxSGD : 0;
+    const bro2NetOwedToMe = round2(actualBro2NonPotFair - paidByBro2NonPot - potFrontedByBro2 - bro2RepaidToMe + potTrueUpBro2);
+    const sisterNetOwedToMe = round2(actualSisterNonPotFair - paidBySisterNonPot - potFrontedBySister - sisterRepaidToMe + potTrueUpSister);
     const totalOwedToMe = round2(bro2NetOwedToMe + sisterNetOwedToMe);
 
     // FX Lock-ins summary
-    let fxTotalSGD = 0, fxTotalJPY = 0, fxRemJPY = 0;
+    let fxTotalSGD = 0, fxTotalJPY = 0, fxRemJPY = 0, fxCashJpyTotal = 0;
     (state.fxLockins || []).forEach((b) => {
       fxTotalSGD += toNum(b.SGDAmount, 0);
       fxTotalJPY += toNum(b.JPYAmount, 0);
       fxRemJPY += toNum(b.RemainingJPY, b.JPYAmount);
+      if (String(b.Channel || '').toLowerCase().includes('cash')) {
+        fxCashJpyTotal += toNum(b.JPYAmount, 0);
+      }
     });
     const weightedLockedFx = fxTotalSGD > 0 ? round2(fxTotalJPY / fxTotalSGD) : null;
 
@@ -1120,10 +1799,36 @@
     return {
       fx,
       hotelSummary,
+      sharedPot,
       plannedBaseline,
       projectedBill,
       projectedBreakdown,
       extrasByCategory,
+      siblingFormula: {
+        flightPerAdultSGD: flightPerAdult,
+        potPerPersonSGD: sharedPot.funding.perPaxSGD,
+        includeHotelTaxesInPot: taxesFolded,
+        includeJrHokutoInPot: jrFolded,
+        standaloneTaxBro2SGD: taxesFolded ? 0 : tax.bro2ShareSGD,
+        standaloneTaxSisterSGD: taxesFolded ? 0 : tax.sisterShareSGD,
+        standaloneJrPerPaxSGD: jrFolded ? 0 : trnPerAdultSGD,
+        potIncludedItems: potIncludedParts,
+        carCostSiblingsSGD: 0,
+        bro2FullTripSGD: round2(
+          hotelSummary.projected.bro2ShareSGD +
+          flightPerAdult +
+          sharedPot.funding.perPaxSGD +
+          (taxesFolded ? 0 : tax.bro2ShareSGD) +
+          (jrFolded ? 0 : trnPerAdultSGD)
+        ),
+        sisterFullTripSGD: round2(
+          hotelSummary.projected.sisterShareSGD +
+          flightPerAdult +
+          sharedPot.funding.perPaxSGD +
+          (taxesFolded ? 0 : tax.sisterShareSGD) +
+          (jrFolded ? 0 : trnPerAdultSGD)
+        ),
+      },
       mySpend: {
         plannedMyOwnSGD: plannedBaseline.meOwnSGD,
         plannedParentsCovSGD: plannedBaseline.parentsCoverageSGD,
@@ -1149,8 +1854,12 @@
           projectedTotalSGD: projectedBill.bro2SGD,
           plannedHotelSGD: hotelSummary.planned.bro2ShareSGD,
           projectedHotelSGD: hotelSummary.projected.bro2ShareSGD,
-          actualFairShareSGD: round2(actualBro2Fair),
-          paidDirectlySGD: round2(paidByBro2),
+          actualFairShareSGD: round2(actualBro2NonPotFair),
+          paidDirectlySGD: round2(paidByBro2NonPot),
+          potFrontedSGD: round2(potFrontedByBro2),
+          potContributionSGD: sharedPot.funding.perPaxSGD,
+          potFunded: sharedPot.funding.cyFunded,
+          potTrueUpSGD: potTrueUpBro2,
           repaidToMeSGD: round2(bro2RepaidToMe),
           netOwedToMeSGD: bro2NetOwedToMe,
         },
@@ -1161,8 +1870,12 @@
           projectedTotalSGD: projectedBill.sisterSGD,
           plannedHotelSGD: hotelSummary.planned.sisterShareSGD,
           projectedHotelSGD: hotelSummary.projected.sisterShareSGD,
-          actualFairShareSGD: round2(actualSisterFair),
-          paidDirectlySGD: round2(paidBySister),
+          actualFairShareSGD: round2(actualSisterNonPotFair),
+          paidDirectlySGD: round2(paidBySisterNonPot),
+          potFrontedSGD: round2(potFrontedBySister),
+          potContributionSGD: sharedPot.funding.perPaxSGD,
+          potFunded: sharedPot.funding.qyFunded,
+          potTrueUpSGD: potTrueUpSister,
           repaidToMeSGD: round2(sisterRepaidToMe),
           netOwedToMeSGD: sisterNetOwedToMe,
         },
@@ -1174,6 +1887,7 @@
       fxLockinsSummary: {
         totalSGD: round2(fxTotalSGD),
         totalJPY: Math.round(fxTotalJPY),
+        cashJpyTotal: Math.round(fxCashJpyTotal),
         remainingJPY: Math.round(fxRemJPY),
         weightedRate: weightedLockedFx,
       },
@@ -2576,9 +3290,15 @@
   function mergeCatalogWithCloud(state, cloudData, catalog) {
     const cat = catalog || {};
     const activeApiUrl = (state && state.settings && state.settings.apiUrl) || '';
+    const liveFxActive = Boolean(state && state.liveFxSource && state.liveFxSource !== 'Baseline');
+    const currentLiveFxRate = (state && state.settings && state.settings.fxRate) || '';
     if (cloudData && cloudData.settings && Object.keys(cloudData.settings).length) {
       Object.assign(state.settings, cloudData.settings);
       if (!state.settings.apiUrl && activeApiUrl) state.settings.apiUrl = activeApiUrl;
+      const isLocked = String(state.settings.fxRateLocked || '').trim().toUpperCase() === 'TRUE';
+      if (liveFxActive && !isLocked && currentLiveFxRate) {
+        state.settings.fxRate = currentLiveFxRate;
+      }
     }
 
     const basePaymentModes = JSON.parse(JSON.stringify(cat.paymentModes || DEFAULT_PAYMENT_MODES));
@@ -2996,10 +3716,20 @@
     CAR_RENTAL_PROVIDERS,
     DEFAULT_ITINERARY,
     DEFAULT_CHECKLIST,
+    DEFAULT_STARTER_ATTRACTIONS,
+    DEFAULT_SHARED_POT_CONFIG,
     NOTE_TAGS,
     round2,
     toNum,
     computePlannedHotels,
+    slugifyAttractionName,
+    normalizeAttractionItem,
+    extractWanderlogSights,
+    syncWanderlogAttractions,
+    parseSharedPotConfig,
+    getExpenseAllocationType,
+    computeTripDayProgress,
+    evaluateSharedPot,
     allocateExpense,
     evaluateDualLedger,
     parseWanderlogPaste,

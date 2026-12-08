@@ -1,5 +1,6 @@
 /**
- * Hokkaido + Tokyo 2027 — Module 5 UI Renderer
+ * Hokkaido + Tokyo 2027 - Module 4 UI Renderer
+ * Shared Trip Pot Estimator & Funding Summary, On-Trip Live Pot Status Bar,
  * Planned vs. Actual Budget, Dual Trackers (My Total Spend + Siblings Owe Me),
  * 7 Payment Modes + Monthly Card Cap Tracker, FX Lock-Ins, and Expense / Repayment Ledgers.
  */
@@ -7,6 +8,8 @@
   'use strict';
 
   const SPLIT_RULE_LABELS = {
+    Shared_Pot: 'Shared Trip Pot (5-Way Flat · Drawn from Pot)',
+    ZY_Car_Expense: 'ZY Car Expense (100% ZY · Excluded from Pot)',
     Hotel_ParentsAndSister_3p: 'Hotel: Parents+Sister 3p (2/3 Parents→Me, 1/3 Sister)',
     Hotel_Brothers_2p: 'Hotel: Brothers 2p (50/50 Me & Bro 2)',
     Equal_3_Siblings: 'Equal ÷ 3 Siblings (Me / Bro 2 / Sister)',
@@ -19,26 +22,77 @@
     Custom: 'Custom SGD Split',
   };
 
+  function buildSiblingFormulaText(sibId, ledger, app) {
+    const C = global.TripDashboardCore;
+    const s = app.state.settings;
+    const sib = ledger.siblings[sibId];
+    const sf = ledger.siblingFormula;
+    const isBro = sibId === 'bro2';
+    const hotelShare = sib.projectedHotelSGD;
+    const standaloneTax = isBro ? sf.standaloneTaxBro2SGD : sf.standaloneTaxSisterSGD;
+    const fullTotal = isBro ? sf.bro2FullTripSGD : sf.sisterFullTripSGD;
+    const potItemsText = sf.potIncludedItems.join(', ');
+
+    const lines = [
+      `Hokkaido + Tokyo 2027 | Full Trip Formula for ${sib.name}`,
+      `FX Baseline: S$1 = ¥${ledger.fx}`,
+      `-----------------------------------------`,
+      `1. Hotels (16 nights, 3+2 room-based): ${C.formatSgd(hotelShare)}`,
+      `2. Flights (SIN <-> HND <-> CTS, 1 ticket): ${C.formatSgd(sf.flightPerAdultSGD)}`,
+      `3. Shared Trip Pot (1 share): ${C.formatSgd(sf.potPerPersonSGD)}`,
+      `   Includes: ${potItemsText}`,
+    ];
+    if (!sf.includeHotelTaxesInPot) {
+      lines.push(`4. Hotel On-Site Taxes (room-based est.): ${C.formatSgd(standaloneTax)}`);
+    }
+    if (!sf.includeJrHokutoInPot) {
+      lines.push(`4. JR Limited Express Hokuto (1/5 share): ${C.formatSgd(sf.standaloneJrPerPaxSGD)}`);
+    }
+    lines.push(
+      `Rental Car + Driving Costs (fuel, HEP/tolls, parking): S$0 (100% ${s.meName})`,
+      `-----------------------------------------`,
+      `ESTIMATED FULL TRIP TOTAL (${sib.name.toUpperCase()}): ${C.formatSgd(fullTotal)}`,
+      `(Excl. personal shopping, own insurance & SIM/eSIM)`
+    );
+    return lines.join('\n');
+  }
+
   function buildSiblingCopyText(sibId, ledger, app) {
     const C = global.TripDashboardCore;
     const s = app.state.settings;
     const sib = ledger.siblings[sibId];
+    const sf = ledger.siblingFormula;
     const lines = [
       `Hokkaido + Tokyo 2027 | Settlement Summary for ${sib.name}`,
       `FX Baseline: S$1 = ¥${ledger.fx}`,
       `-----------------------------------------`,
-      `Planned Hotel Share (16 nts, 3+2 room-based): ${C.formatSgd(sib.plannedHotelSGD)}`,
-      `Planned Full Share (Hotels + Taxes + Flight S$1,399.50 + Train): ${C.formatSgd(sib.plannedTotalSGD)}`,
+      `Projected Hotels (16 nts, 3+2 room-based): ${C.formatSgd(sib.projectedHotelSGD)}`,
+      `Shared Trip Pot (1 share · ${sib.potFunded ? 'Funded' : 'Pending Transfer'}): ${C.formatSgd(sib.potContributionSGD)}`,
+      `   Pot covers: ${sf.potIncludedItems.join(', ')}`,
+      `Rental Car + Driving Costs: S$0 (100% ${s.meName})`,
+      `Projected Full Trip Total: ${C.formatSgd(sib.projectedTotalSGD)}`,
       ``,
-      `LOGGED ACTUALS TO DATE:`,
-      `• Your Fair Share of Logged Expenses: ${C.formatSgd(sib.actualFairShareSGD)}`,
-      `• Less Paid Directly by You: −${C.formatSgd(sib.paidDirectlySGD)}`,
-      `• Less Repayments Received: −${C.formatSgd(sib.repaidToMeSGD)}`,
+      `CORE & NON-POT SETTLEMENT TO DATE:`,
+      `• Your Fair Share of Logged Core/Custom Expenses: ${C.formatSgd(sib.actualFairShareSGD)}`,
+      `• Less Paid Directly by You (Core/Custom): -${C.formatSgd(sib.paidDirectlySGD)}`,
+    ];
+    if (sib.potFrontedSGD > 0) {
+      lines.push(`• Less Shared Pot Expenses You Fronted (100% credit): -${C.formatSgd(sib.potFrontedSGD)}`);
+    }
+    lines.push(`• Less Repayments Received: -${C.formatSgd(sib.repaidToMeSGD)}`);
+    if (Math.abs(sib.potTrueUpSGD || 0) >= 0.01) {
+      lines.push(
+        sib.potTrueUpSGD < 0
+          ? `• End-of-Trip Pot Leftover Refund (1/5): -${C.formatSgd(Math.abs(sib.potTrueUpSGD))}`
+          : `• End-of-Trip Pot Overrun Top-Up (1/5): +${C.formatSgd(sib.potTrueUpSGD)}`
+      );
+    }
+    lines.push(
       `-----------------------------------------`,
       sib.netOwedToMeSGD >= 0
         ? `NET AMOUNT OWED TO ${s.meName.toUpperCase()}: ${C.formatSgd(sib.netOwedToMeSGD)}`
-        : `NET OVERPAID (${s.meName} owes ${sib.name}): ${C.formatSgd(Math.abs(sib.netOwedToMeSGD))}`,
-    ];
+        : `NET CREDIT (${s.meName} owes ${sib.name}): ${C.formatSgd(Math.abs(sib.netOwedToMeSGD))}`
+    );
     return lines.join('\n');
   }
 
@@ -50,6 +104,8 @@
     const b2 = ledger.siblings.bro2;
     const sis = ledger.siblings.sister;
     const hs = ledger.hotelSummary;
+    const sp = ledger.sharedPot;
+    const sf = ledger.siblingFormula;
     const pb = ledger.projectedBill || {};
     const breakdown = ledger.projectedBreakdown || [];
     const showHotelDetails = Boolean(app.ui && app.ui.showHotelBreakdown);
@@ -57,25 +113,55 @@
     const deltaBadge = Math.abs(delta) < 0.01
       ? `<span class="text-inkMuted">On baseline (${C.formatSgd(ms.plannedTrueTotalSGD)})</span>`
       : delta < 0
-        ? `<span class="font-semibold text-pine">−${C.formatSgd(Math.abs(delta))} vs baseline</span>`
+        ? `<span class="font-semibold text-pine">-${C.formatSgd(Math.abs(delta))} vs baseline</span>`
         : `<span class="font-semibold text-maple">+${C.formatSgd(delta)} vs baseline</span>`;
+
     const expList = (app.state.expenses || []).slice().reverse();
     const payFilter = app.ui.expensePayFilter || 'ALL';
-    const filteredExp = payFilter === 'ALL' ? expList : expList.filter((e) => e.PaymentMode === payFilter);
+    const allocFilter = app.ui.expenseAllocFilter || 'ALL';
+    const filteredExp = expList.filter((e) => {
+      if (payFilter !== 'ALL' && e.PaymentMode !== payFilter) return false;
+      if (allocFilter !== 'ALL' && C.getExpenseAllocationType(e) !== allocFilter) return false;
+      return true;
+    });
     const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
+    const fxLocked = String(s.fxRateLocked || '').toUpperCase() === 'TRUE';
+    const fxBadgeTxt = fxLocked
+      ? `@ ¥${ledger.fx} / S$1 (Locked)`
+      : `@ ¥${ledger.fx} / S$1${app.state.liveFxSource && app.state.liveFxSource !== 'Baseline' ? ' · Live' : ''}`;
+
+    const potCfg = sp.config;
+    const dt = potCfg.dayTypes;
+    const cashBarPct = Math.max(0, Math.min(100, sp.actuals.cashPouchPctUsed));
+    const cardBarPct = Math.max(0, Math.min(100, sp.actuals.cardPoolPctUsed));
+    const potBarPct = Math.max(0, Math.min(100, sp.actuals.pctUsed));
+    const potRemTone = sp.actuals.isOverrun
+      ? 'text-maple'
+      : (sp.actuals.pctUsed >= 80 ? 'text-amberWarm' : 'text-pine');
+
+    const dayCheckInOptions = [
+      `<option value="" ${potCfg.activeTripDayOverride === null ? 'selected' : ''}>Auto (${C.escHtml(sp.pace.isSimulated ? 'Live Date' : sp.pace.label)})</option>`,
+    ];
+    for (let d = 1; d <= 17; d++) {
+      const rem = 17 - d + 1;
+      const special = d === 14 ? ' · Tokyo Check-In' : d === 16 ? ' · Farewell Dinner' : d === 17 ? ' · Fly Home' : '';
+      dayCheckInOptions.push(
+        `<option value="${d}" ${potCfg.activeTripDayOverride === d ? 'selected' : ''}>Day ${d} (Oct ${14 + d}${special} · ${rem}d left)</option>`
+      );
+    }
 
     container.innerHTML = `
       <div class="space-y-6">
         <!-- Header & Quick Actions -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · Room-Based 3+2 Split · Parents’ Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Live Projected Bill &amp; Sibling Split</h2>
-            <p class="text-sm text-inkSoft mt-1">Your live bill estimate shifts automatically as you pick rooms or book hotels (Tab 1), update flights/car/train (Tab 2), or log attractions, local trains &amp; dining below.</p>
+            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 4 · Room-Based 3+2 Split · Shared Trip Pot · Parents' Flights Self-Paid · Car 100% by ${C.escHtml(s.meName)}</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Budget, Shared Trip Pot &amp; Sibling Split</h2>
+            <p class="text-sm text-inkSoft mt-1">Size your 5-person Shared Trip Pot pre-trip, track Cash Pouch vs. Card Pool live on-trip, and keep core Hotel, Flight, and Car splits 100% intact with zero double-counting.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-action="open-add-expense" class="px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
-              + Log Expense (w/ Card/Cash)
+            <button type="button" data-action="open-add-expense" data-alloc="shared_pot" class="px-4 py-2 rounded-full text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
+              + Log Expense (Pot / Car / Split)
             </button>
             <button type="button" data-action="open-add-settlement" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-plum hover:opacity-90 text-white cursor-pointer">
               + Log Sibling Repayment
@@ -88,14 +174,14 @@
 
         <!-- DUAL HERO PANELS: PANEL A (MY TOTAL SPEND) + PANEL B (SIBLINGS OWE ME) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- PANEL A: MY TOTAL SPEND (LIVE PROJECTED BILL + ACTUAL LOGGED) -->
+          <!-- PANEL A: MY TOTAL SPEND -->
           <section class="lg:col-span-6 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
               <div>
                 <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Tracker A · Personal &amp; Parents Coverage</span>
-                <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(s.meName)}’s Total Spend</h3>
+                <h3 class="font-serif text-xl font-medium text-ink mt-0.5">${C.escHtml(s.meName)}'s Total Spend</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">@ ¥${ledger.fx} / S$1</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">${C.escHtml(fxBadgeTxt)}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -104,15 +190,15 @@
                 <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ms.projectedTrueTotalSGD)}</div>
                 <div class="text-[10.5px] mt-0.5 tabular-nums">${deltaBadge}</div>
                 <div class="text-[11px] text-inkSoft mt-1.5 space-y-0.5 tabular-nums">
-                  <div>My Share (incl. Car): <strong class="text-ink">${C.formatSgd(ms.projectedMyOwnSGD)}</strong></div>
-                  <div>Parents (${C.escHtml(s.parent1Name)}/${C.escHtml(s.parent2Name)}): <strong class="text-ink">${C.formatSgd(ms.projectedParentsCovSGD)}</strong></div>
+                  <div>My Share (incl. Car + 1 Pot): <strong class="text-ink">${C.formatSgd(ms.projectedMyOwnSGD)}</strong></div>
+                  <div>Parents (${C.escHtml(s.parent1Name)}/${C.escHtml(s.parent2Name)} · incl. 2 Pot): <strong class="text-ink">${C.formatSgd(ms.projectedParentsCovSGD)}</strong></div>
                 </div>
               </div>
 
               <div class="rounded-xl bg-pine-light/60 border border-pine-border p-3.5">
                 <div class="text-[10.5px] uppercase tracking-wider text-pine">Actual Logged (Card/Cash)</div>
                 <div class="font-serif text-2xl font-semibold text-pine tabular-nums mt-1">${C.formatSgd(ms.actualTrueTotalSGD)}</div>
-                <div class="text-[10.5px] text-inkMuted mt-0.5 tabular-nums">Extras added to bill: <strong class="text-ink">${C.formatSgd(ms.projectedExtrasSGD)}</strong></div>
+                <div class="text-[10.5px] text-inkMuted mt-0.5 tabular-nums">Pot spent (5 pax): <strong class="text-ink">${C.formatSgd(sp.actuals.spentSGD)}</strong></div>
                 <div class="text-[11px] text-inkSoft mt-1.5 space-y-0.5 tabular-nums">
                   <div>My Share: <strong class="text-ink">${C.formatSgd(ms.actualMyOwnSGD)}</strong></div>
                   <div>Parents Coverage: <strong class="text-ink">${C.formatSgd(ms.actualParentsCovSGD)}</strong></div>
@@ -128,7 +214,7 @@
               </div>
               <div>
                 <div class="text-[10px] uppercase text-inkMuted">Repayments In</div>
-                <div class="font-semibold text-pine mt-0.5">−${C.formatSgd(ms.repaymentsReceivedSGD)}</div>
+                <div class="font-semibold text-pine mt-0.5">-${C.formatSgd(ms.repaymentsReceivedSGD)}</div>
               </div>
               <div>
                 <div class="text-[10px] uppercase text-inkMuted">Net Out-of-Pocket</div>
@@ -137,15 +223,15 @@
             </div>
           </section>
 
-          <!-- PANEL B: WHAT SIBLINGS OWE ME -->
+          <!-- PANEL B: WHAT SIBLINGS OWE ME (MUSHED-POT CLEAN SETTLEMENT) -->
           <section class="lg:col-span-6 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
               <div>
-                <span class="text-[10.5px] uppercase tracking-wider font-semibold text-plum">Tracker B · Sibling Settlement Ledger</span>
+                <span class="text-[10.5px] uppercase tracking-wider font-semibold text-plum">Tracker B · Core &amp; Non-Pot Settlement</span>
                 <h3 class="font-serif text-xl font-medium text-ink mt-0.5">What Siblings Owe ${C.escHtml(s.meName)}</h3>
               </div>
               <div class="text-right">
-                <div class="text-[10px] uppercase text-inkMuted">Total Owed Now</div>
+                <div class="text-[10px] uppercase text-inkMuted">Core Net Owed Now</div>
                 <div class="font-serif text-xl font-semibold text-plum tabular-nums">${C.formatSgd(ledger.siblings.totalOwedToMeSGD)}</div>
               </div>
             </div>
@@ -154,33 +240,468 @@
               ${[b2, sis].map((sib) => `
                 <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-semibold text-sm text-ink">${C.escHtml(sib.name)}</span>
-                    <button type="button" data-action="copy-sibling-summary" data-sib="${sib.id}" class="text-[11px] font-semibold text-pine hover:underline cursor-pointer">Copy PayNow Msg</button>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-semibold text-sm text-ink">${C.escHtml(sib.name)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${sib.potFunded ? 'bg-pine-light text-pine border border-pine-border' : 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'}">
+                        ${sib.potFunded ? 'Pot Funded ✓' : `Pot ${C.formatSgd(sib.potContributionSGD)}`}
+                      </span>
+                    </div>
+                    <button type="button" data-action="copy-sibling-summary" data-sib="${sib.id}" class="text-[11px] font-semibold text-pine hover:underline cursor-pointer">Copy PayNow</button>
                   </div>
                   <div class="font-serif text-2xl font-semibold ${sib.netOwedToMeSGD > 0 ? 'text-maple' : 'text-pine'} tabular-nums">
                     ${C.formatSgd(sib.netOwedToMeSGD)}
                   </div>
                   <div class="text-[11px] text-inkSoft space-y-0.5 tabular-nums">
-                    <div>Projected Full Trip: <strong class="text-ink">${C.formatSgd(sib.projectedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.projectedHotelSGD)})</span></div>
-                    <div>Logged Fair Share: <strong class="text-ink">${C.formatSgd(sib.actualFairShareSGD)}</strong></div>
-                    <div>Paid Directly / Repaid: <strong class="text-pine">−${C.formatSgd(sib.paidDirectlySGD + sib.repaidToMeSGD)}</strong></div>
+                    <div>Projected Full Trip: <strong class="text-ink">${C.formatSgd(sib.projectedTotalSGD)}</strong> <span class="text-inkMuted">(Hotels ${C.formatSgd(sib.projectedHotelSGD)} + Pot ${C.formatSgd(sib.potContributionSGD)})</span></div>
+                    <div>Logged Core/Custom Share: <strong class="text-ink">${C.formatSgd(sib.actualFairShareSGD)}</strong></div>
+                    ${sib.potFrontedSGD > 0 ? `<div>Fronted for Shared Pot (100% credit): <strong class="text-pine">-${C.formatSgd(sib.potFrontedSGD)}</strong></div>` : ''}
+                    <div>Paid Directly / Repaid: <strong class="text-pine">-${C.formatSgd(sib.paidDirectlySGD + sib.repaidToMeSGD)}</strong></div>
+                    ${Math.abs(sib.potTrueUpSGD || 0) >= 0.01 ? `<div>End-of-Trip Pot True-Up: <strong class="${sib.potTrueUpSGD < 0 ? 'text-pine' : 'text-maple'}">${sib.potTrueUpSGD < 0 ? '-' : '+'}${C.formatSgd(Math.abs(sib.potTrueUpSGD))}</strong></div>` : ''}
                   </div>
                 </div>
               `).join('')}
             </div>
 
             <div class="text-[11px] text-inkMuted bg-plum-light/50 border border-plum-border/60 rounded-xl px-3 py-2">
-              <strong>Active Rules (Room-Based Occupancy Split):</strong> 3p room = 2/3 Parents (→ ${C.escHtml(s.meName)}) + 1/3 ${C.escHtml(s.sisterName)}; 2p room = 50/50 <strong>${C.escHtml(s.meName)}</strong> &amp; <strong>${C.escHtml(s.bro2Name)}</strong>. Onsite taxes follow each room’s exact occupancy. Parents’ flights are self-paid; Car is 100% ${C.escHtml(s.meName)}; JR Hokuto is ÷ 5.
+              <strong>Mushed-Pot Accounting:</strong> Once ${C.escHtml(s.bro2Name)} &amp; ${C.escHtml(s.sisterName)} contribute 1 share each into the Shared Trip Pot, pot expenses paid by ${C.escHtml(s.meName)} draw down the pot bar below without cluttering this balance. If a sibling pays a pot bill out-of-pocket, they receive a 100% credit here. Car costs are always 100% ${C.escHtml(s.meName)}.
             </div>
           </section>
         </div>
+
+        <!-- ================================================================ -->
+        <!-- SHARED TRIP POT CONTROL CENTER (ESTIMATOR + CONTRIBUTION SETTER) -->
+        <!-- ================================================================ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- LEFT CARD: PRE-TRIP SHARED POT ESTIMATOR -->
+          <section class="lg:col-span-7 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-stoneLine">
+              <div>
+                <span class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">Shared Trip Pot · Step 1 (Pre-Trip Sizing)</span>
+                <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Pre-Trip Pot Cost Estimator</h3>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-[10px] uppercase text-inkMuted">Estimated Need / Pax</div>
+                <div class="font-serif text-xl font-semibold text-ink">${C.formatSgd(sp.estimate.perPaxSGD)} <span class="text-xs font-sans font-normal text-inkMuted">(${C.formatJpy(sp.estimate.perPaxJPY)})</span></div>
+              </div>
+            </div>
+
+            <!-- 1A. Food & Konbini Base -->
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-ink">1. Food &amp; Konbini Base (17 Days)</div>
+                  <div class="text-[11px] text-inkMuted">Switch between a quick flat per-person target or an editable day-type breakdown.</div>
+                </div>
+                <div class="inline-flex rounded-lg bg-sand p-0.5 border border-stoneLine text-[11px] font-semibold">
+                  <button type="button" data-action="pot-food-mode" data-mode="flat" class="px-2.5 py-1 rounded-md cursor-pointer transition-colors ${sp.food.mode === 'flat' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Flat Target</button>
+                  <button type="button" data-action="pot-food-mode" data-mode="day_types" class="px-2.5 py-1 rounded-md cursor-pointer transition-colors ${sp.food.mode === 'day_types' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Day-Type Breakdown</button>
+                </div>
+              </div>
+
+              ${sp.food.mode === 'flat' ? `
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-stoneLine p-3">
+                  <label class="flex items-center gap-2 text-xs">
+                    <span class="font-medium text-inkSoft">Flat Food &amp; Konbini / Pax (SGD):</span>
+                    <input type="number" step="10" min="0" data-pot-input="flatFoodPerPaxSGD" value="${sp.food.flatPerPaxSGD}" class="w-24 px-2.5 py-1.5 rounded-lg bg-paper border border-stoneLine font-semibold text-ink tabular-nums text-right" />
+                  </label>
+                  <div class="text-xs text-inkSoft tabular-nums">
+                    5 Adults: <strong class="text-ink">${C.formatSgd(sp.food.activeTotalSGD)}</strong> <span class="text-inkMuted">(${C.formatJpy(sp.food.activeTotalJPY)})</span>
+                  </div>
+                </div>
+              ` : `
+                <div class="rounded-xl bg-white border border-stoneLine overflow-hidden text-xs tabular-nums">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-sand/50 border-b border-stoneLine text-[10px] uppercase tracking-wider text-inkMuted">
+                        <th class="py-1.5 px-2.5">Day Type</th>
+                        <th class="py-1.5 px-2 text-right">Days</th>
+                        <th class="py-1.5 px-2 text-right">Rate (SGD)</th>
+                        <th class="py-1.5 px-2.5 text-right">Subtotal / Pax</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stoneLine/60">
+                      <tr>
+                        <td class="py-1.5 px-2.5 font-medium text-ink">Full eating days</td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_fullDays_count" value="${dt.fullDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_fullDays_rateSGD" value="${dt.fullDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.fullDays.count * dt.fullDays.rateSGD)}</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 px-2.5 font-medium text-ink">Breakfast-included days <span class="text-[10.5px] text-inkMuted">(Furano BF)</span></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_bfDays_count" value="${dt.bfDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_bfDays_rateSGD" value="${dt.bfDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.bfDays.count * dt.bfDays.rateSGD)}</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 px-2.5 font-medium text-ink">Half-board resort days <span class="text-[10.5px] text-inkMuted">(Tamanoyu + Nonokaze)</span></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_hbDays_count" value="${dt.hbDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_hbDays_rateSGD" value="${dt.hbDays.rateSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">/d</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.hbDays.count * dt.hbDays.rateSGD)}</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 px-2.5 font-medium text-ink">Flight days <span class="text-[10.5px] text-inkMuted">(Oct 15 &amp; Oct 31 total)</span></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" min="0" max="17" data-pot-input="dt_flightDays_count" value="${dt.flightDays.count}" class="w-14 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /></td>
+                        <td class="py-1.5 px-2 text-right"><input type="number" step="5" min="0" data-pot-input="dt_flightDays_totalSGD" value="${dt.flightDays.totalSGD}" class="w-16 px-1.5 py-1 rounded bg-paper border border-stoneLine text-right" /> <span class="text-inkMuted">tot</span></td>
+                        <td class="py-1.5 px-2.5 text-right font-semibold">${C.formatSgd(dt.flightDays.totalSGD)}</td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="bg-sand/40 border-t border-stoneLine font-semibold">
+                        <td class="py-1.5 px-2.5">Food Base Total</td>
+                        <td class="py-1.5 px-2 text-right ${sp.food.dayTypesTotalDays === 17 ? 'text-pine' : 'text-amberWarm'}">${sp.food.dayTypesTotalDays}/17d</td>
+                        <td class="py-1.5 px-2 text-right text-inkMuted">5 pax: ${C.formatSgd(sp.food.activeTotalSGD)}</td>
+                        <td class="py-1.5 px-2.5 text-right text-pine">${C.formatSgd(sp.food.activePerPaxSGD)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              `}
+            </div>
+
+            <!-- 1B. Editable Attractions List (Wanderlog + Pre-Seeded Toggleable Simulator) -->
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-ink">2. Group Attractions &amp; Activities (${sp.attractions.includedCount}/${sp.attractions.visibleItems.length} active)</div>
+                  <div class="text-[11px] text-inkMuted">Toggle big-ticket items like Tokyo DisneySea on/off, or switch to Wanderlog-Only once your itinerary fills out.</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div class="inline-flex rounded-lg bg-sand p-0.5 border border-stoneLine text-[10.5px] font-semibold">
+                    <button type="button" data-action="pot-attr-mode" data-mode="all" class="px-2 py-1 rounded cursor-pointer ${sp.attractions.sourceMode === 'all' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Starter + Wanderlog</button>
+                    <button type="button" data-action="pot-attr-mode" data-mode="wanderlog_only" class="px-2 py-1 rounded cursor-pointer ${sp.attractions.sourceMode === 'wanderlog_only' ? 'bg-ink text-paper' : 'text-inkSoft hover:text-ink'}">Wanderlog Only (${sp.attractions.wanderlogCount})</button>
+                  </div>
+                  <button type="button" data-action="pot-sync-wanderlog" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-stoneLine hover:bg-sand text-pine cursor-pointer" title="Pull newly synced sight stops from Module 3 Itinerary">
+                    ↻ Sync Wanderlog
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-white border border-stoneLine divide-y divide-stoneLine/60 max-h-64 overflow-y-auto rail-scroll text-xs">
+                ${sp.attractions.visibleItems.length === 0 ? `
+                  <div class="p-4 text-center text-inkMuted italic">
+                    No Wanderlog sightseeing stops synced yet. Click <strong>Starter + Wanderlog</strong> to simulate with pre-seeded stops, or add items below.
+                  </div>
+                ` : sp.attractions.visibleItems.map((item) => {
+                  const srcBadge = item.source === 'wanderlog'
+                    ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-pine-light text-pine border border-pine-border">Wanderlog</span>'
+                    : item.source === 'starter'
+                      ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-sand text-inkMuted border border-stoneLine">Starter</span>'
+                      : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-plum-light text-plum border border-plum-border">Custom</span>';
+                  return `
+                    <div class="px-2.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${item.included ? '' : 'opacity-60 bg-paper/50'}">
+                      <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                        <input type="checkbox" data-pot-attr-toggle="${C.escHtml(item.id)}" ${item.included ? 'checked' : ''} class="w-4 h-4 rounded accent-[#2E5A47] shrink-0 cursor-pointer" />
+                        <div class="min-w-0">
+                          <div class="font-medium text-ink truncate ${item.included ? '' : 'line-through text-inkSoft'}">${C.escHtml(item.name)}</div>
+                          <div class="flex items-center gap-1.5 text-[10px] text-inkMuted mt-0.5">
+                            ${item.day ? `<span>Day ${item.day}</span>` : ''}
+                            ${item.area ? `<span>· ${C.escHtml(item.area)}</span>` : ''}
+                            ${srcBadge}
+                          </div>
+                        </div>
+                      </label>
+                      <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
+                        <select data-pot-attr-currency="${C.escHtml(item.id)}" class="px-1.5 py-1 rounded bg-paper border border-stoneLine text-[11px] font-medium text-ink">
+                          <option value="JPY" ${item.currency === 'JPY' ? 'selected' : ''}>¥</option>
+                          <option value="SGD" ${item.currency === 'SGD' ? 'selected' : ''}>S$</option>
+                        </select>
+                        <input type="number" min="0" step="${item.currency === 'JPY' ? '100' : '1'}" data-pot-attr-cost="${C.escHtml(item.id)}" value="${item.costPerPax}" class="w-20 px-2 py-1 rounded bg-paper border border-stoneLine text-right font-medium text-ink text-[11.5px]" aria-label="Per person cost for ${C.escHtml(item.name)}" />
+                        <span class="w-16 text-right text-[10.5px] text-inkMuted">${C.formatSgd(item.perPaxSGD)}</span>
+                        <button type="button" data-action="pot-delete-attr" data-id="${C.escHtml(item.id)}" class="text-inkMuted hover:text-maple px-1 cursor-pointer" title="Remove attraction">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Inline Quick Add Attraction Form -->
+              <form id="pot-add-attr-form" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs">
+                <input name="name" type="text" placeholder="Add attraction (e.g. Asahiyama Zoo, Shibuya Sky)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine text-ink" required />
+                <select name="currency" class="px-2 py-1.5 rounded-lg bg-white border border-stoneLine text-ink">
+                  <option value="JPY">JPY (¥)</option>
+                  <option value="SGD">SGD (S$)</option>
+                </select>
+                <input name="costPerPax" type="number" min="0" step="100" placeholder="Cost / pax" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-stoneLine tabular-nums text-right" required />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-pine hover:bg-pine-dark text-white font-semibold cursor-pointer whitespace-nowrap">+ Add</button>
+              </form>
+
+              <div class="flex justify-between items-center text-xs pt-1 border-t border-stoneLine/70 tabular-nums">
+                <span class="text-inkSoft">Active Attractions Subtotal (${sp.attractions.includedCount} checked):</span>
+                <strong class="text-ink">${C.formatSgd(sp.attractions.totalPerPaxSGD)}/pax <span class="font-normal text-inkMuted">(${C.formatJpy(sp.attractions.totalPerPaxJPY)} · 5 pax: ${C.formatSgd(sp.attractions.total5PaxSGD)})</span></strong>
+              </div>
+            </div>
+
+            <!-- 1C. Fixed Group Items Toggles (Hotel Onsite Taxes & JR Hokuto) -->
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5">
+              <div class="text-xs font-semibold text-ink">3. Fold Fixed Group Items into Shared Trip Pot (Zero Double-Counting)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs tabular-nums">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border ${sp.fixedItems.includeHotelTaxes ? 'border-pine bg-pine-light/30' : 'border-stoneLine'} cursor-pointer">
+                  <input type="checkbox" data-pot-toggle="includeHotelTaxesInPot" ${sp.fixedItems.includeHotelTaxes ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] cursor-pointer" />
+                  <div class="min-w-0">
+                    <div class="font-semibold text-ink">Hotel On-Site Bath &amp; City Taxes</div>
+                    <div class="text-[11px] text-inkSoft mt-0.5">${C.formatSgd(sp.fixedItems.taxesPerPaxSGD)}/pax · Total ${C.formatJpy(sp.fixedItems.taxesTotalJPY)} (${C.formatSgd(sp.fixedItems.taxesTotalSGD)})</div>
+                    <div class="text-[10px] text-inkMuted mt-0.5">${sp.fixedItems.includeHotelTaxes ? 'Folded into Pot (standalone Taxes row = S$0)' : 'Outside Pot (room-based split in Bill table)'}</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border ${sp.fixedItems.includeJrHokuto ? 'border-pine bg-pine-light/30' : 'border-stoneLine'} cursor-pointer">
+                  <input type="checkbox" data-pot-toggle="includeJrHokutoInPot" ${sp.fixedItems.includeJrHokuto ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#2E5A47] cursor-pointer" />
+                  <div class="min-w-0">
+                    <div class="font-semibold text-ink">JR Limited Express Hokuto</div>
+                    <div class="text-[11px] text-inkSoft mt-0.5">${C.formatSgd(sp.fixedItems.jrPerPaxSGD)}/pax · ¥9,770 × 5 = ${C.formatJpy(sp.fixedItems.jrTotalJPY)}</div>
+                    <div class="text-[10px] text-inkMuted mt-0.5">${sp.fixedItems.includeJrHokuto ? 'Folded into Pot (standalone JR row = S$0)' : 'Outside Pot (5-way split in Bill table)'}</div>
+                  </div>
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stoneLine/70 text-xs tabular-nums">
+                <span class="font-semibold text-ink">Total Estimated Pot (Food + Attractions${sp.fixedItems.includeHotelTaxes ? ' + Taxes' : ''}${sp.fixedItems.includeJrHokuto ? ' + JR' : ''}):</span>
+                <span class="font-serif text-base font-semibold text-pine">${C.formatSgd(sp.estimate.perPaxSGD)}/pax · All 5: ${C.formatSgd(sp.estimate.totalSGD)} <span class="font-sans text-[11px] font-normal text-inkMuted">(${C.formatJpy(sp.estimate.totalJPY)})</span></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT CARD: PER-PERSON CONTRIBUTION SETTER & FUNDING SUMMARY -->
+          <section class="lg:col-span-5 rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-2 pb-3 border-b border-stoneLine">
+                <div>
+                  <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Shared Trip Pot · Step 2 (Pot Sizing)</span>
+                  <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Contribution &amp; Funding Summary</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkSoft border border-stoneLine">5 Adults Flat</span>
+              </div>
+
+              <!-- Editable Per-Person Contribution + Quick Pills + Match S$50 -->
+              <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-ink">Per-Person Contribution (SGD)</label>
+                  <button type="button" data-action="pot-match-50" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
+                    Match Estimate (Round to Nearest S$50 → ${C.formatSgd(sp.estimate.matchedRound50SGD)})
+                  </button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-inkMuted">S$</span>
+                    <input type="number" step="50" min="0" data-pot-input="perPersonContributionSGD" value="${sp.funding.perPaxSGD}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-stoneLine font-serif text-xl font-semibold text-ink tabular-nums" />
+                  </div>
+                  <div class="text-right tabular-nums text-xs text-inkMuted shrink-0">
+                    <div>≈ <strong class="text-ink">${C.formatJpy(sp.funding.perPaxJPY)}</strong></div>
+                    <div>per adult</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${[1150, 1200, 1300, 1400].map((amt) => `
+                    <button type="button" data-action="pot-set-contrib" data-amount="${amt}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer tabular-nums ${Math.abs(sp.funding.perPaxSGD - amt) < 0.01 ? 'bg-ink text-paper border-ink' : 'bg-white text-inkSoft border-stoneLine hover:border-ink/40'}">
+                      S$${amt.toLocaleString('en-SG')}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Total 5-Person Funded Pot -->
+              <div class="rounded-xl bg-pine-light/60 border border-pine-border p-4 tabular-nums">
+                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">Total 5-Person Funded Pot</div>
+                <div class="flex items-baseline justify-between gap-2 mt-1">
+                  <div class="font-serif text-3xl font-semibold text-ink">${C.formatSgd(sp.funding.totalPotSGD)}</div>
+                  <div class="font-serif text-xl font-semibold text-pine">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+                </div>
+                <div class="text-[11px] text-inkSoft mt-1">Converted at live FX S$1 = ¥${ledger.fx}</div>
+              </div>
+
+              <!-- Funding Shares (QY=1, CY=1, ZY=3 [Own + Parents]) -->
+              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
+                  <div class="text-[10px] uppercase font-semibold text-plum">${C.escHtml(s.sisterName)} · 1 Share</div>
+                  <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.qySGD)}</div>
+                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
+                    <input type="checkbox" data-pot-toggle="qyFunded" ${sp.funding.qyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
+                    <span>${sp.funding.qyFunded ? 'Funded ✓' : 'Mark funded'}</span>
+                  </label>
+                </div>
+                <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
+                  <div class="text-[10px] uppercase font-semibold text-inkSoft">${C.escHtml(s.bro2Name)} · 1 Share</div>
+                  <div class="font-serif text-lg font-semibold text-ink">${C.formatSgd(sp.funding.shares.cySGD)}</div>
+                  <label class="inline-flex items-center gap-1.5 text-[10.5px] text-inkSoft cursor-pointer">
+                    <input type="checkbox" data-pot-toggle="cyFunded" ${sp.funding.cyFunded ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47] cursor-pointer" />
+                    <span>${sp.funding.cyFunded ? 'Funded ✓' : 'Mark funded'}</span>
+                  </label>
+                </div>
+                <div class="rounded-xl bg-pine-light/40 border border-pine-border p-2.5 space-y-1">
+                  <div class="text-[10px] uppercase font-semibold text-pine">${C.escHtml(s.meName)} · 3 Shares</div>
+                  <div class="font-serif text-lg font-semibold text-pine">${C.formatSgd(sp.funding.shares.zyTotalSGD)}</div>
+                  <div class="text-[10px] text-inkSoft">Own ${C.formatSgd(sp.funding.shares.zyOwnSGD)} + Par ${C.formatSgd(sp.funding.shares.parentsSGD)}</div>
+                </div>
+              </div>
+
+              <!-- Projected Surplus or Shortfall -->
+              <div class="rounded-xl border p-3.5 tabular-nums ${sp.funding.isShortfall ? 'bg-maple/10 border-maple/40' : 'bg-pine-light/50 border-pine-border'}">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
+                    ${sp.funding.isShortfall ? 'Projected Shortfall vs. Estimates' : 'Projected Surplus Buffer vs. Estimates'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sp.funding.isShortfall ? 'bg-maple text-white' : 'bg-pine text-white'}">
+                    ${sp.funding.isShortfall ? 'Under-funded' : 'Cushion OK'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+                  <div>
+                    <div class="text-[10px] uppercase text-inkMuted">Per Person</div>
+                    <div class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
+                      ${sp.funding.surplusPerPaxSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.surplusPerPaxSGD))}
+                      <span class="font-normal text-inkSoft">(${sp.funding.surplusPerPaxJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.surplusPerPaxJPY))})</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] uppercase text-inkMuted">All 5 Adults</div>
+                    <div class="font-semibold ${sp.funding.isShortfall ? 'text-maple' : 'text-pine'}">
+                      ${sp.funding.surplusTotalSGD >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(sp.funding.surplusTotalSGD))}
+                      <span class="font-normal text-inkSoft">(${sp.funding.surplusTotalJPY >= 0 ? '+' : '-'}${C.formatJpy(Math.abs(sp.funding.surplusTotalJPY))})</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cash Pouch vs. Card Pool Split -->
+              <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2.5 text-xs tabular-nums">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-ink">Cash Pouch (JPY) vs. Card Pool Split</span>
+                  ${ledger.fxLockinsSummary.cashJpyTotal > 0 ? `
+                    <button type="button" data-action="pot-sync-cash-fx" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">
+                      Use Cash Lock-Ins (${C.formatJpy(ledger.fxLockinsSummary.cashJpyTotal)})
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-lg bg-white border ${sp.pools.cashPouchExceedsPot ? 'border-maple' : 'border-stoneLine'} p-2.5">
+                    <label class="block text-[10px] uppercase text-inkMuted">Physical Cash Pouch (JPY)</label>
+                    <input type="number" step="10000" min="0" data-pot-input="cashPouchTargetJPY" value="${sp.pools.cashPouchTargetJPY}" class="mt-1 w-full px-2 py-1 rounded bg-paper border border-stoneLine font-semibold text-ink text-sm tabular-nums" />
+                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cashPouchTargetSGD)} · Konbini, stalls &amp; taxes</div>
+                  </div>
+                  <div class="rounded-lg bg-white border border-stoneLine p-2.5">
+                    <div class="text-[10px] uppercase text-inkMuted">Card Pool Remainder</div>
+                    <div class="font-serif text-lg font-semibold ${sp.pools.cardPoolTargetJPY < 0 ? 'text-maple' : 'text-ink'} mt-1">${C.formatJpy(sp.pools.cardPoolTargetJPY)}</div>
+                    <div class="text-[10.5px] text-inkMuted mt-1">≈ ${C.formatSgd(sp.pools.cardPoolTargetSGD)} · Sit-down meals &amp; tickets</div>
+                  </div>
+                </div>
+                ${sp.pools.cashPouchExceedsPot ? `<div class="text-[11px] font-semibold text-maple">Cash Pouch exceeds Total Pot. Lower Cash Pouch JPY or raise Per-Person Contribution.</div>` : ''}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- ON-TRIP LIVE POT STATUS BAR & REMAINING DAILY PACE               -->
+        <!-- ================================================================ -->
+        <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-4 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
+            <div>
+              <span class="text-[10.5px] uppercase tracking-wider font-semibold text-pine">On-Trip Live Pot Tracker · Cash Pouch &amp; Card Pool</span>
+              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Live Pot Balance &amp; Daily Food/Spend Pace</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 text-inkSoft">
+                <span>Trip Day Check-In:</span>
+                <select data-pot-select="activeTripDayOverride" class="px-2.5 py-1.5 rounded-xl bg-paper border border-stoneLine font-medium text-ink text-xs">
+                  ${dayCheckInOptions.join('')}
+                </select>
+              </label>
+              <button type="button" data-action="open-add-expense" data-alloc="shared_pot" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white cursor-pointer">
+                + Log Pot Spend
+              </button>
+            </div>
+          </div>
+
+          <!-- Top 4 Pot KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-inkMuted">Total Funded Pot</div>
+              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatSgd(sp.funding.totalPotSGD)}</div>
+              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.funding.totalPotJPY)}</div>
+            </div>
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-inkMuted">Spent So Far (${sp.actuals.count} txns)</div>
+              <div class="font-serif text-xl font-semibold text-ink mt-1">${C.formatSgd(sp.actuals.spentSGD)}</div>
+              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.actuals.spentJPY)} · ${sp.actuals.pctUsed}% used</div>
+            </div>
+            <div class="rounded-xl ${sp.actuals.isOverrun ? 'bg-maple/10 border-maple/40' : 'bg-pine-light/60 border-pine-border'} border p-3.5">
+              <div class="text-[10px] uppercase tracking-wider ${potRemTone}">${sp.actuals.isOverrun ? 'Pot Overrun' : 'Remaining Balance'}</div>
+              <div class="font-serif text-xl font-semibold ${potRemTone} mt-1">${C.formatSgd(sp.actuals.remainingSGD)}</div>
+              <div class="text-[11px] text-inkSoft">${C.formatJpy(sp.actuals.remainingJPY)}</div>
+            </div>
+            <div class="rounded-xl bg-amberWarm-light/60 border border-amberWarm-border p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-amberWarm">Remaining Daily Pace</div>
+              <div class="font-serif text-xl font-semibold text-ink mt-1">${sp.pace.remainingDays > 0 ? `${C.formatJpy(sp.pace.groupPerDayJPY)}/d` : 'Trip Done'}</div>
+              <div class="text-[11px] text-inkSoft">
+                ${sp.pace.remainingDays > 0
+                  ? `${C.formatSgd(sp.pace.groupPerDaySGD)}/d all 5 · ${C.formatSgd(sp.pace.perPaxPerDaySGD)}/pax (${sp.pace.remainingDays}d left)`
+                  : `Final balance: ${C.formatSgd(sp.actuals.remainingSGD)}`}
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Pot Progress Bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-inkSoft tabular-nums">
+              <span>Overall Pot Utilization (${sp.actuals.pctUsed}%)</span>
+              <span>${C.formatJpy(sp.actuals.spentJPY)} / ${C.formatJpy(sp.funding.totalPotJPY)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-sand overflow-hidden border border-stoneLine">
+              <div class="h-full transition-all ${sp.actuals.isOverrun ? 'bg-maple' : sp.actuals.pctUsed >= 80 ? 'bg-amberWarm' : 'bg-pine'}" style="width:${potBarPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Cash Pouch Remaining vs. Card Pool Remaining -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 tabular-nums">
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-ink">Physical Cash Pouch (Cash JPY)</span>
+                <span class="font-semibold ${sp.actuals.cashPouchRemainingJPY < 0 ? 'text-maple' : 'text-pine'}">Left: ${C.formatJpy(sp.actuals.cashPouchRemainingJPY)} <span class="font-normal text-inkMuted">(${C.formatSgd(sp.actuals.cashPouchRemainingSGD)})</span></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
+                <div class="h-full ${sp.actuals.cashPouchRemainingJPY < 0 ? 'bg-maple' : 'bg-amberWarm'}" style="width:${cashBarPct}%"></div>
+              </div>
+              <div class="flex justify-between text-[10.5px] text-inkMuted">
+                <span>Spent: ${C.formatJpy(sp.actuals.cashPouchSpentJPY)} (${C.formatSgd(sp.actuals.cashPouchSpentSGD)})</span>
+                <span>Target: ${C.formatJpy(sp.pools.cashPouchTargetJPY)}</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-ink">Card Pool (5 Cards + Cash SGD)</span>
+                <span class="font-semibold ${sp.actuals.cardPoolRemainingSGD < 0 ? 'text-maple' : 'text-pine'}">Left: ${C.formatJpy(sp.actuals.cardPoolRemainingJPY)} <span class="font-normal text-inkMuted">(${C.formatSgd(sp.actuals.cardPoolRemainingSGD)})</span></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
+                <div class="h-full ${sp.actuals.cardPoolRemainingSGD < 0 ? 'bg-maple' : 'bg-pine'}" style="width:${cardBarPct}%"></div>
+              </div>
+              <div class="flex justify-between text-[10.5px] text-inkMuted">
+                <span>Spent: ${C.formatJpy(sp.actuals.cardPoolSpentJPY)} (${C.formatSgd(sp.actuals.cardPoolSpentSGD)})</span>
+                <span>Target: ${C.formatJpy(sp.pools.cardPoolTargetJPY)} (${C.formatSgd(sp.pools.cardPoolTargetSGD)})</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Day 14 Tokyo Check-In / End-of-Trip True-Up Strip -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl bg-sand/60 border border-stoneLine px-3.5 py-2.5 text-xs tabular-nums">
+            <div class="text-inkSoft">
+              <strong class="text-ink">${sp.pace.currentDay === 14 ? 'Day 14 Tokyo Check-In:' : 'End-of-Trip Pot True-Up:'}</strong>
+              ${sp.trueUp.isRefund
+                ? `Remaining ${C.formatSgd(sp.trueUp.totalRemainingSGD)} (${C.formatJpy(sp.trueUp.totalRemainingJPY)}) = <strong>${C.formatSgd(sp.trueUp.remainingPerPaxSGD)}/pax</strong> (${C.formatJpy(sp.trueUp.remainingPerPaxJPY)}/pax) available for Day 16 farewell dinner or final refund.`
+                : `Pot overrun by <strong class="text-maple">${C.formatSgd(Math.abs(sp.trueUp.totalRemainingSGD))}</strong> = <strong class="text-maple">${C.formatSgd(Math.abs(sp.trueUp.remainingPerPaxSGD))}/pax</strong> top-up across 5 shares.`}
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink shrink-0 cursor-pointer">
+              <input type="checkbox" data-pot-toggle="includePotTrueUpInSettlement" ${sp.trueUp.includeInSettlement ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#6B4E71] cursor-pointer" />
+              <span>Fold True-Up into Tracker B (Post-Trip)</span>
+            </label>
+          </div>
+        </section>
 
         <!-- LIVE PROJECTED BILL BREAKDOWN (FULL TRANSPARENCY TABLE) -->
         <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3 shadow-xs">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Live Projected Bill Breakdown</h3>
-              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong>: hotels &amp; transport swap from estimate to actual as you book in Modules 1 &amp; 2; attractions, local trains &amp; dining add live from the Expense Ledger below without double-counting.</p>
+              <p class="text-xs text-inkMuted">Every dollar behind <strong>${C.formatSgd(ms.projectedTrueTotalSGD)}</strong>: Taxes &amp; JR Hokuto automatically zero out here when folded into the Shared Trip Pot, and Car charges stay 100% ${C.escHtml(s.meName)} with zero double-counting.</p>
             </div>
             <button type="button" data-action="toggle-hotel-breakdown" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sand hover:bg-stoneLine/70 text-ink cursor-pointer">
               ${showHotelDetails ? 'Hide 7-Stop Hotel Math ▲' : 'Show 7-Stop Hotel Math ▾'}
@@ -195,23 +716,27 @@
                   <th class="py-2 pr-3">Status</th>
                   <th class="py-2 pr-3 text-right">${C.escHtml(s.meName)} Own</th>
                   <th class="py-2 pr-3 text-right">${C.escHtml(s.parent1Name)} + ${C.escHtml(s.parent2Name)}</th>
-                  <th class="py-2 pr-3 text-right text-pine">${C.escHtml(s.meName)}’s Bill</th>
+                  <th class="py-2 pr-3 text-right text-pine">${C.escHtml(s.meName)}'s Bill</th>
                   <th class="py-2 pr-3 text-right">${C.escHtml(s.bro2Name)}</th>
                   <th class="py-2 text-right">${C.escHtml(s.sisterName)}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stoneLine/70">
                 ${breakdown.map((row) => {
-                  const statusCls = row.isBooked
-                    ? 'bg-pine-light text-pine border border-pine-border'
-                    : row.id === 'train'
-                      ? 'bg-plum-light text-plum border border-plum-border'
-                      : 'bg-sand text-inkSoft border border-stoneLine';
+                  const statusCls = row.foldedIntoPot
+                    ? 'bg-pine-light/60 text-pine border border-pine-border'
+                    : row.isBooked
+                      ? 'bg-pine-light text-pine border border-pine-border'
+                      : row.id === 'shared_pot'
+                        ? 'bg-amberWarm-light text-amberWarm border border-amberWarm-border'
+                        : row.id === 'train'
+                          ? 'bg-plum-light text-plum border border-plum-border'
+                          : 'bg-sand text-inkSoft border border-stoneLine';
                   const rowDelta = Math.abs(row.deltaMyTotalSGD) >= 0.01
-                    ? `<div class="text-[10px] ${row.deltaMyTotalSGD < 0 ? 'text-pine' : 'text-maple'}">${row.deltaMyTotalSGD < 0 ? '−' : '+'}${C.formatSgd(Math.abs(row.deltaMyTotalSGD))} vs plan</div>`
+                    ? `<div class="text-[10px] ${row.deltaMyTotalSGD < 0 ? 'text-pine' : 'text-maple'}">${row.deltaMyTotalSGD < 0 ? '-' : '+'}${C.formatSgd(Math.abs(row.deltaMyTotalSGD))} vs plan</div>`
                     : '';
                   return `
-                    <tr class="hover:bg-paper/60">
+                    <tr class="hover:bg-paper/60 ${row.foldedIntoPot ? 'opacity-70 bg-paper/40' : ''}">
                       <td class="py-2.5 pr-3">
                         <div class="font-semibold text-ink flex items-center gap-2">
                           <span>${C.escHtml(row.label)}</span>
@@ -277,7 +802,7 @@
                                       <td class="py-1.5 px-2 text-right">${C.formatSgd(st.actualMeSGD)}</td>
                                       <td class="py-1.5 px-2 text-right">${C.formatSgd(st.actualParentsSGD)}</td>
                                       <td class="py-1.5 px-2 text-right font-semibold text-pine">
-                                        ${C.formatSgd(stMy)}${Math.abs(stDiff) >= 0.01 ? ` <span class="text-[9.5px] ${stDiff < 0 ? 'text-pine' : 'text-maple'}">(${stDiff < 0 ? '−' : '+'}${C.formatSgd(Math.abs(stDiff))})</span>` : ''}
+                                        ${C.formatSgd(stMy)}${Math.abs(stDiff) >= 0.01 ? ` <span class="text-[9.5px] ${stDiff < 0 ? 'text-pine' : 'text-maple'}">(${stDiff < 0 ? '-' : '+'}${C.formatSgd(Math.abs(stDiff))})</span>` : ''}
                                       </td>
                                       <td class="py-1.5 px-2 text-right text-inkSoft">${C.formatSgd(st.actualBro2SGD)}</td>
                                       <td class="py-1.5 px-2.5 text-right text-inkSoft">${C.formatSgd(st.actualSisterSGD)}</td>
@@ -295,7 +820,7 @@
               </tbody>
               <tfoot>
                 <tr class="border-t-2 border-stoneLine bg-sand/40 font-semibold text-ink">
-                  <td class="py-2.5 pr-3" colspan="2">Total Live Projected Bill (excl. Parents’ Self-Paid Flights)</td>
+                  <td class="py-2.5 pr-3" colspan="2">Total Live Projected Bill (excl. Parents' Self-Paid Flights)</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(pb.meOwnSGD)}</td>
                   <td class="py-2.5 pr-3 text-right">${C.formatSgd(pb.parentsCoverageSGD)}</td>
                   <td class="py-2.5 pr-3 text-right text-pine text-sm">${C.formatSgd(pb.myTrueTotalSGD)}</td>
@@ -307,15 +832,62 @@
           </div>
         </section>
 
+        <!-- SIBLING-FACING FULL TRIP FORMULA SUMMARY CARDS -->
+        <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-3 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-lg font-medium text-ink">Sibling-Facing "Full Trip Formula" Summary</h3>
+              <p class="text-xs text-inkMuted">Clean per-sibling breakdown using the Shared Trip Pot (synced automatically to the Hotel Picker Full Trip Formula card).</p>
+            </div>
+            <span class="text-xs text-inkMuted tabular-nums">Pot Includes: ${C.escHtml(sf.potIncludedItems.join(' · '))}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs tabular-nums">
+            ${[
+              { sib: b2, fullTotal: sf.bro2FullTripSGD, taxVal: sf.standaloneTaxBro2SGD, roleNote: '2p room ÷ 2' },
+              { sib: sis, fullTotal: sf.sisterFullTripSGD, taxVal: sf.standaloneTaxSisterSGD, roleNote: '3p room ÷ 3' },
+            ].map((item) => `
+              <div class="rounded-xl bg-paper border border-stoneLine p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-stoneLine/70">
+                  <div>
+                    <span class="font-serif text-lg font-semibold text-ink">${C.escHtml(item.sib.name)}</span>
+                    <span class="ml-1.5 text-[11px] text-inkMuted">(${item.roleNote})</span>
+                  </div>
+                  <button type="button" data-action="copy-sibling-formula" data-sib="${item.sib.id}" class="px-2.5 py-1 rounded-lg bg-white border border-stoneLine hover:bg-sand text-[11px] font-semibold text-pine cursor-pointer">
+                    Copy Formula
+                  </button>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between"><span class="text-inkSoft">Hotels (16 nights, 3+2 split)</span><strong class="text-ink">${C.formatSgd(item.sib.projectedHotelSGD)}</strong></div>
+                  <div class="flex justify-between"><span class="text-inkSoft">Flights (SIN ⇄ HND ⇄ CTS)</span><strong class="text-ink">${C.formatSgd(sf.flightPerAdultSGD)}</strong></div>
+                  <div class="flex justify-between">
+                    <div>
+                      <span class="font-medium text-ink">Shared Trip Pot (1 share)</span>
+                      <div class="text-[10.5px] text-inkMuted">${C.escHtml(sf.potIncludedItems.join(', '))}</div>
+                    </div>
+                    <strong class="text-pine">${C.formatSgd(sf.potPerPersonSGD)}</strong>
+                  </div>
+                  ${!sf.includeHotelTaxesInPot ? `<div class="flex justify-between"><span class="text-inkSoft">Hotel On-Site Taxes</span><strong class="text-ink">${C.formatSgd(item.taxVal)}</strong></div>` : ''}
+                  ${!sf.includeJrHokutoInPot ? `<div class="flex justify-between"><span class="text-inkSoft">JR Limited Express Hokuto</span><strong class="text-ink">${C.formatSgd(sf.standaloneJrPerPaxSGD)}</strong></div>` : ''}
+                  <div class="flex justify-between"><span class="text-inkSoft">Rental Car + Driving Costs (fuel, HEP/tolls, parking)</span><strong class="text-pine">S$0</strong></div>
+                </div>
+                <div class="pt-2 border-t border-stoneLine flex items-baseline justify-between">
+                  <span class="font-semibold text-ink">Est. Full Trip Total</span>
+                  <span class="font-serif text-xl font-semibold text-ink">${C.formatSgd(item.fullTotal)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
         <!-- PAYMENT MODES & CARD MONTHLY CAP TRACKER + FX LOCK-INS -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <section class="lg:col-span-8 rounded-2xl bg-white border border-stoneLine p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-serif text-lg font-medium text-ink">Spend by Mode of Payment &amp; Card Cap Monitor</h3>
-                <p class="text-xs text-inkMuted">Every expense records its exact card or cash mode. Watch 4 MPD monthly caps below.</p>
+                <p class="text-xs text-inkMuted">Includes Shared Pot, Car, and Core expenses across all 7 payment modes. Watch 4 MPD monthly caps below.</p>
               </div>
-              <button type="button" data-action="open-settings" class="text-xs font-medium text-pine hover:underline cursor-pointer">Manage Cards</button>
+              <button type="button" data-action="open-settings" class="text-xs font-medium text-pine hover:underline cursor-pointer">Manage Settings</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
               ${modes.map((m) => {
@@ -423,25 +995,31 @@
           </div>
         </section>
 
-        <!-- EXPENSE LEDGER (WITH PAYMENT MODE FILTER) + SETTLEMENT LOG -->
+        <!-- EXPENSE LEDGER (WITH ALLOCATION + PAYMENT MODE FILTERS) + SETTLEMENT LOG -->
         <section class="rounded-2xl bg-white border border-stoneLine p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Expense Ledger (${filteredExp.length})</h3>
-              <p class="text-xs text-inkMuted">Filter by Payment Mode to reconcile credit card statements &amp; Cash JPY.</p>
+              <p class="text-xs text-inkMuted">Filter by Allocation Type or Payment Mode to reconcile the Shared Trip Pot, ZY Car expenses, and credit card statements.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <select data-action="filter-expense-alloc" class="px-3 py-1.5 rounded-xl bg-paper border border-stoneLine text-xs font-medium text-ink">
+                <option value="ALL" ${allocFilter === 'ALL' ? 'selected' : ''}>All Allocations</option>
+                <option value="shared_pot" ${allocFilter === 'shared_pot' ? 'selected' : ''}>Shared Pot Only</option>
+                <option value="zy_car" ${allocFilter === 'zy_car' ? 'selected' : ''}>ZY Car Only</option>
+                <option value="custom" ${allocFilter === 'custom' ? 'selected' : ''}>Custom / Core Splits</option>
+              </select>
               <select data-action="filter-expense-paymode" class="px-3 py-1.5 rounded-xl bg-paper border border-stoneLine text-xs font-medium text-ink">
                 <option value="ALL" ${payFilter === 'ALL' ? 'selected' : ''}>All Payment Modes</option>
                 ${modes.map((m) => `<option value="${C.escHtml(m.Label)}" ${payFilter === m.Label ? 'selected' : ''}>${C.escHtml(m.Label)}</option>`).join('')}
               </select>
-              <button type="button" data-action="open-add-expense" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine text-white cursor-pointer">+ Add Expense</button>
+              <button type="button" data-action="open-add-expense" data-alloc="shared_pot" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine text-white cursor-pointer">+ Add Expense</button>
             </div>
           </div>
 
           ${filteredExp.length === 0 ? `
             <div class="rounded-xl bg-paper border border-dashed border-stoneLine p-6 text-center text-xs text-inkMuted">
-              No expenses logged yet. Click <strong>+ Log Expense (w/ Card/Cash)</strong> when you book flights, hotels, car, or trip spend. Every entry captures its exact <strong>Payment Mode</strong> and automatically updates both <strong>My Spend</strong> and <strong>Siblings Owe Me</strong>.
+              No matching expenses logged yet. Click <strong>+ Add Expense</strong> to log a <strong>Shared Pot</strong> meal/attraction, a <strong>ZY Car Expense</strong> (fuel, HEP/tolls, parking), or a <strong>Custom / Core Split</strong>.
             </div>
           ` : `
             <div class="overflow-x-auto">
@@ -449,7 +1027,7 @@
                 <thead>
                   <tr class="border-b border-stoneLine text-[10.5px] uppercase tracking-wider text-inkMuted">
                     <th class="py-2 pr-3">Date</th>
-                    <th class="py-2 pr-3">Item &amp; Split</th>
+                    <th class="py-2 pr-3">Item &amp; Allocation</th>
                     <th class="py-2 pr-3">Payment Mode</th>
                     <th class="py-2 pr-3">Paid By</th>
                     <th class="py-2 pr-3 text-right">Amount</th>
@@ -460,12 +1038,21 @@
                 <tbody class="divide-y divide-stoneLine/60">
                   ${filteredExp.map((e) => {
                     const al = C.allocateExpense(e, ledger.fx);
+                    const isCashJpy = String(e.PaymentMode || '').trim() === 'Cash (JPY)';
+                    const allocBadge = al.allocationType === 'shared_pot'
+                      ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-pine-light text-pine border border-pine-border">Shared Pot · ${isCashJpy ? 'Cash Pouch' : 'Card Pool'}</span>`
+                      : al.allocationType === 'zy_car'
+                        ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">ZY Car (100% ${C.escHtml(s.meName)})</span>`
+                        : `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium bg-plum-light text-plum border border-plum-border">Custom / Core</span>`;
                     return `
                       <tr class="hover:bg-paper">
                         <td class="py-2.5 pr-3 whitespace-nowrap text-inkSoft">${C.escHtml(e.Date)}</td>
                         <td class="py-2.5 pr-3">
-                          <div class="font-semibold text-ink">${C.escHtml(e.Description)}</div>
-                          <div class="text-[10.5px] text-inkMuted">${C.escHtml(e.Category)} · ${C.escHtml(SPLIT_RULE_LABELS[e.SplitRule] || e.SplitRule)}</div>
+                          <div class="font-semibold text-ink flex flex-wrap items-center gap-1.5">
+                            <span>${C.escHtml(e.Description)}</span>
+                            ${allocBadge}
+                          </div>
+                          <div class="text-[10.5px] text-inkMuted mt-0.5">${C.escHtml(e.Category)} · ${C.escHtml(SPLIT_RULE_LABELS[e.SplitRule] || e.SplitRule)}</div>
                         </td>
                         <td class="py-2.5 pr-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-sand border border-stoneLine font-medium text-ink">${C.escHtml(e.PaymentMode)}</span></td>
                         <td class="py-2.5 pr-3 whitespace-nowrap text-inkSoft">${C.escHtml(C.getPersonLabel(e.PaidBy, s))}</td>
@@ -512,6 +1099,7 @@
 
   global.DashboardModule5 = {
     SPLIT_RULE_LABELS,
+    buildSiblingFormulaText,
     buildSiblingCopyText,
     renderBudgetModule,
   };

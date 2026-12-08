@@ -1017,7 +1017,7 @@
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
             <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">${C.escHtml(s.meName)}’s Projected Bill</div>
             <div class="font-serif text-2xl font-semibold text-ink tabular-nums mt-1">${C.formatSgd(ledger.mySpend.projectedTrueTotalSGD)}</div>
-            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Logged: ${C.formatSgd(ledger.mySpend.actualTrueTotalSGD)} · Extras +${C.formatSgd(ledger.mySpend.projectedExtrasSGD)}</div>
+            <div class="text-[11px] text-inkSoft mt-0.5 truncate">Pot Left: ${C.formatSgd(ledger.sharedPot.actuals.remainingSGD)} · Logged: ${C.formatSgd(ledger.mySpend.actualTrueTotalSGD)}</div>
           </div>
           <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-4">
             <div class="text-[10px] uppercase tracking-wider font-semibold text-plum">Siblings Owe ${C.escHtml(s.meName)}</div>
@@ -1077,6 +1077,7 @@
       // =====================================================================
       function showSettingsModal() {
         const s = app.state.settings;
+        const isFxLocked = String(s.fxRateLocked || '').toUpperCase() === 'TRUE';
         openModal('Dashboard Settings & Traveler Names', `
           <form id="settings-form" class="space-y-4 text-xs">
             <div class="rounded-xl bg-sand/60 border border-stoneLine p-3.5 space-y-3">
@@ -1087,7 +1088,13 @@
                 <label class="block"><span class="text-inkSoft">Sister</span><input name="sisterName" value="${C.escHtml(s.sisterName)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
                 <label class="block"><span class="text-inkSoft">Parent 1</span><input name="parent1Name" value="${C.escHtml(s.parent1Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
                 <label class="block"><span class="text-inkSoft">Parent 2</span><input name="parent2Name" value="${C.escHtml(s.parent2Name)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
-                <label class="block"><span class="text-inkSoft">FX Rate (JPY per 1 SGD)</span><input name="fxRate" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+                <div class="space-y-1.5">
+                  <label class="block"><span class="text-inkSoft">FX Rate (JPY per 1 SGD · ${C.escHtml(app.state.liveFxSource || 'Live')})</span><input name="fxRate" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] text-inkSoft cursor-pointer">
+                    <input name="fxRateLocked" type="checkbox" ${isFxLocked ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#2E5A47]" />
+                    <span>Lock manual FX rate (unchecked = auto-load live FX)</span>
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -1136,10 +1143,11 @@
             </div>
           </form>
         `);
-        document.getElementById('settings-form').addEventListener('submit', (ev) => {
+        document.getElementById('settings-form').addEventListener('submit', async (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
           setLocalGhPat(fd.get('ghPat') || '');
+          const lockChecked = Boolean(fd.get('fxRateLocked'));
           const next = {
             meName: fd.get('meName').trim() || 'Brother 1 (Me)',
             bro2Name: fd.get('bro2Name').trim() || 'Brother 2',
@@ -1147,14 +1155,24 @@
             parent1Name: fd.get('parent1Name').trim() || 'Dad',
             parent2Name: fd.get('parent2Name').trim() || 'Mum',
             fxRate: String(fd.get('fxRate') || '123.57'),
+            fxRateLocked: lockChecked ? 'TRUE' : 'FALSE',
             apiUrl: fd.get('apiUrl').trim(),
             wanderlogShareUrl: fd.get('wanderlogShareUrl').trim(),
           };
+          if (!lockChecked) {
+            const freshFx = await C.fetchLiveFx();
+            if (freshFx && freshFx.rate) {
+              next.fxRate = String(freshFx.rate);
+              app.state.liveFxSource = freshFx.source;
+            }
+          } else {
+            app.state.liveFxSource = 'Manual Locked';
+          }
           Object.assign(app.state.settings, next);
           persistLocalAndCloud({ action: 'saveSettings', settings: next });
           closeModal();
           renderActiveTab();
-          showToast('Saved traveler names & settings!');
+          showToast(lockChecked ? `Saved settings (FX locked at ¥${next.fxRate})` : `Saved settings (Live FX ¥${next.fxRate})`);
         });
       }
 
@@ -1279,29 +1297,60 @@
         });
       }
 
-      function showAddExpenseModal() {
+      function showAddExpenseModal(defaultAlloc) {
         const s = app.state.settings;
         const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
         const today = new Date().toISOString().slice(0, 10);
-        openModal('Log Expense (Mode of Payment Required)', `
+        const initAlloc = ['shared_pot', 'zy_car', 'custom'].includes(defaultAlloc) ? defaultAlloc : 'shared_pot';
+        const customRules = Object.entries(window.DashboardModule5.SPLIT_RULE_LABELS)
+          .filter(([k]) => k !== 'Shared_Pot' && k !== 'ZY_Car_Expense');
+        openModal('Log Expense (Shared Pot / ZY Car / Custom Split)', `
           <form id="expense-form" class="space-y-3 text-xs">
+            <!-- Expense Allocation Type Selector -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-ink">Expense Allocation Type</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'shared_pot' ? 'border-pine bg-pine-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
+                  <input type="radio" name="AllocationType" value="shared_pot" ${initAlloc === 'shared_pot' ? 'checked' : ''} class="mt-0.5 accent-[#2E5A47]" />
+                  <div>
+                    <div class="font-semibold text-ink">Shared Pot</div>
+                    <div class="text-[10px] text-inkSoft">5-way flat · Cash Pouch or Card Pool</div>
+                  </div>
+                </label>
+                <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'zy_car' ? 'border-amberWarm bg-amberWarm-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
+                  <input type="radio" name="AllocationType" value="zy_car" ${initAlloc === 'zy_car' ? 'checked' : ''} class="mt-0.5 accent-[#9A6324]" />
+                  <div>
+                    <div class="font-semibold text-ink">ZY Car Expense</div>
+                    <div class="text-[10px] text-inkSoft">100% ${C.escHtml(s.meName)} · Excluded from Pot</div>
+                  </div>
+                </label>
+                <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'custom' ? 'border-plum bg-plum-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
+                  <input type="radio" name="AllocationType" value="custom" ${initAlloc === 'custom' ? 'checked' : ''} class="mt-0.5 accent-[#6B4E71]" />
+                  <div>
+                    <div class="font-semibold text-ink">Custom / Individual</div>
+                    <div class="text-[10px] text-inkSoft">Bullet-by-bullet non-pot split</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
               <label class="block"><span class="text-inkSoft">Category</span>
-                <select name="Category" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                  ${['Attraction', 'Local Transit', 'Food', 'Fuel / Tolls', 'Train', 'Hotel', 'Flight', 'Car', 'Tax', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
+                <select name="Category" id="exp-category-select" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${['Food', 'Attraction', 'Local Transit', 'Fuel / Tolls', 'Parking', 'Train', 'Tax', 'Hotel', 'Flight', 'Car', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
                 </select>
               </label>
-              <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. Mt. Hakodate Ropeway (5 pax), JR Rapid Airport, or La Vista Deposit" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
+              <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. Furano Soup Curry (5 pax), Mt. Hakodate Ropeway, or ENEOS Fuel" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
               <label class="block"><span class="text-inkSoft">Currency</span>
                 <select name="Currency" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  <option value="JPY" selected>JPY (¥)</option>
                   <option value="SGD">SGD (S$)</option>
-                  <option value="JPY">JPY (¥)</option>
                 </select>
               </label>
-              <label class="block"><span class="text-inkSoft">Amount</span><input name="OriginalAmount" type="number" step="0.01" placeholder="e.g. 9000" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
+              <label class="block"><span class="text-inkSoft">Amount</span><input name="OriginalAmount" type="number" step="0.01" placeholder="e.g. 12500" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
               <label class="block"><span class="text-inkSoft font-semibold text-maple">Mode of Payment (Card / Cash) *</span>
-                <select name="PaymentMode" class="mt-1 w-full px-3 py-2 rounded-xl bg-amberWarm-light/50 border border-amberWarm-border font-semibold" required>
+                <select name="PaymentMode" id="exp-paymode-select" class="mt-1 w-full px-3 py-2 rounded-xl bg-amberWarm-light/50 border border-amberWarm-border font-semibold" required>
                   ${modes.map((m) => `<option value="${C.escHtml(m.Label)}">${C.escHtml(m.Label)}</option>`).join('')}
                 </select>
               </label>
@@ -1312,33 +1361,106 @@
                   <option value="sister">${C.escHtml(s.sisterName)}</option>
                 </select>
               </label>
-              <label class="block sm:col-span-2"><span class="text-inkSoft">How should this split? (Parents share ALWAYS rolls into ${C.escHtml(s.meName)}’s spend)</span>
-                <select name="SplitRule" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                  ${Object.entries(window.DashboardModule5.SPLIT_RULE_LABELS).map(([k, lbl]) => `<option value="${k}">${C.escHtml(lbl)}</option>`).join('')}
+              <label id="exp-splitrule-wrap" class="block sm:col-span-2 ${initAlloc === 'custom' ? '' : 'hidden'}">
+                <span class="text-inkSoft">Custom Split Rule (Parents share ALWAYS rolls into ${C.escHtml(s.meName)}'s spend)</span>
+                <select name="SplitRule" id="exp-splitrule-select" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
+                  ${customRules.map(([k, lbl]) => `<option value="${k}">${C.escHtml(lbl)}</option>`).join('')}
                 </select>
               </label>
+              <div id="exp-custom-shares-wrap" class="hidden sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-paper border border-stoneLine p-2.5">
+                <label class="block"><span class="text-[10px] text-inkMuted">${C.escHtml(s.meName)} (SGD)</span><input name="MeShareSGD" type="number" step="0.01" value="0" class="mt-0.5 w-full px-2 py-1 rounded bg-white border border-stoneLine tabular-nums" /></label>
+                <label class="block"><span class="text-[10px] text-inkMuted">Parents (SGD)</span><input name="ParentsShareSGD" type="number" step="0.01" value="0" class="mt-0.5 w-full px-2 py-1 rounded bg-white border border-stoneLine tabular-nums" /></label>
+                <label class="block"><span class="text-[10px] text-inkMuted">${C.escHtml(s.bro2Name)} (SGD)</span><input name="Bro2ShareSGD" type="number" step="0.01" value="0" class="mt-0.5 w-full px-2 py-1 rounded bg-white border border-stoneLine tabular-nums" /></label>
+                <label class="block"><span class="text-[10px] text-inkMuted">${C.escHtml(s.sisterName)} (SGD)</span><input name="SisterShareSGD" type="number" step="0.01" value="0" class="mt-0.5 w-full px-2 py-1 rounded bg-white border border-stoneLine tabular-nums" /></label>
+              </div>
               <label class="block"><span class="text-inkSoft">FX Rate Used (if JPY; default ¥${s.fxRate})</span><input name="FXRateUsed" type="number" step="0.01" value="${C.escHtml(s.fxRate)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Notes</span><input name="Notes" placeholder="Optional card promo / ref" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
             </div>
-            <div class="rounded-xl bg-sand/60 border border-stoneLine px-3 py-2 text-[11px] text-inkSoft">
-              <strong>Live Projected Bill:</strong> Attractions, Local Transit, Food, Fuel/Tolls &amp; extra trains add automatically to your Projected Bill. Hotel, Flight, Car, Tax &amp; JR Hokuto entries track your card caps &amp; sibling splits without double-counting Modules 2–3.
-            </div>
+            <div id="exp-alloc-preview" class="rounded-xl bg-pine-light/60 border border-pine-border px-3 py-2 text-[11px] text-inkSoft"></div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Expense</button>
             </div>
           </form>
         `);
-        document.getElementById('expense-form').addEventListener('submit', (ev) => {
+
+        const form = document.getElementById('expense-form');
+        const catSel = document.getElementById('exp-category-select');
+        const paySel = document.getElementById('exp-paymode-select');
+        const splitWrap = document.getElementById('exp-splitrule-wrap');
+        const splitSel = document.getElementById('exp-splitrule-select');
+        const customSharesWrap = document.getElementById('exp-custom-shares-wrap');
+        const previewEl = document.getElementById('exp-alloc-preview');
+
+        function getSelectedAlloc() {
+          const checked = form.querySelector('input[name="AllocationType"]:checked');
+          return checked ? checked.value : 'shared_pot';
+        }
+
+        function syncExpenseFormUi() {
+          const alloc = getSelectedAlloc();
+          form.querySelectorAll('.alloc-pill').forEach((lbl) => {
+            const inp = lbl.querySelector('input[name="AllocationType"]');
+            const v = inp ? inp.value : '';
+            const active = v === alloc;
+            if (v === 'shared_pot') {
+              lbl.className = `alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${active ? 'border-pine bg-pine-light/60' : 'border-stoneLine bg-white hover:bg-paper'}`;
+            } else if (v === 'zy_car') {
+              lbl.className = `alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${active ? 'border-amberWarm bg-amberWarm-light/60' : 'border-stoneLine bg-white hover:bg-paper'}`;
+            } else {
+              lbl.className = `alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${active ? 'border-plum bg-plum-light/60' : 'border-stoneLine bg-white hover:bg-paper'}`;
+            }
+          });
+          splitWrap.classList.toggle('hidden', alloc !== 'custom');
+          customSharesWrap.classList.toggle('hidden', !(alloc === 'custom' && splitSel.value === 'Custom'));
+
+          if (alloc === 'shared_pot') {
+            const isCashJpy = paySel.value === 'Cash (JPY)';
+            previewEl.className = 'rounded-xl bg-pine-light/60 border border-pine-border px-3 py-2 text-[11px] text-inkSoft';
+            previewEl.innerHTML = isCashJpy
+              ? `<strong>Shared Pot (Cash Pouch):</strong> Strict 5-way flat split drawn from your <strong>Physical Cash Pouch (JPY)</strong>. Zero double-counting in Projected Bill.`
+              : `<strong>Shared Pot (Card Pool):</strong> Strict 5-way flat split drawn from your <strong>Card Pool</strong> via <strong>${C.escHtml(paySel.value)}</strong> (tracks 4 MPD cap). Zero double-counting in Projected Bill.`;
+          } else if (alloc === 'zy_car') {
+            previewEl.className = 'rounded-xl bg-amberWarm-light/70 border border-amberWarm-border px-3 py-2 text-[11px] text-inkSoft';
+            previewEl.innerHTML = `<strong>ZY Car Expense (100% ${C.escHtml(s.meName)}):</strong> S$0 for ${C.escHtml(s.bro2Name)}, ${C.escHtml(s.sisterName)}, and Parents. Excluded from the Shared Trip Pot.`;
+          } else {
+            previewEl.className = 'rounded-xl bg-plum-light/50 border border-plum-border px-3 py-2 text-[11px] text-inkSoft';
+            previewEl.innerHTML = `<strong>Custom / Individual Split:</strong> Excluded from Shared Trip Pot. Hotel, Flight, Car, Tax &amp; JR Hokuto entries track card caps &amp; sibling splits without double-counting Modules 1-2.`;
+          }
+        }
+
+        form.querySelectorAll('input[name="AllocationType"]').forEach((r) => r.addEventListener('change', syncExpenseFormUi));
+        paySel.addEventListener('change', syncExpenseFormUi);
+        splitSel.addEventListener('change', syncExpenseFormUi);
+        catSel.addEventListener('change', () => {
+          const cat = catSel.value;
+          if (cat === 'Car' || cat === 'Fuel / Tolls' || cat === 'Parking') {
+            const carRadio = form.querySelector('input[name="AllocationType"][value="zy_car"]');
+            if (carRadio) carRadio.checked = true;
+          } else if (cat === 'Hotel' || cat === 'Flight') {
+            const custRadio = form.querySelector('input[name="AllocationType"][value="custom"]');
+            if (custRadio) custRadio.checked = true;
+          }
+          syncExpenseFormUi();
+        });
+        syncExpenseFormUi();
+
+        form.addEventListener('submit', (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
+          const alloc = getSelectedAlloc();
+          const splitRule = alloc === 'shared_pot'
+            ? 'Shared_Pot'
+            : alloc === 'zy_car'
+              ? 'ZY_Car_Expense'
+              : fd.get('SplitRule');
           const exp = {
             ExpenseID: 'EXP_' + Date.now(),
             Date: fd.get('Date'),
             Category: fd.get('Category'),
             LinkedRefID: '',
             Description: fd.get('Description').trim(),
-            SplitRule: fd.get('SplitRule'),
+            SplitRule: splitRule,
             Currency: fd.get('Currency'),
             OriginalAmount: Number(fd.get('OriginalAmount')),
             FXRateUsed: Number(fd.get('FXRateUsed') || s.fxRate),
@@ -1347,6 +1469,12 @@
             Status: 'Paid',
             Notes: fd.get('Notes').trim(),
           };
+          if (splitRule === 'Custom') {
+            exp.MeShareSGD = Number(fd.get('MeShareSGD') || 0);
+            exp.ParentsShareSGD = Number(fd.get('ParentsShareSGD') || 0);
+            exp.Bro2ShareSGD = Number(fd.get('Bro2ShareSGD') || 0);
+            exp.SisterShareSGD = Number(fd.get('SisterShareSGD') || 0);
+          }
           const al = C.allocateExpense(exp, s.fxRate);
           exp.AmountSGD = al.amountSGD;
           exp.MeShareSGD = al.meShareSGD;
@@ -1357,7 +1485,8 @@
           persistLocalAndCloud({ action: 'upsertRow', sheet: 'Expenses', keyCol: 'ExpenseID', keyVal: exp.ExpenseID, row: exp });
           closeModal();
           renderActiveTab();
-          showToast(`Logged ${C.formatSgd(exp.AmountSGD)} via ${exp.PaymentMode}`);
+          const poolNote = alloc === 'shared_pot' ? (exp.PaymentMode === 'Cash (JPY)' ? ' (Cash Pouch)' : ' (Card Pool)') : (alloc === 'zy_car' ? ' (100% ZY Car)' : '');
+          showToast(`Logged ${C.formatSgd(exp.AmountSGD)} via ${exp.PaymentMode}${poolNote}`);
         });
       }
 
@@ -1636,7 +1765,7 @@
           return;
         }
         if (act === 'filter-checklist-phase') { app.ui.checklistPhase = actEl.dataset.val; return renderActiveTab(); }
-        if (act === 'open-add-expense') return showAddExpenseModal();
+        if (act === 'open-add-expense') return showAddExpenseModal(actEl.dataset.alloc);
         if (act === 'open-add-settlement') return showAddSettlementModal();
         if (act === 'open-add-fx') return showAddFxModal();
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
@@ -1868,6 +1997,76 @@
           const ledger = C.evaluateDualLedger(app.state);
           const txt = window.DashboardModule5.buildSiblingCopyText(actEl.dataset.sib, ledger, app);
           navigator.clipboard.writeText(txt).then(() => showToast('Copied PayNow / WhatsApp breakdown!'));
+        }
+
+        if (act === 'copy-sibling-formula') {
+          const ledger = C.evaluateDualLedger(app.state);
+          const txt = window.DashboardModule5.buildSiblingFormulaText(actEl.dataset.sib, ledger, app);
+          navigator.clipboard.writeText(txt).then(() => showToast('Copied Sibling Full Trip Formula!'));
+        }
+
+        if (act === 'pot-food-mode') {
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          cfg.foodMode = actEl.dataset.mode === 'day_types' ? 'day_types' : 'flat';
+          saveSharedPotConfig(cfg);
+          return;
+        }
+
+        if (act === 'pot-attr-mode') {
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          cfg.attractionsSourceMode = actEl.dataset.mode === 'wanderlog_only' ? 'wanderlog_only' : 'all';
+          saveSharedPotConfig(cfg);
+          return;
+        }
+
+        if (act === 'pot-sync-wanderlog') {
+          const cur = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          const synced = C.syncWanderlogAttractions(cur, app.state.itinerary);
+          saveSharedPotConfig(synced.config);
+          showToast(synced.addedCount > 0
+            ? `Synced ${synced.addedCount} new Wanderlog attraction${synced.addedCount === 1 ? '' : 's'}!`
+            : `Attractions up to date (${synced.wanderlogTotal} Wanderlog sight${synced.wanderlogTotal === 1 ? '' : 's'} synced)`);
+          return;
+        }
+
+        if (act === 'pot-delete-attr') {
+          const id = actEl.dataset.id;
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          cfg.attractions = (cfg.attractions || []).filter((a) => a.id !== id);
+          saveSharedPotConfig(cfg);
+          showToast('Removed attraction from estimator');
+          return;
+        }
+
+        if (act === 'pot-set-contrib') {
+          const amt = Number(actEl.dataset.amount);
+          if (Number.isFinite(amt) && amt >= 0) {
+            const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+            cfg.perPersonContributionSGD = C.round2(amt);
+            saveSharedPotConfig(cfg);
+          }
+          return;
+        }
+
+        if (act === 'pot-match-50') {
+          const ledger = C.evaluateDualLedger(app.state);
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          cfg.perPersonContributionSGD = ledger.sharedPot.estimate.matchedRound50SGD;
+          saveSharedPotConfig(cfg);
+          showToast(`Set contribution to ${C.formatSgd(cfg.perPersonContributionSGD)}/pax (nearest S$50)`);
+          return;
+        }
+
+        if (act === 'pot-sync-cash-fx') {
+          const ledger = C.evaluateDualLedger(app.state);
+          const cashJpy = ledger.fxLockinsSummary.cashJpyTotal;
+          if (cashJpy > 0) {
+            const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+            cfg.cashPouchTargetJPY = Math.round(cashJpy);
+            saveSharedPotConfig(cfg);
+            showToast(`Cash Pouch synced to ${C.formatJpy(cashJpy)}`);
+          }
+          return;
         }
 
         if (act === 'copy-text') {
@@ -2216,11 +2415,122 @@
         }
       });
 
+      let potSaveTimer = null;
+      function saveSharedPotConfig(nextCfg) {
+        const jsonStr = JSON.stringify(nextCfg);
+        app.state.settings.sharedPotConfigJSON = jsonStr;
+        C.saveLocalState(app.state);
+        renderActiveTab();
+        if (potSaveTimer) clearTimeout(potSaveTimer);
+        potSaveTimer = setTimeout(() => {
+          persistLocalAndCloud({ action: 'saveSettings', settings: { sharedPotConfigJSON: app.state.settings.sharedPotConfigJSON } });
+        }, 450);
+      }
+
+      document.addEventListener('submit', (e) => {
+        if (!e.target || e.target.id !== 'pot-add-attr-form') return;
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = String(fd.get('name') || '').trim();
+        if (!name) return;
+        const currency = String(fd.get('currency') || 'JPY').toUpperCase() === 'SGD' ? 'SGD' : 'JPY';
+        const costPerPax = Math.max(0, C.round2(C.toNum(fd.get('costPerPax'), 0)));
+        const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+        const item = C.normalizeAttractionItem({
+          id: `cu_${C.slugifyAttractionName(name)}_${Date.now().toString(36)}`,
+          name,
+          day: null,
+          area: '',
+          source: 'custom',
+          currency,
+          costPerPax,
+          included: true,
+        });
+        if (item) {
+          cfg.attractions = (cfg.attractions || []).concat([item]);
+          saveSharedPotConfig(cfg);
+          showToast(`Added "${name}" to Shared Pot estimator`);
+        }
+      });
+
       document.addEventListener('change', async (e) => {
         const el = e.target;
-        const act = el.dataset && el.dataset.action;
+        if (!el || !el.dataset) return;
+
+        // Shared Trip Pot inputs, toggles, selects, and attraction rows
+        if (el.dataset.potInput) {
+          const field = el.dataset.potInput;
+          const val = Math.max(0, C.toNum(el.value, 0));
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          if (field === 'flatFoodPerPaxSGD') cfg.flatFoodPerPaxSGD = C.round2(val);
+          else if (field === 'perPersonContributionSGD') cfg.perPersonContributionSGD = C.round2(val);
+          else if (field === 'cashPouchTargetJPY') cfg.cashPouchTargetJPY = Math.round(val);
+          else if (field === 'dt_fullDays_count') cfg.dayTypes.fullDays.count = Math.round(val);
+          else if (field === 'dt_fullDays_rateSGD') cfg.dayTypes.fullDays.rateSGD = C.round2(val);
+          else if (field === 'dt_bfDays_count') cfg.dayTypes.bfDays.count = Math.round(val);
+          else if (field === 'dt_bfDays_rateSGD') cfg.dayTypes.bfDays.rateSGD = C.round2(val);
+          else if (field === 'dt_hbDays_count') cfg.dayTypes.hbDays.count = Math.round(val);
+          else if (field === 'dt_hbDays_rateSGD') cfg.dayTypes.hbDays.rateSGD = C.round2(val);
+          else if (field === 'dt_flightDays_count') cfg.dayTypes.flightDays.count = Math.round(val);
+          else if (field === 'dt_flightDays_totalSGD') cfg.dayTypes.flightDays.totalSGD = C.round2(val);
+          return saveSharedPotConfig(cfg);
+        }
+
+        if (el.dataset.potToggle) {
+          const key = el.dataset.potToggle;
+          const checked = Boolean(el.checked);
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          if (key === 'includeHotelTaxesInPot') cfg.includeHotelTaxesInPot = checked;
+          else if (key === 'includeJrHokutoInPot') cfg.includeJrHokutoInPot = checked;
+          else if (key === 'cyFunded') cfg.fundingStatus.cyFunded = checked;
+          else if (key === 'qyFunded') cfg.fundingStatus.qyFunded = checked;
+          else if (key === 'includePotTrueUpInSettlement') cfg.includePotTrueUpInSettlement = checked;
+          return saveSharedPotConfig(cfg);
+        }
+
+        if (el.dataset.potSelect === 'activeTripDayOverride') {
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          cfg.activeTripDayOverride = el.value === '' ? null : Math.max(1, Math.min(17, Math.round(Number(el.value))));
+          return saveSharedPotConfig(cfg);
+        }
+
+        if (el.dataset.potAttrToggle) {
+          const id = el.dataset.potAttrToggle;
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          const item = (cfg.attractions || []).find((a) => a.id === id);
+          if (item) {
+            item.included = Boolean(el.checked);
+            saveSharedPotConfig(cfg);
+          }
+          return;
+        }
+
+        if (el.dataset.potAttrCost) {
+          const id = el.dataset.potAttrCost;
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          const item = (cfg.attractions || []).find((a) => a.id === id);
+          if (item) {
+            item.costPerPax = Math.max(0, C.round2(C.toNum(el.value, 0)));
+            saveSharedPotConfig(cfg);
+          }
+          return;
+        }
+
+        if (el.dataset.potAttrCurrency) {
+          const id = el.dataset.potAttrCurrency;
+          const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
+          const item = (cfg.attractions || []).find((a) => a.id === id);
+          if (item) {
+            item.currency = el.value === 'SGD' ? 'SGD' : 'JPY';
+            saveSharedPotConfig(cfg);
+          }
+          return;
+        }
+
+        const act = el.dataset.action;
         if (!act) return;
 
+        if (act === 'filter-expense-alloc') { app.ui.expenseAllocFilter = el.value; return renderActiveTab(); }
         if (act === 'filter-expense-paymode') { app.ui.expensePayFilter = el.value; return renderActiveTab(); }
         if (act === 'filter-checklist-owner') { app.ui.checklistOwner = el.value; return renderActiveTab(); }
         if (act === 'filter-notes-tag') { app.ui.notesTagFilter = el.value || 'All'; return renderActiveTab(); }
@@ -2416,8 +2726,13 @@
           C.mergeCatalogWithCloud(app.state, null, catalogJson);
         }
         if (fxLive && fxLive.rate) {
-          app.state.settings.fxRate = String(fxLive.rate);
-          app.state.liveFxSource = fxLive.source;
+          const isFxLocked = String(app.state.settings.fxRateLocked || '').toUpperCase() === 'TRUE';
+          if (!isFxLocked) {
+            app.state.settings.fxRate = String(fxLive.rate);
+            app.state.liveFxSource = fxLive.source;
+          } else {
+            app.state.liveFxSource = 'Manual Locked';
+          }
         }
         if (bwJson) seedRadarFromWindowsJson(bwJson);
         if (carWinJson) {

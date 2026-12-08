@@ -28,6 +28,7 @@ FORBIDDEN_TOP_KEYS = {
     "fxLockins",
     "paymentModes",
     "bookingRadar",
+    "sharedPot",
 }
 
 FORBIDDEN_FIELD_TOKENS = [
@@ -39,6 +40,12 @@ FORBIDDEN_FIELD_TOKENS = [
     '"PaymentMode"',
     '"OnsiteTaxEstJPY"',
     '"fxRate"',
+    '"fxRateLocked"',
+    '"sharedPotConfigJSON"',
+    '"perPersonContributionSGD"',
+    '"cashPouchTargetJPY"',
+    '"Shared_Pot"',
+    '"ZY_Car_Expense"',
     '"DoubleBenchmarkJPY"',
     '"PNR"',
     "script.google.com/macros/s/",

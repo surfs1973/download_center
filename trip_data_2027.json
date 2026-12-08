@@ -8,6 +8,12 @@
     "dailySpendGrossSgd": 100,
     "breakfastValueSgd": 12,
     "halfBoardDinnerValueSgd": 25,
+    "sharedPotDefault": {
+      "perPersonContributionSGD": 1300,
+      "includeHotelTaxesInPot": true,
+      "includeJrHokutoInPot": true,
+      "jrHokutoPerPaxJpy": 9770
+    },
     "auditDataUrl": "https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/all_scraped_rates_2027.json",
     "hokkaidoDriveGmapsUrl": "https://www.google.com/maps/dir/New+Chitose+Airport/La+Vista+Furano+Hills/Noboribetsu+Onsenkyo+Takinoya/The+Lake+View+Toya+Nonokaze+Resort/TOKYU+STAY+Hakodate-Asaichi+Akari+no+Yu",
     "bookingWindowsUrl": "https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/booking_windows_2027.json"
