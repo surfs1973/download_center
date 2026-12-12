@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout download_center
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -78,14 +80,28 @@ jobs:
 
       - name: Commit & Push Updated Flight Windows & Price History JSON
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase --autostash origin main
-          python3 record_price_history.py --flights flight_windows_2027.json --out price_history_2027.json
-          git add flight_windows_2027.json price_history_2027.json
-          if git diff --staged --quiet; then
-            echo "No changes to commit."
-          else
+          cp flight_windows_2027.json /tmp/fresh_flight_windows_2027.json
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/fresh_flight_windows_2027.json flight_windows_2027.json
+            python3 record_price_history.py --flights flight_windows_2027.json --out price_history_2027.json
+            git add flight_windows_2027.json price_history_2027.json
+            if git diff --staged --quiet; then
+              echo "No changes to commit."
+              break
+            fi
             git commit -m "chore(hokkaido-2027): nightly SIA multi-city Economy Value flights & price history sync [skip ci]"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to push after 3 attempts."
+              exit 1
+            fi
+            echo "Push raced with another commit (attempt $attempt); re-syncing cleanly..."
+            sleep 3
+          done

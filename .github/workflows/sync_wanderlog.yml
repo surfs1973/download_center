@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout download_center
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -49,15 +51,31 @@ jobs:
 
       - name: Commit & Push Updated Parents View Snapshot
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase --autostash origin main
           if [ -f parents_snapshot_2027.json ]; then
-            git add parents_snapshot_2027.json
+            cp parents_snapshot_2027.json /tmp/fresh_parents_snapshot_2027.json
           fi
-          if git diff --staged --quiet; then
-            echo "Parents View snapshot already up to date."
-          else
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if [ -f /tmp/fresh_parents_snapshot_2027.json ]; then
+              cp /tmp/fresh_parents_snapshot_2027.json parents_snapshot_2027.json
+              git add parents_snapshot_2027.json
+            fi
+            if git diff --staged --quiet; then
+              echo "Parents View snapshot already up to date."
+              break
+            fi
             git commit -m "chore(hokkaido-2027): sync Wanderlog & Parents View snapshot [skip ci]"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to push after 3 attempts."
+              exit 1
+            fi
+            echo "Push raced with another commit (attempt $attempt); re-syncing cleanly..."
+            sleep 3
+          done

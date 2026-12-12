@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: hokkaido-2027-trip-sync
+  cancel-in-progress: false
+
 jobs:
   weekly-sync:
     runs-on: ubuntu-latest
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Checkout download_center
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -55,17 +61,37 @@ jobs:
 
       - name: Commit & Push Updated Public Booking Windows, Price History & Parents Snapshot
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase --autostash origin main
-          python3 record_price_history.py --hotels booking_windows_2027.json --out price_history_2027.json
-          git add booking_windows_2027.json price_history_2027.json
+          cp booking_windows_2027.json /tmp/fresh_booking_windows_2027.json
           if [ -f parents_snapshot_2027.json ]; then
-            git add parents_snapshot_2027.json
+            cp parents_snapshot_2027.json /tmp/fresh_parents_snapshot_2027.json
           fi
-          if git diff --staged --quiet; then
-            echo "No changes to commit."
-          else
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/fresh_booking_windows_2027.json booking_windows_2027.json
+            if [ -f /tmp/fresh_parents_snapshot_2027.json ]; then
+              cp /tmp/fresh_parents_snapshot_2027.json parents_snapshot_2027.json
+            fi
+            python3 record_price_history.py --hotels booking_windows_2027.json --out price_history_2027.json
+            git add booking_windows_2027.json price_history_2027.json
+            if [ -f parents_snapshot_2027.json ]; then
+              git add parents_snapshot_2027.json
+            fi
+            if git diff --staged --quiet; then
+              echo "No changes to commit."
+              break
+            fi
             git commit -m "chore(hokkaido-2027): nightly booking windows, price history & parents sync [skip ci]"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to push after 3 attempts."
+              exit 1
+            fi
+            echo "Push raced with another commit (attempt $attempt); re-syncing cleanly..."
+            sleep 3
+          done
