@@ -287,20 +287,14 @@
 
       function buildShareText() {
         const totals = computeTotals();
-        const lines = [
-          `Hokkaido + Tokyo 2027 (${parent1Name} & ${parent2Name} Preferred Flights):`,
-        ];
+        const lines = [];
         flightData.legs.forEach((leg, idx) => {
           const opt = totals.pickedOpts[leg.leg_id];
           const meta = LEG_META[leg.leg_id] || {};
           if (!opt) return;
           const nextDayTxt = opt.next_day ? ' (+1 day)' : '';
-          const dPer = getOptionDeltaPerAdult(opt, adultsQuoted);
-          const d2 = round2(dPer * 2);
-          const deltaNote = Math.abs(d2) < 0.005 ? 'same base fare' : `${fmtSignedSgd(d2)} for 2`;
-          lines.push(`${idx + 1}. ${meta.dateLabel || leg.date} (${leg.label}): ${opt.flight_number} (${opt.dep_time} -> ${opt.arr_time}${nextDayTxt}, ${deltaNote})`);
+          lines.push(`${idx + 1}. ${meta.dateLabel || leg.date} (${leg.label}): ${opt.flight_number} (${opt.dep_time} -> ${opt.arr_time}${nextDayTxt})`);
         });
-        lines.push(`Estimated Total for 2 Adults: ${fmtSgd(totals.parentsTotalSgd)} (${fmtSgd(totals.perAdultSgd)} per person, Economy Value)`);
         return lines.join('\n');
       }
 
