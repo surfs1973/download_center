@@ -218,6 +218,9 @@
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
               <span class="w-1.5 h-1.5 rounded-full ${bw ? 'bg-pine' : 'bg-amberWarm'}"></span>${probeStamp}
             </span>
+            <a href="hokkaido_tokyo_2027_cost_analysis.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-plum-light text-plum border border-plum-border hover:opacity-90 transition-opacity" title="Explore CDP forward price curves, sell-out risk &amp; UOB miles prepayment sequencing across all 5 open hotels">
+              Timing &amp; Prepay Analysis ↗
+            </a>
             <span data-probe-btn-slot="hotels">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('hotels') : ''}</span>
           </div>
         </div>
