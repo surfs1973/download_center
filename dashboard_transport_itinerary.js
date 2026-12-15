@@ -1,13 +1,13 @@
 /**
- * Hokkaido + Tokyo 2027 — Modules 3 & 4 UI Renderer
- * Module 3: Flights (SQ 634 / NH 53 / NH 54 / SQ 633), Hokkaido Self-Drive Hub & Hokuto Train
+ * Hokkaido + Tokyo 2027 - Modules 3 & 4 UI Renderer
+ * Module 3: Confirmed Flights (SQ 634 / NH 55 / NH 54 / SQ 633), Hokkaido Self-Drive Hub & Hokuto Train
  * Module 4: Wanderlog-Synced 17-Day Itinerary + Real Zero-Cost Google Maps Right Pane
  */
 (function (global) {
   'use strict';
 
   const DRIVE_LEGS = [
-    { day: 'Day 2 · Oct 16', leg: 'New Chitose Airport (CTS) → Furano (La Vista)', dist: '~120 km', time: '2h 15m', mapCode: '349 032 238*72', parking: 'La Vista ¥1,000/nt', note: 'Pick up ~10:30 after NH 53 (09:30); ample light before 16:40 sunset!' },
+    { day: 'Day 2 · Oct 16', leg: 'New Chitose Airport (CTS) → Furano (La Vista)', dist: '~120 km', time: '2h 15m', mapCode: '349 032 238*72', parking: 'La Vista ¥1,000/nt', note: 'Pick up ~11:15 after NH 55 (10:35); ample light before 16:40 sunset!' },
     { day: 'Day 3 · Oct 17', leg: 'Furano ↔ Biei Loop (Blue Pond · Shirahige · Shikisai)', dist: '~95 km', time: 'Full day', mapCode: '349 568 888*00', parking: 'Blue Pond ¥500', note: 'Peak autumn colors; wrap outdoor drives before ~16:15' },
     { day: 'Day 4 · Oct 18', leg: 'Furano → Noboribetsu (Tamanoyu)', dist: '~210 km', time: '3h 15m', mapCode: '603 288 308*44', parking: 'Free onsite', note: 'Doto/Doo Expwy (covered by HEP); arrive ≤17:30 for Kaiseki dinner' },
     { day: 'Day 6 · Oct 20', leg: 'Noboribetsu → Lake Toya (Nonokaze Club)', dist: '~55 km', time: '1h 00m', mapCode: '321 519 422*03', parking: 'Free onsite', note: 'Take scenic Orofure Pass (autumn koyo! Check studless tires if frosty)' },
@@ -47,36 +47,13 @@
         : carIsLive
           ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">● LIVE Oct 16–22, 2027</span>'
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">Est. based on ${C.escHtml(car.CarProxyDates || '6 mo proxy')} · Opens ${C.escHtml(car.CarEarliestOpenSgt || rc.earliest_open_sgt || '2027-04-15 23:00 SGT')}</span>`;
-    const fltTotal5PaxSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 6997.5;
+    const fltTotal5PaxSGD = C.toNum(flt1.CostSGD, 0) || C.toNum(flt1.CostAmount, 0) || 6996.5;
     const fltPerAdultSGD = C.round2(fltTotal5PaxSGD / 5);
     const flt3SiblingsSGD = C.round2(fltPerAdultSGD * 3);
-    const fltWin = app.state.flightWindows || null;
-    const fltSel = C.parseFlightSelection ? C.parseFlightSelection(app.state.settings) : {};
-    const fltPricing = (fltWin && C.computeFlightSelectionPricing) ? C.computeFlightSelectionPricing(fltWin, fltSel) : null;
     const fltIsBooked = isBooked(flt1.Status);
-    const fltIsManual = !fltIsBooked && flt1.FlightPriceSource === 'manual';
-    const fltIsLive = !fltIsBooked && !fltIsManual && Boolean(fltPricing && fltPricing.isLive);
-    const fltHasCustomLegPick = Boolean(fltSel && fltSel.legs && Object.keys(fltSel.legs).length > 0);
-    const fltHasProbe = Boolean(fltWin && (fltWin.generated_at_sgt || fltWin.generated_at_jst));
-    const fltProbeStamp = fltIsLive
-      ? `Flights probed: ${C.escHtml(fltWin.generated_at_sgt || fltWin.generated_at_jst)}`
-      : (fltHasProbe ? `Quote date: ${C.escHtml(fltWin.generated_at_sgt || fltWin.generated_at_jst)}` : 'No flight probe yet');
     const fltStatusPill = fltIsBooked
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Booked</span>'
-      : fltIsManual
-        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-plum-light text-plum border border-plum-border">🔒 Custom Locked Fare</span>'
-        : fltIsLive
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">● LIVE SIA Economy Value</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm text-white">● Window Open · Seeded Quote</span>';
-    const fmtSignedSgd = (v) => {
-      const n = C.round2(C.toNum(v, 0));
-      if (Math.abs(n) < 0.005) return '±S$0';
-      return `${n > 0 ? '+' : '−'}${C.formatSgd(Math.abs(n))}`;
-    };
-    const fltLegsMap = {};
-    if (fltWin && Array.isArray(fltWin.legs)) {
-      fltWin.legs.forEach((lg) => { if (lg && lg.leg_id) fltLegsMap[lg.leg_id] = lg; });
-    }
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ Confirmed</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm text-white">Pending Confirmation</span>';
     const carHasProbe = !!(carWin && carWin.generated_at_jst);
     const carProbeStamp = carHasProbe ? `Selenium probed: ${C.escHtml(carWin.generated_at_jst)}` : 'Loading live probe…';
 
@@ -86,10 +63,10 @@
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Module 2 · Air, Road &amp; Rail Logistics</p>
             <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-1">Flights, Self-Drive &amp; Train Hub</h2>
-            <p class="text-sm text-inkSoft mt-1">Single Singapore Airlines multi-city ticket (4 non-stop legs · Economy Value), nightly-probed 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases · EN vs JP), and Limited Express Hokuto train.</p>
+            <p class="text-sm text-inkSoft mt-1">Confirmed Singapore Airlines + ANA multi-city itinerary (SQ 634 / NH 55 / NH 54 / SQ 633), nightly-probed 7-day Hokkaido MPV rental (CTS → Hakodate Station · 5 pax + 6 suitcases · EN vs JP), and Limited Express Hokuto train.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border tabular-nums">
+            <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-pine-light text-pine border border-pine-border tabular-nums">
               SQ Multi-City: ${C.formatSgd(flt3SiblingsSGD)} (3 Siblings) · ${C.formatSgd(fltPerAdultSGD)}/pax
             </span>
           </div>
@@ -100,22 +77,15 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-stoneLine">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Single Multi-City Ticket · Singapore Airlines Website (4 Non-Stop Legs · Economy Value)</span>
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-pine">Single Multi-City Ticket · Singapore Airlines &amp; ANA (4 Non-Stop Legs)</span>
                 ${fltStatusPill}
               </div>
-              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">Singapore ⇄ Tokyo Haneda (HND) ⇄ Sapporo (CTS)</h3>
-              <p class="text-xs text-inkSoft mt-0.5">Book all 4 non-stop legs together as one <strong>Multi-City Economy Value itinerary on singaporeair.com</strong> (5 adults searched directly). Select any timing below to see live total &amp; per-adult fare impact.</p>
+              <h3 class="font-serif text-xl font-medium text-ink mt-0.5">SQ 634 · NH 55 · NH 54 · SQ 633</h3>
+              <p class="text-xs text-inkSoft mt-0.5">All 4 non-stop legs confirmed (Economy N on SQ A350-900 Medium Haul · Economy W on ANA B777-200 / B787-9).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-sand text-inkSoft border border-stoneLine tabular-nums">
-                <span class="w-1.5 h-1.5 rounded-full ${fltIsLive ? 'bg-pine' : 'bg-amberWarm'}"></span>${fltProbeStamp}
-              </span>
-              <span data-probe-btn-slot="flights">${app.renderProbeButtonHtml ? app.renderProbeButtonHtml('flights') : ''}</span>
-              <button type="button" data-action="refresh-flight-probe" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sand text-ink border border-stoneLine cursor-pointer" title="Reload latest flight_windows_2027.json from main branch (GitHub Actions or local SIA probe)">
-                ↻ Refresh JSON
-              </button>
-              <a href="https://www.singaporeair.com/en_UK/sg/plan-travel/yourbooking/book-flights/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
-                <span class="px-1 py-0.2 rounded text-[9px] uppercase bg-white/20">Official</span>SQ Multi-City Booking ↗
+              <a href="https://www.singaporeair.com/en_UK/sg/plan-travel/manage-booking/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pine hover:bg-pine-dark text-white">
+                Manage Booking (SQ) ↗
               </a>
               <button type="button" data-action="edit-multicity-flights" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-ink text-paper hover:opacity-90 cursor-pointer">
                 Edit Multi-City Ticket
@@ -123,24 +93,16 @@
             </div>
           </div>
 
-          <!-- Live GitHub Actions Flights Probe Progress Banner (auto-hides when idle) -->
-          <div data-probe-slot="flights">${app.renderProbeProgressHtml ? app.renderProbeProgressHtml('flights') : ''}</div>
-
           <!-- Unified Multi-City Ticket Summary Bar -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-sand/50 rounded-xl p-3.5 border border-stoneLine">
             <div>
               <span class="text-inkMuted block text-[10px] uppercase">Shared Multi-City PNR</span>
-              <strong class="font-mono text-ink text-sm">${C.escHtml(flt1.PNR || 'Pending booking')}</strong>
-              <div class="text-[10.5px] text-inkSoft mt-0.5">${C.escHtml((fltWin && fltWin.fare_family) || 'Economy Value')} · 5 Adults</div>
+              <strong class="font-mono text-ink text-sm">${C.escHtml(flt1.PNR || 'Add PNR in Edit')}</strong>
+              <div class="text-[10.5px] text-inkSoft mt-0.5">Economy (N / W) · 5 Adults</div>
             </div>
             <div>
-              <span class="text-inkMuted block text-[10px] uppercase">5 Adults Total (SIA Quote)</span>
+              <span class="text-inkMuted block text-[10px] uppercase">5 Adults Total</span>
               <strong class="text-ink text-sm tabular-nums">${C.formatSgd(fltTotal5PaxSGD)}</strong> <span class="text-inkMuted tabular-nums">(${C.formatSgd(fltPerAdultSGD)}/adult)</span>
-              ${fltPricing && !fltIsManual && !fltIsBooked ? `
-                <div class="text-[10.5px] text-inkSoft tabular-nums mt-0.5">
-                  Base ${C.formatSgd(fltPricing.baseTotalSgd)} ${fltPricing.totalDeltaSgd === 0 ? '· Base timings' : `${fmtSignedSgd(fltPricing.totalDeltaSgd)} leg Δ`}
-                </div>
-              ` : ''}
             </div>
             <div>
               <span class="text-inkMuted block text-[10px] uppercase">3 Siblings Share (Parents Self-Paid)</span>
@@ -148,11 +110,6 @@
               <div class="text-[10.5px] text-inkSoft mt-0.5">3,294 KrisFlyer mi/pax · Chg S$70 / Cancel S$200</div>
             </div>
             <div class="flex flex-wrap items-center gap-2 sm:justify-end">
-              ${(fltIsManual || fltHasCustomLegPick) && !fltIsBooked ? `
-                <button type="button" data-action="reset-flight-selection" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-sand text-maple border border-maple/30 cursor-pointer">
-                  ${fltIsManual ? 'Unlock Live SIA Fare' : 'Reset Base Timings'}
-                </button>
-              ` : ''}
               <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white hover:bg-sand border border-stoneLine cursor-pointer">
                 📎 Upload Multi-City E-Ticket
                 <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml" data-action="upload-transport-file" data-id="${C.escHtml(flt1.LegID || 'FLT_1')}" class="hidden" />
@@ -163,18 +120,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${flights.map((f, idx) => {
-              const legObj = fltLegsMap[f.LegID] || null;
-              const legOpts = (legObj && C.getFlightLegOptions) ? C.getFlightLegOptions(legObj) : [];
-              const pickedOpt = (fltPricing && fltPricing.pickedByLeg && fltPricing.pickedByLeg[f.LegID]) || null;
-              const activeOptId = f.FlightActiveOptionId || (pickedOpt && pickedOpt.option_id) || '';
-              const legDeltaTot = pickedOpt ? C.toNum(pickedOpt.delta_total_sgd, 0) : 0;
-              const legDeltaPax = pickedOpt ? C.toNum(pickedOpt.delta_per_adult_sgd, 0) : 0;
-              const deltaBadgeCls = Math.abs(legDeltaTot) < 0.005
-                ? 'bg-sand text-inkSoft border-stoneLine'
-                : (legDeltaTot > 0
-                  ? 'bg-maple/10 text-maple border-maple/25'
-                  : 'bg-pine-light text-pine border-pine-border');
-
+              const legConf = isBooked(f.Status);
               return `
               <div class="rounded-xl bg-paper border border-stoneLine p-4 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
@@ -182,40 +128,13 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-ink text-paper">Leg ${idx + 1}</span>
                       <span class="text-xs font-semibold text-maple">${C.escHtml(f.Date)}</span>
-                      ${legOpts.length > 0 && !fltIsBooked && !fltIsManual ? `
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold border tabular-nums ${deltaBadgeCls}">
-                          ${Math.abs(legDeltaTot) < 0.005 ? 'Base fare (±S$0)' : `${fmtSignedSgd(legDeltaTot)} (${fmtSignedSgd(legDeltaPax)}/pax)`}
-                        </span>
-                      ` : ''}
+                      ${legConf ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">✓ Confirmed</span>' : ''}
                     </div>
                     <h4 class="font-serif text-lg font-medium text-ink mt-1">${C.escHtml(f.Route)}</h4>
                     <div class="text-xs font-semibold text-pine">${C.escHtml(f.FlightOrModel)}</div>
                   </div>
                   <button type="button" data-action="edit-transport" data-id="${C.escHtml(f.LegID)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stoneLine hover:bg-sand cursor-pointer">Edit Leg</button>
                 </div>
-
-                ${!fltIsBooked && legOpts.length > 0 ? `
-                  <div class="rounded-lg bg-white border border-stoneLine/80 p-2.5 space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <label class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">Economy Value Non-Stop Timing (${legOpts.length} option${legOpts.length === 1 ? '' : 's'})</label>
-                      ${fltIsLive ? '<span class="text-[10px] font-semibold text-pine">Live SIA</span>' : '<span class="text-[10px] text-inkMuted">Run PC probe for all timings</span>'}
-                    </div>
-                    <select data-action="pick-flight-leg" data-leg="${C.escHtml(f.LegID)}" class="w-full px-2.5 py-1.5 rounded-lg text-[11.5px] bg-paper border border-stoneLine text-ink font-medium cursor-pointer">
-                      ${legOpts.map((opt) => {
-                        const dt = C.round2(C.toNum(opt.delta_total_sgd, 0));
-                        const dp = opt.delta_per_adult_sgd !== undefined ? C.round2(C.toNum(opt.delta_per_adult_sgd, 0)) : C.round2(dt / 5);
-                        const deltaTxt = Math.abs(dt) < 0.005
-                          ? 'Base (±S$0)'
-                          : `${fmtSignedSgd(dt)} (${fmtSignedSgd(dp)}/pax)`;
-                        const arrNext = opt.next_day ? '+1d' : '';
-                        const routeAirports = (opt.dep_airport && opt.arr_airport) ? `${opt.dep_airport}→${opt.arr_airport}` : '';
-                        const dur = opt.duration ? ` · ${opt.duration}` : '';
-                        const label = `${opt.flight_number || opt.option_id} · ${opt.dep_time || ''}→${opt.arr_time || ''}${arrNext} ${routeAirports}${dur} · ${deltaTxt}`;
-                        return `<option value="${C.escHtml(opt.option_id)}" ${opt.option_id === activeOptId ? 'selected' : ''}>${C.escHtml(label)}</option>`;
-                      }).join('')}
-                    </select>
-                  </div>
-                ` : ''}
 
                 <div class="grid grid-cols-2 gap-2 text-xs bg-white rounded-lg p-2.5 border border-stoneLine/70">
                   <div>
@@ -231,7 +150,7 @@
                 </div>
 
                 <div class="space-y-1 text-xs text-inkSoft">
-                  <div><strong class="text-ink">PNR:</strong> <span class="font-mono text-ink">${C.escHtml(f.PNR || flt1.PNR || 'Pending booking')}</span></div>
+                  <div><strong class="text-ink">PNR:</strong> <span class="font-mono text-ink">${C.escHtml(f.PNR || flt1.PNR || 'Add PNR in Edit')}</span></div>
                   <div><strong class="text-ink">Baggage:</strong> ${C.escHtml(f.BaggageOrLuggage)}</div>
                   <div><strong class="text-ink">Seats &amp; Miles:</strong> ${C.escHtml(f.SeatOrOptions)}</div>
                 </div>

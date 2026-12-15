@@ -14,14 +14,12 @@
   const DEFAULT_API_URL = ''; // User pastes deployed Apps Script /exec URL in Settings (or updates here)
   const BOOKING_WINDOWS_URL = 'booking_windows_2027.json';
   const CAR_RENTAL_WINDOWS_URL = 'car_rental_windows_2027.json';
-  const FLIGHT_WINDOWS_URL = 'flight_windows_2027.json';
   const STORAGE_KEY = 'hokkaido_2027_master_dashboard_v1';
 
   // In Node.js unit-test mode, load the canonical SSOT rate registries synchronously
-  // so createDefaultState() hydrates directly from booking_windows_2027.json, car_rental_windows_2027.json & flight_windows_2027.json.
+  // so createDefaultState() hydrates directly from booking_windows_2027.json & car_rental_windows_2027.json.
   let NODE_SSOT_BW = null;
   let NODE_SSOT_CAR = null;
-  let NODE_SSOT_FLIGHT = null;
   if (typeof module !== 'undefined' && module.exports && typeof require === 'function') {
     try {
       NODE_SSOT_BW = require('./booking_windows_2027.json');
@@ -32,11 +30,6 @@
       NODE_SSOT_CAR = require('./car_rental_windows_2027.json');
     } catch (_) {
       NODE_SSOT_CAR = null;
-    }
-    try {
-      NODE_SSOT_FLIGHT = require('./flight_windows_2027.json');
-    } catch (_) {
-      NODE_SSOT_FLIGHT = null;
     }
   }
 
@@ -148,13 +141,13 @@
       MapCode: '2 498 552*14', PhoneJP: '+81 3-5756-6000', RoomGroup: 'Parents+Sister',
       RoomType: '29 m² Triple (2× 110 cm beds + 97 cm extra)', MealPlan: 'Room Only', Status: 'Waiting',
       Channel: 'Official (Tokyu Hotels)', MemberAccount: 'Tokyu Comfort Members (Free)', BookingRef: '',
-      CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~06:45)',
+      CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~07:45)',
       PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-14 14:59 JST', SpecialRequests: 'Late check-in ~23:00 after SQ 634 landing at T3; request adjacent to Brothers room.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
       OfficialURL: 'https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=3&room_count=1&locale=en&currency=JPY',
-      ParentNote: 'Directly inside Haneda Terminal 2 departure lobby, letting us step straight out to check in for our 08:00 ANA flight to Sapporo.', Notes: 'Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.',
+      ParentNote: 'Directly inside Haneda Terminal 2 departure lobby, letting us step straight out to check in for our 09:00 ANA flight to Sapporo.', Notes: 'Tokyo 3% accommodation tax (effective Apr 2027) applies onsite.',
     },
     {
       BookingKey: 'S1_BROTHERS', StopID: 1, RateKey: '1A', RatePax: '2p', City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
@@ -162,7 +155,7 @@
       MapCode: '2 498 552*14', PhoneJP: '+81 3-5756-6000', RoomGroup: 'Brothers',
       RoomType: '23 m² Standard Twin (2× 110 cm beds)', MealPlan: 'Room Only', Status: 'Waiting',
       Channel: 'Official (Tokyu Hotels)', MemberAccount: 'Tokyu Comfort Members (Free)', BookingRef: '',
-      CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~06:45)',
+      CheckIn: '2027-10-15', CheckOut: '2027-10-16', CheckInTime: '14:00 (Late ~23:00)', CheckOutTime: '11:00 (Early ~07:45)',
       PlannedJPY: 0, ActualJPY: '', Currency: 'JPY', ActualSGD: '',
       PaymentTiming: 'PayAtProperty', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: '2027-10-14 14:59 JST', SpecialRequests: 'Late check-in ~23:00 after SQ 634.',
@@ -353,46 +346,46 @@
     {
       LegID: 'FLT_1', Type: 'IntlFlight', Route: 'Singapore (SIN) → Tokyo (HND)', Date: '2027-10-15',
       DepTime: '13:55 SGT', ArrTime: '21:55 JST', CarrierOrVendor: 'Singapore Airlines',
-      FlightOrModel: 'SQ 634 · A350-900 (7h 00m)', TerminalOrPickup: 'Changi Terminal 2',
-      Dropoff: 'Haneda Terminal 3 → Shuttle/Keikyu to T2 (~15m)', PNR: '', Status: 'WindowOpen',
-      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Free standard seat selection · 1,647 KrisFlyer mi/adult',
-      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 6997.50, CostSGD: 6997.50,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Non-stop Singapore Airlines afternoon flight to Haneda. Easy transfer from T3 to our T2 airport hotel.',
-      Notes: 'Multi-city Economy Value total for 5 adults (S$1,399.50/adult; S$2,799 for 2 adults; quoted 10 Nov 2026 19:12). Change S$70 + fare diff · Cancel S$200.',
+      FlightOrModel: 'SQ 634 · A350-900 Medium Haul · Economy (N) (7h 00m)', TerminalOrPickup: 'Changi Terminal 2',
+      Dropoff: 'Haneda Intl Terminal 3 → Shuttle/Keikyu to T2 (~15m)', PNR: '', Status: 'Confirmed',
+      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (N) · Free standard seat selection · 1,647 KrisFlyer mi/adult',
+      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 6996.50, CostSGD: 6996.50,
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed non-stop Singapore Airlines afternoon flight to Haneda (A350-900 Medium Haul). Easy transfer from T3 to our T2 airport hotel.',
+      Notes: 'Confirmed multi-city Economy Value ticket for 5 adults (SQ 634 / NH 55 / NH 54 / SQ 633). Edit Multi-City Ticket anytime to add PNR or final billed amount.',
     },
     {
       LegID: 'FLT_2', Type: 'DomFlight', Route: 'Tokyo (HND) → Sapporo (CTS)', Date: '2027-10-16',
-      DepTime: '08:00 JST', ArrTime: '09:30 JST', CarrierOrVendor: 'ANA (Multi-city leg 2)',
-      FlightOrModel: 'NH 53 · Boeing 777-200 (1h 30m)', TerminalOrPickup: 'Haneda Terminal 2 (Hotel lobby level!)',
-      Dropoff: 'New Chitose Domestic Terminal (T-D)', PNR: '', Status: 'WindowOpen',
-      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Partner airline seat fees may apply · 0 KrisFlyer miles',
+      DepTime: '09:00 JST', ArrTime: '10:35 JST', CarrierOrVendor: 'All Nippon Airways (ANA · Multi-city leg 2)',
+      FlightOrModel: 'NH 55 · Boeing 777-200 · Economy (W) (1h 35m)', TerminalOrPickup: 'Haneda Intl Terminal 2 (Hotel lobby level!)',
+      Dropoff: 'New Chitose Terminal D', PNR: '', Status: 'Confirmed',
+      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (W) · Operated by ANA · Partner seat rules apply',
       PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Quick morning hop from Terminal 2 (same building as our hotel!) straight to Sapporo New Chitose by 09:30.',
-      Notes: 'Included in multi-city Economy Value fare (FLT_1). Walk out of Haneda Excel directly to ANA T2 check-in by 06:50.',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed morning hop from Terminal 2 (same building as our hotel!) landing at Sapporo New Chitose Terminal D at 10:35.',
+      Notes: 'Confirmed Economy (W) on multi-city ticket (FLT_1). Walk out of Haneda Excel directly to ANA T2 check-in by ~07:45.',
     },
     {
       LegID: 'FLT_3', Type: 'DomFlight', Route: 'Sapporo (CTS) → Tokyo (HND)', Date: '2027-10-28',
-      DepTime: '09:30 JST', ArrTime: '11:10 JST', CarrierOrVendor: 'ANA (Multi-city leg 3)',
-      FlightOrModel: 'NH 54 · Boeing 787-9 (1h 40m)', TerminalOrPickup: 'New Chitose Domestic Terminal (T-D)',
-      Dropoff: 'Haneda Terminal 2', PNR: '', Status: 'WindowOpen',
-      BaggageOrLuggage: '2 pieces (⚠️ weight not stated; confirm 23 kg/pc or 25 kg total)', SeatOrOptions: 'Partner airline seat fees may apply · 0 KrisFlyer miles',
+      DepTime: '09:30 JST', ArrTime: '11:10 JST', CarrierOrVendor: 'All Nippon Airways (ANA · Multi-city leg 3)',
+      FlightOrModel: 'NH 54 · Boeing 787-9 · Economy (W) (1h 40m)', TerminalOrPickup: 'New Chitose Terminal D',
+      Dropoff: 'Haneda Intl Terminal 2', PNR: '', Status: 'Confirmed',
+      BaggageOrLuggage: '2 pieces (confirm 23 kg/pc or 25 kg total with SQ/ANA)', SeatOrOptions: 'Economy (W) · Operated by ANA · Partner seat rules apply',
       PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Morning flight back to Tokyo Haneda T2. Take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).',
-      Notes: 'Included in multi-city Economy Value fare (FLT_1). Verify 2-piece baggage weight rule with SQ/ANA before departure.',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed morning flight back to Tokyo Haneda T2. Take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).',
+      Notes: 'Confirmed Economy (W) on multi-city ticket (FLT_1). Verify 2-piece baggage weight rule with SQ/ANA before departure.',
     },
     {
       LegID: 'FLT_4', Type: 'IntlFlight', Route: 'Tokyo (HND) → Singapore (SIN)', Date: '2027-10-31',
       DepTime: '16:40 JST', ArrTime: '23:20 SGT', CarrierOrVendor: 'Singapore Airlines (Multi-city leg 4)',
-      FlightOrModel: 'SQ 633 · A350-900 (7h 40m)', TerminalOrPickup: 'Haneda Terminal 3 (depart Ginza ~13:30)',
-      Dropoff: 'Singapore Changi Airport', PNR: '', Status: 'WindowOpen',
-      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Free standard seat selection · 1,647 KrisFlyer mi/adult',
+      FlightOrModel: 'SQ 633 · A350-900 Medium Haul · Economy (N) (7h 40m)', TerminalOrPickup: 'Haneda Intl Terminal 3 (depart Ginza ~13:30)',
+      Dropoff: 'Singapore Changi Airport', PNR: '', Status: 'Confirmed',
+      BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (N) · Free standard seat selection · 1,647 KrisFlyer mi/adult',
       PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
-      EmailTag: '', AttachmentURL: '', ParentNote: 'Afternoon flight home from Haneda T3, leaving a leisurely final morning in Ginza before heading to the airport.',
-      Notes: 'Included in multi-city Economy Value fare (FLT_1). Total KrisFlyer earned: 3,294 mi/adult (1,647 × 2 SQ legs).',
+      EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed afternoon flight home from Haneda T3 (A350-900 Medium Haul), leaving a leisurely final morning in Ginza before heading to the airport.',
+      Notes: 'Confirmed Economy (N) on multi-city ticket (FLT_1). Total KrisFlyer earned: 3,294 mi/adult (1,647 × 2 SQ legs).',
     },
     {
       LegID: 'CAR_1', Type: 'RentalCar', Route: 'CTS Airport → Furano → Noboribetsu → Lake Toya → Hakodate Station', Date: '2027-10-16',
-      DepTime: '10:30 JST (Oct 16)', ArrTime: '15:00 JST (Oct 22)', CarrierOrVendor: 'Toyota Rent a Car (JP Website · 20% Off)',
+      DepTime: '11:15 JST (Oct 16)', ArrTime: '15:00 JST (Oct 22)', CarrierOrVendor: 'Toyota Rent a Car (JP Website · 20% Off)',
       FlightOrModel: 'W3 / W4 8-Seater MPV (Noah / Voxy / Serena / Alphard · 5 adults + 6 suitcases)', TerminalOrPickup: 'New Chitose Airport Poplar/Suzuran Branch (free shuttle from T-D)',
       Dropoff: 'Hakodate Ekimae Branch (~3 min walk to JR Hakodate Station & TOKYU STAY)', PNR: '', Status: 'Waiting',
       BaggageOrLuggage: '6 large suitcases + daypacks (fold 3rd row! Noah / Serena / Alphard class)', SeatOrOptions: 'ETC Card + 7-Day Hokkaido Expressway Pass (HEP) · Request Studless Winter Tires (mid/late Oct Furano/mountain passes) · Full CDW + NOC waiver',
@@ -520,7 +513,7 @@
     { TaskID: 'CHK_06', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Register Free THE FUJITA MEMBERS (Stop 7A Gracery Ginza)', Owner: 'me', DueDate: '2026-12-15', Status: 'Todo', LinkOrRef: 'https://en.gracery.com/ginza/', Notes: 'Gracery Ginza Oct 2027 is OPEN NOW (locked-in Stop 7 hotel)' },
     { TaskID: 'CHK_07', Phase: 'Pre-Booking Accounts', Category: 'Accounts', Title: 'Create Toyota Rent a Car JP Account (20% off JP site) + Eki-net Account', Owner: 'me', DueDate: '2027-03-15', Status: 'Todo', LinkOrRef: 'https://rent.toyota.co.jp/', Notes: 'Car window opens Apr 16, 2027 (6 mo ahead); Eki-net for Hokuto train' },
     { TaskID: 'CHK_08', Phase: '6–12 Months', Category: 'Docs', Title: 'Check Passport Validity for All 5 Travelers (Valid past Apr 2028)', Owner: 'all', DueDate: '2027-03-01', Status: 'Todo', LinkOrRef: '', Notes: 'Ensure ≥6 months validity beyond Oct 31, 2027' },
-    { TaskID: 'CHK_09', Phase: '6–12 Months', Category: 'Finance', Title: 'Confirm SQ 634 / NH 53 / NH 54 / SQ 633 Multi-City Booking & Seats', Owner: 'me', DueDate: '2027-02-01', Status: 'Todo', LinkOrRef: 'https://www.singaporeair.com/', Notes: 'Check NH 54 2-piece baggage weight limit & group seating' },
+    { TaskID: 'CHK_09', Phase: '6–12 Months', Category: 'Finance', Title: 'Confirm SQ 634 / NH 55 / NH 54 / SQ 633 Multi-City Booking & Seats', Owner: 'me', DueDate: '2027-02-01', Status: 'Done', LinkOrRef: 'https://www.singaporeair.com/', Notes: 'Flights confirmed Dec 2026! Double-check NH 54 2-piece baggage weight limit & group seating' },
     { TaskID: 'CHK_10', Phase: '1–3 Months', Category: 'Driving', Title: 'Apply 1949 Geneva Convention IDP (AA Singapore) for All Drivers', Owner: 'drivers', DueDate: '2027-08-15', Status: 'Todo', LinkOrRef: 'https://www.aas.com.sg/', Notes: 'CRITICAL: Japan ONLY accepts 1949 Geneva IDP (bring physical SG licence too!)' },
     { TaskID: 'CHK_11', Phase: '1–3 Months', Category: 'Insurance', Title: 'Buy Travel Insurance (Parents medical coverage + Rental Car Excess)', Owner: 'me', DueDate: '2027-08-31', Status: 'Todo', LinkOrRef: '', Notes: 'Verify pre-existing conditions coverage for Parents & rental excess coverage' },
     { TaskID: 'CHK_12', Phase: '1–3 Months', Category: 'Driving', Title: 'Confirm Toyota JP Booking: ETC Card, 7-Day HEP & Studless Winter Tires', Owner: 'me', DueDate: '2027-09-15', Status: 'Todo', LinkOrRef: 'https://rent.toyota.co.jp/', Notes: 'Mid/late-Oct snow/frost possible on Furano/Orofure mountain passes!' },
@@ -2226,9 +2219,6 @@
     if (NODE_SSOT_CAR) {
       applyCarRentalSelectionToState(flightsTransport, NODE_SSOT_CAR, settings);
     }
-    if (NODE_SSOT_FLIGHT) {
-      applyFlightSelectionToState(flightsTransport, NODE_SSOT_FLIGHT, settings);
-    }
     return {
       settings,
       bookingRadar: [],
@@ -2245,7 +2235,6 @@
       bookingWindows: NODE_SSOT_BW || null,
       bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
       carRentalWindows: NODE_SSOT_CAR || null,
-      flightWindows: NODE_SSOT_FLIGHT || null,
       liveFxSource: 'Baseline',
       cloudConnected: false,
       lastSyncedAt: null,
@@ -2363,19 +2352,8 @@
     return null;
   }
 
-  async function fetchFlightWindowsJson(customUrl, preferRawFresh) {
-    const useFreshRaw = Boolean(preferRawFresh || isHostedOnGitHubPages());
-    const bust = useFreshRaw ? `?t=${Date.now()}` : '';
-    const rawUrl = `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/flight_windows_2027.json${bust}`;
-    const localUrl = `${customUrl || FLIGHT_WINDOWS_URL}${bust}`;
-    const urls = useFreshRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
-    const fetchOpts = { cache: useFreshRaw ? 'no-store' : 'no-cache' };
-    for (const u of urls) {
-      try {
-        const r = await fetch(u, fetchOpts);
-        if (r.ok) return await r.json();
-      } catch (_) {}
-    }
+  async function fetchFlightWindowsJson() {
+    // Flights are confirmed (SQ 634 / NH 55 / NH 54 / SQ 633); live SIA flight probe retired.
     return null;
   }
 
@@ -3257,16 +3235,17 @@
 
     // 2. Flights, Rental Car, JR Hokuto (derived from flightsTransport + probe JSON)
     const flt1 = transport.find((t) => t.LegID === 'FLT_1') || {};
+    const fltBooked = isTrnBooked(flt1.Status);
     items.push({
       id: 'WIN_FLIGHTS',
       kind: 'flight',
       shortLabel: 'Flights · SQ/ANA',
-      title: 'Multi-City Flights (SIN ⇄ HND ⇄ CTS)',
-      allBooked: isTrnBooked(flt1.Status),
-      probeState: isTrnBooked(flt1.Status) ? 'BOOKED' : 'VERIFIED_OPEN',
+      title: 'Multi-City Flights (SQ 634 / NH 55 / NH 54 / SQ 633)',
+      allBooked: fltBooked,
+      probeState: fltBooked ? 'BOOKED' : 'VERIFIED_OPEN',
       maxDate: '2027-10-31',
-      openSGT: 'OPEN NOW',
-      daysLeft: 0,
+      openSGT: fltBooked ? 'Confirmed' : 'OPEN NOW',
+      daysLeft: fltBooked ? null : 0,
       jumpTab: 'transport',
       jumpTarget: 'transport-flights',
     });
@@ -3391,12 +3370,22 @@
     );
 
     const baseTransport = JSON.parse(JSON.stringify(cat.flightsTransport || DEFAULT_FLIGHTS_TRANSPORT));
+    const confirmedFlightLegIds = new Set(
+      baseTransport
+        .filter((t) => (t.Type === 'IntlFlight' || t.Type === 'DomFlight') && ['Confirmed', 'Booked'].includes(String(t.Status || '')))
+        .map((t) => t.LegID)
+    );
     state.flightsTransport = mergeRowsByKey(
       baseTransport,
-      (cloudData && cloudData.flightsTransport) || [],
+      cloudData ? (cloudData.flightsTransport || []) : (state.flightsTransport || []),
       'LegID',
       ['Type', 'Route', 'Date', 'DepTime', 'ArrTime', 'CarrierOrVendor', 'FlightOrModel', 'TerminalOrPickup', 'Dropoff', 'BaggageOrLuggage', 'SeatOrOptions', 'ParentNote']
-    );
+    ).map((t) => {
+      if (confirmedFlightLegIds.has(t.LegID) && !['Confirmed', 'Booked'].includes(String(t.Status || ''))) {
+        return Object.assign({}, t, { Status: 'Confirmed' });
+      }
+      return t;
+    });
 
     const baseItinerary = JSON.parse(JSON.stringify(cat.itinerary || DEFAULT_ITINERARY));
     state.itinerary = mergeRowsByKey(
@@ -3464,9 +3453,6 @@
     if (state.carRentalWindows) {
       applyCarRentalSelectionToState(state.flightsTransport, state.carRentalWindows, state.settings);
     }
-    if (state.flightWindows) {
-      applyFlightSelectionToState(state.flightsTransport, state.flightWindows, state.settings);
-    }
 
     return state;
   }
@@ -3498,12 +3484,18 @@
       Notes: stripCurrencyTokens(h.Notes),
     }));
 
+    const confirmedParentFlights = new Set(
+      (baseSafe.transport || [])
+        .filter((t) => (t.Type === 'IntlFlight' || t.Type === 'DomFlight') && ['Confirmed', 'Booked'].includes(String(t.Status || '')))
+        .map((t) => t.LegID)
+    );
     const mergedTransport = mergeRowsByKey(
       baseSafe.transport,
       parentsPayload.transport || [],
       'LegID',
       ['Type', 'Route', 'Date', 'DepTime', 'ArrTime', 'CarrierOrVendor', 'FlightOrModel', 'TerminalOrPickup', 'Dropoff', 'BaggageOrLuggage', 'SeatOrOptions', 'Notes']
     ).map((t) => Object.assign({}, t, {
+      Status: (confirmedParentFlights.has(t.LegID) && !['Confirmed', 'Booked'].includes(String(t.Status || ''))) ? 'Confirmed' : t.Status,
       CarrierOrVendor: stripCurrencyTokens(t.CarrierOrVendor),
       FlightOrModel: stripCurrencyTokens(t.FlightOrModel),
       SeatOrOptions: stripCurrencyTokens(t.SeatOrOptions),

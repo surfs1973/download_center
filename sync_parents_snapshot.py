@@ -321,7 +321,7 @@ def sanitize_payload(raw: dict, selection_settings: dict = None, flight_win: dic
     raw_settings = raw.get("settings") or {}
     sel_src = dict(raw_settings)
     if isinstance(selection_settings, dict):
-        for sk in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON"):
+        for sk in ("hotelRoomOverridesJSON", "carRentalPickJSON"):
             if not sel_src.get(sk) and selection_settings.get(sk):
                 sel_src[sk] = selection_settings[sk]
 
@@ -368,7 +368,6 @@ def sanitize_payload(raw: dict, selection_settings: dict = None, flight_win: dic
                 row[k] = strip_currency(val)
         safe_transport.append(row)
 
-    _apply_flight_selection(safe_transport, sel_src.get("flightSelectionJSON"), flight_win)
     _apply_car_selection(safe_transport, sel_src.get("carRentalPickJSON"), car_win)
 
     safe_itinerary = []
@@ -444,11 +443,6 @@ def main():
         help="Private Apps Script /exec URL (defaults to env DASHBOARD_APPS_SCRIPT_URL)",
     )
     ap.add_argument(
-        "--flights",
-        default=os.path.join(script_dir, "flight_windows_2027.json"),
-        help="Path to flight_windows_2027.json for resolving flight leg selections",
-    )
-    ap.add_argument(
         "--cars",
         default=os.path.join(script_dir, "car_rental_windows_2027.json"),
         help="Path to car_rental_windows_2027.json for resolving rental car variant selections",
@@ -479,28 +473,26 @@ def main():
             print(f"[ERROR] Failed to fetch ?action=parents (HTTP {e.code}): {e}", file=sys.stderr)
         return 1
 
-    # Extract only the 3 non-financial Master selection keys if older ?action=parents did not return them
+    # Extract only the non-financial Master selection keys if older ?action=parents did not return them
     raw_settings = raw.get("settings") or {}
     selection_settings = {}
     need_selection_fallback = not any(
-        raw_settings.get(k) for k in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON")
+        raw_settings.get(k) for k in ("hotelRoomOverridesJSON", "carRentalPickJSON")
     )
     if need_selection_fallback:
         try:
             boot = fetch_apps_script_action(api_url, "bootstrap")
             b_set = (boot or {}).get("settings") or {}
-            for sk in ("hotelRoomOverridesJSON", "flightSelectionJSON", "carRentalPickJSON"):
+            for sk in ("hotelRoomOverridesJSON", "carRentalPickJSON"):
                 if b_set.get(sk):
                     selection_settings[sk] = str(b_set[sk])
         except Exception as e:
             print(f"[WARN] Could not fetch Master selection settings fallback: {e}")
 
-    flight_win = _load_optional_json(args.flights)
     car_win = _load_optional_json(args.cars)
     sanitized = sanitize_payload(
         raw,
         selection_settings=selection_settings,
-        flight_win=flight_win,
         car_win=car_win,
     )
 

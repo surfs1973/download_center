@@ -256,7 +256,6 @@
           probes: {
             hotels: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
             cars: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
-            flights: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
             wanderlog: { phase: 'idle', runId: null, runUrl: '', status: '', conclusion: '', dispatchedAt: 0, startedAt: 0, steps: [], currentStep: '', pct: 0, message: '', error: '', authUsed: '' },
           },
         },
@@ -353,13 +352,6 @@
           estSec: 245,
           actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_car_rental_sync.yml`,
         },
-        flights: {
-          label: 'Flights',
-          title: 'SIA Multi-City Economy Value Probe (CDP)',
-          workflowFile: 'nightly_flight_sync.yml',
-          estSec: 120,
-          actionsUrl: `https://github.com/${GH_REPO}/actions/workflows/nightly_flight_sync.yml`,
-        },
         wanderlog: {
           label: 'Parents View',
           title: 'Mass Sync to Parents View (Hotels, Flights, Car & Wanderlog)',
@@ -371,7 +363,6 @@
       const probeTimers = {
         hotels: { poll: null, tick: null },
         cars: { poll: null, tick: null },
-        flights: { poll: null, tick: null },
         wanderlog: { poll: null, tick: null },
       };
 
@@ -636,16 +627,6 @@
                   newStamp = freshBw.generated_at_jst;
                   if (!p.prevStamp || newStamp !== p.prevStamp) break;
                 }
-              } else if (kind === 'flights') {
-                const freshFlt = await C.fetchFlightWindowsJson(null, true);
-                if (freshFlt && (freshFlt.generated_at_sgt || freshFlt.generated_at_jst)) {
-                  app.state.flightWindows = freshFlt;
-                  if (C.applyFlightSelectionToState) {
-                    C.applyFlightSelectionToState(app.state.flightsTransport, freshFlt, app.state.settings);
-                  }
-                  newStamp = freshFlt.generated_at_sgt || freshFlt.generated_at_jst;
-                  if (!p.prevStamp || newStamp !== p.prevStamp) break;
-                }
               } else {
                 const freshCar = await C.fetchCarRentalWindowsJson(null, true);
                 if (freshCar && freshCar.generated_at_jst) {
@@ -820,11 +801,9 @@
           authUsed: pat ? 'browser_pat' : 'apps_script',
           prevStamp: kind === 'hotels'
             ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
-            : kind === 'flights'
-              ? ((app.state.flightWindows && (app.state.flightWindows.generated_at_sgt || app.state.flightWindows.generated_at_jst)) || '')
-              : kind === 'wanderlog'
-                ? ''
-                : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+            : kind === 'wanderlog'
+              ? ''
+              : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
         });
         syncProbeSlotsInDom(kind);
         startProbeElapsedTick(kind);
@@ -887,7 +866,7 @@
           if (!r.ok) return;
           const j = await r.json();
           const runs = Array.isArray(j.workflow_runs) ? j.workflow_runs : [];
-          ['hotels', 'cars', 'flights', 'wanderlog'].forEach((kind) => {
+          ['hotels', 'cars', 'wanderlog'].forEach((kind) => {
             if (isProbeActive(kind)) return;
             const cfg = PROBE_CONFIGS[kind];
             const activeRun = runs.find(
@@ -910,9 +889,7 @@
                 error: '',
                 prevStamp: kind === 'hotels'
                   ? ((app.state.bookingWindows && app.state.bookingWindows.generated_at_jst) || '')
-                  : kind === 'flights'
-                    ? ((app.state.flightWindows && (app.state.flightWindows.generated_at_sgt || app.state.flightWindows.generated_at_jst)) || '')
-                    : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
+                  : ((app.state.carRentalWindows && app.state.carRentalWindows.generated_at_jst) || ''),
               });
               syncProbeSlotsInDom(kind);
               startProbeElapsedTick(kind);
@@ -1125,7 +1102,7 @@
                 <input name="ghPat" type="password" autocomplete="off" value="${C.escHtml(getLocalGhPat())}" placeholder="github_pat_... (scope: surfs1973/download_center · Actions: Read &amp; Write)" class="mt-1 w-full px-3 py-2 rounded-xl bg-paper border border-stoneLine font-mono text-[11px]" />
               </label>
               <div class="text-[11px] text-inkMuted leading-relaxed">
-                Enables 1-click <strong>Run Hotels / Cars / Flights Probe</strong> directly from this browser.
+                Enables 1-click <strong>Run Hotels / Cars Probe</strong> directly from this browser.
                 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-pine underline font-medium">Create Fine-Grained PAT ↗</a>
                 (Repository: <code class="px-1 py-0.5 rounded bg-sand text-ink">surfs1973/download_center</code> · Permission: <strong>Actions → Read and write</strong> only).
                 Leave blank to trigger via your private Apps Script <code class="px-1 py-0.5 rounded bg-sand text-ink">GITHUB_PAT</code> Script Property instead.
@@ -1735,15 +1712,6 @@
             }
             batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f });
           });
-          if (!['Booked', 'Confirmed'].includes(String(status || ''))) {
-            const curSel = C.parseFlightSelection ? C.parseFlightSelection(app.state.settings) : {};
-            const selJson = JSON.stringify({ mode: 'manual', manualTotalSGD: totalSGD, legs: curSel.legs || {} });
-            app.state.settings.flightSelectionJSON = selJson;
-            batchItems.unshift({ sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } });
-          }
-          if (app.state.flightWindows && C.applyFlightSelectionToState) {
-            C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
-          }
           persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
           closeModal();
           renderActiveTab();
@@ -1897,36 +1865,6 @@
               subtitle: 'CTS Airport → Hakodate Station · 7 Billing Days (All-In 2WD)',
             });
           }
-          return;
-        }
-        if (act === 'refresh-flight-probe') {
-          showToast('Refreshing SIA flight_windows_2027.json from GitHub…', { persist: true, spinning: true });
-          C.fetchFlightWindowsJson(null, true).then((fwJson) => {
-            if (!fwJson) {
-              showToast('Could not fetch flight_windows_2027.json right now.');
-              return;
-            }
-            app.state.flightWindows = fwJson;
-            C.applyFlightSelectionToState(app.state.flightsTransport, fwJson, app.state.settings);
-            C.saveLocalState(app.state);
-            renderActiveTab();
-            const stamp = fwJson.generated_at_sgt || fwJson.generated_at_jst || 'latest';
-            showToast(`✓ Flights refreshed (${stamp})`);
-          });
-          return;
-        }
-        if (act === 'reset-flight-selection') {
-          const selJson = JSON.stringify({ mode: 'ssot', legs: {} });
-          app.state.settings.flightSelectionJSON = selJson;
-          if (app.state.flightWindows && C.applyFlightSelectionToState) {
-            C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
-          }
-          const flights = (app.state.flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight');
-          const batchItems = [{ sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } }];
-          flights.forEach((f) => batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f }));
-          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
-          renderActiveTab();
-          showToast('Reset flights to SIA Economy Value base timings.');
           return;
         }
         if (act === 'select-car-vendor') {
@@ -2849,29 +2787,6 @@
           showToast(`Active car updated: ${carRow.CarActiveVariantName || carRow.CarrierOrVendor} (${C.formatJpy(carRow.CostAmount)})`);
         }
 
-        if (act === 'pick-flight-leg') {
-          const legId = el.dataset.leg || '';
-          const optId = el.value || '';
-          if (!legId || !optId || !app.state.flightWindows) return;
-          const prevSel = C.parseFlightSelection ? C.parseFlightSelection(app.state.settings) : {};
-          const nextLegs = Object.assign({}, (prevSel && prevSel.legs) || {});
-          nextLegs[legId] = optId;
-          const selJson = JSON.stringify({ mode: 'ssot', legs: nextLegs });
-          app.state.settings.flightSelectionJSON = selJson;
-          C.applyFlightSelectionToState(app.state.flightsTransport, app.state.flightWindows, app.state.settings);
-          const flights = (app.state.flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight');
-          const flt1 = flights.find((f) => f.LegID === 'FLT_1') || {};
-          const legRow = flights.find((f) => f.LegID === legId) || {};
-          const batchItems = [
-            { sheet: 'Settings', keyCol: 'Key', keyVal: 'flightSelectionJSON', row: { Key: 'flightSelectionJSON', Value: selJson } },
-          ];
-          flights.forEach((f) => batchItems.push({ sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: f.LegID, row: f }));
-          persistLocalAndCloud({ action: 'batchUpsert', items: batchItems });
-          renderActiveTab();
-          const tot5 = C.toNum(flt1.CostSGD, 0);
-          showToast(`Updated ${legId}: ${legRow.FlightOrModel || optId} → Total ${C.formatSgd(tot5)} (${C.formatSgd(tot5 / 5)}/adult)`);
-        }
-
         if (act === 'toggle-task-done') {
           const t = app.state.checklist.find((x) => x.TaskID === el.dataset.id);
           if (!t) return;
@@ -2951,11 +2866,10 @@
       // BOOT SEQUENCE
       async function boot() {
         renderActiveTab();
-        const [fxLive, bwJson, carWinJson, flightWinJson, catalogJson, priceHistJson] = await Promise.all([
+        const [fxLive, bwJson, carWinJson, catalogJson, priceHistJson] = await Promise.all([
           C.fetchLiveFx(),
           C.fetchBookingWindowsJson(),
           C.fetchCarRentalWindowsJson(),
-          C.fetchFlightWindowsJson(),
           C.fetchTripCatalogJson(),
           C.fetchPriceHistoryJson(),
         ]);
@@ -2976,10 +2890,6 @@
         if (carWinJson) {
           app.state.carRentalWindows = carWinJson;
           C.applyCarRentalSelectionToState(app.state.flightsTransport, carWinJson, app.state.settings);
-        }
-        if (flightWinJson) {
-          app.state.flightWindows = flightWinJson;
-          C.applyFlightSelectionToState(app.state.flightsTransport, flightWinJson, app.state.settings);
         }
         if (priceHistJson) {
           app.state.priceHistory = priceHistJson;
