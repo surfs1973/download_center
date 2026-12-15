@@ -13,6 +13,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="dashboard_core.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -58,13 +59,13 @@
           <span id="hdr-probe-stamp" class="tabular-nums">CDP Full-Window Study</span>
         </div>
         <h1 class="font-serif text-base sm:text-xl font-medium text-ink leading-tight truncate">
-          Hotel Timing &amp; Prepay Playbook
+          Hotel Price Simulator &amp; 3-Card Playbook
         </h1>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="hdr-fx-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine tabular-nums">
-          ¥124.25/S$
+          Live FX
         </span>
         <a href="hokkaido_tokyo_2027_dashboard.html" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-ink text-paper hover:opacity-90 whitespace-nowrap">
           ← Dashboard
@@ -74,11 +75,12 @@
 
     <div class="border-t border-stoneLine/70 bg-paper">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 text-[11.5px] sm:text-xs">
-        <a href="#sec-timeline" class="px-2.5 py-1 rounded-full font-semibold bg-sand text-ink whitespace-nowrap">1. Action Timeline</a>
-        <a href="#sec-matrix" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">2. 5-Hotel Scorecard</a>
-        <a href="#sec-curves" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">3. Price Curves</a>
-        <a href="#sec-buckets" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">4. Scarcity &amp; Buckets</a>
-        <a href="#sec-raw" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">5. Raw Data</a>
+        <a href="#sec-whatif" class="px-2.5 py-1 rounded-full font-semibold bg-pine text-white whitespace-nowrap">1. Price What-If</a>
+        <a href="#sec-timeline" class="px-2.5 py-1 rounded-full font-semibold bg-sand text-ink whitespace-nowrap">2. 3-Card Planner</a>
+        <a href="#sec-matrix" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">3. 5-Hotel Scorecard</a>
+        <a href="#sec-curves" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">4. Price Curves</a>
+        <a href="#sec-buckets" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">5. Scarcity &amp; Buckets</a>
+        <a href="#sec-raw" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">6. Raw Data</a>
       </div>
     </div>
   </header>
@@ -86,118 +88,173 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-7">
 
     <div id="load-banner" class="rounded-2xl bg-white border border-stoneLine p-6 text-center text-sm text-inkSoft">
-      Loading full-window CDP dataset...
+      Loading full-window CDP dataset &amp; live FX...
     </div>
 
     <div id="app-content" class="hidden space-y-8">
 
       <!-- ================================================================
-           SECTION 1: CONCISE STRATEGY & MONTH-BY-MONTH TIMELINE
+           SECTION 1: HERO STRATEGY + HOTEL PRICE MOVEMENT WHAT-IF SIMULATOR
            ================================================================ -->
-      <section id="sec-timeline" class="scroll-mt-28 space-y-4">
+      <section id="sec-whatif" class="scroll-mt-28 space-y-4">
         <!-- COMPACT PLAYBOOK BANNER -->
         <div class="rounded-2xl bg-gradient-to-br from-pine-light via-paper to-amberWarm-light/50 border border-pine-border p-4 sm:p-5 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1.5 max-w-3xl">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pine text-white uppercase tracking-wider">Recommended Strategy</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-pine-border text-pine">All 5 Hotels: Free Cancellation</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pine text-white uppercase tracking-wider">3-Card Strategy</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-pine-border text-pine">All 5 Open Hotels: Free Cancel</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-plum-light border border-plum-border text-plum">Dec '26 Lady's: Maxed on Flights</span>
                 <span id="hdr-probes-pill" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-stoneLine text-inkSoft tabular-nums">-</span>
               </div>
               <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-snug">
-                Book all 5 open stops NOW (Free Cancel), then stagger prepayments Dec 2026 - Mar 2027 for 4 mpd.
+                Lock Free-Cancel today to cap hotel prices, then prepay across UOB Visa Sig, Lady's (Jan+), and Trust Freedom.
               </h2>
               <ul class="text-xs sm:text-[13px] text-inkSoft space-y-1 pt-0.5">
-                <li><strong class="text-ink">Why not wait?</strong> 0 of 5 hotels discount last-minute. Waiting hits 100% sell-outs (6A 3p &lt;180d, 7A &lt;90d) and +45% to +74% cliffs (1A 3p &lt;120d).</li>
-                <li><strong class="text-ink">Why split booking from paying?</strong> Free cancellation locks your ceiling today (FX risk only). Spacing prepayments across 4 months saves <strong id="hero-miles-saved" class="text-pine">-</strong> vs. paying all at check-in in Oct 2027, and keeps mid-2027 caps clear for Stops 3 &amp; 4.</li>
+                <li><strong class="text-ink">Why price movement matters most:</strong> 0 of 5 hotels discount last-minute. Waiting hits 100% sell-outs (6A 3p &lt;180d, 7A &lt;90d) and +45% to +74% cliffs (1A 3p &lt;120d). Free cancellation caps your upside while letting you rebook if any rate dips.</li>
+                <li><strong class="text-ink">3-Card S$5 Block Edge (at <span id="hero-mile-val">1.5c</span>/mi):</strong> UOB 4 mpd inside caps beats Trust Freedom (0% FX · 1.3 mpd) at <strong>~1.15c per incremental mile</strong> (<strong id="hero-net-vs-trust" class="text-pine">-</strong> net edge), while Trust Freedom crushes UOB overflow (0.4 mpd) by <strong>~S$46 per S$1K</strong>.</li>
               </ul>
             </div>
 
             <!-- 3 COMPACT KPI PILLS -->
-            <div class="grid grid-cols-3 lg:grid-cols-1 gap-2 shrink-0 lg:w-56">
+            <div class="grid grid-cols-3 lg:grid-cols-1 gap-2 shrink-0 lg:w-60">
               <div class="rounded-xl bg-white/95 border border-stoneLine px-3 py-2">
-                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-inkMuted">5 Open Stops (10 Rm)</div>
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-inkMuted">Active Scope Total</div>
                 <div id="kpi-total-jpy" class="text-sm sm:text-base font-bold text-ink tabular-nums">-</div>
                 <div id="kpi-total-sgd" class="text-[10.5px] text-inkSoft tabular-nums truncate">-</div>
               </div>
               <div class="rounded-xl bg-white/95 border border-pine-border px-3 py-2">
-                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-pine">4-Mo Miles Plan</div>
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-pine">Your 3-Card Plan</div>
                 <div id="kpi-miles-4mo" class="text-sm sm:text-base font-bold text-pine tabular-nums">-</div>
-                <div class="text-[10.5px] text-inkSoft tabular-nums">~0.79c/mi (3.25% FCY)</div>
+                <div id="kpi-net-plan" class="text-[10.5px] text-inkSoft tabular-nums truncate">-</div>
               </div>
               <div class="rounded-xl bg-white/95 border border-amberWarm-border px-3 py-2">
-                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-maple">If Paid All Oct '27</div>
-                <div id="kpi-miles-lost" class="text-sm sm:text-base font-bold text-maple tabular-nums">-</div>
-                <div class="text-[10.5px] text-inkSoft truncate">Cap overflow loss</div>
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-maple">Wait Price Risk</div>
+                <div id="kpi-wait-delta" class="text-sm sm:text-base font-bold text-maple tabular-nums">-</div>
+                <div id="kpi-wait-sub" class="text-[10.5px] text-inkSoft truncate">Simulated vs. locked today</div>
               </div>
             </div>
           </div>
 
-          <!-- COMPACT UOB 2-CARD RULE STRIP -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-pine-border/60 text-[11.5px]">
-            <div class="rounded-xl bg-plum-light/70 border border-plum-border px-3 py-2 flex items-start justify-between gap-2">
-              <div>
-                <strong class="text-ink">UOB Lady's (Travel):</strong>
-                <span class="text-inkSoft"><strong>S$0 min</strong> · <strong>S$1,000 cap / calendar mo</strong> · 4 mpd · 3.25% FCY (Dec 9 - Feb 28 draw).</span>
-              </div>
+          <!-- VERIFIED 3-CARD S$5 BLOCK RULE STRIP -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-pine-border/60 text-[11px]">
+            <div class="rounded-xl bg-amberWarm-light/70 border border-amberWarm-border px-3 py-2">
+              <div class="font-bold text-ink">UOB Visa Sig (4 mpd · 3.25% FX)</div>
+              <div class="text-inkSoft mt-0.5"><strong>S$1,000 min</strong> &amp; <strong>S$1,200 cap</strong>/stmt. 1X base rounds S$5/tx; 9X bonus sums unrounded then floors S$5 once.</div>
             </div>
-            <div class="rounded-xl bg-amberWarm-light/70 border border-amberWarm-border px-3 py-2 flex items-start justify-between gap-2">
-              <div>
-                <strong class="text-ink">UOB Visa Signature (Cat 1 FCY):</strong>
-                <span class="text-inkSoft"><strong>STRICT S$1,000 min &amp; S$1,200 cap / statement period</strong> · 4 mpd (0.4 mpd if &lt;S$1K) · official JPY portals only.</span>
-              </div>
+            <div class="rounded-xl bg-plum-light/70 border border-plum-border px-3 py-2">
+              <div class="font-bold text-ink">UOB Lady's Travel (4 mpd · 3.25% FX)</div>
+              <div class="text-inkSoft mt-0.5"><strong>S$0 min</strong> &amp; <strong>S$1,000 cap</strong>/cal mo. Same S$5 split math. <strong>Dec '26 maxed (S$1K flights)</strong>; resets Jan 1.</div>
+            </div>
+            <div class="rounded-xl bg-pine-light/80 border border-pine-border px-3 py-2">
+              <div class="font-bold text-ink">Trust Freedom Miles Mode (1.3 mpd · 0% FX)</div>
+              <div class="text-inkSoft mt-0.5"><strong>S$0 min, uncapped</strong>. Per-tx S$5 blocks (<code class="text-[10px]">floor(floor(tx/5)*6.5)</code> mi). Instant 1:1 KF/Max Miles fallback.</div>
             </div>
           </div>
         </div>
 
-        <!-- INTERACTIVE MONTH-BY-MONTH TIMELINE -->
+        <!-- NON-DESTRUCTIVE HOTEL PRICE MOVEMENT WHAT-IF SIMULATOR -->
         <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-stoneLine/70">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-stoneLine/70">
             <div>
-              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink">Month-by-Month Booking &amp; Prepay Timeline</h3>
-              <p class="text-xs text-inkSoft">Same actionable checklist is embedded directly in your Master Dashboard Hotels tab.</p>
-            </div>
-
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
-              <select id="seq-strategy" class="col-span-2 sm:col-span-1 rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink">
-                <option value="hybrid_4mo">Option A: 4-Mo Full Miles (Rec.)</option>
-                <option value="conservative_pa">Option B: Prepay 6A+7A Only</option>
-                <option value="all_property">Option C: Pay All Oct 2027</option>
-              </select>
-              <select id="seq-6a-room" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-medium text-ink">
-                <option value="essential_double">6A: Ess. Double</option>
-                <option value="classy_twin">6A: Classy Twin</option>
-              </select>
-              <div class="flex items-center gap-1 rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5">
-                <span class="text-[10.5px] text-inkMuted">FX</span>
-                <input id="seq-fx" type="number" step="0.05" value="124.25" class="w-14 bg-transparent text-xs font-semibold text-ink tabular-nums focus:outline-none" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-plum text-white uppercase tracking-wider">What-If Simulator</span>
+                <span id="sim-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-inkSoft border border-stoneLine">Live Today (0% Drift)</span>
               </div>
+              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink mt-1">Simulate Hotel Price Movements: Lock Now vs. Wait</h3>
+              <p class="text-xs text-inkSoft">Test how hotel price jumps or dips affect your total trip bill, UOB S$1K-S$1.2K caps, and net value (non-destructive sandbox).</p>
+            </div>
+
+            <!-- 1-CLICK PRICE SCENARIO PRESETS -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button type="button" data-sim-preset="live" class="sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer">Live 0%</button>
+              <button type="button" data-sim-preset="cdp_trend" class="sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer">CDP Trend</button>
+              <button type="button" data-sim-preset="plus10" class="sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer">+10% Drift</button>
+              <button type="button" data-sim-preset="plus20" class="sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer">+20% Surge</button>
+              <button type="button" data-sim-preset="minus10" class="sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer">-10% Dip</button>
             </div>
           </div>
 
-          <!-- BOOK NOW & PAY LATER REMINDER STRIP -->
-          <div class="rounded-xl bg-sand/70 border border-stoneLine px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <!-- PER-HOTEL PRICE MOVEMENT SLIDERS -->
+          <div id="sim-hotel-sliders" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+
+          <!-- SECONDARY PARAMETERS (MILE VALUATION + LIVE FX OVERRIDE) -->
+          <div class="rounded-xl bg-paper border border-stoneLine px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="flex items-center gap-2">
+                <span class="text-inkSoft font-medium">Mile Value:</span>
+                <input id="sim-mile-val" type="range" min="1.0" max="2.5" step="0.1" value="1.5" class="w-24 accent-pine cursor-pointer" />
+                <strong id="sim-mile-val-lbl" class="tabular-nums text-ink w-10">1.5c</strong>
+              </label>
+              <label class="flex items-center gap-1.5">
+                <span class="text-inkSoft font-medium">FX:</span>
+                <input id="seq-fx" type="number" step="0.05" value="124.25" class="w-16 rounded-lg bg-white border border-stoneLine px-2 py-0.5 text-xs font-semibold text-ink tabular-nums" />
+                <span id="sim-fx-src" class="text-[10.5px] text-inkMuted">Live</span>
+                <button id="btn-reset-fx" type="button" class="text-[10.5px] font-semibold text-pine hover:underline cursor-pointer">Reset</button>
+              </label>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-inkSoft cursor-pointer select-none">
+              <input id="sim-apply-to-planner" type="checkbox" class="rounded accent-plum w-3.5 h-3.5" />
+              <span>Feed simulated prices into 3-Card caps below (test cap overflow risk!)</span>
+            </label>
+          </div>
+
+          <!-- 3-WAY OUTCOME COMPARISON CARDS -->
+          <div id="sim-outcome-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs tabular-nums"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 2: MALLEABLE 3-CARD MONTH-BY-MONTH PLANNER
+           ================================================================ -->
+      <section id="sec-timeline" class="scroll-mt-28">
+        <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 border-b border-stoneLine/70">
             <div>
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-pine text-white mr-1.5">DAY 1 ACTION</span>
-              <strong class="text-ink">Book &amp; Pay Later (Free Cancel) today:</strong>
-              <span class="text-inkSoft">Reserve all Jan-Mar rooms right now as Pay-at-Property to freeze rates &amp; 3p stock, then rebook/prepay each in its target month below.</span>
+              <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-pine">Section 2 · Interactive 3-Card Sandbox</p>
+              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink">Malleable Month-by-Month Booking &amp; Prepay Planner</h3>
+              <p class="text-xs text-inkSoft">Move any room between months &amp; cards, edit Dec Lady's pre-used spend, or click Auto-Fit Caps.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <select id="seq-strategy" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink cursor-pointer">
+                <option value="rec_4mo">Rec: 4-Mo UOB Max (Dec Lady's Full)</option>
+                <option value="fast_dec_trust">Fast Dec Lock (Visa Sig + Trust 0%)</option>
+                <option value="all_trust">Zero-FX Cash Saver (All Trust 0%)</option>
+                <option value="all_pay_later">Pay All at Property (Oct 2027)</option>
+                <option value="custom" hidden>Custom Plan</option>
+              </select>
+              <button id="btn-seq-autofit" type="button" class="px-2.5 py-1.5 rounded-xl bg-pine-light text-pine border border-pine-border font-semibold hover:bg-pine hover:text-white transition-colors cursor-pointer">
+                ⚡ Auto-Fit Caps
+              </button>
+              <select id="seq-6a-room" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-medium text-ink cursor-pointer">
+                <option value="classy_twin">6A 2p: Classy Twin</option>
+                <option value="essential_double">6A 2p: Ess. Double</option>
+              </select>
+              <button id="btn-seq-upcoming" type="button" class="px-2.5 py-1.5 rounded-xl bg-paper border border-stoneLine text-inkSoft font-semibold hover:text-ink cursor-pointer">
+                + Stops 3 &amp; 4
+              </button>
+              <button id="btn-sync-dashboard" type="button" class="px-2.5 py-1.5 rounded-xl bg-ink text-paper font-semibold hover:opacity-90 cursor-pointer" title="Save this exact room/card schedule to your Master Dashboard">
+                Save to Dashboard
+              </button>
             </div>
           </div>
+
+          <!-- DEC LADY'S PRE-USED & WARNINGS STRIP -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-plum-light/50 border border-plum-border px-3 py-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-plum text-white text-[9.5px] font-bold">DEC '26 LADY'S</span>
+              <span class="text-inkSoft">Pre-used on Plane Tickets:</span>
+              <input id="seq-dec-ladys-preused" type="number" step="50" min="0" value="1000" class="w-20 rounded-lg bg-white border border-plum-border px-2 py-0.5 text-right font-bold text-ink tabular-nums" />
+              <span class="text-[11px] text-inkMuted">SGD (of S$1,000 cap)</span>
+            </div>
+            <span id="seq-summary-inline" class="px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold tabular-nums whitespace-nowrap">-</span>
+          </div>
+
+          <div id="seq-warnings-box" class="hidden rounded-xl bg-maple/8 border border-maple/25 px-3 py-2 text-[11.5px] text-maple space-y-0.5"></div>
 
           <!-- TIMELINE MONTH CARDS -->
           <div id="seq-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-
-          <!-- UPCOMING STOPS 4 & 3 (NOT OPEN YET) -->
-          <div class="rounded-xl bg-paper border border-dashed border-stoneLine p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div class="space-y-0.5">
-              <div class="text-[10px] uppercase tracking-wider font-bold text-inkMuted">Upcoming Windows (Why Finishing Open Stops by Mar 2027 Matters)</div>
-              <div class="text-inkSoft">
-                <strong class="text-ink">~Feb-Mar 2027:</strong> Stop 4 Nonokaze Resort (2N HB, ~¥293k / ~S$2,430 billed) &nbsp;·&nbsp;
-                <strong class="text-ink">~Jun 2027 (Minute 1!):</strong> Stop 3 Tamanoyu (2N HB, only 3 en-suite rooms, ~¥224k / ~S$1,865 billed)
-              </div>
-            </div>
-            <span id="seq-summary-inline" class="shrink-0 px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold tabular-nums whitespace-nowrap">-</span>
-          </div>
         </div>
       </section>
 
@@ -207,7 +264,7 @@
       <section id="sec-matrix" class="scroll-mt-28 space-y-3">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 2 · Priority Scorecard (5 Locked Hotels)</p>
+            <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 3 · Priority Scorecard (5 Locked Hotels)</p>
             <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Full-Window Landscape &amp; Payment Flags</h2>
           </div>
           <span class="text-[11px] text-inkMuted">Tap any hotel to jump to its chart</span>
@@ -237,11 +294,11 @@
       </section>
 
       <!-- ================================================================
-           SECTION 3: FULL-WINDOW FORWARD PRICE CURVES
+           SECTION 4: FULL-WINDOW FORWARD PRICE CURVES
            ================================================================ -->
       <section id="sec-curves" class="scroll-mt-28 space-y-3">
         <div>
-          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 3 · Dec 2026 Through End of Open Booking Window (Nov 2027)</p>
+          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 4 · Dec 2026 Through End of Open Booking Window (Nov 2027)</p>
           <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Forward Price Curves (Pre- &amp; Post-Live Stay)</h2>
         </div>
 
@@ -286,11 +343,11 @@
       </section>
 
       <!-- ================================================================
-           SECTION 4: LEAD-TIME BUCKETS & SELL-OUT SCARCITY
+           SECTION 5: LEAD-TIME BUCKETS & SELL-OUT SCARCITY
            ================================================================ -->
       <section id="sec-buckets" class="scroll-mt-28 space-y-3">
         <div>
-          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 4 · 0d to 365d Buckets &amp; Scarcity Decay</p>
+          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 5 · 0d to 365d Buckets &amp; Scarcity Decay</p>
           <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Median Price &amp; Sell-Out Risk by Lead Time</h2>
         </div>
 
@@ -412,6 +469,25 @@
       '7A': '7A Ginza (3N)',
     };
 
+    const C = window.TripDashboardCore;
+
+    const EMPIRICAL_DRIFT_PCT = {
+      '1A': 45,
+      '2A_BF': -4,
+      '5A': 12,
+      '6A': 24,
+      '7A': 10,
+      '4A': 10,
+      '3B': 15,
+    };
+
+    const UPCOMING_EST_JPY = {
+      S4_BROTHERS: 117040,
+      S4_PARENTS: 175560,
+      S3_BROTHERS: 92400,
+      S3_PARENTS: 132000,
+    };
+
     const STATE = {
       data: null,
       selectedHotel: 'ALL',
@@ -422,10 +498,15 @@
       showBands: true,
       show6aExtra: true,
       bucketShoulderOnly: true,
+      liveFx: 124.25,
+      liveFxSource: 'Study Default',
       fx: 124.25,
-      fcyPct: 3.25,
-      strategy: 'hybrid_4mo',
-      room6a: 'essential_double',
+      fxOverridden: false,
+      room6a: 'classy_twin',
+      plan: C.buildDefaultPrepayPlan('rec_4mo'),
+      simPreset: 'live',
+      simApplyToPlanner: false,
+      simPct: { '1A': 0, '2A_BF': 0, '5A': 0, '6A': 0, '7A': 0, '4A': 0, '3B': 0 },
       charts: { forward: null, bucketPrice: null, bucketSellout: null },
     };
 
@@ -486,140 +567,292 @@
     }
 
     // =========================================================================
-    // SECTION 1: MONTH-BY-MONTH TIMELINE & UOB SEQUENCER
+    // SECTION 1 & 2: HOTEL PRICE WHAT-IF SIMULATOR + MALLEABLE 3-CARD PLANNER
     // =========================================================================
-    function buildRoomsInventory() {
+    function buildPlaybookRooms(applySim) {
       const h1 = getHotel('1A').summary;
       const h2 = getHotel('2A_BF').summary;
       const h5 = getHotel('5A').summary;
       const h6 = getHotel('6A').summary;
       const h7 = getHotel('7A').summary;
-      const jpy6a2p = STATE.room6a === 'essential_double' && h6.live_6a_essential_double_jpy ? h6.live_6a_essential_double_jpy : h6.live_2p_jpy;
-      return {
-        '1A_2p': { label: '1A Haneda 2p (Std Twin)', jpy: h1.live_2p_jpy },
-        '1A_3p': { label: '1A Haneda 3p (Triple)', jpy: h1.live_3p_jpy },
-        '2A_2p': { label: '2A Furano 2p (BF · Hollywood Twin)', jpy: h2.live_2p_jpy },
-        '2A_3p': { label: '2A Furano 3p (BF · Deluxe Twin)', jpy: h2.live_3p_jpy },
-        '5A_2p': { label: '5A Hakodate 2p (Std Twin)', jpy: h5.live_2p_jpy },
-        '5A_3p': { label: '5A Hakodate 3p (Corner Twin)', jpy: h5.live_3p_jpy },
-        '6A_2p': { label: STATE.room6a === 'essential_double' ? '6A Sapporo 2p (Ess. Double)' : '6A Sapporo 2p (Classy Twin)', jpy: jpy6a2p },
-        '6A_3p': { label: '6A Sapporo 3p (Scenic Triple)', jpy: h6.live_3p_jpy },
-        '7A_2p': { label: '7A Ginza 2p (Std Twin RO)', jpy: h7.live_2p_jpy },
-        '7A_3p': { label: '7A Ginza 3p (Std Triple RO)', jpy: h7.live_3p_jpy },
-      };
-    }
+      const jpy6a2p = STATE.room6a === 'essential_double' && h6.live_6a_essential_double_jpy
+        ? h6.live_6a_essential_double_jpy
+        : h6.live_2p_jpy;
 
-    function evalBucketMiles(card, billedSgd) {
-      const blocks = Math.floor(billedSgd / 5) * 5;
-      if (card === 'ladys') {
-        const capped = Math.min(blocks, 1000), ov = Math.max(0, blocks - 1000);
-        return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 1000), status: billedSgd <= 1000 ? 'OPTIMAL' : 'OVERFLOW' };
-      }
-      if (card === 'vs') {
-        if (billedSgd < 1000) return { miles: Math.round(blocks * 0.4), overflowSgd: 0, status: 'UNDER_MIN' };
-        const capped = Math.min(blocks, 1200), ov = Math.max(0, blocks - 1200);
-        return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 1200), status: billedSgd <= 1200 ? 'OPTIMAL' : 'OVERFLOW' };
-      }
-      const capped = Math.min(blocks, 2200), ov = Math.max(0, blocks - 2200);
-      return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 2200), status: ov > 0 ? 'OVERFLOW' : 'OPTIMAL' };
-    }
+      const multFor = (code) => applySim ? (1 + (Number(STATE.simPct[code] || 0) / 100)) : 1;
 
-    function computePlan(strategyKey, inv) {
-      const mult = 1 + STATE.fcyPct / 100;
-      let slots = [];
-      if (strategyKey === 'hybrid_4mo') {
-        slots = [
-          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 1)', items: ['7A_3p'], tip: 'Single-tx S$1K-S$1.2K bullseye. 7A 3p is 100% gone <90d & already sold out in Nov.' },
-          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'ladys', cardName: "UOB Lady's (Dec Cal)", items: ['6A_3p'], tip: 'Highest risk room: 6A 3p is 100% sold out <180d. Counts for Dec-Feb Lady\'s promo.' },
-          { month: 'Jan 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Jan Cal)", items: ['7A_2p'], tip: 'Near-100% cap fill. 7A 2p is 100% gone <90d; Nov 2027 opens higher (¥127k-¥135k).' },
-          { month: 'Jan 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-amberWarm text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 2)', items: ['6A_2p', '1A_2p', '1A_3p'], tip: STATE.room6a === 'essential_double' ? 'Pairs 6A Ess. Double + both 1A Haneda rooms cleanly inside S$1K-S$1.2K.' : 'Classy Twin + 1A exceeds S$1.2K; move 1A to Pay-at-Property or Apr Lady\'s.' },
-          { month: 'Feb 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-plum text-white', card: 'ladys', cardName: "UOB Lady's (Feb Cal)", items: ['5A_3p'], tip: 'Locks 5A 3p under S$1K cap (final month of UOB Lady\'s overseas draw).' },
-          { month: 'Feb 2027', tag: 'PREPAY OR PAY LATER', tagCls: 'bg-pine text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 3)', items: ['5A_2p', '2A_2p'], tip: 'Pairs 5A 2p + 2A_BF 2p inside S$1K-S$1.2K. Recheck 2A for Dormy dips first.' },
-          { month: 'Mar 2027', tag: 'PREPAY LAST / PAY LATER', tagCls: 'bg-pine text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 4)', items: ['2A_3p'], tip: 'Clean S$1K-S$1.2K bullseye. Safest to keep Free-Cancel Pay Later until Mar, then prepay or keep for check-in.' },
-        ];
-      } else if (strategyKey === 'conservative_pa') {
-        slots = [
-          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 1)', items: ['7A_3p'], tip: 'Locks 7A 3p (100% <90d sold out) inside S$1K-S$1.2K.' },
-          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'ladys', cardName: "UOB Lady's (Dec Cal)", items: ['6A_3p'], tip: 'Locks 6A 3p (100% <180d sold out) under S$1K.' },
-          { month: 'Jan 2027', tag: 'BOOK & PREPAY', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Jan Cal)", items: ['7A_2p'], tip: 'Locks 7A 2p under S$1K cap.' },
-          { month: 'Feb 2027', tag: 'BOOK & PREPAY', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Feb Cal)", items: ['6A_2p'], tip: 'Locks 6A 2p (+6.1%/mo climb) under S$1K cap.' },
-          { month: 'Oct 2027', tag: 'BOOK NOW · PAY AT PROPERTY', tagCls: 'bg-pine text-white', card: 'onsite_both', cardName: "Lady's + Visa Sig (Oct Cap S$2,200)", items: ['1A_2p', '1A_3p', '5A_2p', '5A_3p', '2A_2p', '2A_3p'], tip: 'Book Free-Cancel today, pay on-site in Oct. Zero early FX lock on these 3 stops, but overflows Oct caps.' },
-        ];
-      } else {
-        slots = [
-          { month: 'Oct 2027', tag: 'BOOK NOW · PAY ALL AT PROPERTY', tagCls: 'bg-ink text-paper', card: 'onsite_both', cardName: "Lady's (S$1K) + Visa Sig (S$1.2K) = S$2.2K Cap", items: ['1A_2p', '1A_3p', '2A_2p', '2A_3p', '5A_2p', '5A_3p', '6A_2p', '6A_3p', '7A_2p', '7A_3p'], tip: 'Free-Cancel locks rates, but paying all 10 rooms in Oct 2027 overflows monthly caps by ~S$4,900+ (0.4 mpd excess).' },
-        ];
-      }
+      const rawList = [
+        { bookingKey: 'S1_BROTHERS', stopId: 1, code: '1A', pax: '2p', is3p: false, isOpen: true, label: 'Stop 1 · 1A Haneda 2p (Std Twin)', jpy: h1.live_2p_jpy },
+        { bookingKey: 'S1_PARENTS', stopId: 1, code: '1A', pax: '3p', is3p: true, isOpen: true, label: 'Stop 1 · 1A Haneda 3p (Triple)', jpy: h1.live_3p_jpy },
+        { bookingKey: 'S2_BROTHERS', stopId: 2, code: '2A_BF', pax: '2p', is3p: false, isOpen: true, label: 'Stop 2 · 2A Furano 2p (BF Twin)', jpy: h2.live_2p_jpy },
+        { bookingKey: 'S2_PARENTS', stopId: 2, code: '2A_BF', pax: '3p', is3p: true, isOpen: true, label: 'Stop 2 · 2A Furano 3p (BF Deluxe)', jpy: h2.live_3p_jpy },
+        { bookingKey: 'S5_BROTHERS', stopId: 5, code: '5A', pax: '2p', is3p: false, isOpen: true, label: 'Stop 5 · 5A Hakodate 2p (Std Twin)', jpy: h5.live_2p_jpy },
+        { bookingKey: 'S5_PARENTS', stopId: 5, code: '5A', pax: '3p', is3p: true, isOpen: true, label: 'Stop 5 · 5A Hakodate 3p (Corner)', jpy: h5.live_3p_jpy },
+        { bookingKey: 'S6_BROTHERS', stopId: 6, code: '6A', pax: '2p', is3p: false, isOpen: true, label: STATE.room6a === 'essential_double' ? 'Stop 6 · 6A Sapporo 2p (Ess. Double)' : 'Stop 6 · 6A Sapporo 2p (Classy Twin)', jpy: jpy6a2p },
+        { bookingKey: 'S6_PARENTS', stopId: 6, code: '6A', pax: '3p', is3p: true, isOpen: true, label: 'Stop 6 · 6A Sapporo 3p (Scenic Triple)', jpy: h6.live_3p_jpy },
+        { bookingKey: 'S7_BROTHERS', stopId: 7, code: '7A', pax: '2p', is3p: false, isOpen: true, label: 'Stop 7 · 7A Ginza 2p (Std Twin)', jpy: h7.live_2p_jpy },
+        { bookingKey: 'S7_PARENTS', stopId: 7, code: '7A', pax: '3p', is3p: true, isOpen: true, label: 'Stop 7 · 7A Ginza 3p (Std Triple)', jpy: h7.live_3p_jpy },
+        { bookingKey: 'S4_BROTHERS', stopId: 4, code: '4A', pax: '2p', is3p: false, isOpen: false, label: 'Stop 4 · Nonokaze 2p (Est. HB)', jpy: UPCOMING_EST_JPY.S4_BROTHERS },
+        { bookingKey: 'S4_PARENTS', stopId: 4, code: '4A', pax: '3p', is3p: true, isOpen: false, label: 'Stop 4 · Nonokaze 3p (Est. HB)', jpy: UPCOMING_EST_JPY.S4_PARENTS },
+        { bookingKey: 'S3_BROTHERS', stopId: 3, code: '3B', pax: '2p', is3p: false, isOpen: false, label: 'Stop 3 · Tamanoyu 2p (Est. HB)', jpy: UPCOMING_EST_JPY.S3_BROTHERS },
+        { bookingKey: 'S3_PARENTS', stopId: 3, code: '3B', pax: '3p', is3p: true, isOpen: false, label: 'Stop 3 · Tamanoyu 3p (Est. HB)', jpy: UPCOMING_EST_JPY.S3_PARENTS },
+      ];
 
-      let totalJpy = 0, totalBilled = 0, totalMiles = 0, totalOverflow = 0;
-      const enriched = slots.map((sl) => {
-        const roomObjs = sl.items.map((id) => inv[id]);
-        const jpy = roomObjs.reduce((a, r) => a + (r.jpy || 0), 0);
-        const billedSgd = (jpy / STATE.fx) * mult;
-        const ev = evalBucketMiles(sl.card, billedSgd);
-        totalJpy += jpy; totalBilled += billedSgd; totalMiles += ev.miles; totalOverflow += ev.overflowSgd;
-        return { ...sl, roomObjs, jpy, billedSgd, ...ev };
+      return rawList.map((r) => {
+        const baseJpy = Number(r.jpy || 0);
+        const effJpy = Math.max(0, Math.round(baseJpy * multFor(r.code)));
+        return Object.assign({}, r, {
+          liveJpy: baseJpy,
+          jpy: effJpy,
+          isBooked: false,
+          isPaid: false,
+        });
       });
-      return { slots: enriched, totalJpy, totalMidSgd: totalJpy / STATE.fx, totalBilled, totalMiles, totalOverflow, effMpd: totalBilled > 0 ? totalMiles / totalBilled : 0 };
+    }
+
+    function applySimPreset(preset) {
+      STATE.simPreset = preset;
+      const keys = ['1A', '2A_BF', '5A', '6A', '7A', '4A', '3B'];
+      keys.forEach((k) => {
+        if (preset === 'live') STATE.simPct[k] = 0;
+        else if (preset === 'cdp_trend') STATE.simPct[k] = EMPIRICAL_DRIFT_PCT[k] || 0;
+        else if (preset === 'plus10') STATE.simPct[k] = 10;
+        else if (preset === 'plus20') STATE.simPct[k] = 20;
+        else if (preset === 'minus10') STATE.simPct[k] = -10;
+      });
+      renderWhatIfSimulator();
+      renderSequencer();
+    }
+
+    function renderWhatIfSimulator() {
+      const hotelList = [
+        { code: '6A', name: '6A Sapporo', hint: 'CDP: +24% climb' },
+        { code: '7A', name: '7A Ginza', hint: 'CDP: +10% Nov step' },
+        { code: '1A', name: '1A Haneda', hint: 'CDP: +45% <120d' },
+        { code: '5A', name: '5A Hakodate', hint: 'CDP: +12% drift' },
+        { code: '2A_BF', name: '2A Furano BF', hint: 'CDP: -4% dips' },
+      ];
+      if (STATE.plan.includeUpcomingStops) {
+        hotelList.push({ code: '4A', name: '4A Nonokaze', hint: 'Est. HB room' });
+        hotelList.push({ code: '3B', name: '3B Tamanoyu', hint: 'Est. 3 en-suite' });
+      }
+
+      document.querySelectorAll('.sim-preset-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-sim-preset') === STATE.simPreset;
+        btn.className = active
+          ? 'sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer bg-plum text-white border-plum'
+          : 'sim-preset-btn px-2.5 py-1 rounded-full border font-semibold cursor-pointer bg-paper text-inkSoft border-stoneLine hover:text-ink';
+      });
+
+      const liveRooms = buildPlaybookRooms(false);
+      const simRooms = buildPlaybookRooms(true);
+      const liveEv = C.evaluatePrepayPlan(liveRooms, STATE.plan, STATE.fx);
+      const simEv = C.evaluatePrepayPlan(simRooms, STATE.plan, STATE.fx);
+
+      // Free-cancel asymmetry: if you lock Free Cancel today, you pay min(live, sim) per room!
+      const flexLockRooms = liveRooms.map((r, i) => Object.assign({}, r, { jpy: Math.min(r.jpy, simRooms[i].jpy) }));
+      const flexLockEv = C.evaluatePrepayPlan(flexLockRooms, STATE.plan, STATE.fx);
+
+      const waitExtraJpy = simEv.totals.totalJpy - flexLockEv.totals.totalJpy;
+      const waitExtraSgd = C.round2(waitExtraJpy / STATE.fx);
+      const anySimMoved = Object.values(STATE.simPct).some((v) => Number(v) !== 0);
+
+      const badgeEl = document.getElementById('sim-mode-badge');
+      if (badgeEl) {
+        badgeEl.textContent = anySimMoved
+          ? `SIMULATED (${waitExtraJpy >= 0 ? '+' : ''}${fmtJpy(waitExtraJpy)} if waited)`
+          : 'Live Today (0% Drift)';
+        badgeEl.className = anySimMoved
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amberWarm-light text-amberWarm border border-amberWarm-border'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-inkSoft border border-stoneLine';
+      }
+
+      const slidersEl = document.getElementById('sim-hotel-sliders');
+      slidersEl.className = `grid grid-cols-1 sm:grid-cols-2 ${hotelList.length > 5 ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-2.5`;
+      slidersEl.innerHTML = hotelList.map((h) => {
+        const pct = Number(STATE.simPct[h.code] || 0);
+        const hLive = liveRooms.filter((r) => r.code === h.code).reduce((a, r) => a + r.jpy, 0);
+        const hSim = simRooms.filter((r) => r.code === h.code).reduce((a, r) => a + r.jpy, 0);
+        const diff = hSim - hLive;
+        const pctCls = pct > 0 ? 'text-maple' : (pct < 0 ? 'text-pine' : 'text-inkMuted');
+        return `
+          <div class="rounded-xl bg-paper border border-stoneLine p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <strong class="text-ink truncate">${escHtml(h.name)}</strong>
+              <span class="font-bold tabular-nums ${pctCls}">${pct > 0 ? '+' : ''}${pct}%</span>
+            </div>
+            <input type="range" min="-20" max="60" step="2" value="${pct}" data-sim-hotel="${h.code}"
+              class="w-full accent-plum cursor-pointer h-1.5" />
+            <div class="flex items-center justify-between text-[10px] tabular-nums text-inkSoft">
+              <span>${fmtJpy(hSim)}</span>
+              <span class="${diff > 0 ? 'text-maple font-semibold' : (diff < 0 ? 'text-pine font-semibold' : 'text-inkMuted')}">${diff === 0 ? h.hint : (diff > 0 ? `+${fmtSgd(diff / STATE.fx)}` : `-${fmtSgd(Math.abs(diff) / STATE.fx)}`)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      slidersEl.querySelectorAll('input[data-sim-hotel]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          STATE.simPreset = 'custom';
+          STATE.simPct[inp.getAttribute('data-sim-hotel')] = Number(inp.value || 0);
+          renderWhatIfSimulator();
+          if (STATE.simApplyToPlanner) renderSequencer();
+        });
+      });
+
+      const lockNetCost = C.round2(flexLockEv.totals.totalBilledSgd - flexLockEv.totals.totalMilesValueSgd);
+      const trustNetCost = C.round2(flexLockEv.baselines.trustAll.billedSgd - flexLockEv.baselines.trustAll.milesValueSgd);
+      const waitOctNetCost = C.round2((simEv.totals.totalMidSgd + simEv.baselines.octWithTrust.fcyFeeSgd) - (simEv.baselines.octWithTrust.totalMiles * (STATE.plan.mileValueCents / 100)));
+      const savingsVsWait = C.round2(waitOctNetCost - lockNetCost);
+
+      document.getElementById('sim-outcome-cards').innerHTML = `
+        <div class="rounded-xl bg-pine-light/70 border border-pine-border p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-pine">1. Lock Free-Cancel + 3-Card Plan</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white">Best Net</span>
+          </div>
+          <div class="text-base font-bold text-ink">${fmtSgd(lockNetCost)} <span class="text-[11px] font-normal text-inkSoft">effective net cost</span></div>
+          <div class="text-[11px] text-inkSoft">Rooms ${fmtJpy(flexLockEv.totals.totalJpy)} · FX S$${Math.round(flexLockEv.totals.totalFcyFeeSgd)} · <strong class="text-pine">${flexLockEv.totals.totalMiles.toLocaleString()} mi</strong> (S$${Math.round(flexLockEv.totals.totalMilesValueSgd)})</div>
+          <div class="text-[10.5px] text-pine font-medium">Free-Cancel blocks upward hikes &amp; captures dips!</div>
+        </div>
+        <div class="rounded-xl bg-paper border border-stoneLine p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-inkSoft">2. Lock Free-Cancel + All Trust 0%</div>
+          <div class="text-base font-bold text-ink">${fmtSgd(trustNetCost)} <span class="text-[11px] font-normal text-inkSoft">effective net cost</span></div>
+          <div class="text-[11px] text-inkSoft">Rooms ${fmtJpy(flexLockEv.totals.totalJpy)} · FX <strong>S$0</strong> · <strong class="text-pine">${flexLockEv.baselines.trustAll.totalMiles.toLocaleString()} mi</strong> (S$${Math.round(flexLockEv.baselines.trustAll.milesValueSgd)})</div>
+          <div class="text-[10.5px] text-inkSoft">${trustNetCost > lockNetCost ? `UOB 3-Card saves +${fmtSgd(trustNetCost - lockNetCost)} net @ ${STATE.plan.mileValueCents}c/mi` : `Trust 0% wins by +${fmtSgd(lockNetCost - trustNetCost)} @ ${STATE.plan.mileValueCents}c/mi`}</div>
+        </div>
+        <div class="rounded-xl ${waitExtraSgd > 0 ? 'bg-maple/8 border-maple/30' : 'bg-paper border-stoneLine'} border p-3 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-maple">3. Wait &amp; Book Later (Oct Cap Overflow)</div>
+          <div class="text-base font-bold text-maple">${fmtSgd(waitOctNetCost)} <span class="text-[11px] font-normal text-inkSoft">effective net cost</span></div>
+          <div class="text-[11px] text-inkSoft">Rooms ${fmtJpy(simEv.totals.totalJpy)} (${waitExtraJpy >= 0 ? '+' : ''}${fmtSgd(waitExtraSgd)}) · ${simEv.baselines.octWithTrust.totalMiles.toLocaleString()} mi</div>
+          <div class="text-[10.5px] font-semibold ${savingsVsWait >= 0 ? 'text-maple' : 'text-pine'}">${savingsVsWait >= 0 ? `Waiting costs +${fmtSgd(savingsVsWait)} more overall` : `Matches locked plan`}</div>
+        </div>
+      `;
+
+      // Update Hero Wait KPI
+      document.getElementById('kpi-wait-delta').textContent = anySimMoved
+        ? `${savingsVsWait >= 0 ? '+' : '-'}${fmtSgd(Math.abs(savingsVsWait))}`
+        : `+${fmtSgd(C.round2((liveEv.totals.totalNetBenefitSgd - liveEv.baselines.octWithTrust.netBenefitSgd)))}`;
+      document.getElementById('kpi-wait-sub').textContent = anySimMoved
+        ? `Extra cost if you waited (${STATE.simPreset === 'cdp_trend' ? 'CDP trend' : 'simulated'})`
+        : 'Miles edge vs Oct check-in (0% drift)';
     }
 
     function renderSequencer() {
-      const inv = buildRoomsInventory();
-      const cur = computePlan(STATE.strategy, inv);
-      const planA = computePlan('hybrid_4mo', inv);
-      const planC = computePlan('all_property', inv);
-      const lost = Math.max(0, planA.totalMiles - planC.totalMiles);
+      const rooms = buildPlaybookRooms(STATE.simApplyToPlanner);
+      const ev = C.evaluatePrepayPlan(rooms, STATE.plan, STATE.fx);
+      const tot = ev.totals;
 
-      document.getElementById('kpi-total-jpy').textContent = fmtJpy(planA.totalJpy);
-      document.getElementById('kpi-total-sgd').textContent = `${fmtSgd(planA.totalMidSgd)} · ${fmtSgd(planA.totalBilled)} FCY`;
-      document.getElementById('kpi-miles-4mo').textContent = `${planA.totalMiles.toLocaleString()} mi`;
-      document.getElementById('kpi-miles-lost').textContent = `-${lost.toLocaleString()} mi`;
-      document.getElementById('hero-miles-saved').textContent = `+${lost.toLocaleString()} miles`;
-      document.getElementById('seq-summary-inline').textContent = `${cur.totalMiles.toLocaleString()} mi (${cur.effMpd.toFixed(2)} mpd)`;
+      document.getElementById('hero-mile-val').textContent = `${ev.mileValueCents}c`;
+      document.getElementById('hero-net-vs-trust').textContent = `${tot.netAdvantageVsTrustSgd >= 0 ? '+' : ''}${fmtSgd(tot.netAdvantageVsTrustSgd)}`;
+      document.getElementById('kpi-total-jpy').textContent = fmtJpy(tot.totalJpy);
+      document.getElementById('kpi-total-sgd').textContent = `${fmtSgd(tot.totalMidSgd)} mid · ${ev.activeRooms.length} rooms`;
+      document.getElementById('kpi-miles-4mo').textContent = `${tot.totalMiles.toLocaleString()} mi`;
+      document.getElementById('kpi-net-plan').textContent = `${tot.effMpd.toFixed(2)} mpd · ${tot.totalNetBenefitSgd >= 0 ? '+' : ''}${fmtSgd(tot.totalNetBenefitSgd)} net`;
+      document.getElementById('seq-summary-inline').textContent = `${tot.totalMiles.toLocaleString()} mi (${tot.effMpd.toFixed(2)} mpd · ${tot.totalNetBenefitSgd >= 0 ? '+' : ''}S$${Math.round(tot.totalNetBenefitSgd)})`;
 
-      document.getElementById('seq-schedule-grid').innerHTML = cur.slots.map((sl) => {
-        const cap = sl.card === 'ladys' ? 1000 : (sl.card === 'vs' ? 1200 : 2200);
-        const pct = Math.min(100, Math.round((sl.billedSgd / cap) * 100));
-        const stCls = sl.status === 'OPTIMAL' ? 'text-pine' : 'text-maple';
-        const stTxt = sl.status === 'OPTIMAL' ? '✓ 4 mpd' : (sl.status === 'UNDER_MIN' ? '✗ <S$1K (0.4 mpd)' : `▲ +${fmtSgd(sl.overflowSgd)} ovf`);
-        const barCls = sl.status === 'OPTIMAL' ? 'bg-pine' : 'bg-maple';
-        const cardBg = sl.card === 'ladys' ? 'border-plum-border bg-plum-light/25' : (sl.card === 'vs' ? 'border-amberWarm-border bg-amberWarm-light/25' : 'border-stoneLine bg-paper');
+      const upBtn = document.getElementById('btn-seq-upcoming');
+      if (upBtn) {
+        upBtn.textContent = STATE.plan.includeUpcomingStops ? '✓ All 7 Stops (14 Rm)' : `+ Stops 3 & 4 (${ev.upcomingRooms.length} Upcoming)`;
+        upBtn.className = STATE.plan.includeUpcomingStops
+          ? 'px-2.5 py-1.5 rounded-xl bg-plum text-white border border-plum font-semibold cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-xl bg-paper border border-stoneLine text-inkSoft font-semibold hover:text-ink cursor-pointer';
+      }
+
+      const warnBox = document.getElementById('seq-warnings-box');
+      if (ev.warnings.length > 0) {
+        warnBox.classList.remove('hidden');
+        warnBox.innerHTML = ev.warnings.map((w) => `<div><strong>!</strong> ${escHtml(w)}</div>`).join('');
+      } else {
+        warnBox.classList.add('hidden');
+        warnBox.innerHTML = '';
+      }
+
+      const monthOpts = (sel) => C.PREPAY_MONTHS.map((m) => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''}>${escHtml(m.short)}</option>`).join('');
+      const cardOpts = (sel) => C.PREPAY_CARD_ORDER.map((cid) => `<option value="${cid}" ${cid === sel ? 'selected' : ''}>${escHtml(C.DEFAULT_PREPAY_CARDS[cid].shortLabel)}</option>`).join('');
+
+      document.getElementById('seq-schedule-grid').innerHTML = ev.buckets.map((b) => {
+        const rw = b.rewards;
+        const hasCap = rw.rule.capSgd > 0;
+        const cardBg = b.cardId === 'uob_ladys'
+          ? 'border-plum-border bg-plum-light/25'
+          : (b.cardId === 'uob_vs'
+            ? 'border-amberWarm-border bg-amberWarm-light/25'
+            : (b.cardId === 'trust_freedom' ? 'border-pine-border bg-pine-light/30' : 'border-stoneLine bg-paper'));
+        const pillCls = b.cardId === 'uob_ladys' ? 'bg-plum text-white' : (b.cardId === 'uob_vs' ? 'bg-amberWarm text-white' : (b.cardId === 'trust_freedom' ? 'bg-pine text-white' : 'bg-inkSoft text-white'));
+        const stCls = (rw.status === 'OVERFLOW' || rw.status === 'UNDER_MIN') ? 'text-maple font-bold' : (rw.status === 'CAP_FULL' ? 'text-plum font-semibold' : 'text-pine font-semibold');
+        const stTxt = rw.status === 'CAP_FULL' ? 'Cap Maxed' : (rw.status === 'UNDER_MIN' ? `<S$${rw.rule.minSpendSgd} (0.4 mpd)` : (rw.status === 'OVERFLOW' ? `+S$${Math.round(rw.overflowSgd)} ovf` : (rw.status === 'UNCAPPED' ? '0% FX · 1.3 mpd' : (rw.status === 'DEFERRED' ? 'Oct Check-in' : `${rw.effMpd.toFixed(2)} mpd`))));
+        const barCls = (rw.status === 'OVERFLOW' || rw.status === 'UNDER_MIN') ? 'bg-maple' : (rw.status === 'CAP_FULL' ? 'bg-plum' : 'bg-pine');
+
+        const roomsHtml = b.rooms.length > 0 ? b.rooms.map((rm) => {
+          const billed = C.round2((rm.jpy / STATE.fx) * (1 + rw.rule.fcyPct / 100));
+          return `
+            <div class="py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11.5px]">
+              <span class="font-medium text-ink truncate">${escHtml(rm.label)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="tabular-nums text-inkSoft">${fmtJpy(rm.jpy)} · <strong class="text-ink">${fmtSgd(billed)}</strong></span>
+                <select data-pb-month="${escHtml(rm.bookingKey)}" class="rounded-md bg-paper border border-stoneLine px-1 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">${monthOpts(b.monthId)}</select>
+                <select data-pb-card="${escHtml(rm.bookingKey)}" class="rounded-md bg-paper border border-stoneLine px-1 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">${cardOpts(b.cardId)}</select>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="py-2 text-[11px] text-inkSoft">Cap reserved for pre-used spend (S$0 left for hotels).</div>`;
 
         return `
           <div class="rounded-xl border p-3.5 space-y-2 ${cardBg}">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${sl.tagCls}">${escHtml(sl.tag)}</span>
-                <span class="text-xs font-bold text-ink">${escHtml(sl.month)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${pillCls}">${escHtml(b.monthShort)}</span>
+                <span class="text-xs font-bold text-ink">${escHtml(rw.rule.label)} (${escHtml(rw.rule.cycleLabel)})</span>
               </div>
-              <span class="text-[11px] font-semibold ${stCls} tabular-nums">${stTxt}</span>
+              <span class="text-[11px] tabular-nums ${stCls}">${escHtml(stTxt)}</span>
             </div>
 
-            <div class="text-[11.5px] font-semibold text-inkSoft">${escHtml(sl.cardName)}</div>
+            ${b.preUsedSgd > 0 ? `
+              <div class="rounded-lg bg-white/85 border border-plum-border/70 px-2.5 py-1 flex items-center justify-between text-[11px]">
+                <span class="font-medium text-ink"><strong class="text-plum">PRE-USED:</strong> ${escHtml(b.preUsedNote || 'Other spend')}</span>
+                <span class="font-bold text-plum tabular-nums">${fmtSgd(b.preUsedSgd)}</span>
+              </div>
+            ` : ''}
 
-            <div class="divide-y divide-stoneLine/60 bg-white/85 rounded-lg border border-stoneLine/70 px-2.5 py-0.5">
-              ${sl.roomObjs.map((r) => `
-                <div class="py-1 flex items-center justify-between gap-2 text-[11.5px]">
-                  <span class="font-medium text-ink truncate">${escHtml(r.label)}</span>
-                  <span class="tabular-nums text-inkSoft shrink-0">${fmtJpy(r.jpy)} · <strong class="text-ink">${fmtSgd((r.jpy / STATE.fx) * (1 + STATE.fcyPct / 100))}</strong></span>
-                </div>
-              `).join('')}
+            <div class="divide-y divide-stoneLine/60 bg-white/90 rounded-lg border border-stoneLine/70 px-2.5 py-0.5">
+              ${roomsHtml}
             </div>
 
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[11px] tabular-nums">
-                <span class="text-inkSoft">Est. billed: <strong class="text-ink">${fmtSgd(sl.billedSgd)}</strong> / S$${cap.toLocaleString()}</span>
-                <span class="font-bold text-pine">+${sl.miles.toLocaleString()} mi</span>
+                <span class="text-inkSoft">${hasCap ? `Used: <strong class="text-ink">${fmtSgd(rw.combinedPeriodSgd)}</strong> / S$${rw.rule.capSgd.toLocaleString()}` : `Billed: <strong class="text-ink">${fmtSgd(rw.billedSgd)}</strong> (0% FX)`}</span>
+                <span class="font-bold text-pine">+${rw.totalMiles.toLocaleString()} mi${rw.netBenefitSgd !== 0 ? ` (${rw.netBenefitSgd >= 0 ? '+' : ''}S$${Math.round(rw.netBenefitSgd)})` : ''}</span>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
-                <div class="h-full rounded-full ${barCls}" style="width:${pct}%"></div>
-              </div>
+              ${hasCap ? `<div class="w-full h-1.5 rounded-full bg-sand overflow-hidden"><div class="h-full rounded-full ${barCls}" style="width:${rw.capUtilizationPct}%"></div></div>` : ''}
+              ${rw.totalMiles > 0 ? `<div class="text-[10px] text-inkMuted">${rw.rule.roundingMode === 'uob_split' ? `1X base ${rw.baseMiles.toLocaleString()} + 9X bonus ${rw.bonusMiles.toLocaleString()} mi` : `Per-tx S$5 blocks (${rw.rule.baseMpd} mpd)`}${rw.roundingLossMiles > 0 ? ` · -${rw.roundingLossMiles} mi S$5 rounding` : ''}</div>` : ''}
             </div>
-
-            <div class="text-[11px] text-inkSoft leading-snug">${escHtml(sl.tip)}</div>
           </div>
         `;
       }).join('');
+
+      document.querySelectorAll('select[data-pb-month]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const bk = el.getAttribute('data-pb-month');
+          const cur = STATE.plan.assignments[bk] || { month: '2027-01', card: 'uob_vs' };
+          STATE.plan.assignments[bk] = { month: el.value, card: cur.card };
+          STATE.plan.presetKey = 'custom';
+          document.getElementById('seq-strategy').value = 'custom';
+          renderWhatIfSimulator();
+          renderSequencer();
+        });
+      });
+      document.querySelectorAll('select[data-pb-card]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const bk = el.getAttribute('data-pb-card');
+          const cur = STATE.plan.assignments[bk] || { month: '2027-01', card: 'uob_vs' };
+          STATE.plan.assignments[bk] = { month: cur.month, card: el.value };
+          STATE.plan.presetKey = 'custom';
+          document.getElementById('seq-strategy').value = 'custom';
+          renderWhatIfSimulator();
+          renderSequencer();
+        });
+      });
     }
 
     // =========================================================================
@@ -1098,6 +1331,12 @@
       });
     }
 
+    function updateFxDisplay() {
+      document.getElementById('seq-fx').value = STATE.fx.toFixed(2);
+      document.getElementById('hdr-fx-badge').textContent = `¥${STATE.fx.toFixed(2)}/S$ (${STATE.fxOverridden ? 'What-If' : STATE.liveFxSource})`;
+      document.getElementById('sim-fx-src').textContent = STATE.fxOverridden ? 'What-If Override' : STATE.liveFxSource;
+    }
+
     function wireControls() {
       document.querySelectorAll('.occ-btn').forEach((b) => b.addEventListener('click', () => { STATE.occ = b.getAttribute('data-occ'); updatePillsUI(); renderForwardChart(); }));
       document.querySelectorAll('.ccy-btn').forEach((b) => b.addEventListener('click', () => { STATE.ccy = b.getAttribute('data-ccy'); updatePillsUI(); renderForwardChart(); renderBucketCharts(); }));
@@ -1105,13 +1344,99 @@
       document.getElementById('chk-show-bands').addEventListener('change', (e) => { STATE.showBands = e.target.checked; renderForwardChart(); });
       document.getElementById('chk-6a-extra').addEventListener('change', (e) => { STATE.show6aExtra = e.target.checked; renderForwardChart(); });
       document.getElementById('chk-bucket-shoulder').addEventListener('change', (e) => { STATE.bucketShoulderOnly = e.target.checked; renderBucketCharts(); });
-      ['seq-strategy', 'seq-6a-room', 'seq-fx'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
-        STATE.strategy = document.getElementById('seq-strategy').value;
-        STATE.room6a = document.getElementById('seq-6a-room').value;
-        const fx = parseFloat(document.getElementById('seq-fx').value);
-        if (Number.isFinite(fx) && fx > 50) { STATE.fx = fx; document.getElementById('hdr-fx-badge').textContent = `¥${fx.toFixed(2)}/S$`; }
-        renderSequencer(); renderScorecard(); renderForwardChart(); renderBucketCharts();
-      }));
+
+      document.querySelectorAll('.sim-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applySimPreset(btn.getAttribute('data-sim-preset')));
+      });
+
+      document.getElementById('sim-mile-val').addEventListener('input', (e) => {
+        const v = Math.max(0.5, Math.min(5.0, C.round2(C.toNum(e.target.value, 1.5))));
+        STATE.plan.mileValueCents = v;
+        document.getElementById('sim-mile-val-lbl').textContent = `${v.toFixed(1)}c`;
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('seq-fx').addEventListener('input', (e) => {
+        const fx = parseFloat(e.target.value);
+        if (Number.isFinite(fx) && fx > 50 && fx < 250) {
+          STATE.fx = C.round2(fx);
+          STATE.fxOverridden = Math.abs(STATE.fx - STATE.liveFx) > 0.01;
+          updateFxDisplay();
+          renderWhatIfSimulator(); renderSequencer(); renderScorecard(); renderForwardChart(); renderBucketCharts();
+        }
+      });
+
+      document.getElementById('btn-reset-fx').addEventListener('click', () => {
+        STATE.fx = STATE.liveFx;
+        STATE.fxOverridden = false;
+        updateFxDisplay();
+        renderWhatIfSimulator(); renderSequencer(); renderScorecard(); renderForwardChart(); renderBucketCharts();
+      });
+
+      document.getElementById('sim-apply-to-planner').addEventListener('change', (e) => {
+        STATE.simApplyToPlanner = Boolean(e.target.checked);
+        renderSequencer();
+      });
+
+      document.getElementById('seq-strategy').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
+        const next = C.buildDefaultPrepayPlan(val);
+        next.preUsed = STATE.plan.preUsed;
+        next.cardRules = STATE.plan.cardRules;
+        next.mileValueCents = STATE.plan.mileValueCents;
+        next.includeUpcomingStops = STATE.plan.includeUpcomingStops;
+        STATE.plan = next;
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('btn-seq-autofit').addEventListener('click', () => {
+        const rooms = buildPlaybookRooms(STATE.simApplyToPlanner);
+        STATE.plan = C.optimizePrepayAssignments(rooms, STATE.plan, STATE.fx);
+        document.getElementById('seq-strategy').value = 'custom';
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('seq-6a-room').addEventListener('change', (e) => {
+        STATE.room6a = e.target.value;
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('btn-seq-upcoming').addEventListener('click', () => {
+        STATE.plan.includeUpcomingStops = !STATE.plan.includeUpcomingStops;
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('seq-dec-ladys-preused').addEventListener('input', (e) => {
+        const amt = Math.max(0, C.round2(C.toNum(e.target.value, 0)));
+        if (amt > 0) {
+          STATE.plan.preUsed['2026-12:uob_ladys'] = { amountSgd: amt, note: 'Plane Tickets (Dec Maxed)' };
+        } else {
+          delete STATE.plan.preUsed['2026-12:uob_ladys'];
+        }
+        renderWhatIfSimulator();
+        renderSequencer();
+      });
+
+      document.getElementById('btn-sync-dashboard').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        try {
+          const st = C.loadLocalState() || C.createDefaultState();
+          st.settings = Object.assign({}, C.DEFAULT_SETTINGS, st.settings || {}, {
+            prepayPlanJSON: JSON.stringify(STATE.plan),
+          });
+          C.saveLocalState(st);
+          const orig = btn.textContent;
+          btn.textContent = '✓ Saved!';
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        } catch (_) {}
+      });
+
       ['raw-filter-hotel', 'raw-filter-regime', 'raw-filter-status'].forEach((id) => document.getElementById(id).addEventListener('change', renderRawTable));
       document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
     }
@@ -1119,11 +1444,40 @@
     async function init() {
       const banner = document.getElementById('load-banner');
       try {
-        STATE.data = await loadStudyJson();
+        const [studyData, liveFxRes] = await Promise.all([
+          loadStudyJson(),
+          C.fetchLiveFx().catch(() => null),
+        ]);
+        STATE.data = studyData;
         const meta = STATE.data.metadata || {};
-        STATE.fx = Number(meta.fx_jpy_per_sgd) || 124.25;
-        document.getElementById('seq-fx').value = STATE.fx.toFixed(2);
-        document.getElementById('hdr-fx-badge').textContent = `¥${STATE.fx.toFixed(2)}/S$`;
+
+        // Load saved dashboard plan & FX if present in localStorage
+        const localDash = C.loadLocalState();
+        if (localDash && localDash.settings) {
+          STATE.plan = C.parsePrepayPlanConfig(localDash.settings);
+          const dashFx = C.toNum(localDash.settings.fxRate, 0);
+          if (dashFx > 80 && dashFx < 200) {
+            STATE.liveFx = dashFx;
+            STATE.liveFxSource = 'Dashboard FX';
+          }
+        }
+        if (liveFxRes && liveFxRes.rate) {
+          STATE.liveFx = liveFxRes.rate;
+          STATE.liveFxSource = liveFxRes.source || 'Live FX';
+        } else if (!localDash && Number(meta.fx_jpy_per_sgd) > 80) {
+          STATE.liveFx = Number(meta.fx_jpy_per_sgd);
+          STATE.liveFxSource = 'Study FX';
+        }
+        STATE.fx = STATE.liveFx;
+
+        const decPre = (STATE.plan.preUsed && STATE.plan.preUsed['2026-12:uob_ladys'] && STATE.plan.preUsed['2026-12:uob_ladys'].amountSgd) || 0;
+        document.getElementById('seq-dec-ladys-preused').value = Math.round(decPre);
+        document.getElementById('sim-mile-val').value = STATE.plan.mileValueCents;
+        document.getElementById('sim-mile-val-lbl').textContent = `${STATE.plan.mileValueCents.toFixed(1)}c`;
+        const stratSel = document.getElementById('seq-strategy');
+        stratSel.value = ['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(STATE.plan.presetKey) ? STATE.plan.presetKey : 'custom';
+
+        updateFxDisplay();
         document.getElementById('hdr-probe-stamp').textContent = `CDP ${meta.generated_at_jst || ''}`;
         document.getElementById('hdr-probes-pill').textContent = `${meta.total_room_probes || 0} CDP probes (thru Nov 2027)`;
 
@@ -1139,6 +1493,7 @@
         document.getElementById('app-content').classList.remove('hidden');
         wireControls();
         updatePillsUI();
+        renderWhatIfSimulator();
         renderSequencer();
         renderScorecard();
         renderForwardChart();

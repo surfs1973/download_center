@@ -64,6 +64,7 @@
     fxRate: '123.57',
     fxRateLocked: 'FALSE',
     sharedPotConfigJSON: '',
+    prepayPlanJSON: '',
     stop7ActiveCode: '7A', // '7A' (Gracery Ginza) | '7C' (Sotetsu Fresa Connecting)
     apiUrl: DEFAULT_API_URL,
     spreadsheetId: DEFAULT_SPREADSHEET_ID,
@@ -3384,7 +3385,7 @@
     }
     state.hotelBookings = mergeRowsByKey(
       baseHotels,
-      (cloudData && cloudData.hotelBookings) || [],
+      cloudData ? (cloudData.hotelBookings || []) : (state.hotelBookings || []),
       'BookingKey',
       ['RateKey', 'RatePax', 'City', 'HotelName', 'HotelNameJP', 'AddressJP', 'MapCode', 'PhoneJP', 'RoomGroup', 'RoomType', 'MealPlan', 'Channel', 'OfficialURL', 'ParentNote', 'EstimateSource']
     );
@@ -3777,6 +3778,688 @@
       .filter(Boolean);
   }
 
+  // =========================================================================
+  // EXACT 3-CARD S$5 BLOCK ENGINE & MALLEABLE PREPAY PLANNER (PHASE 9)
+  // Verified Dec 2026 SG Rules:
+  // - UOB Visa Signature: 1X base (0.4 mpd) per-tx S$5 floor + 9X bonus (3.6 mpd)
+  //   consolidated unrounded sum capped at S$1,200 (strict S$1,000 min) floored ONCE to S$5.
+  // - UOB Lady's Card (Travel): 1X base per-tx S$5 floor + 9X bonus consolidated
+  //   unrounded sum capped at S$1,000/cal mo (S$0 min) floored ONCE to S$5.
+  // - Trust Freedom (Miles Mode): 0% FCY fee, uncapped 1.3 mpd, per-tx S$5 blocks
+  //   (floor(floor(tx / 5) * 6.5) Trust Miles; 0 miles under S$5).
+  // =========================================================================
+  const PREPAY_MONTHS = [
+    { id: '2026-12', label: 'Dec 2026', short: "Dec '26" },
+    { id: '2027-01', label: 'Jan 2027', short: "Jan '27" },
+    { id: '2027-02', label: 'Feb 2027', short: "Feb '27" },
+    { id: '2027-03', label: 'Mar 2027', short: "Mar '27" },
+    { id: '2027-04', label: 'Apr 2027', short: "Apr '27" },
+    { id: '2027-05', label: 'May 2027', short: "May '27" },
+    { id: '2027-06', label: 'Jun 2027', short: "Jun '27" },
+    { id: '2027-07', label: 'Jul 2027', short: "Jul '27" },
+    { id: '2027-08', label: 'Aug 2027', short: "Aug '27" },
+    { id: '2027-09', label: 'Sep 2027', short: "Sep '27" },
+    { id: '2027-10', label: 'Oct 2027', short: "Oct '27" },
+  ];
+
+  const PREPAY_CARD_ORDER = ['uob_ladys', 'uob_vs', 'trust_freedom', 'pay_later'];
+
+  const DEFAULT_PREPAY_CARDS = {
+    uob_vs: {
+      id: 'uob_vs',
+      label: 'UOB Visa Sig',
+      shortLabel: 'Visa Sig',
+      cycleLabel: 'Stmt Period',
+      fcyPct: 3.25,
+      baseMpd: 0.4,
+      bonusMpd: 3.6,
+      minSpendSgd: 1000,
+      capSgd: 1200,
+      blockSizeSgd: 5,
+      roundingMode: 'uob_split',
+    },
+    uob_ladys: {
+      id: 'uob_ladys',
+      label: "UOB Lady's",
+      shortLabel: "Lady's",
+      cycleLabel: 'Calendar Mo',
+      fcyPct: 3.25,
+      baseMpd: 0.4,
+      bonusMpd: 3.6,
+      minSpendSgd: 0,
+      capSgd: 1000,
+      blockSizeSgd: 5,
+      roundingMode: 'uob_split',
+    },
+    trust_freedom: {
+      id: 'trust_freedom',
+      label: 'Trust Freedom',
+      shortLabel: 'Trust 0%',
+      cycleLabel: 'Miles Mode (0% FX)',
+      fcyPct: 0.0,
+      baseMpd: 1.3,
+      bonusMpd: 0.0,
+      minSpendSgd: 0,
+      capSgd: 0,
+      blockSizeSgd: 5,
+      roundingMode: 'per_tx_block',
+    },
+    pay_later: {
+      id: 'pay_later',
+      label: 'Pay at Property',
+      shortLabel: 'Pay Later',
+      cycleLabel: 'Oct 2027 Check-in',
+      fcyPct: 0.0,
+      baseMpd: 0.0,
+      bonusMpd: 0.0,
+      minSpendSgd: 0,
+      capSgd: 0,
+      blockSizeSgd: 5,
+      roundingMode: 'none',
+    },
+  };
+
+  function resolvePrepayCardRule(cardId, cardRulesOverride) {
+    const base = DEFAULT_PREPAY_CARDS[cardId] || DEFAULT_PREPAY_CARDS.pay_later;
+    const ov = cardRulesOverride && cardRulesOverride[cardId];
+    if (!ov || typeof ov !== 'object') return Object.assign({}, base);
+    return Object.assign({}, base, {
+      fcyPct: ov.fcyPct !== undefined && ov.fcyPct !== '' ? Math.max(0, toNum(ov.fcyPct, base.fcyPct)) : base.fcyPct,
+      baseMpd: ov.baseMpd !== undefined && ov.baseMpd !== '' ? Math.max(0, toNum(ov.baseMpd, base.baseMpd)) : base.baseMpd,
+      bonusMpd: ov.bonusMpd !== undefined && ov.bonusMpd !== '' ? Math.max(0, toNum(ov.bonusMpd, base.bonusMpd)) : base.bonusMpd,
+      minSpendSgd: ov.minSpendSgd !== undefined && ov.minSpendSgd !== '' ? Math.max(0, toNum(ov.minSpendSgd, base.minSpendSgd)) : base.minSpendSgd,
+      capSgd: ov.capSgd !== undefined && ov.capSgd !== '' ? Math.max(0, toNum(ov.capSgd, base.capSgd)) : base.capSgd,
+      blockSizeSgd: ov.blockSizeSgd !== undefined && ov.blockSizeSgd !== '' ? Math.max(1, toNum(ov.blockSizeSgd, base.blockSizeSgd)) : base.blockSizeSgd,
+    });
+  }
+
+  function computeCardBucketRewards(cardId, txAmountsSgd, opts) {
+    const o = opts || {};
+    const rule = resolvePrepayCardRule(cardId, o.cardRules || o.cardRuleOverride);
+    const preUsedSgd = Math.max(0, round2(toNum(o.preUsedSgd, 0)));
+    const mileValueCents = Math.max(0, toNum(o.mileValueCents, 1.5));
+    const alreadyBilled = Boolean(o.alreadyBilled);
+    const blockSize = Math.max(1, toNum(rule.blockSizeSgd, 5));
+    const fcyMult = 1 + (rule.fcyPct / 100);
+
+    const cleanTxs = (Array.isArray(txAmountsSgd) ? txAmountsSgd : [])
+      .map((v) => Math.max(0, toNum(v, 0)))
+      .filter((v) => v > 0);
+
+    const midTxs = cleanTxs.map((v) => (alreadyBilled ? round2(v / fcyMult) : round2(v)));
+    const billedTxs = cleanTxs.map((v) => (alreadyBilled ? round2(v) : round2(v * fcyMult)));
+
+    const totalMidSgd = round2(midTxs.reduce((a, b) => a + b, 0));
+    const billedSgd = round2(billedTxs.reduce((a, b) => a + b, 0));
+    const fcyFeeSgd = round2(Math.max(0, billedSgd - totalMidSgd));
+    const combinedPeriodSgd = round2(billedSgd + preUsedSgd);
+    const hasCap = rule.capSgd > 0;
+    const remainingCapBeforeHotelSgd = hasCap ? Math.max(0, round2(rule.capSgd - preUsedSgd)) : null;
+
+    let baseMiles = 0;
+    let bonusMiles = 0;
+    let overflowSgd = 0;
+    let eligibleBonusSgd = 0;
+    let roundingLossMiles = 0;
+    let status = 'EMPTY';
+    let tightMinBuffer = false;
+
+    if (rule.roundingMode === 'uob_split') {
+      const basePerBlock = rule.baseMpd * blockSize;
+      const bonusPerBlock = rule.bonusMpd * blockSize;
+      baseMiles = billedTxs.reduce((acc, tx) => acc + Math.round(Math.floor(tx / blockSize) * basePerBlock), 0);
+
+      if (billedSgd <= 0) {
+        status = (hasCap && preUsedSgd >= rule.capSgd - 1e-6) ? 'CAP_FULL' : 'EMPTY';
+      } else {
+        const meetsMin = rule.minSpendSgd <= 0 || combinedPeriodSgd >= rule.minSpendSgd - 1e-6;
+        if (!meetsMin) {
+          bonusMiles = 0;
+          eligibleBonusSgd = 0;
+          overflowSgd = 0;
+          status = 'UNDER_MIN';
+          const idealBase = billedSgd * rule.baseMpd;
+          roundingLossMiles = Math.max(0, Math.round(idealBase - baseMiles));
+        } else {
+          const capAvail = hasCap ? remainingCapBeforeHotelSgd : Infinity;
+          eligibleBonusSgd = round2(Math.min(billedSgd, capAvail));
+          bonusMiles = Math.round(Math.floor((eligibleBonusSgd + 1e-9) / blockSize) * bonusPerBlock);
+          overflowSgd = hasCap ? Math.max(0, round2(billedSgd - capAvail)) : 0;
+          tightMinBuffer = rule.minSpendSgd > 0 && overflowSgd <= 0 && combinedPeriodSgd < rule.minSpendSgd + 25;
+          status = overflowSgd > 0 ? 'OVERFLOW' : (tightMinBuffer ? 'TIGHT_MIN' : 'OPTIMAL');
+          const idealMiles = (eligibleBonusSgd * (rule.baseMpd + rule.bonusMpd)) + (overflowSgd * rule.baseMpd);
+          roundingLossMiles = Math.max(0, Math.round(idealMiles - (baseMiles + bonusMiles)));
+        }
+      }
+    } else if (rule.roundingMode === 'per_tx_block') {
+      const milesPerBlock = rule.baseMpd * blockSize;
+      baseMiles = billedTxs.reduce((acc, tx) => acc + Math.floor(Math.floor(tx / blockSize) * milesPerBlock), 0);
+      bonusMiles = 0;
+      status = billedSgd > 0 ? 'UNCAPPED' : 'EMPTY';
+      roundingLossMiles = Math.max(0, Math.round(billedSgd * rule.baseMpd - baseMiles));
+    } else {
+      baseMiles = 0;
+      bonusMiles = 0;
+      status = billedSgd > 0 ? 'DEFERRED' : 'EMPTY';
+      roundingLossMiles = 0;
+    }
+
+    const totalMiles = Math.max(0, Math.round(baseMiles + bonusMiles));
+    const effMpd = billedSgd > 0 ? round2(totalMiles / billedSgd) : 0;
+    const milesValueSgd = round2(totalMiles * (mileValueCents / 100));
+    const netBenefitSgd = round2(milesValueSgd - fcyFeeSgd);
+    const costPerMileCents = totalMiles > 0 ? round2((fcyFeeSgd / totalMiles) * 100) : 0;
+    const capUtilizationPct = hasCap && rule.capSgd > 0 ? Math.min(100, Math.round((combinedPeriodSgd / rule.capSgd) * 100)) : 0;
+    const remainingCapAfterHotelSgd = hasCap ? Math.max(0, round2(rule.capSgd - combinedPeriodSgd)) : null;
+
+    return {
+      cardId: rule.id,
+      rule,
+      txCount: billedTxs.length,
+      totalMidSgd,
+      billedSgd,
+      fcyFeeSgd,
+      preUsedSgd,
+      combinedPeriodSgd,
+      remainingCapBeforeHotelSgd,
+      remainingCapAfterHotelSgd,
+      capUtilizationPct,
+      eligibleBonusSgd,
+      overflowSgd,
+      baseMiles,
+      bonusMiles,
+      totalMiles,
+      roundingLossMiles,
+      effMpd,
+      milesValueSgd,
+      netBenefitSgd,
+      costPerMileCents,
+      tightMinBuffer,
+      status,
+    };
+  }
+
+  function buildDefaultPrepayPlan(presetKey) {
+    const key = String(presetKey || 'rec_4mo');
+    const preUsed = {
+      '2026-12:uob_ladys': { amountSgd: 1000, note: 'Plane Tickets (Dec Maxed)' },
+    };
+
+    const recAssignments = {
+      S7_PARENTS: { month: '2026-12', card: 'uob_vs' },
+      S6_PARENTS: { month: '2027-01', card: 'uob_ladys' },
+      S6_BROTHERS: { month: '2027-01', card: 'uob_vs' },
+      S1_PARENTS: { month: '2027-01', card: 'uob_vs' },
+      S7_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
+      S5_BROTHERS: { month: '2027-02', card: 'uob_vs' },
+      S2_BROTHERS: { month: '2027-02', card: 'uob_vs' },
+      S5_PARENTS: { month: '2027-03', card: 'uob_ladys' },
+      S1_BROTHERS: { month: '2027-03', card: 'uob_ladys' },
+      S2_PARENTS: { month: '2027-03', card: 'uob_vs' },
+      // Upcoming stops (auto-included once open or when toggled on)
+      S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
+      S4_PARENTS: { month: '2027-04', card: 'trust_freedom' },
+      S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
+      S3_PARENTS: { month: '2027-06', card: 'uob_vs' },
+    };
+
+    let assignments = JSON.parse(JSON.stringify(recAssignments));
+    if (key === 'fast_dec_trust') {
+      assignments = {
+        S7_PARENTS: { month: '2026-12', card: 'uob_vs' },
+        S6_PARENTS: { month: '2026-12', card: 'trust_freedom' },
+        S7_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+        S6_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+        S1_PARENTS: { month: '2026-12', card: 'trust_freedom' },
+        S1_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+        S5_PARENTS: { month: '2027-01', card: 'uob_ladys' },
+        S5_BROTHERS: { month: '2027-01', card: 'uob_vs' },
+        S2_BROTHERS: { month: '2027-01', card: 'uob_vs' },
+        S2_PARENTS: { month: '2027-02', card: 'uob_vs' },
+        S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
+        S4_PARENTS: { month: '2027-04', card: 'trust_freedom' },
+        S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
+        S3_PARENTS: { month: '2027-06', card: 'uob_vs' },
+      };
+    } else if (key === 'all_trust') {
+      Object.keys(assignments).forEach((bk) => {
+        const isUpcoming = bk.startsWith('S4_') || bk.startsWith('S3_');
+        assignments[bk] = {
+          month: bk.startsWith('S4_') ? '2027-04' : (bk.startsWith('S3_') ? '2027-06' : '2026-12'),
+          card: 'trust_freedom',
+        };
+        if (!isUpcoming) assignments[bk].month = '2026-12';
+      });
+    } else if (key === 'all_pay_later') {
+      Object.keys(assignments).forEach((bk) => {
+        assignments[bk] = { month: '2027-10', card: 'pay_later' };
+      });
+    }
+
+    return {
+      version: 2,
+      presetKey: key,
+      mileValueCents: 1.5,
+      includeUpcomingStops: false,
+      preUsed,
+      cardRules: {},
+      roomJpyOverrides: {},
+      assignments,
+    };
+  }
+
+  function parsePrepayPlanConfig(settings) {
+    const fallback = buildDefaultPrepayPlan('rec_4mo');
+    const raw = settings && settings.prepayPlanJSON;
+    if (!raw) return fallback;
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      const mergedAssignments = Object.assign({}, fallback.assignments);
+      if (parsed.assignments && typeof parsed.assignments === 'object') {
+        Object.keys(parsed.assignments).forEach((bk) => {
+          const item = parsed.assignments[bk];
+          if (item && typeof item === 'object') {
+            const validMonth = PREPAY_MONTHS.some((m) => m.id === item.month) ? item.month : (mergedAssignments[bk] ? mergedAssignments[bk].month : '2027-01');
+            const validCard = DEFAULT_PREPAY_CARDS[item.card] ? item.card : (mergedAssignments[bk] ? mergedAssignments[bk].card : 'uob_vs');
+            mergedAssignments[bk] = { month: validMonth, card: validCard };
+          }
+        });
+      }
+      const preUsed = {};
+      const srcPreUsed = (parsed.preUsed && typeof parsed.preUsed === 'object') ? parsed.preUsed : fallback.preUsed;
+      Object.keys(srcPreUsed).forEach((k) => {
+        const entry = srcPreUsed[k];
+        if (entry && typeof entry === 'object') {
+          const amt = Math.max(0, round2(toNum(entry.amountSgd, 0)));
+          const note = String(entry.note || '').trim();
+          if (amt > 0 || note) {
+            preUsed[k] = { amountSgd: amt, note };
+          }
+        }
+      });
+      const cardRules = (parsed.cardRules && typeof parsed.cardRules === 'object') ? parsed.cardRules : {};
+      const roomJpyOverrides = (parsed.roomJpyOverrides && typeof parsed.roomJpyOverrides === 'object') ? parsed.roomJpyOverrides : {};
+      return {
+        version: 2,
+        presetKey: String(parsed.presetKey || 'custom'),
+        mileValueCents: Math.max(0.5, Math.min(5.0, round2(toNum(parsed.mileValueCents, 1.5)))),
+        includeUpcomingStops: Boolean(parsed.includeUpcomingStops),
+        preUsed,
+        cardRules,
+        roomJpyOverrides,
+        assignments: mergedAssignments,
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function buildNormalizedPlannerRooms(hotelBookings, bookingWindows, plan) {
+    const bookings = Array.isArray(hotelBookings) && hotelBookings.length ? hotelBookings : DEFAULT_HOTEL_BOOKINGS;
+    const overrides = (plan && plan.roomJpyOverrides) || {};
+    const rooms = bookings.map((rm) => {
+      const sid = Number(rm.StopID || 0);
+      const is3p = String(rm.RatePax || '').toLowerCase() === '3p' || String(rm.RoomGroup || '').toLowerCase().includes('parent');
+      const status = String(rm.Status || 'Waiting');
+      const isBooked = ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(status);
+      const isPaid = status === 'PaidLocked';
+      const probe = bookingWindows ? getStopProbeData(sid, bookingWindows, rm.RateKey && rm.RateKey.startsWith('7C') ? '7C' : '7A') : null;
+      const probeOpen = Boolean(probe && probe.official && probe.official.probeState === 'VERIFIED_OPEN');
+      const isOpen = probeOpen || status === 'WindowOpen' || isBooked || [1, 2, 5, 6, 7].includes(sid);
+      const actualJpy = toNum(rm.ActualJPY, 0);
+      const plannedJpy = toNum(rm.PlannedJPY, 0);
+      const overrideJpy = toNum(overrides[rm.BookingKey], 0);
+      const liveJpy = actualJpy > 0 ? actualJpy : plannedJpy;
+      const effectiveJpy = overrideJpy > 0 ? overrideJpy : liveJpy;
+      const shortStop = `Stop ${sid}`;
+      const paxLabel = is3p ? '3p' : '2p';
+      const shortRoom = String(rm.RoomType || '').split('(')[0].trim().slice(0, 28);
+      return {
+        bookingKey: rm.BookingKey,
+        stopId: sid,
+        rateKey: rm.RateKey || '',
+        pax: paxLabel,
+        is3p,
+        hotelName: rm.HotelName || shortStop,
+        city: rm.City || '',
+        roomType: rm.RoomType || '',
+        label: `${shortStop} · ${rm.HotelName ? rm.HotelName.replace(/^Hotel |^The Lake View Toya |^TOKYU STAY |^THE GATE HOTEL /i, '').split(' ')[0] : ''} ${paxLabel}${shortRoom ? ' (' + shortRoom + ')' : ''}`,
+        status,
+        isOpen,
+        isBooked,
+        isPaid,
+        liveJpy,
+        overrideJpy,
+        jpy: effectiveJpy,
+      };
+    });
+    return rooms;
+  }
+
+  function evaluatePrepayPlan(rooms, plan, fxRate) {
+    const fx = Math.max(50, toNum(fxRate, 124.25));
+    const cfg = plan || buildDefaultPrepayPlan('rec_4mo');
+    const mileVal = Math.max(0.5, toNum(cfg.mileValueCents, 1.5));
+    const allRooms = Array.isArray(rooms) ? rooms : [];
+
+    const activeRooms = cfg.includeUpcomingStops
+      ? allRooms
+      : allRooms.filter((r) => r.isOpen || r.isBooked || r.isPaid);
+    const upcomingRooms = allRooms.filter((r) => !activeRooms.some((a) => a.bookingKey === r.bookingKey));
+
+    const bucketMap = {};
+    const ensureBucket = (monthId, cardId) => {
+      const key = `${monthId}:${cardId}`;
+      if (!bucketMap[key]) {
+        const mMeta = PREPAY_MONTHS.find((m) => m.id === monthId) || { id: monthId, label: monthId, short: monthId };
+        const pu = (cfg.preUsed && cfg.preUsed[key]) || { amountSgd: 0, note: '' };
+        bucketMap[key] = {
+          key,
+          monthId: mMeta.id,
+          monthLabel: mMeta.label,
+          monthShort: mMeta.short,
+          cardId,
+          preUsedSgd: Math.max(0, round2(toNum(pu.amountSgd, 0))),
+          preUsedNote: String(pu.note || '').trim(),
+          rooms: [],
+        };
+      }
+      return bucketMap[key];
+    };
+
+    // Always surface any pre-used cap buckets (e.g. Dec 2026 UOB Lady's plane tickets)
+    Object.keys(cfg.preUsed || {}).forEach((k) => {
+      const parts = k.split(':');
+      if (parts.length === 2 && DEFAULT_PREPAY_CARDS[parts[1]]) {
+        const pu = cfg.preUsed[k];
+        if (pu && (toNum(pu.amountSgd, 0) > 0 || String(pu.note || '').trim())) {
+          ensureBucket(parts[0], parts[1]);
+        }
+      }
+    });
+
+    activeRooms.forEach((rm) => {
+      const assign = (cfg.assignments && cfg.assignments[rm.bookingKey]) || { month: '2027-01', card: 'uob_vs' };
+      const b = ensureBucket(assign.month, assign.card);
+      b.rooms.push(rm);
+    });
+
+    const buckets = Object.values(bucketMap)
+      .sort((a, b) => {
+        if (a.monthId !== b.monthId) return a.monthId.localeCompare(b.monthId);
+        return PREPAY_CARD_ORDER.indexOf(a.cardId) - PREPAY_CARD_ORDER.indexOf(b.cardId);
+      })
+      .map((b) => {
+        const txMidSgds = b.rooms.map((r) => round2((r.jpy || 0) / fx));
+        const ev = computeCardBucketRewards(b.cardId, txMidSgds, {
+          preUsedSgd: b.preUsedSgd,
+          cardRules: cfg.cardRules,
+          mileValueCents: mileVal,
+        });
+        const totalJpy = b.rooms.reduce((acc, r) => acc + (r.jpy || 0), 0);
+        return Object.assign({}, b, {
+          totalJpy,
+          rewards: ev,
+          allPaid: b.rooms.length > 0 && b.rooms.every((r) => r.isPaid),
+        });
+      });
+
+    const totalJpy = activeRooms.reduce((acc, r) => acc + (r.jpy || 0), 0);
+    const totalMidSgd = round2(totalJpy / fx);
+    const totalBilledSgd = round2(buckets.reduce((acc, b) => acc + b.rewards.billedSgd, 0));
+    const totalFcyFeeSgd = round2(buckets.reduce((acc, b) => acc + b.rewards.fcyFeeSgd, 0));
+    const totalMiles = buckets.reduce((acc, b) => acc + b.rewards.totalMiles, 0);
+    const totalRoundingLoss = buckets.reduce((acc, b) => acc + b.rewards.roundingLossMiles, 0);
+    const totalOverflowSgd = round2(buckets.reduce((acc, b) => acc + b.rewards.overflowSgd, 0));
+    const totalMilesValueSgd = round2(totalMiles * (mileVal / 100));
+    const totalNetBenefitSgd = round2(totalMilesValueSgd - totalFcyFeeSgd);
+
+    // Baseline 1: All active rooms on Trust Freedom (0% FCY, 1.3 mpd per-tx S$5 blocks)
+    const allMidTxs = activeRooms.map((r) => round2((r.jpy || 0) / fx));
+    const trustBaseline = computeCardBucketRewards('trust_freedom', allMidTxs, {
+      cardRules: cfg.cardRules,
+      mileValueCents: mileVal,
+    });
+
+    // Baseline 2: Pay all at property in Oct 2027 (fills Oct Lady's S$1K + Oct Visa Sig S$1.2K, overflow on Trust Freedom 1.3 mpd vs UOB 0.4 mpd)
+    const octLadysCap = resolvePrepayCardRule('uob_ladys', cfg.cardRules).capSgd || 1000;
+    const octVsCap = resolvePrepayCardRule('uob_vs', cfg.cardRules).capSgd || 1200;
+    const uobFcyPct = resolvePrepayCardRule('uob_vs', cfg.cardRules).fcyPct;
+    const octUobCapMid = (octLadysCap + octVsCap) / (1 + uobFcyPct / 100);
+    const octUobUsedMid = Math.min(totalMidSgd, octUobCapMid);
+    const octOverflowMid = Math.max(0, round2(totalMidSgd - octUobCapMid));
+    const octUobBilled = round2(octUobUsedMid * (1 + uobFcyPct / 100));
+    const octUobMiles = Math.round(Math.floor(octUobBilled / 5) * 20);
+    const octUobFcy = round2(octUobBilled - octUobUsedMid);
+    const octOverflowTrustMiles = Math.floor(Math.floor(octOverflowMid / 5) * 6.5);
+    const octOverflowUobBilled = round2(octOverflowMid * (1 + uobFcyPct / 100));
+    const octOverflowUobMiles = Math.round(Math.floor(octOverflowUobBilled / 5) * 2);
+    const octWithTrustMiles = octUobMiles + octOverflowTrustMiles;
+    const octWithTrustFcy = octUobFcy;
+    const octWithTrustNetSgd = round2(octWithTrustMiles * (mileVal / 100) - octWithTrustFcy);
+    const octAllUobMiles = octUobMiles + octOverflowUobMiles;
+    const octAllUobFcy = round2(octUobFcy + (octOverflowUobBilled - octOverflowMid));
+    const octAllUobNetSgd = round2(octAllUobMiles * (mileVal / 100) - octAllUobFcy);
+
+    const deltaMilesVsTrust = totalMiles - trustBaseline.totalMiles;
+    const deltaFcyVsTrust = round2(totalFcyFeeSgd - trustBaseline.fcyFeeSgd);
+    const incrementalCpmVsTrust = deltaMilesVsTrust > 0 ? round2((deltaFcyVsTrust / deltaMilesVsTrust) * 100) : 0;
+    const netAdvantageVsTrustSgd = round2(totalNetBenefitSgd - trustBaseline.netBenefitSgd);
+
+    const warnings = [];
+    buckets.forEach((b) => {
+      if (b.rewards.status === 'UNDER_MIN') {
+        warnings.push(`${b.monthShort} ${b.rewards.rule.shortLabel}: S$${Math.round(b.rewards.combinedPeriodSgd)} < S$${b.rewards.rule.minSpendSgd} min (drops to 0.4 mpd!)`);
+      } else if (b.rewards.status === 'OVERFLOW') {
+        warnings.push(`${b.monthShort} ${b.rewards.rule.shortLabel}: +S$${Math.round(b.rewards.overflowSgd)} cap overflow (move excess to Trust 0% or another month)`);
+      } else if (b.rewards.tightMinBuffer) {
+        warnings.push(`${b.monthShort} ${b.rewards.rule.shortLabel}: S$${Math.round(b.rewards.combinedPeriodSgd)} is tight vs S$${b.rewards.rule.minSpendSgd} min (watch FX dip)`);
+      }
+    });
+
+    const bookedCount = activeRooms.filter((r) => r.isBooked).length;
+    const paidCount = activeRooms.filter((r) => r.isPaid).length;
+
+    return {
+      fx,
+      mileValueCents: mileVal,
+      activeRooms,
+      upcomingRooms,
+      buckets,
+      warnings,
+      counts: {
+        total: activeRooms.length,
+        booked: bookedCount,
+        paid: paidCount,
+        unbooked: activeRooms.length - bookedCount,
+      },
+      totals: {
+        totalJpy,
+        totalMidSgd,
+        totalBilledSgd,
+        totalFcyFeeSgd,
+        totalMiles,
+        totalRoundingLoss,
+        totalOverflowSgd,
+        effMpd: totalBilledSgd > 0 ? round2(totalMiles / totalBilledSgd) : 0,
+        costPerMileCents: totalMiles > 0 ? round2((totalFcyFeeSgd / totalMiles) * 100) : 0,
+        totalMilesValueSgd,
+        totalNetBenefitSgd,
+        deltaMilesVsTrust,
+        incrementalCpmVsTrust,
+        netAdvantageVsTrustSgd,
+      },
+      baselines: {
+        trustAll: trustBaseline,
+        octWithTrust: {
+          totalMiles: octWithTrustMiles,
+          fcyFeeSgd: octWithTrustFcy,
+          netBenefitSgd: octWithTrustNetSgd,
+        },
+        octAllUob: {
+          totalMiles: octAllUobMiles,
+          fcyFeeSgd: octAllUobFcy,
+          netBenefitSgd: octAllUobNetSgd,
+        },
+      },
+    };
+  }
+
+  function optimizePrepayAssignments(rooms, plan, fxRate) {
+    const fx = Math.max(50, toNum(fxRate, 124.25));
+    const cfg = JSON.parse(JSON.stringify(plan || buildDefaultPrepayPlan('rec_4mo')));
+    const mileVal = Math.max(0.5, toNum(cfg.mileValueCents, 1.5));
+    const vsRule = resolvePrepayCardRule('uob_vs', cfg.cardRules);
+    const ladysRule = resolvePrepayCardRule('uob_ladys', cfg.cardRules);
+    const fcyMultVs = 1 + vsRule.fcyPct / 100;
+    const fcyMultLadys = 1 + ladysRule.fcyPct / 100;
+
+    // Priority order: highest scarcity / earliest lock first
+    const priorityRank = {
+      S7_PARENTS: 1, S6_PARENTS: 2, S7_BROTHERS: 3, S6_BROTHERS: 4,
+      S1_PARENTS: 5, S1_BROTHERS: 6, S5_PARENTS: 7, S5_BROTHERS: 8,
+      S2_BROTHERS: 9, S2_PARENTS: 10, S4_PARENTS: 11, S4_BROTHERS: 12,
+      S3_PARENTS: 13, S3_BROTHERS: 14,
+    };
+
+    const allRooms = Array.isArray(rooms) ? rooms : [];
+    const activeRooms = cfg.includeUpcomingStops
+      ? allRooms
+      : allRooms.filter((r) => r.isOpen || r.isBooked || r.isPaid);
+
+    const bucketUsed = {};
+    const getUsed = (mId, cId) => {
+      const k = `${mId}:${cId}`;
+      if (bucketUsed[k] === undefined) {
+        const pu = cfg.preUsed && cfg.preUsed[k];
+        bucketUsed[k] = pu ? Math.max(0, round2(toNum(pu.amountSgd, 0))) : 0;
+      }
+      return bucketUsed[k];
+    };
+    const addUsed = (mId, cId, billed) => {
+      const k = `${mId}:${cId}`;
+      bucketUsed[k] = round2(getUsed(mId, cId) + billed);
+    };
+
+    // Keep PaidLocked rooms in their existing slot
+    const toPlace = [];
+    activeRooms.forEach((rm) => {
+      if (rm.isPaid && cfg.assignments[rm.bookingKey]) {
+        const a = cfg.assignments[rm.bookingKey];
+        const rule = resolvePrepayCardRule(a.card, cfg.cardRules);
+        addUsed(a.month, a.card, round2(((rm.jpy || 0) / fx) * (1 + rule.fcyPct / 100)));
+      } else {
+        toPlace.push(rm);
+      }
+    });
+
+    const earliestMonthFor = (rm) => {
+      if (rm.isOpen || rm.isBooked) return '2026-12';
+      if (rm.stopId === 4) return '2027-04';
+      if (rm.stopId === 3) return '2027-06';
+      return '2026-12';
+    };
+
+    // Sort by priority so high-scarcity stops lock earliest
+    toPlace.sort((a, b) => (priorityRank[a.bookingKey] || 99) - (priorityRank[b.bookingKey] || 99));
+
+    const placed = new Set();
+    const months = PREPAY_MONTHS.map((m) => m.id).filter((id) => id <= '2027-09');
+
+    // Pass 1: Fit single rooms in Visa Sig [min, cap] bullseye or pair 2 rooms to hit Visa Sig [min, cap]
+    months.forEach((mId) => {
+      const vsUsed = getUsed(mId, 'uob_vs');
+      const vsRem = Math.max(0, round2(vsRule.capSgd - vsUsed));
+      const vsNeedMin = Math.max(0, round2(vsRule.minSpendSgd - vsUsed));
+      if (vsRem < 100) return;
+
+      const eligible = toPlace.filter((rm) => !placed.has(rm.bookingKey) && earliestMonthFor(rm) <= mId);
+      if (!eligible.length) return;
+
+      // Try single room that satisfies min and <= cap
+      const singleHit = eligible.find((rm) => {
+        const b = round2(((rm.jpy || 0) / fx) * fcyMultVs);
+        return b >= vsNeedMin && b <= vsRem;
+      });
+      if (singleHit) {
+        const b = round2(((singleHit.jpy || 0) / fx) * fcyMultVs);
+        cfg.assignments[singleHit.bookingKey] = { month: mId, card: 'uob_vs' };
+        addUsed(mId, 'uob_vs', b);
+        placed.add(singleHit.bookingKey);
+        return;
+      }
+
+      // Try best pair/triple (greedy subset) hitting [vsNeedMin, vsRem]
+      let bestCombo = null;
+      let bestSum = 0;
+      for (let i = 0; i < eligible.length; i++) {
+        const bi = round2(((eligible[i].jpy || 0) / fx) * fcyMultVs);
+        if (bi > vsRem) continue;
+        for (let j = i + 1; j < eligible.length; j++) {
+          const bj = round2(((eligible[j].jpy || 0) / fx) * fcyMultVs);
+          const s2 = round2(bi + bj);
+          if (s2 >= vsNeedMin && s2 <= vsRem && s2 > bestSum) {
+            bestSum = s2;
+            bestCombo = [eligible[i], eligible[j]];
+          }
+          for (let k = j + 1; k < eligible.length; k++) {
+            const bk = round2(((eligible[k].jpy || 0) / fx) * fcyMultVs);
+            const s3 = round2(s2 + bk);
+            if (s3 >= vsNeedMin && s3 <= vsRem && s3 > bestSum) {
+              bestSum = s3;
+              bestCombo = [eligible[i], eligible[j], eligible[k]];
+            }
+          }
+        }
+      }
+      if (bestCombo) {
+        bestCombo.forEach((rm) => {
+          const b = round2(((rm.jpy || 0) / fx) * fcyMultVs);
+          cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_vs' };
+          addUsed(mId, 'uob_vs', b);
+          placed.add(rm.bookingKey);
+        });
+      }
+    });
+
+    // Pass 2: Pack remaining rooms into earliest UOB Lady's <= cap, or if a single room > cap compare Visa Sig vs Trust Freedom
+    toPlace.forEach((rm) => {
+      if (placed.has(rm.bookingKey)) return;
+      const minM = earliestMonthFor(rm);
+      const midSgd = round2((rm.jpy || 0) / fx);
+      const billedLadys = round2(midSgd * fcyMultLadys);
+
+      if (billedLadys <= ladysRule.capSgd) {
+        const fitMonth = months.find((mId) => mId >= minM && round2(getUsed(mId, 'uob_ladys') + billedLadys) <= ladysRule.capSgd);
+        if (fitMonth) {
+          cfg.assignments[rm.bookingKey] = { month: fitMonth, card: 'uob_ladys' };
+          addUsed(fitMonth, 'uob_ladys', billedLadys);
+          placed.add(rm.bookingKey);
+          return;
+        }
+      }
+
+      // Single room exceeds Lady's cap (or no Lady's slot left): compare free Visa Sig month vs Trust Freedom 0% FX
+      const freeVsMonth = months.find((mId) => mId >= minM && getUsed(mId, 'uob_vs') === 0);
+      const trustEv = computeCardBucketRewards('trust_freedom', [midSgd], { cardRules: cfg.cardRules, mileValueCents: mileVal });
+      if (freeVsMonth) {
+        const vsEv = computeCardBucketRewards('uob_vs', [midSgd], { cardRules: cfg.cardRules, mileValueCents: mileVal });
+        if (vsEv.netBenefitSgd > trustEv.netBenefitSgd) {
+          cfg.assignments[rm.bookingKey] = { month: freeVsMonth, card: 'uob_vs' };
+          addUsed(freeVsMonth, 'uob_vs', vsEv.billedSgd);
+          placed.add(rm.bookingKey);
+          return;
+        }
+      }
+      cfg.assignments[rm.bookingKey] = { month: minM, card: 'trust_freedom' };
+      placed.add(rm.bookingKey);
+    });
+
+    cfg.presetKey = 'auto_fit';
+    return cfg;
+  }
+
   const API = {
     DEFAULT_SPREADSHEET_ID,
     DEFAULT_CONFIRMATIONS_FOLDER_ID,
@@ -3792,6 +4475,16 @@
     POT_BOUNDARY_RULE_TEXT,
     DEFAULT_SHARED_POT_CONFIG,
     NOTE_TAGS,
+    PREPAY_MONTHS,
+    PREPAY_CARD_ORDER,
+    DEFAULT_PREPAY_CARDS,
+    resolvePrepayCardRule,
+    computeCardBucketRewards,
+    buildDefaultPrepayPlan,
+    parsePrepayPlanConfig,
+    buildNormalizedPlannerRooms,
+    evaluatePrepayPlan,
+    optimizePrepayAssignments,
     round2,
     toNum,
     computePlannedHotels,

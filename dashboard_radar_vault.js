@@ -112,235 +112,337 @@
   function renderBookingActionTimeline(app, bookings, fx) {
     const C = global.TripDashboardCore;
     const collapsed = Boolean(app.ui && app.ui.hideBookingTimeline);
-    const FCY_MULT = 1.0325;
+    const showSettings = Boolean(app.ui && app.ui.showPrepaySettings);
 
-    const findRoom = (sid, is3p) => (bookings || []).find((r) => {
-      if (Number(r.StopID) !== sid) return false;
-      const isP = String(r.RoomGroup || '').toLowerCase().includes('parent');
-      return is3p ? isP : !isP;
-    }) || null;
+    const plan = C.parsePrepayPlanConfig(app.state.settings);
+    const rooms = C.buildNormalizedPlannerRooms(bookings, app.state.bookingWindows, plan);
+    const ev = C.evaluatePrepayPlan(rooms, plan, fx);
+    const tot = ev.totals;
+    const baseTrust = ev.baselines.trustAll;
+    const baseOct = ev.baselines.octWithTrust;
 
-    const roomJpy = (rm, fallback) => {
-      if (!rm) return fallback;
-      const a = Number(rm.ActualJPY || 0);
-      const p = Number(rm.PlannedJPY || 0);
-      return a > 0 ? a : (p > 0 ? p : fallback);
+    const cardMeta = (cardId) => {
+      if (cardId === 'uob_ladys') return { cls: 'border-plum-border bg-plum-light/25', pillCls: 'bg-plum text-white', label: "UOB Lady's (Cal Mo)" };
+      if (cardId === 'uob_vs') return { cls: 'border-amberWarm-border bg-amberWarm-light/25', pillCls: 'bg-amberWarm text-white', label: 'UOB Visa Sig (Stmt)' };
+      if (cardId === 'trust_freedom') return { cls: 'border-pine-border bg-pine-light/30', pillCls: 'bg-pine text-white', label: 'Trust Freedom (0% FX · 1.3 mpd)' };
+      return { cls: 'border-stoneLine bg-paper', pillCls: 'bg-inkSoft text-white', label: 'Pay at Property (Oct 2027)' };
     };
 
-    const SLOTS = [
-      {
-        month: 'Dec 2026',
-        badge: 'BOOK & PREPAY',
-        badgeCls: 'bg-maple text-white',
-        card: 'vs',
-        cardLabel: 'UOB Visa Sig (Stmt 1 · S$1K-S$1.2K)',
-        items: [{ sid: 7, is3p: true, label: 'Stop 7 · 7A Ginza 3p (Std Triple)', fallbackJpy: 138540 }],
-        note: '100% <90d sold out; Nov opens higher. Single-tx S$1K-S$1.2K bullseye.',
-      },
-      {
-        month: 'Dec 2026',
-        badge: 'BOOK & PREPAY',
-        badgeCls: 'bg-maple text-white',
-        card: 'ladys',
-        cardLabel: "UOB Lady's (Dec Cal · <=S$1K)",
-        items: [{ sid: 6, is3p: true, label: 'Stop 6 · 6A Sapporo 3p (Scenic Triple)', fallbackJpy: 98103 }],
-        note: '100% <180d sold out. Counts for Dec-Feb Lady\'s overseas draw.',
-      },
-      {
-        month: 'Jan 2027',
-        badge: 'PREPAY (HOLD FLEX NOW)',
-        badgeCls: 'bg-amberWarm text-white',
-        card: 'ladys',
-        cardLabel: "UOB Lady's (Jan Cal · <=S$1K)",
-        items: [{ sid: 7, is3p: false, label: 'Stop 7 · 7A Ginza 2p (Std Twin)', fallbackJpy: 117540 }],
-        note: '100% <90d sold out. Fills Jan Lady\'s S$1K cap cleanly.',
-      },
-      {
-        month: 'Jan 2027',
-        badge: 'PREPAY (HOLD FLEX NOW)',
-        badgeCls: 'bg-amberWarm text-white',
-        card: 'vs',
-        cardLabel: 'UOB Visa Sig (Stmt 2 · S$1K-S$1.2K)',
-        items: [
-          { sid: 6, is3p: false, label: 'Stop 6 · 6A Sapporo 2p (Ess. Double)', fallbackJpy: 83168 },
-          { sid: 1, is3p: false, label: 'Stop 1 · 1A Haneda 2p (Std Twin)', fallbackJpy: 25542 },
-          { sid: 1, is3p: true, label: 'Stop 1 · 1A Haneda 3p (Triple)', fallbackJpy: 27216 },
-        ],
-        note: 'Pairs 6A 2p (+6.1%/mo climb) + 1A (27th-pct floor before <120d +45-74% cliff).',
-      },
-      {
-        month: 'Feb 2027',
-        badge: 'PREPAY (HOLD FLEX NOW)',
-        badgeCls: 'bg-plum text-white',
-        card: 'ladys',
-        cardLabel: "UOB Lady's (Feb Cal · <=S$1K)",
-        items: [{ sid: 5, is3p: true, label: 'Stop 5 · 5A Hakodate 3p (Corner Twin)', fallbackJpy: 94041 }],
-        note: 'Drifting up since Dec 1; final month of Lady\'s overseas draw.',
-      },
-      {
-        month: 'Feb 2027',
-        badge: 'PREPAY OR PAY LATER',
-        badgeCls: 'bg-pine text-white',
-        card: 'vs',
-        cardLabel: 'UOB Visa Sig (Stmt 3 · S$1K-S$1.2K)',
-        items: [
-          { sid: 5, is3p: false, label: 'Stop 5 · 5A Hakodate 2p (Std Twin)', fallbackJpy: 55310 },
-          { sid: 2, is3p: false, label: 'Stop 2 · 2A_BF Furano 2p (Hollywood Twin)', fallbackJpy: 80820 },
-        ],
-        note: 'Pairs 5A 2p + 2A_BF 2p inside S$1K-S$1.2K. Recheck Dormy dips before prepaying.',
-      },
-      {
-        month: 'Mar 2027',
-        badge: 'PREPAY LAST / PAY LATER',
-        badgeCls: 'bg-pine text-white',
-        card: 'vs',
-        cardLabel: 'UOB Visa Sig (Stmt 4 · S$1K-S$1.2K)',
-        items: [{ sid: 2, is3p: true, label: 'Stop 2 · 2A_BF Furano 3p (Deluxe Twin)', fallbackJpy: 137970 }],
-        note: 'Safest to keep Free-Cancel Pay Later until Mar, then prepay or hold for check-in.',
-      },
-    ];
-
-    const evalSlotMiles = (card, billed) => {
-      const blocks = Math.floor(billed / 5) * 5;
-      if (card === 'ladys') {
-        const c = Math.min(blocks, 1000), ov = Math.max(0, blocks - 1000);
-        return { miles: Math.round(c * 4 + ov * 0.4), ok: billed <= 1000 };
-      }
-      if (billed < 1000) return { miles: Math.round(blocks * 0.4), ok: false };
-      const c = Math.min(blocks, 1200), ov = Math.max(0, blocks - 1200);
-      return { miles: Math.round(c * 4 + ov * 0.4), ok: billed <= 1200 };
+    const statusBadge = (rw) => {
+      if (rw.status === 'CAP_FULL') return { text: 'Cap Maxed (Pre-Used)', cls: 'text-plum font-semibold' };
+      if (rw.status === 'UNDER_MIN') return { text: `Under S$${rw.rule.minSpendSgd} Min (0.4 mpd)`, cls: 'text-maple font-bold' };
+      if (rw.status === 'OVERFLOW') return { text: `+S$${Math.round(rw.overflowSgd)} Overflow`, cls: 'text-maple font-bold' };
+      if (rw.status === 'TIGHT_MIN') return { text: 'Tight Min Buffer', cls: 'text-amberWarm font-semibold' };
+      if (rw.status === 'UNCAPPED') return { text: '0% FX · 1.3 mpd', cls: 'text-pine font-semibold' };
+      if (rw.status === 'DEFERRED') return { text: 'Deferred to Oct', cls: 'text-inkMuted font-medium' };
+      if (rw.status === 'OPTIMAL') return { text: `${rw.effMpd.toFixed(2)} mpd`, cls: 'text-pine font-semibold' };
+      return { text: 'Empty', cls: 'text-inkMuted' };
     };
 
-    let openBooked = 0;
-    let openPaid = 0;
-    let totalMiles = 0;
-    const unbookedPayLaterCount = [];
+    const monthOptsHtml = (selectedId) => C.PREPAY_MONTHS.map((m) =>
+      `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${C.escHtml(m.short)}</option>`
+    ).join('');
 
-    const slotCardsHtml = SLOTS.map((sl) => {
-      let slotJpy = 0;
-      const rowsHtml = sl.items.map((it) => {
-        const rm = findRoom(it.sid, it.is3p);
-        const st = rm ? String(rm.Status || '') : '';
-        const isBooked = isRoomBooked(st);
-        const isPaid = st === 'PaidLocked';
-        if (isBooked) openBooked++;
-        if (isPaid) openPaid++;
-        if (!isBooked && sl.month !== 'Dec 2026') unbookedPayLaterCount.push(it.label);
+    const cardOptsHtml = (selectedCard) => C.PREPAY_CARD_ORDER.map((cid) => {
+      const r = C.DEFAULT_PREPAY_CARDS[cid];
+      return `<option value="${cid}" ${cid === selectedCard ? 'selected' : ''}>${C.escHtml(r.shortLabel)}</option>`;
+    }).join('');
 
-        const jpy = roomJpy(rm, it.fallbackJpy);
-        slotJpy += jpy;
-        const billed = (jpy / fx) * FCY_MULT;
-        const rowLabel = (it.sid === 6 && !it.is3p)
-          ? `Stop 6 · 6A Sapporo 2p (${jpy < 92000 ? 'Ess. Double' : 'Classy Twin'})`
-          : it.label;
+    const bucketCardsHtml = ev.buckets.map((b) => {
+      const rw = b.rewards;
+      const cm = cardMeta(b.cardId);
+      const sb = statusBadge(rw);
+      const hasCap = rw.rule.capSgd > 0;
+      const barCls = (rw.status === 'OVERFLOW' || rw.status === 'UNDER_MIN')
+        ? 'bg-maple'
+        : (rw.status === 'CAP_FULL' ? 'bg-plum' : (rw.status === 'TIGHT_MIN' ? 'bg-amberWarm' : 'bg-pine'));
+      const tintCls = b.allPaid ? 'border-pine-border bg-pine-light/35' : cm.cls;
 
-        const statusChip = isPaid
-          ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white shrink-0">✓ Paid</span>'
-          : (isBooked
-            ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine-light text-pine border border-pine-border shrink-0">✓ Flex</span>'
-            : '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-sand text-inkMuted border border-stoneLine shrink-0">To Book</span>');
+      const roomsHtml = b.rooms.length > 0 ? b.rooms.map((rm) => {
+        const billedRoom = C.round2((rm.jpy / fx) * (1 + rw.rule.fcyPct / 100));
+        const stBtnCls = rm.isPaid
+          ? 'bg-pine text-white border-pine'
+          : (rm.isBooked
+            ? 'bg-pine-light text-pine border-pine-border'
+            : 'bg-sand text-inkSoft border-stoneLine hover:border-ink/40');
+        const stBtnTxt = rm.isPaid ? '✓ Paid' : (rm.isBooked ? '✓ Flex' : 'To Book');
 
         return `
-          <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-${it.sid}"
-            class="w-full py-1.5 px-2 rounded-lg hover:bg-sand/60 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer">
-            <div class="flex items-center gap-1.5 min-w-0">
-              ${statusChip}
-              <span class="text-[11.5px] font-medium ${isPaid ? 'line-through text-inkMuted' : 'text-ink'} truncate">${C.escHtml(rowLabel)}</span>
+          <div draggable="true" data-drag-room="${C.escHtml(rm.bookingKey)}"
+            class="py-2 px-2 hover:bg-sand/40 transition-colors space-y-1.5 cursor-grab active:cursor-grabbing">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button type="button" data-action="prepay-cycle-status" data-key="${C.escHtml(rm.bookingKey)}" title="Click to cycle: To Book -> Flex Booked -> Paid Locked"
+                  class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border shrink-0 cursor-pointer transition-colors ${stBtnCls}">
+                  ${stBtnTxt}
+                </button>
+                <span class="text-[11.5px] font-medium ${rm.isPaid ? 'line-through text-inkMuted' : 'text-ink'} truncate" title="${C.escHtml(rm.hotelName + ' · ' + rm.roomType)}">
+                  ${C.escHtml(rm.label)}
+                </span>
+                <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-${rm.stopId}" title="Jump to Stop ${rm.stopId} Card"
+                  class="text-[10px] text-inkMuted hover:text-ink shrink-0 cursor-pointer">↗</button>
+              </div>
+              <span class="text-[11px] tabular-nums text-inkSoft shrink-0">
+                ${C.formatJpy(rm.jpy)} · <strong class="text-ink">S$${Math.round(billedRoom).toLocaleString('en-US')}</strong>
+              </span>
             </div>
-            <span class="text-[11px] tabular-nums text-inkSoft shrink-0">${C.formatJpy(jpy)} · <strong class="text-ink">S$${Math.round(billed).toLocaleString('en-US')}</strong></span>
-          </button>
+            <div class="flex items-center justify-between gap-1.5 pl-0.5">
+              <span class="text-[10px] text-inkMuted truncate">${rm.isOpen ? 'Free Cancel' : 'Upcoming Window'}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <select aria-label="Target month for ${C.escHtml(rm.bookingKey)}" data-action="prepay-assign-month" data-key="${C.escHtml(rm.bookingKey)}"
+                  class="rounded-md bg-paper border border-stoneLine px-1.5 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">
+                  ${monthOptsHtml(b.monthId)}
+                </select>
+                <select aria-label="Target card for ${C.escHtml(rm.bookingKey)}" data-action="prepay-assign-card" data-key="${C.escHtml(rm.bookingKey)}"
+                  class="rounded-md bg-paper border border-stoneLine px-1.5 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">
+                  ${cardOptsHtml(b.cardId)}
+                </select>
+              </div>
+            </div>
+          </div>
         `;
-      }).join('');
+      }).join('') : `
+        <div class="py-2.5 px-2.5 text-[11px] text-inkSoft flex items-center justify-between gap-2">
+          <span>No hotel rooms assigned here${b.preUsedSgd > 0 ? ' (cap reserved for pre-used spend)' : ''}.</span>
+          <button type="button" data-action="prepay-toggle-settings" class="text-[10.5px] font-semibold text-plum hover:underline shrink-0 cursor-pointer">Edit Pre-Used</button>
+        </div>
+      `;
 
-      const slotBilled = (slotJpy / fx) * FCY_MULT;
-      const cap = sl.card === 'ladys' ? 1000 : 1200;
-      const ev = evalSlotMiles(sl.card, slotBilled);
-      totalMiles += ev.miles;
-      const pct = Math.min(100, Math.round((slotBilled / cap) * 100));
-      const allPaidInSlot = sl.items.every((it) => {
-        const rm = findRoom(it.sid, it.is3p);
-        return rm && String(rm.Status || '') === 'PaidLocked';
-      });
-      const tintCls = allPaidInSlot
-        ? 'border-pine-border bg-pine-light/30'
-        : (sl.card === 'ladys' ? 'border-plum-border bg-plum-light/20' : 'border-amberWarm-border bg-amberWarm-light/20');
+      const preUsedRow = b.preUsedSgd > 0 ? `
+        <div class="rounded-lg bg-white/80 border border-plum-border/70 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+          <div class="min-w-0 truncate">
+            <span class="px-1.5 py-0.5 rounded bg-plum/15 text-plum font-bold text-[9.5px] mr-1">PRE-USED</span>
+            <span class="font-medium text-ink">${C.escHtml(b.preUsedNote || 'Other spend')}</span>
+          </div>
+          <span class="font-bold text-plum tabular-nums shrink-0">S$${Math.round(b.preUsedSgd).toLocaleString('en-US')}</span>
+        </div>
+      ` : '';
+
+      const capSummaryLine = hasCap
+        ? `<span>Used: <strong class="text-ink">S$${Math.round(rw.combinedPeriodSgd).toLocaleString('en-US')}</strong> / S$${rw.rule.capSgd.toLocaleString('en-US')}${rw.fcyFeeSgd > 0 ? ` <span class="text-inkMuted">(FX S$${Math.round(rw.fcyFeeSgd)})</span>` : ''}</span>`
+        : `<span>Billed: <strong class="text-ink">S$${Math.round(rw.billedSgd).toLocaleString('en-US')}</strong> · <span class="text-pine font-medium">0% FX · No Cap</span></span>`;
+
+      const exactMathTip = rw.totalMiles > 0
+        ? (rw.rule.roundingMode === 'uob_split'
+          ? `1X base ${rw.baseMiles.toLocaleString('en-US')} + 9X bonus ${rw.bonusMiles.toLocaleString('en-US')} mi${rw.roundingLossMiles > 0 ? ` (-${rw.roundingLossMiles} S$5-block loss)` : ''}`
+          : `Per-tx S$5 blocks (${rw.rule.baseMpd} mpd)${rw.roundingLossMiles > 0 ? ` · -${rw.roundingLossMiles} mi rounding` : ''}`)
+        : (b.cardId === 'pay_later' ? 'Book Free-Cancel now; pick a card before Oct 2027' : (rw.status === 'CAP_FULL' ? 'S$0 hotel cap left this month' : ''));
 
       return `
-        <div class="rounded-xl border p-3 space-y-2 ${tintCls}">
+        <div data-drop-bucket="1" data-drop-month="${C.escHtml(b.monthId)}" data-drop-card="${C.escHtml(b.cardId)}"
+          class="rounded-xl border p-3 space-y-2 transition-all ${tintCls}">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${sl.badgeCls}">${C.escHtml(sl.badge)}</span>
-              <span class="text-xs font-bold text-ink">${C.escHtml(sl.month)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${cm.pillCls}">${C.escHtml(b.monthShort)}</span>
+              <span class="text-xs font-bold text-ink">${C.escHtml(cm.label)}</span>
             </div>
-            <span class="text-[11px] font-bold ${ev.ok ? 'text-pine' : 'text-maple'} tabular-nums">+${ev.miles.toLocaleString('en-US')} mi</span>
+            <div class="flex items-center gap-1.5 tabular-nums">
+              <span class="text-[10.5px] ${sb.cls}">${C.escHtml(sb.text)}</span>
+              ${rw.totalMiles > 0 ? `<span class="text-[11px] font-bold text-pine">+${rw.totalMiles.toLocaleString('en-US')} mi</span>` : ''}
+            </div>
           </div>
-          <div class="text-[11px] font-semibold text-inkSoft">${C.escHtml(sl.cardLabel)}</div>
-          <div class="bg-white/90 rounded-lg border border-stoneLine/70 divide-y divide-stoneLine/50 p-0.5">
-            ${rowsHtml}
+
+          ${preUsedRow}
+
+          <div class="bg-white/95 rounded-lg border border-stoneLine/70 divide-y divide-stoneLine/50">
+            ${roomsHtml}
           </div>
+
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[10.5px] tabular-nums text-inkSoft">
-              <span>Est. billed (incl. 3.25% FCY): <strong class="text-ink">S$${Math.round(slotBilled).toLocaleString('en-US')}</strong> / S$${cap.toLocaleString('en-US')}</span>
-              <span class="${ev.ok ? 'text-pine font-semibold' : 'text-maple font-semibold'}">${ev.ok ? '4 mpd' : 'Check cap'}</span>
+              ${capSummaryLine}
+              ${rw.netBenefitSgd !== 0 ? `<span class="${rw.netBenefitSgd >= 0 ? 'text-pine' : 'text-maple'} font-semibold">${rw.netBenefitSgd >= 0 ? '+' : ''}S$${Math.round(rw.netBenefitSgd)} net</span>` : ''}
             </div>
-            <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
-              <div class="h-full rounded-full ${ev.ok ? 'bg-pine' : 'bg-maple'}" style="width:${pct}%"></div>
-            </div>
+            ${hasCap ? `
+              <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+                <div class="h-full rounded-full transition-all ${barCls}" style="width:${rw.capUtilizationPct}%"></div>
+              </div>
+            ` : ''}
+            ${exactMathTip ? `<div class="text-[10px] text-inkMuted leading-snug">${C.escHtml(exactMathTip)}</div>` : ''}
           </div>
-          <div class="text-[10.5px] text-inkSoft leading-snug">${C.escHtml(sl.note)}</div>
         </div>
       `;
     }).join('');
 
-    const stop4Rm = findRoom(4, true);
-    const stop3Rm = findRoom(3, true);
-    const s4Booked = stop4Rm && isRoomBooked(stop4Rm.Status);
-    const s3Booked = stop3Rm && isRoomBooked(stop3Rm.Status);
+    // Settings drawer: editable pre-used caps + future-proof card rules + mile valuation
+    const preUsedEntries = Object.keys(plan.preUsed || {}).sort();
+    const vsRule = C.resolvePrepayCardRule('uob_vs', plan.cardRules);
+    const ladysRule = C.resolvePrepayCardRule('uob_ladys', plan.cardRules);
+    const trustRule = C.resolvePrepayCardRule('trust_freedom', plan.cardRules);
+
+    const settingsDrawerHtml = showSettings ? `
+      <div class="rounded-xl bg-paper border border-stoneLine p-3.5 space-y-3.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stoneLine/70">
+          <div>
+            <div class="font-semibold text-ink">Pre-Used Card Spend &amp; Editable Card Rules (Future-Proof)</div>
+            <div class="text-[11px] text-inkMuted">Synced to localStorage + Google Sheet Settings. Adjust anytime if flights, dining, or bank caps change.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-stoneLine px-2 py-1 text-[11px]">
+              <span class="text-inkSoft">Mile Value</span>
+              <input type="number" step="0.1" min="0.5" max="5" value="${plan.mileValueCents}" data-action="prepay-set-mileval"
+                class="w-11 text-right font-bold text-ink tabular-nums focus:outline-none" />
+              <span class="text-inkMuted">c/mi</span>
+            </label>
+            <button type="button" data-action="prepay-reset-plan" class="px-2.5 py-1 rounded-lg bg-white border border-stoneLine text-[11px] font-semibold text-maple hover:bg-sand cursor-pointer">
+              Reset Plan
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[10.5px] uppercase tracking-wider font-semibold text-plum">Pre-Used Monthly Card Spend (e.g. Plane Tickets, Car Rental)</div>
+          <div class="space-y-1.5">
+            ${preUsedEntries.map((k) => {
+              const [mId, cId] = k.split(':');
+              const mMeta = C.PREPAY_MONTHS.find((m) => m.id === mId) || { short: mId };
+              const cMeta = C.DEFAULT_PREPAY_CARDS[cId] || { label: cId };
+              const item = plan.preUsed[k];
+              return `
+                <div class="flex flex-wrap items-center gap-2 rounded-lg bg-white border border-stoneLine px-2.5 py-1.5">
+                  <span class="font-semibold text-ink">${C.escHtml(mMeta.short)} · ${C.escHtml(cMeta.label)}</span>
+                  <input type="number" step="10" min="0" value="${Math.round(item.amountSgd || 0)}" data-action="prepay-edit-preused-amt" data-preused-key="${C.escHtml(k)}"
+                    class="w-20 px-2 py-0.5 rounded bg-paper border border-stoneLine text-right font-semibold tabular-nums" />
+                  <span class="text-[10.5px] text-inkMuted">SGD</span>
+                  <input type="text" value="${C.escHtml(item.note || '')}" placeholder="Note (e.g. Plane Tickets)" data-action="prepay-edit-preused-note" data-preused-key="${C.escHtml(k)}"
+                    class="flex-1 min-w-[130px] px-2 py-0.5 rounded bg-paper border border-stoneLine text-[11px]" />
+                  <button type="button" data-action="prepay-remove-preused" data-preused-key="${C.escHtml(k)}"
+                    class="text-[11px] text-maple hover:underline cursor-pointer">Remove</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <form id="prepay-add-preused-form" class="flex flex-wrap items-center gap-1.5 pt-1">
+            <select name="month" class="rounded-lg bg-white border border-stoneLine px-2 py-1 text-[11px]">
+              ${monthOptsHtml('2027-01')}
+            </select>
+            <select name="card" class="rounded-lg bg-white border border-stoneLine px-2 py-1 text-[11px]">
+              <option value="uob_ladys">UOB Lady's</option>
+              <option value="uob_vs">UOB Visa Sig</option>
+            </select>
+            <input name="amountSgd" type="number" step="10" min="0" placeholder="SGD e.g. 500" required
+              class="w-28 rounded-lg bg-white border border-stoneLine px-2 py-1 text-[11px] tabular-nums" />
+            <input name="note" type="text" placeholder="Reason (e.g. Domestic Flights)"
+              class="flex-1 min-w-[140px] rounded-lg bg-white border border-stoneLine px-2 py-1 text-[11px]" />
+            <button type="submit" class="px-3 py-1 rounded-lg bg-plum text-white text-[11px] font-semibold cursor-pointer">+ Add</button>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+          <div class="rounded-lg bg-white border border-stoneLine p-2.5 space-y-1.5">
+            <div class="font-semibold text-amberWarm text-[11px]">UOB Visa Sig (S$5 split)</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+              <label class="block"><span class="text-inkMuted">Min S$</span><input type="number" value="${vsRule.minSpendSgd}" data-action="prepay-card-rule" data-card="uob_vs" data-field="minSpendSgd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">Cap S$</span><input type="number" value="${vsRule.capSgd}" data-action="prepay-card-rule" data-card="uob_vs" data-field="capSgd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">FX %</span><input type="number" step="0.05" value="${vsRule.fcyPct}" data-action="prepay-card-rule" data-card="uob_vs" data-field="fcyPct" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+            </div>
+          </div>
+          <div class="rounded-lg bg-white border border-stoneLine p-2.5 space-y-1.5">
+            <div class="font-semibold text-plum text-[11px]">UOB Lady's (S$5 split)</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+              <label class="block"><span class="text-inkMuted">Min S$</span><input type="number" value="${ladysRule.minSpendSgd}" data-action="prepay-card-rule" data-card="uob_ladys" data-field="minSpendSgd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">Cap S$</span><input type="number" value="${ladysRule.capSgd}" data-action="prepay-card-rule" data-card="uob_ladys" data-field="capSgd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">FX %</span><input type="number" step="0.05" value="${ladysRule.fcyPct}" data-action="prepay-card-rule" data-card="uob_ladys" data-field="fcyPct" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+            </div>
+          </div>
+          <div class="rounded-lg bg-white border border-stoneLine p-2.5 space-y-1.5">
+            <div class="font-semibold text-pine text-[11px]">Trust Freedom (Miles Mode)</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+              <label class="block"><span class="text-inkMuted">MPD</span><input type="number" step="0.1" value="${trustRule.baseMpd}" data-action="prepay-card-rule" data-card="trust_freedom" data-field="baseMpd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">Block S$</span><input type="number" value="${trustRule.blockSizeSgd}" data-action="prepay-card-rule" data-card="trust_freedom" data-field="blockSizeSgd" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkMuted">FX %</span><input type="number" step="0.05" value="${trustRule.fcyPct}" data-action="prepay-card-rule" data-card="trust_freedom" data-field="fcyPct" class="mt-0.5 w-full px-1.5 py-0.5 rounded bg-paper border border-stoneLine tabular-nums" /></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    ` : '';
 
     return `
       <section class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
         <div class="px-4 py-3 bg-gradient-to-r from-pine-light/80 via-sand/50 to-amberWarm-light/50 border-b ${collapsed ? 'border-transparent' : 'border-stoneLine'} flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">Booking &amp; UOB Miles Action Timeline</span>
+            <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">Booking &amp; 3-Card Miles Planner</span>
             <span class="text-xs text-inkSoft tabular-nums">
-              <strong class="text-pine">${openBooked}/10 flex locked</strong> · <strong class="text-ink">${openPaid}/10 prepaid</strong> · ~${totalMiles.toLocaleString('en-US')} mi
+              <strong class="text-pine">${ev.counts.booked}/${ev.counts.total} flex</strong> · <strong class="text-ink">${ev.counts.paid}/${ev.counts.total} paid</strong> · <strong class="text-pine">${tot.totalMiles.toLocaleString('en-US')} mi</strong> (${tot.effMpd.toFixed(2)} mpd · <strong class="${tot.totalNetBenefitSgd >= 0 ? 'text-pine' : 'text-maple'}">${tot.totalNetBenefitSgd >= 0 ? '+' : ''}S$${Math.round(tot.totalNetBenefitSgd)}</strong> @ ${ev.mileValueCents}c)
             </span>
           </div>
           <div class="flex items-center gap-3">
-            <a href="hokkaido_tokyo_2027_cost_analysis.html" class="text-[11px] font-semibold text-plum hover:underline whitespace-nowrap">Full Price Curves ↗</a>
+            <a href="hokkaido_tokyo_2027_cost_analysis.html" class="text-[11px] font-semibold text-plum hover:underline whitespace-nowrap">Price Simulator &amp; Curves ↗</a>
             <button type="button" data-action="toggle-booking-timeline" class="text-xs font-semibold text-inkSoft hover:text-ink cursor-pointer">
-              ${collapsed ? 'Show Checklist ▾' : 'Hide ▲'}
+              ${collapsed ? 'Show Planner ▾' : 'Hide ▲'}
             </button>
           </div>
         </div>
+
         ${collapsed ? '' : `
           <div class="p-3.5 sm:p-4 space-y-3">
-            ${unbookedPayLaterCount.length > 0 ? `
+            <!-- MALLEABLE TOOLBAR -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select aria-label="Choose booking strategy preset" data-action="prepay-apply-preset"
+                  class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink cursor-pointer">
+                  <option value="rec_4mo" ${plan.presetKey === 'rec_4mo' ? 'selected' : ''}>Rec: 4-Mo UOB Max (Dec Lady's Full)</option>
+                  <option value="fast_dec_trust" ${plan.presetKey === 'fast_dec_trust' ? 'selected' : ''}>Fast Dec Lock (Visa Sig + Trust 0%)</option>
+                  <option value="all_trust" ${plan.presetKey === 'all_trust' ? 'selected' : ''}>Zero-FX Cash Saver (All Trust 0%)</option>
+                  <option value="all_pay_later" ${plan.presetKey === 'all_pay_later' ? 'selected' : ''}>Pay All at Property (Oct 2027)</option>
+                  ${!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(plan.presetKey) ? `<option value="${C.escHtml(plan.presetKey)}" selected>${plan.presetKey === 'auto_fit' ? 'Auto-Fitted Caps' : 'Custom Plan'}</option>` : ''}
+                </select>
+                <button type="button" data-action="prepay-autofit"
+                  class="px-2.5 py-1.5 rounded-xl bg-pine-light text-pine border border-pine-border font-semibold hover:bg-pine hover:text-white transition-colors cursor-pointer">
+                  ⚡ Auto-Fit Caps
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="prepay-toggle-upcoming"
+                  class="px-2.5 py-1.5 rounded-xl border font-semibold transition-colors cursor-pointer ${plan.includeUpcomingStops ? 'bg-plum text-white border-plum' : 'bg-paper text-inkSoft border-stoneLine hover:text-ink'}">
+                  ${plan.includeUpcomingStops ? '✓ All 7 Stops (14 Rm)' : `+ Stops 3 & 4 (${ev.upcomingRooms.length} Upcoming)`}
+                </button>
+                <button type="button" data-action="prepay-toggle-settings"
+                  class="px-2.5 py-1.5 rounded-xl border font-semibold transition-colors cursor-pointer ${showSettings ? 'bg-ink text-paper border-ink' : 'bg-paper text-inkSoft border-stoneLine hover:text-ink'}">
+                  ⚙ Pre-Used &amp; Rules
+                </button>
+              </div>
+            </div>
+
+            ${settingsDrawerHtml}
+
+            ${ev.warnings.length > 0 ? `
+              <div class="rounded-xl bg-maple/8 border border-maple/25 px-3 py-2 text-[11.5px] text-maple space-y-0.5">
+                ${ev.warnings.map((w) => `<div><strong>!</strong> ${C.escHtml(w)}</div>`).join('')}
+              </div>
+            ` : ''}
+
+            ${ev.counts.unbooked > 0 ? `
               <div class="rounded-xl bg-sand/70 border border-stoneLine px-3 py-2 text-[11.5px] text-inkSoft flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white mr-1">DAY 1</span>
-                  <strong class="text-ink">Book Free-Cancel (Pay Later) today</strong> for all ${unbookedPayLaterCount.length} unbooked Jan-Mar rooms so inventory &amp; prices are capped now, then prepay month-by-month below (FX risk only).
+                  <strong class="text-ink">Book Free-Cancel (Pay Later) now</strong> for ${ev.counts.unbooked} unbooked room${ev.counts.unbooked === 1 ? '' : 's'}, then prepay on each target month below.
                 </div>
-                <span class="text-[10.5px] text-inkMuted">Tap any room row to jump &amp; update status</span>
+                <span class="text-[10.5px] text-inkMuted">Drag rooms or use Month/Card dropdowns · Tap status pill to check off</span>
               </div>
             ` : ''}
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${slotCardsHtml}
+              ${bucketCardsHtml}
             </div>
 
-            <div class="rounded-xl bg-paper border border-dashed border-stoneLine px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px]">
-              <div class="text-inkSoft">
-                <strong class="text-ink">Upcoming Windows (Mid-2027 Caps Clear):</strong>
-                <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-4" class="ml-1.5 underline decoration-dotted hover:text-ink cursor-pointer">
-                  ${s4Booked ? '✓ ' : ''}~Feb-Mar '27: Stop 4 Nonokaze (2N HB)
-                </button>
-                <span class="mx-1.5 text-stoneLine">·</span>
-                <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-3" class="underline decoration-dotted hover:text-ink cursor-pointer">
-                  ${s3Booked ? '✓ ' : ''}~Jun '27 (Min 1!): Stop 3 Tamanoyu (3 en-suite only)
-                </button>
+            <!-- 3-CARD OUTCOME COMPARISON STRIP -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] tabular-nums">
+              <div class="rounded-xl bg-pine-light/60 border border-pine-border px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-pine">Your Current Plan</div>
+                <div class="font-bold text-ink mt-0.5">${tot.totalMiles.toLocaleString('en-US')} mi · FX S$${Math.round(tot.totalFcyFeeSgd)} · <span class="text-pine">${tot.totalNetBenefitSgd >= 0 ? '+' : ''}S$${Math.round(tot.totalNetBenefitSgd)} net</span></div>
+                <div class="text-[10px] text-inkSoft">${tot.deltaMilesVsTrust > 0 ? `+${tot.deltaMilesVsTrust.toLocaleString('en-US')} mi vs Trust (${tot.incrementalCpmVsTrust.toFixed(2)}c/mi incr.)` : 'Same/lower FX vs Trust Freedom'}</div>
               </div>
-              <span class="text-[10.5px] text-inkMuted shrink-0">Lady's S$0-S$1K cal mo · Visa Sig S$1K-S$1.2K stmt mo</span>
+              <div class="rounded-xl bg-paper border border-stoneLine px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-inkSoft">All Trust Freedom (0% FX)</div>
+                <div class="font-bold text-ink mt-0.5">${baseTrust.totalMiles.toLocaleString('en-US')} mi · FX S$0 · <span class="text-pine">+S$${Math.round(baseTrust.netBenefitSgd)} net</span></div>
+                <div class="text-[10px] text-inkSoft">Uncapped 1.3 mpd · Per-tx S$5 blocks · Zero cap juggling</div>
+              </div>
+              <div class="rounded-xl bg-paper border border-stoneLine px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-inkSoft">Pay All Oct '27 (UOB + Trust Ovf)</div>
+                <div class="font-bold text-ink mt-0.5">${baseOct.totalMiles.toLocaleString('en-US')} mi · FX S$${Math.round(baseOct.fcyFeeSgd)} · <span class="text-pine">+S$${Math.round(baseOct.netBenefitSgd)} net</span></div>
+                <div class="text-[10px] text-inkSoft">Plan beats Oct by <strong class="${tot.totalNetBenefitSgd - baseOct.netBenefitSgd >= 0 ? 'text-pine' : 'text-maple'}">${tot.totalNetBenefitSgd - baseOct.netBenefitSgd >= 0 ? '+' : ''}S$${Math.round(tot.totalNetBenefitSgd - baseOct.netBenefitSgd)}</strong> net</div>
+              </div>
             </div>
           </div>
         `}

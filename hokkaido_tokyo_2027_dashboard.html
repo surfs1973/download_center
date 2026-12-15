@@ -1783,6 +1783,54 @@
         if (act === 'jump-tab') { app.ui.activeTab = actEl.dataset.tab; return renderActiveTab(); }
         if (act === 'toggle-windows-strip') { app.ui.hideWindowsStrip = !app.ui.hideWindowsStrip; return renderActiveTab(); }
         if (act === 'toggle-booking-timeline') { app.ui.hideBookingTimeline = !app.ui.hideBookingTimeline; return renderActiveTab(); }
+        if (act === 'prepay-toggle-settings') { app.ui.showPrepaySettings = !app.ui.showPrepaySettings; return renderActiveTab(); }
+        if (act === 'prepay-toggle-upcoming') {
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          plan.includeUpcomingStops = !plan.includeUpcomingStops;
+          savePrepayPlanConfig(plan);
+          showToast(plan.includeUpcomingStops ? 'Showing all 7 stops (14 rooms) in planner' : 'Showing open stops only');
+          return;
+        }
+        if (act === 'prepay-autofit') {
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          const rooms = C.buildNormalizedPlannerRooms(app.state.hotelBookings, app.state.bookingWindows, plan);
+          const fx = C.toNum(app.state.settings.fxRate, 124.25);
+          const opt = C.optimizePrepayAssignments(rooms, plan, fx);
+          savePrepayPlanConfig(opt);
+          showToast('Auto-fitted un-paid rooms to your 3 card caps!');
+          return;
+        }
+        if (act === 'prepay-reset-plan') {
+          const fresh = C.buildDefaultPrepayPlan('rec_4mo');
+          savePrepayPlanConfig(fresh);
+          showToast("Reset planner to default (Dec Lady's maxed on flights)");
+          return;
+        }
+        if (act === 'prepay-remove-preused') {
+          const pk = actEl.dataset.preusedKey;
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          if (pk && plan.preUsed && plan.preUsed[pk]) {
+            delete plan.preUsed[pk];
+            savePrepayPlanConfig(plan);
+            showToast('Removed pre-used spend entry');
+          }
+          return;
+        }
+        if (act === 'prepay-cycle-status') {
+          const bk = actEl.dataset.key;
+          const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
+          if (!rm) return;
+          const cur = String(rm.Status || 'Waiting');
+          let nextSt = 'BookedFreeCancel';
+          if (cur === 'BookedFreeCancel' || cur === 'Rechecked') nextSt = 'PaidLocked';
+          else if (cur === 'PaidLocked') nextSt = [1, 2, 5, 6, 7].includes(Number(rm.StopID)) ? 'WindowOpen' : 'Waiting';
+          rm.Status = nextSt;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+          renderActiveTab();
+          const stLabel = nextSt === 'PaidLocked' ? 'Paid / Locked' : (nextSt === 'BookedFreeCancel' ? 'Booked (Free Cancel)' : 'To Book');
+          showToast(`Stop ${rm.StopID} (${rm.RoomGroup}) -> ${stLabel}`);
+          return;
+        }
         if (act === 'jump-window') {
           const tab = actEl.dataset.tab || 'hotels';
           const targetId = actEl.dataset.target || '';
@@ -2487,6 +2535,78 @@
         }, 450);
       }
 
+      let prepaySaveTimer = null;
+      function savePrepayPlanConfig(nextPlan) {
+        const jsonStr = JSON.stringify(nextPlan);
+        app.state.settings.prepayPlanJSON = jsonStr;
+        C.saveLocalState(app.state);
+        renderActiveTab();
+        if (prepaySaveTimer) clearTimeout(prepaySaveTimer);
+        prepaySaveTimer = setTimeout(() => {
+          persistLocalAndCloud({ action: 'saveSettings', settings: { prepayPlanJSON: app.state.settings.prepayPlanJSON } });
+        }, 450);
+      }
+
+      document.addEventListener('submit', (e) => {
+        if (!e.target || e.target.id !== 'prepay-add-preused-form') return;
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const month = String(fd.get('month') || '2027-01');
+        const card = String(fd.get('card') || 'uob_ladys');
+        const amountSgd = Math.max(0, C.round2(C.toNum(fd.get('amountSgd'), 0)));
+        const note = String(fd.get('note') || '').trim() || 'Other Spend';
+        const plan = C.parsePrepayPlanConfig(app.state.settings);
+        plan.preUsed[`${month}:${card}`] = { amountSgd, note };
+        savePrepayPlanConfig(plan);
+        showToast(`Saved S$${Math.round(amountSgd)} pre-used spend for ${month}`);
+      });
+
+      let draggedRoomKey = '';
+      document.addEventListener('dragstart', (e) => {
+        const row = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
+        if (!row) return;
+        draggedRoomKey = row.dataset.dragRoom || '';
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', draggedRoomKey); } catch (_) {}
+        }
+        row.classList.add('opacity-50');
+      });
+      document.addEventListener('dragend', (e) => {
+        const row = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
+        if (row) row.classList.remove('opacity-50');
+        document.querySelectorAll('[data-drop-bucket]').forEach((b) => b.classList.remove('ring-2', 'ring-pine'));
+        draggedRoomKey = '';
+      });
+      document.addEventListener('dragover', (e) => {
+        const bucket = e.target && e.target.closest ? e.target.closest('[data-drop-bucket]') : null;
+        if (!bucket || !draggedRoomKey) return;
+        e.preventDefault();
+        bucket.classList.add('ring-2', 'ring-pine');
+      });
+      document.addEventListener('dragleave', (e) => {
+        const bucket = e.target && e.target.closest ? e.target.closest('[data-drop-bucket]') : null;
+        if (bucket && !bucket.contains(e.relatedTarget)) {
+          bucket.classList.remove('ring-2', 'ring-pine');
+        }
+      });
+      document.addEventListener('drop', (e) => {
+        const bucket = e.target && e.target.closest ? e.target.closest('[data-drop-bucket]') : null;
+        if (!bucket) return;
+        const rk = draggedRoomKey || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+        if (!rk) return;
+        e.preventDefault();
+        bucket.classList.remove('ring-2', 'ring-pine');
+        const nextMonth = bucket.dataset.dropMonth;
+        const nextCard = bucket.dataset.dropCard;
+        if (!nextMonth || !nextCard) return;
+        const plan = C.parsePrepayPlanConfig(app.state.settings);
+        plan.assignments[rk] = { month: nextMonth, card: nextCard };
+        plan.presetKey = 'custom';
+        savePrepayPlanConfig(plan);
+        showToast(`Moved room to ${nextMonth} · ${(C.DEFAULT_PREPAY_CARDS[nextCard] || {}).shortLabel || nextCard}`);
+      });
+
       document.addEventListener('submit', (e) => {
         if (!e.target || e.target.id !== 'pot-add-attr-form') return;
         e.preventDefault();
@@ -2598,6 +2718,60 @@
         if (act === 'filter-expense-paymode') { app.ui.expensePayFilter = el.value; return renderActiveTab(); }
         if (act === 'filter-checklist-owner') { app.ui.checklistOwner = el.value; return renderActiveTab(); }
         if (act === 'filter-notes-tag') { app.ui.notesTagFilter = el.value || 'All'; return renderActiveTab(); }
+
+        if (act === 'prepay-apply-preset') {
+          const val = String(el.value || 'rec_4mo');
+          if (!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
+          const cur = C.parsePrepayPlanConfig(app.state.settings);
+          const next = C.buildDefaultPrepayPlan(val);
+          next.preUsed = cur.preUsed;
+          next.cardRules = cur.cardRules;
+          next.mileValueCents = cur.mileValueCents;
+          next.includeUpcomingStops = cur.includeUpcomingStops;
+          savePrepayPlanConfig(next);
+          showToast('Switched booking strategy preset');
+          return;
+        }
+        if (act === 'prepay-assign-month' || act === 'prepay-assign-card') {
+          const bk = el.dataset.key;
+          if (!bk) return;
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          const cur = plan.assignments[bk] || { month: '2027-01', card: 'uob_vs' };
+          plan.assignments[bk] = {
+            month: act === 'prepay-assign-month' ? el.value : cur.month,
+            card: act === 'prepay-assign-card' ? el.value : cur.card,
+          };
+          plan.presetKey = 'custom';
+          savePrepayPlanConfig(plan);
+          return;
+        }
+        if (act === 'prepay-set-mileval') {
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          plan.mileValueCents = Math.max(0.5, Math.min(5.0, C.round2(C.toNum(el.value, 1.5))));
+          savePrepayPlanConfig(plan);
+          return;
+        }
+        if (act === 'prepay-edit-preused-amt' || act === 'prepay-edit-preused-note') {
+          const pk = el.dataset.preusedKey;
+          if (!pk) return;
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          const prev = plan.preUsed[pk] || { amountSgd: 0, note: '' };
+          if (act === 'prepay-edit-preused-amt') prev.amountSgd = Math.max(0, C.round2(C.toNum(el.value, 0)));
+          else prev.note = String(el.value || '').trim();
+          plan.preUsed[pk] = prev;
+          savePrepayPlanConfig(plan);
+          return;
+        }
+        if (act === 'prepay-card-rule') {
+          const cid = el.dataset.card;
+          const field = el.dataset.field;
+          if (!cid || !field) return;
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          if (!plan.cardRules[cid]) plan.cardRules[cid] = {};
+          plan.cardRules[cid][field] = Math.max(0, C.round2(C.toNum(el.value, 0)));
+          savePrepayPlanConfig(plan);
+          return;
+        }
 
         if (act === 'toggle-note-done') {
           const id = el.dataset.id;
