@@ -9,7 +9,7 @@ mirroring the isolated CDP architecture of `probe_sia_flights.py`.
 
 Hotels covered (all 5 currently live Oct 2027 stops):
   - Stop 1 (1A): Haneda Excel Hotel Tokyu (1N, Fri->Sat, Official Tokyu Tripla)
-  - Stop 2 (2A_BF & 2A_RO): La Vista Furano Hills (2N, Sat->Mon, Official Dormy)
+  - Stop 2 (2A_BF): La Vista Furano Hills (2N BF, Sat->Mon, Official Dormy)
   - Stop 5 (5A): TOKYU STAY Hakodate-Asaichi (3N, Fri->Mon, Official Tokyu Stay)
   - Stop 6 (6A): THE GATE HOTEL Sapporo (3N, Mon->Thu, Official DirectIn S4)
   - Stop 7 (7A): Hotel Gracery Ginza (3N, Thu->Sun, Official DirectIn S4)
@@ -125,6 +125,7 @@ LEAD_BUCKETS: List[Tuple[str, int, int]] = [
     ("91-180d", 91, 180),
     ("181-270d", 181, 270),
     ("271-330d", 271, 330),
+    ("331-365d", 331, 365),
 ]
 
 LIVE_STUDY_HOTELS: List[Dict[str, Any]] = [
@@ -179,34 +180,6 @@ LIVE_STUDY_HOTELS: List[Dict[str, Any]] = [
             "&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA"
             "&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false"
             "&hotelId=246&planId=1195&number_of_adults[]={pax}"
-            "&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-        ),
-    },
-    {
-        "code": "2A_RO",
-        "stop_id": 2,
-        "hotel": "La Vista Furano Hills (Room Only)",
-        "city": "Furano / Biei",
-        "live_checkin": "2027-10-16",
-        "live_checkout": "2027-10-18",
-        "nights": 2,
-        "dow_label": "Sat -> Mon",
-        "meal": "RO",
-        "engine": "dormy",
-        "wait_sec": 4.8,
-        "tokyo_tax_pct": 0.0,
-        "onsite_tax_jpy": {"2p": 1200, "3p": 1800},
-        "target_rooms": {
-            "2p": "Hollywood Twin (18 m2, RO)",
-            "3p": "Deluxe Twin (36 m2, RO)",
-        },
-        "price_history_key": "2A_RO",
-        "url_template": (
-            "https://dormy-hotels.com/reserve/search-plan-room"
-            "?checkin={ci_slash_enc}&number_of_nights={nights}&search_by_tag=plan"
-            "&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA"
-            "&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false"
-            "&hotelId=246&planId=1197&number_of_adults[]={pax}"
             "&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
         ),
     },

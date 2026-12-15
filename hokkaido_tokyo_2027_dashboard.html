@@ -1782,6 +1782,7 @@
         if (act === 'open-travel-day') return openModal('📱 Mobile Travel-Day Quick View', window.DashboardModule6.renderTravelDayModalHtml(app));
         if (act === 'jump-tab') { app.ui.activeTab = actEl.dataset.tab; return renderActiveTab(); }
         if (act === 'toggle-windows-strip') { app.ui.hideWindowsStrip = !app.ui.hideWindowsStrip; return renderActiveTab(); }
+        if (act === 'toggle-booking-timeline') { app.ui.hideBookingTimeline = !app.ui.hideBookingTimeline; return renderActiveTab(); }
         if (act === 'jump-window') {
           const tab = actEl.dataset.tab || 'hotels';
           const targetId = actEl.dataset.target || '';

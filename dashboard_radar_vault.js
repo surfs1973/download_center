@@ -109,6 +109,245 @@
     `;
   }
 
+  function renderBookingActionTimeline(app, bookings, fx) {
+    const C = global.TripDashboardCore;
+    const collapsed = Boolean(app.ui && app.ui.hideBookingTimeline);
+    const FCY_MULT = 1.0325;
+
+    const findRoom = (sid, is3p) => (bookings || []).find((r) => {
+      if (Number(r.StopID) !== sid) return false;
+      const isP = String(r.RoomGroup || '').toLowerCase().includes('parent');
+      return is3p ? isP : !isP;
+    }) || null;
+
+    const roomJpy = (rm, fallback) => {
+      if (!rm) return fallback;
+      const a = Number(rm.ActualJPY || 0);
+      const p = Number(rm.PlannedJPY || 0);
+      return a > 0 ? a : (p > 0 ? p : fallback);
+    };
+
+    const SLOTS = [
+      {
+        month: 'Dec 2026',
+        badge: 'BOOK & PREPAY',
+        badgeCls: 'bg-maple text-white',
+        card: 'vs',
+        cardLabel: 'UOB Visa Sig (Stmt 1 · S$1K-S$1.2K)',
+        items: [{ sid: 7, is3p: true, label: 'Stop 7 · 7A Ginza 3p (Std Triple)', fallbackJpy: 138540 }],
+        note: '100% <90d sold out; Nov opens higher. Single-tx S$1K-S$1.2K bullseye.',
+      },
+      {
+        month: 'Dec 2026',
+        badge: 'BOOK & PREPAY',
+        badgeCls: 'bg-maple text-white',
+        card: 'ladys',
+        cardLabel: "UOB Lady's (Dec Cal · <=S$1K)",
+        items: [{ sid: 6, is3p: true, label: 'Stop 6 · 6A Sapporo 3p (Scenic Triple)', fallbackJpy: 98103 }],
+        note: '100% <180d sold out. Counts for Dec-Feb Lady\'s overseas draw.',
+      },
+      {
+        month: 'Jan 2027',
+        badge: 'PREPAY (HOLD FLEX NOW)',
+        badgeCls: 'bg-amberWarm text-white',
+        card: 'ladys',
+        cardLabel: "UOB Lady's (Jan Cal · <=S$1K)",
+        items: [{ sid: 7, is3p: false, label: 'Stop 7 · 7A Ginza 2p (Std Twin)', fallbackJpy: 117540 }],
+        note: '100% <90d sold out. Fills Jan Lady\'s S$1K cap cleanly.',
+      },
+      {
+        month: 'Jan 2027',
+        badge: 'PREPAY (HOLD FLEX NOW)',
+        badgeCls: 'bg-amberWarm text-white',
+        card: 'vs',
+        cardLabel: 'UOB Visa Sig (Stmt 2 · S$1K-S$1.2K)',
+        items: [
+          { sid: 6, is3p: false, label: 'Stop 6 · 6A Sapporo 2p (Ess. Double)', fallbackJpy: 83168 },
+          { sid: 1, is3p: false, label: 'Stop 1 · 1A Haneda 2p (Std Twin)', fallbackJpy: 25542 },
+          { sid: 1, is3p: true, label: 'Stop 1 · 1A Haneda 3p (Triple)', fallbackJpy: 27216 },
+        ],
+        note: 'Pairs 6A 2p (+6.1%/mo climb) + 1A (27th-pct floor before <120d +45-74% cliff).',
+      },
+      {
+        month: 'Feb 2027',
+        badge: 'PREPAY (HOLD FLEX NOW)',
+        badgeCls: 'bg-plum text-white',
+        card: 'ladys',
+        cardLabel: "UOB Lady's (Feb Cal · <=S$1K)",
+        items: [{ sid: 5, is3p: true, label: 'Stop 5 · 5A Hakodate 3p (Corner Twin)', fallbackJpy: 94041 }],
+        note: 'Drifting up since Dec 1; final month of Lady\'s overseas draw.',
+      },
+      {
+        month: 'Feb 2027',
+        badge: 'PREPAY OR PAY LATER',
+        badgeCls: 'bg-pine text-white',
+        card: 'vs',
+        cardLabel: 'UOB Visa Sig (Stmt 3 · S$1K-S$1.2K)',
+        items: [
+          { sid: 5, is3p: false, label: 'Stop 5 · 5A Hakodate 2p (Std Twin)', fallbackJpy: 55310 },
+          { sid: 2, is3p: false, label: 'Stop 2 · 2A_BF Furano 2p (Hollywood Twin)', fallbackJpy: 80820 },
+        ],
+        note: 'Pairs 5A 2p + 2A_BF 2p inside S$1K-S$1.2K. Recheck Dormy dips before prepaying.',
+      },
+      {
+        month: 'Mar 2027',
+        badge: 'PREPAY LAST / PAY LATER',
+        badgeCls: 'bg-pine text-white',
+        card: 'vs',
+        cardLabel: 'UOB Visa Sig (Stmt 4 · S$1K-S$1.2K)',
+        items: [{ sid: 2, is3p: true, label: 'Stop 2 · 2A_BF Furano 3p (Deluxe Twin)', fallbackJpy: 137970 }],
+        note: 'Safest to keep Free-Cancel Pay Later until Mar, then prepay or hold for check-in.',
+      },
+    ];
+
+    const evalSlotMiles = (card, billed) => {
+      const blocks = Math.floor(billed / 5) * 5;
+      if (card === 'ladys') {
+        const c = Math.min(blocks, 1000), ov = Math.max(0, blocks - 1000);
+        return { miles: Math.round(c * 4 + ov * 0.4), ok: billed <= 1000 };
+      }
+      if (billed < 1000) return { miles: Math.round(blocks * 0.4), ok: false };
+      const c = Math.min(blocks, 1200), ov = Math.max(0, blocks - 1200);
+      return { miles: Math.round(c * 4 + ov * 0.4), ok: billed <= 1200 };
+    };
+
+    let openBooked = 0;
+    let openPaid = 0;
+    let totalMiles = 0;
+    const unbookedPayLaterCount = [];
+
+    const slotCardsHtml = SLOTS.map((sl) => {
+      let slotJpy = 0;
+      const rowsHtml = sl.items.map((it) => {
+        const rm = findRoom(it.sid, it.is3p);
+        const st = rm ? String(rm.Status || '') : '';
+        const isBooked = isRoomBooked(st);
+        const isPaid = st === 'PaidLocked';
+        if (isBooked) openBooked++;
+        if (isPaid) openPaid++;
+        if (!isBooked && sl.month !== 'Dec 2026') unbookedPayLaterCount.push(it.label);
+
+        const jpy = roomJpy(rm, it.fallbackJpy);
+        slotJpy += jpy;
+        const billed = (jpy / fx) * FCY_MULT;
+        const rowLabel = (it.sid === 6 && !it.is3p)
+          ? `Stop 6 · 6A Sapporo 2p (${jpy < 92000 ? 'Ess. Double' : 'Classy Twin'})`
+          : it.label;
+
+        const statusChip = isPaid
+          ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white shrink-0">✓ Paid</span>'
+          : (isBooked
+            ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine-light text-pine border border-pine-border shrink-0">✓ Flex</span>'
+            : '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-sand text-inkMuted border border-stoneLine shrink-0">To Book</span>');
+
+        return `
+          <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-${it.sid}"
+            class="w-full py-1.5 px-2 rounded-lg hover:bg-sand/60 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer">
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${statusChip}
+              <span class="text-[11.5px] font-medium ${isPaid ? 'line-through text-inkMuted' : 'text-ink'} truncate">${C.escHtml(rowLabel)}</span>
+            </div>
+            <span class="text-[11px] tabular-nums text-inkSoft shrink-0">${C.formatJpy(jpy)} · <strong class="text-ink">S$${Math.round(billed).toLocaleString('en-US')}</strong></span>
+          </button>
+        `;
+      }).join('');
+
+      const slotBilled = (slotJpy / fx) * FCY_MULT;
+      const cap = sl.card === 'ladys' ? 1000 : 1200;
+      const ev = evalSlotMiles(sl.card, slotBilled);
+      totalMiles += ev.miles;
+      const pct = Math.min(100, Math.round((slotBilled / cap) * 100));
+      const allPaidInSlot = sl.items.every((it) => {
+        const rm = findRoom(it.sid, it.is3p);
+        return rm && String(rm.Status || '') === 'PaidLocked';
+      });
+      const tintCls = allPaidInSlot
+        ? 'border-pine-border bg-pine-light/30'
+        : (sl.card === 'ladys' ? 'border-plum-border bg-plum-light/20' : 'border-amberWarm-border bg-amberWarm-light/20');
+
+      return `
+        <div class="rounded-xl border p-3 space-y-2 ${tintCls}">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${sl.badgeCls}">${C.escHtml(sl.badge)}</span>
+              <span class="text-xs font-bold text-ink">${C.escHtml(sl.month)}</span>
+            </div>
+            <span class="text-[11px] font-bold ${ev.ok ? 'text-pine' : 'text-maple'} tabular-nums">+${ev.miles.toLocaleString('en-US')} mi</span>
+          </div>
+          <div class="text-[11px] font-semibold text-inkSoft">${C.escHtml(sl.cardLabel)}</div>
+          <div class="bg-white/90 rounded-lg border border-stoneLine/70 divide-y divide-stoneLine/50 p-0.5">
+            ${rowsHtml}
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10.5px] tabular-nums text-inkSoft">
+              <span>Est. billed (incl. 3.25% FCY): <strong class="text-ink">S$${Math.round(slotBilled).toLocaleString('en-US')}</strong> / S$${cap.toLocaleString('en-US')}</span>
+              <span class="${ev.ok ? 'text-pine font-semibold' : 'text-maple font-semibold'}">${ev.ok ? '4 mpd' : 'Check cap'}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+              <div class="h-full rounded-full ${ev.ok ? 'bg-pine' : 'bg-maple'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <div class="text-[10.5px] text-inkSoft leading-snug">${C.escHtml(sl.note)}</div>
+        </div>
+      `;
+    }).join('');
+
+    const stop4Rm = findRoom(4, true);
+    const stop3Rm = findRoom(3, true);
+    const s4Booked = stop4Rm && isRoomBooked(stop4Rm.Status);
+    const s3Booked = stop3Rm && isRoomBooked(stop3Rm.Status);
+
+    return `
+      <section class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
+        <div class="px-4 py-3 bg-gradient-to-r from-pine-light/80 via-sand/50 to-amberWarm-light/50 border-b ${collapsed ? 'border-transparent' : 'border-stoneLine'} flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] uppercase tracking-[0.12em] font-semibold text-pine">Booking &amp; UOB Miles Action Timeline</span>
+            <span class="text-xs text-inkSoft tabular-nums">
+              <strong class="text-pine">${openBooked}/10 flex locked</strong> · <strong class="text-ink">${openPaid}/10 prepaid</strong> · ~${totalMiles.toLocaleString('en-US')} mi
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <a href="hokkaido_tokyo_2027_cost_analysis.html" class="text-[11px] font-semibold text-plum hover:underline whitespace-nowrap">Full Price Curves ↗</a>
+            <button type="button" data-action="toggle-booking-timeline" class="text-xs font-semibold text-inkSoft hover:text-ink cursor-pointer">
+              ${collapsed ? 'Show Checklist ▾' : 'Hide ▲'}
+            </button>
+          </div>
+        </div>
+        ${collapsed ? '' : `
+          <div class="p-3.5 sm:p-4 space-y-3">
+            ${unbookedPayLaterCount.length > 0 ? `
+              <div class="rounded-xl bg-sand/70 border border-stoneLine px-3 py-2 text-[11.5px] text-inkSoft flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white mr-1">DAY 1</span>
+                  <strong class="text-ink">Book Free-Cancel (Pay Later) today</strong> for all ${unbookedPayLaterCount.length} unbooked Jan-Mar rooms so inventory &amp; prices are capped now, then prepay month-by-month below (FX risk only).
+                </div>
+                <span class="text-[10.5px] text-inkMuted">Tap any room row to jump &amp; update status</span>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${slotCardsHtml}
+            </div>
+
+            <div class="rounded-xl bg-paper border border-dashed border-stoneLine px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px]">
+              <div class="text-inkSoft">
+                <strong class="text-ink">Upcoming Windows (Mid-2027 Caps Clear):</strong>
+                <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-4" class="ml-1.5 underline decoration-dotted hover:text-ink cursor-pointer">
+                  ${s4Booked ? '✓ ' : ''}~Feb-Mar '27: Stop 4 Nonokaze (2N HB)
+                </button>
+                <span class="mx-1.5 text-stoneLine">·</span>
+                <button type="button" data-action="jump-window" data-tab="hotels" data-target="hotel-stop-3" class="underline decoration-dotted hover:text-ink cursor-pointer">
+                  ${s3Booked ? '✓ ' : ''}~Jun '27 (Min 1!): Stop 3 Tamanoyu (3 en-suite only)
+                </button>
+              </div>
+              <span class="text-[10.5px] text-inkMuted shrink-0">Lady's S$0-S$1K cal mo · Visa Sig S$1K-S$1.2K stmt mo</span>
+            </div>
+          </div>
+        `}
+      </section>
+    `;
+  }
+
   function renderStopBookingChannelsPanel(sid, probe, allBooked, parentsRoom, brothersRoom) {
     const C = global.TripDashboardCore;
     const off = probe && probe.official;
@@ -230,6 +469,9 @@
 
         <!-- Compact Upcoming Booking Windows Jump Strip -->
         ${renderUpcomingStrip(app, windows)}
+
+        <!-- Live-Synced Month-by-Month Booking & UOB Miles Action Timeline -->
+        ${renderBookingActionTimeline(app, bookings, fx)}
 
         <!-- Stop Cards -->
         <div class="space-y-5">

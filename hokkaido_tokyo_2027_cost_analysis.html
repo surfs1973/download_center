@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232E5A47'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FAF8F4'>¥</text></svg>" />
-  <title>Hokkaido + Tokyo 2027 | Hotel Timing &amp; Prepayment Cost Analysis</title>
+  <title>Hokkaido + Tokyo 2027 | Hotel Timing &amp; Prepay Playbook</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,22 +29,9 @@
             inkSoft: '#575B57',
             inkMuted: '#838781',
             maple: '#9E4A35',
-            pine: {
-              DEFAULT: '#2E5A47',
-              dark: '#234738',
-              light: '#EDF4F0',
-              border: '#C7DDD2',
-            },
-            plum: {
-              DEFAULT: '#6B4E71',
-              light: '#F6F1F7',
-              border: '#DFD2E2',
-            },
-            amberWarm: {
-              DEFAULT: '#9A6324',
-              light: '#FBF5EC',
-              border: '#EBD9BE',
-            },
+            pine: { DEFAULT: '#2E5A47', dark: '#234738', light: '#EDF4F0', border: '#C7DDD2' },
+            plum: { DEFAULT: '#6B4E71', light: '#F6F1F7', border: '#DFD2E2' },
+            amberWarm: { DEFAULT: '#9A6324', light: '#FBF5EC', border: '#EBD9BE' },
           },
         },
       },
@@ -61,440 +48,348 @@
 </head>
 <body class="font-sans text-ink antialiased selection:bg-pine-light selection:text-pine overflow-x-clip">
 
-  <!-- STICKY TOP HEADER -->
+  <!-- STICKY HEADER -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stoneLine shadow-[0_1px_8px_rgba(30,33,31,0.04)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] uppercase tracking-[0.12em] font-semibold text-maple leading-tight mb-0.5">
+        <div class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.11em] font-semibold text-maple truncate">
           <span>Hokkaido + Tokyo 2027</span>
           <span class="text-stoneLine">·</span>
-          <span>CDP Forward-Curve Study</span>
-          <span class="text-stoneLine">·</span>
-          <span id="hdr-probe-stamp" class="tabular-nums">Loading dataset...</span>
+          <span id="hdr-probe-stamp" class="tabular-nums">CDP Full-Window Study</span>
         </div>
-        <h1 class="font-serif text-lg sm:text-xl font-medium text-ink leading-tight truncate">
-          Hotel Booking Timing &amp; Prepayment Cost Analysis
+        <h1 class="font-serif text-base sm:text-xl font-medium text-ink leading-tight truncate">
+          Hotel Timing &amp; Prepay Playbook
         </h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <span id="hdr-fx-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine tabular-nums">
-          FX ¥124.25/S$
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="hdr-fx-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-ink border border-stoneLine tabular-nums">
+          ¥124.25/S$
         </span>
-        <a href="hokkaido_tokyo_2027_dashboard.html" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-ink text-paper hover:opacity-90 transition-opacity">
-          ← Trip Master Dashboard
+        <a href="hokkaido_tokyo_2027_dashboard.html" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-ink text-paper hover:opacity-90 whitespace-nowrap">
+          ← Dashboard
         </a>
       </div>
     </div>
 
     <div class="border-t border-stoneLine/70 bg-paper">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-2 text-xs">
-        <a href="#sec-verdict" class="px-3 py-1 rounded-full font-semibold bg-sand text-ink hover:bg-stoneLine/60 whitespace-nowrap">1. Executive Verdict</a>
-        <a href="#sec-curves" class="px-3 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">2. Forward Curves</a>
-        <a href="#sec-buckets" class="px-3 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">3. Lead-Time &amp; Scarcity</a>
-        <a href="#sec-miles" class="px-3 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">4. UOB Miles Sequencer</a>
-        <a href="#sec-conclusions" class="px-3 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">5. Conclusions &amp; Caveats</a>
-        <a href="#sec-raw" class="px-3 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">6. Raw CDP Samples</a>
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 text-[11.5px] sm:text-xs">
+        <a href="#sec-timeline" class="px-2.5 py-1 rounded-full font-semibold bg-sand text-ink whitespace-nowrap">1. Action Timeline</a>
+        <a href="#sec-matrix" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">2. 5-Hotel Scorecard</a>
+        <a href="#sec-curves" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">3. Price Curves</a>
+        <a href="#sec-buckets" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">4. Scarcity &amp; Buckets</a>
+        <a href="#sec-raw" class="px-2.5 py-1 rounded-full font-medium text-inkSoft hover:bg-sand whitespace-nowrap">5. Raw Data</a>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-7">
 
-    <!-- LOADING / ERROR STATE -->
     <div id="load-banner" class="rounded-2xl bg-white border border-stoneLine p-6 text-center text-sm text-inkSoft">
-      Loading CDP hotel lead-time dataset (<code>hotel_leadtime_study_2027.json</code>)...
+      Loading full-window CDP dataset...
     </div>
 
-    <div id="app-content" class="hidden space-y-10">
+    <div id="app-content" class="hidden space-y-8">
 
       <!-- ================================================================
-           SECTION 1: EXECUTIVE VERDICT & 5-HOTEL PRIORITY MATRIX
+           SECTION 1: CONCISE STRATEGY & MONTH-BY-MONTH TIMELINE
            ================================================================ -->
-      <section id="sec-verdict" class="scroll-mt-28 space-y-5">
-        <div class="rounded-2xl bg-gradient-to-br from-pine-light via-paper to-amberWarm-light/50 border border-pine-border p-5 sm:p-6 shadow-[0_2px_12px_rgba(30,33,31,0.04)]">
-          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-            <div class="space-y-2.5 max-w-3xl">
-              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pine text-white uppercase tracking-wider">
-                Bottom-Line Verdict
+      <section id="sec-timeline" class="scroll-mt-28 space-y-4">
+        <!-- COMPACT PLAYBOOK BANNER -->
+        <div class="rounded-2xl bg-gradient-to-br from-pine-light via-paper to-amberWarm-light/50 border border-pine-border p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pine text-white uppercase tracking-wider">Recommended Strategy</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-pine-border text-pine">All 5 Hotels: Free Cancellation</span>
+                <span id="hdr-probes-pill" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-stoneLine text-inkSoft tabular-nums">-</span>
               </div>
-              <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink leading-snug">
-                Waiting to book is a losing play on all 5 open hotels. Lock inventory now, then stagger prepayments across 4 months for UOB 4 mpd.
+              <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-snug">
+                Book all 5 open stops NOW (Free Cancel), then stagger prepayments Dec 2026 - Mar 2027 for 4 mpd.
               </h2>
-              <p class="text-sm text-inkSoft leading-relaxed">
-                Across <strong id="kpi-probes-txt" class="text-ink tabular-nums">-</strong> live Chrome DevTools Protocol (CDP) room probes spanning Dec 2026 to Oct 2027 on exact matching day-of-week stays, <strong>zero hotels showed reliable last-minute discounting</strong> on your target rooms. Instead, waiting triggers steep <strong>3-person room sell-outs inside 3 to 6 months</strong> (6A Sapporo 3p is 100% sold out inside 180d; 7A Ginza 2p &amp; 3p are 100% sold out inside 90d) and sharp price cliffs (1A Haneda 3p jumps +45% to +74% inside 120d; 6A 2p climbs +6.1%/month).
-              </p>
-              <p class="text-sm text-inkSoft leading-relaxed">
-                The optimal tactic splits <strong>booking</strong> from <strong>paying</strong>: reserve <strong>Free-Cancellation (Pay at Property)</strong> immediately on all 5 open stops to put a hard ceiling on rates and inventory, then pace official prepayments across <strong>Dec 2026 to Mar 2027</strong> using your <strong>UOB Lady's (S$0-S$1,000 calendar month)</strong> and <strong>UOB Visa Signature (S$1,000-S$1,200 statement period)</strong> caps. Deferring all 5 hotels to on-site check-in in Oct 2027 compresses ~S$7,130 into one month and forfeits ~17,700+ miles.
-              </p>
+              <ul class="text-xs sm:text-[13px] text-inkSoft space-y-1 pt-0.5">
+                <li><strong class="text-ink">Why not wait?</strong> 0 of 5 hotels discount last-minute. Waiting hits 100% sell-outs (6A 3p &lt;180d, 7A &lt;90d) and +45% to +74% cliffs (1A 3p &lt;120d).</li>
+                <li><strong class="text-ink">Why split booking from paying?</strong> Free cancellation locks your ceiling today (FX risk only). Spacing prepayments across 4 months saves <strong id="hero-miles-saved" class="text-pine">-</strong> vs. paying all at check-in in Oct 2027, and keeps mid-2027 caps clear for Stops 3 &amp; 4.</li>
+              </ul>
             </div>
 
-            <!-- 4 KPI TILES -->
-            <div class="grid grid-cols-2 gap-3 shrink-0 lg:w-[340px]">
-              <div class="rounded-xl bg-white/90 border border-stoneLine p-3.5">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">5 Open Hotels (10 Rooms)</div>
-                <div id="kpi-total-jpy" class="text-lg font-bold text-ink tabular-nums mt-0.5">-</div>
-                <div id="kpi-total-sgd" class="text-xs text-inkSoft tabular-nums">-</div>
+            <!-- 3 COMPACT KPI PILLS -->
+            <div class="grid grid-cols-3 lg:grid-cols-1 gap-2 shrink-0 lg:w-56">
+              <div class="rounded-xl bg-white/95 border border-stoneLine px-3 py-2">
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-inkMuted">5 Open Stops (10 Rm)</div>
+                <div id="kpi-total-jpy" class="text-sm sm:text-base font-bold text-ink tabular-nums">-</div>
+                <div id="kpi-total-sgd" class="text-[10.5px] text-inkSoft tabular-nums truncate">-</div>
               </div>
-              <div class="rounded-xl bg-white/90 border border-stoneLine p-3.5">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">Waiting Wins?</div>
-                <div class="text-lg font-bold text-maple tabular-nums mt-0.5">0 / 5 Hotels</div>
-                <div class="text-xs text-inkSoft">Scarcity &gt; Discounts</div>
+              <div class="rounded-xl bg-white/95 border border-pine-border px-3 py-2">
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-pine">4-Mo Miles Plan</div>
+                <div id="kpi-miles-4mo" class="text-sm sm:text-base font-bold text-pine tabular-nums">-</div>
+                <div class="text-[10.5px] text-inkSoft tabular-nums">~0.79c/mi (3.25% FCY)</div>
               </div>
-              <div class="rounded-xl bg-white/90 border border-stoneLine p-3.5">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">4-Mo UOB 4 mpd Plan</div>
-                <div id="kpi-miles-4mo" class="text-lg font-bold text-pine tabular-nums mt-0.5">-</div>
-                <div class="text-xs text-inkSoft">~0.81c/mile (3.25% FCY)</div>
+              <div class="rounded-xl bg-white/95 border border-amberWarm-border px-3 py-2">
+                <div class="text-[9.5px] uppercase tracking-wider font-semibold text-maple">If Paid All Oct '27</div>
+                <div id="kpi-miles-lost" class="text-sm sm:text-base font-bold text-maple tabular-nums">-</div>
+                <div class="text-[10.5px] text-inkSoft truncate">Cap overflow loss</div>
               </div>
-              <div class="rounded-xl bg-white/90 border border-stoneLine p-3.5">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">If All Paid Oct 2027</div>
-                <div id="kpi-miles-lost" class="text-lg font-bold text-amberWarm tabular-nums mt-0.5">-</div>
-                <div class="text-xs text-inkSoft">Cap overflow penalty</div>
+            </div>
+          </div>
+
+          <!-- COMPACT UOB 2-CARD RULE STRIP -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-pine-border/60 text-[11.5px]">
+            <div class="rounded-xl bg-plum-light/70 border border-plum-border px-3 py-2 flex items-start justify-between gap-2">
+              <div>
+                <strong class="text-ink">UOB Lady's (Travel):</strong>
+                <span class="text-inkSoft"><strong>S$0 min</strong> · <strong>S$1,000 cap / calendar mo</strong> · 4 mpd · 3.25% FCY (Dec 9 - Feb 28 draw).</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-amberWarm-light/70 border border-amberWarm-border px-3 py-2 flex items-start justify-between gap-2">
+              <div>
+                <strong class="text-ink">UOB Visa Signature (Cat 1 FCY):</strong>
+                <span class="text-inkSoft"><strong>STRICT S$1,000 min &amp; S$1,200 cap / statement period</strong> · 4 mpd (0.4 mpd if &lt;S$1K) · official JPY portals only.</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 5-HOTEL PRIORITY MATRIX TABLE -->
-        <div class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
-          <div class="px-5 py-3.5 bg-sand/60 border-b border-stoneLine flex flex-wrap items-center justify-between gap-2">
+        <!-- INTERACTIVE MONTH-BY-MONTH TIMELINE -->
+        <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-5 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-stoneLine/70">
             <div>
-              <h3 class="font-serif text-lg font-medium text-ink">Priority Ranking: Book Now vs. Prepay vs. Pay at Property</h3>
-              <p class="text-xs text-inkSoft">Ordered from highest price/scarcity urgency (#1) to safest to hold Pay-at-Property or prepay last (#5). Click any hotel row to explore its full curve below.</p>
+              <h3 class="font-serif text-lg sm:text-xl font-medium text-ink">Month-by-Month Booking &amp; Prepay Timeline</h3>
+              <p class="text-xs text-inkSoft">Same actionable checklist is embedded directly in your Master Dashboard Hotels tab.</p>
             </div>
-            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-stoneLine text-inkSoft">
-              All rates = Official Member Room Totals (JPY)
-            </span>
+
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+              <select id="seq-strategy" class="col-span-2 sm:col-span-1 rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink">
+                <option value="hybrid_4mo">Option A: 4-Mo Full Miles (Rec.)</option>
+                <option value="conservative_pa">Option B: Prepay 6A+7A Only</option>
+                <option value="all_property">Option C: Pay All Oct 2027</option>
+              </select>
+              <select id="seq-6a-room" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-medium text-ink">
+                <option value="essential_double">6A: Ess. Double</option>
+                <option value="classy_twin">6A: Classy Twin</option>
+              </select>
+              <div class="flex items-center gap-1 rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5">
+                <span class="text-[10.5px] text-inkMuted">FX</span>
+                <input id="seq-fx" type="number" step="0.05" value="124.25" class="w-14 bg-transparent text-xs font-semibold text-ink tabular-nums focus:outline-none" />
+              </div>
+            </div>
           </div>
+
+          <!-- BOOK NOW & PAY LATER REMINDER STRIP -->
+          <div class="rounded-xl bg-sand/70 border border-stoneLine px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-pine text-white mr-1.5">DAY 1 ACTION</span>
+              <strong class="text-ink">Book &amp; Pay Later (Free Cancel) today:</strong>
+              <span class="text-inkSoft">Reserve all Jan-Mar rooms right now as Pay-at-Property to freeze rates &amp; 3p stock, then rebook/prepay each in its target month below.</span>
+            </div>
+          </div>
+
+          <!-- TIMELINE MONTH CARDS -->
+          <div id="seq-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+          <!-- UPCOMING STOPS 4 & 3 (NOT OPEN YET) -->
+          <div class="rounded-xl bg-paper border border-dashed border-stoneLine p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="text-[10px] uppercase tracking-wider font-bold text-inkMuted">Upcoming Windows (Why Finishing Open Stops by Mar 2027 Matters)</div>
+              <div class="text-inkSoft">
+                <strong class="text-ink">~Feb-Mar 2027:</strong> Stop 4 Nonokaze Resort (2N HB, ~¥293k / ~S$2,430 billed) &nbsp;·&nbsp;
+                <strong class="text-ink">~Jun 2027 (Minute 1!):</strong> Stop 3 Tamanoyu (2N HB, only 3 en-suite rooms, ~¥224k / ~S$1,865 billed)
+              </div>
+            </div>
+            <span id="seq-summary-inline" class="shrink-0 px-2.5 py-1 rounded-full bg-pine-light text-pine border border-pine-border font-semibold tabular-nums whitespace-nowrap">-</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 2: COMPACT 5-HOTEL SCORECARD (DESKTOP TABLE + MOBILE CARDS)
+           ================================================================ -->
+      <section id="sec-matrix" class="scroll-mt-28 space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 2 · Priority Scorecard (5 Locked Hotels)</p>
+            <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Full-Window Landscape &amp; Payment Flags</h2>
+          </div>
+          <span class="text-[11px] text-inkMuted">Tap any hotel to jump to its chart</span>
+        </div>
+
+        <!-- Desktop/Tablet Table -->
+        <div class="hidden md:block rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-paper border-b border-stoneLine text-[10.5px] uppercase tracking-wider text-inkMuted">
-                  <th class="py-3 px-4 font-semibold">Priority &amp; Hotel</th>
-                  <th class="py-3 px-3 font-semibold text-right">Live Oct 2027 (2p + 3p)</th>
-                  <th class="py-3 px-3 font-semibold text-right">Shoulder Median (Pct)</th>
-                  <th class="py-3 px-3 font-semibold text-right">&le;90d Sell-Out (2p / 3p)</th>
-                  <th class="py-3 px-3 font-semibold text-right">14d Live Drift</th>
-                  <th class="py-3 px-4 font-semibold">Recommended Action &amp; Payment Flag</th>
+                <tr class="bg-paper border-b border-stoneLine text-[10px] uppercase tracking-wider text-inkMuted">
+                  <th class="py-2.5 px-4 font-semibold">Priority &amp; Hotel</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Window End</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Live Oct '27</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Shoulder Pct</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">&le;90d Sold-Out</th>
+                  <th class="py-2.5 px-4 font-semibold">Action &amp; Flag</th>
                 </tr>
               </thead>
               <tbody id="verdict-matrix-body" class="divide-y divide-stoneLine/70"></tbody>
             </table>
           </div>
         </div>
+
+        <!-- Mobile Card Stack -->
+        <div id="verdict-cards-mobile" class="md:hidden space-y-2.5"></div>
       </section>
 
       <!-- ================================================================
-           SECTION 2: INTERACTIVE FORWARD-CURVE EXPLORER
+           SECTION 3: FULL-WINDOW FORWARD PRICE CURVES
            ================================================================ -->
-      <section id="sec-curves" class="scroll-mt-28 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Section 2 · Cross-Sectional Open Horizon (Dec 2026 -&gt; Oct 2027)</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5">Interactive Forward Price Curve Explorer</h2>
-            <p class="text-xs sm:text-sm text-inkSoft mt-1">
-              Every point matches your exact check-in day-of-week and stay length. Red hollow diamonds mark <strong>SOLD OUT</strong> dates. Toggle off peak holidays to isolate pure lead-time pricing from Japan seasonality.
-            </p>
-          </div>
+      <section id="sec-curves" class="scroll-mt-28 space-y-3">
+        <div>
+          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 3 · Dec 2026 Through End of Open Booking Window (Nov 2027)</p>
+          <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Forward Price Curves (Pre- &amp; Post-Live Stay)</h2>
         </div>
 
-        <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-6 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
-          <!-- HOTEL SELECTOR PILLS -->
-          <div id="hotel-selector-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-5 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-3.5">
+          <div id="hotel-selector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-          <!-- CHART CONTROLS BAR -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stoneLine/70 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-full bg-sand p-0.5 border border-stoneLine" role="group" aria-label="Occupancy">
-                <button type="button" data-occ="combined" class="occ-btn px-3 py-1 rounded-full font-semibold transition-colors cursor-pointer">Combined (2p+3p)</button>
-                <button type="button" data-occ="2p" class="occ-btn px-3 py-1 rounded-full font-medium transition-colors cursor-pointer">2p Brothers</button>
-                <button type="button" data-occ="3p" class="occ-btn px-3 py-1 rounded-full font-medium transition-colors cursor-pointer">3p Parents+Sis</button>
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-stoneLine/70 text-[11.5px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex rounded-full bg-sand p-0.5 border border-stoneLine">
+                <button type="button" data-occ="combined" class="occ-btn px-2.5 py-1 rounded-full cursor-pointer">5p Total</button>
+                <button type="button" data-occ="2p" class="occ-btn px-2.5 py-1 rounded-full cursor-pointer">2p</button>
+                <button type="button" data-occ="3p" class="occ-btn px-2.5 py-1 rounded-full cursor-pointer">3p</button>
               </div>
-
-              <div class="inline-flex rounded-full bg-sand p-0.5 border border-stoneLine" role="group" aria-label="Currency">
-                <button type="button" data-ccy="JPY" class="ccy-btn px-2.5 py-1 rounded-full font-semibold transition-colors cursor-pointer">JPY (¥)</button>
-                <button type="button" data-ccy="SGD" class="ccy-btn px-2.5 py-1 rounded-full font-medium transition-colors cursor-pointer">SGD (S$)</button>
+              <div class="inline-flex rounded-full bg-sand p-0.5 border border-stoneLine">
+                <button type="button" data-ccy="JPY" class="ccy-btn px-2 py-1 rounded-full cursor-pointer">JPY</button>
+                <button type="button" data-ccy="SGD" class="ccy-btn px-2 py-1 rounded-full cursor-pointer">SGD</button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-inkSoft hover:text-ink">
+            <div class="flex flex-wrap items-center gap-3 text-inkSoft">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                 <input id="chk-exclude-peak" type="checkbox" class="rounded accent-pine w-3.5 h-3.5" />
-                <span class="font-medium">Exclude Peak Holidays &amp; Events</span>
+                <span>Exclude Peaks</span>
               </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-inkSoft hover:text-ink">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                 <input id="chk-show-bands" type="checkbox" checked class="rounded accent-pine w-3.5 h-3.5" />
-                <span class="font-medium">Shade Peak Season Bands</span>
+                <span>Peak Bands</span>
               </label>
               <label id="wrap-6a-extra" class="hidden inline-flex items-center gap-1.5 cursor-pointer select-none text-plum font-medium">
                 <input id="chk-6a-extra" type="checkbox" checked class="rounded accent-plum w-3.5 h-3.5" />
-                <span>Overlay 6A Essential Twin / Double</span>
+                <span>6A Twin/Double</span>
               </label>
             </div>
           </div>
 
-          <!-- MAIN CHART CANVAS -->
-          <div class="relative w-full h-[360px] sm:h-[420px]">
+          <div class="relative w-full h-[290px] sm:h-[370px] lg:h-[400px]">
             <canvas id="forward-curve-canvas"></canvas>
           </div>
 
-          <!-- DYNAMIC HOTEL INSIGHT STRIP -->
-          <div id="hotel-insight-strip" class="rounded-xl bg-paper border border-stoneLine p-4 text-xs space-y-2"></div>
+          <div id="hotel-insight-strip" class="rounded-xl bg-paper border border-stoneLine p-3.5 text-xs space-y-1"></div>
         </div>
       </section>
 
       <!-- ================================================================
-           SECTION 3: LEAD-TIME BUCKETS & SELL-OUT SCARCITY CHARTS
+           SECTION 4: LEAD-TIME BUCKETS & SELL-OUT SCARCITY
            ================================================================ -->
-      <section id="sec-buckets" class="scroll-mt-28 space-y-4">
+      <section id="sec-buckets" class="scroll-mt-28 space-y-3">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Section 3 · Lead-Time Distribution &amp; Inventory Decay</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5">Price &amp; Sell-Out Risk by Days Before Check-In</h2>
-          <p class="text-xs sm:text-sm text-inkSoft mt-1">
-            Left: Median price per lead-time bucket compared against your Live Oct 2027 quote (dashed line). Right: % of sampled weeks where your target 2p or 3p room was completely <strong>SOLD OUT</strong>.
-          </p>
+          <p class="text-[10.5px] uppercase tracking-[0.13em] font-semibold text-maple">Section 4 · 0d to 365d Buckets &amp; Scarcity Decay</p>
+          <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink">Median Price &amp; Sell-Out Risk by Lead Time</h2>
         </div>
 
-        <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-6 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
+        <div class="rounded-2xl bg-white border border-stoneLine p-3.5 sm:p-5 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stoneLine/70">
-            <div id="bucket-hotel-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="bucket-hotel-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
             <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer select-none text-inkSoft">
               <input id="chk-bucket-shoulder" type="checkbox" checked class="rounded accent-pine w-3.5 h-3.5" />
-              <span class="font-medium">Shoulder-Only Buckets (Exclude Peak Holidays)</span>
+              <span>Shoulder Only</span>
             </label>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold text-ink">Median Stay Rate by Lead-Time Bucket</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <strong class="text-ink">Median Rate by Lead-Time Bucket</strong>
                 <span id="bucket-price-subtitle" class="text-[11px] text-inkMuted tabular-nums">-</span>
               </div>
-              <div class="relative w-full h-[290px]">
+              <div class="relative w-full h-[240px] sm:h-[270px]">
                 <canvas id="bucket-price-canvas"></canvas>
               </div>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold text-ink">Target Room Sell-Out Rate (%) by Lead-Time</h3>
-                <span class="text-[11px] text-maple font-medium">Higher % = Higher Scarcity Risk</span>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <strong class="text-ink">Target Room Sold-Out %</strong>
+                <span class="text-[11px] text-maple font-medium">Red = 3p · Amber = 2p</span>
               </div>
-              <div class="relative w-full h-[290px]">
+              <div class="relative w-full h-[240px] sm:h-[270px]">
                 <canvas id="bucket-sellout-canvas"></canvas>
               </div>
             </div>
           </div>
 
-          <!-- 14-DAY LIVE LONGITUDINAL DRIFT STRIP -->
-          <div id="drift-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-stoneLine/70"></div>
+          <div id="drift-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-3 border-t border-stoneLine/70"></div>
         </div>
       </section>
 
       <!-- ================================================================
-           SECTION 4: UOB 2-CARD MILES & PREPAYMENT SEQUENCER
+           SECTION 5: COLLAPSIBLE RAW CDP DATA + CSV
            ================================================================ -->
-      <section id="sec-miles" class="scroll-mt-28 space-y-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Section 4 · Singapore UOB FCY Miles Mechanics (Verified Dec 2026)</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5">UOB Lady's + UOB Visa Signature Prepayment Sequencer</h2>
-          <p class="text-xs sm:text-sm text-inkSoft mt-1">
-            Cross-checked against current UOB Singapore T&amp;Cs (including the Sep 2025 Visa Signature cap split). Compare spacing prepayments across 4 months vs. paying at property in Oct 2027.
-          </p>
-        </div>
-
-        <!-- VERIFIED CARD RULES CALLOUT -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-2xl bg-plum-light/70 border border-plum-border p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-serif text-lg font-medium text-ink">UOB Lady's Card (Standard · Travel)</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-plum text-white">4.0 mpd · S$0 Min</span>
-            </div>
-            <ul class="text-xs text-inkSoft space-y-1 list-disc pl-4">
-              <li><strong>Minimum Spend:</strong> <strong>S$0</strong> (zero risk of missing a floor!).</li>
-              <li><strong>Monthly Cap:</strong> <strong>S$1,000 per CALENDAR month</strong> (resets 1st of month; 0.4 mpd above S$1,000).</li>
-              <li><strong>Category:</strong> Select <strong>Travel</strong> for the calendar quarter (covers Hotel MCCs 3500-3999 &amp; 7011).</li>
-              <li><strong>FCY Fee:</strong> 3.25% (~0.81c/mile at 4 mpd). Up to 6-10 mpd if paired with UOB Lady's Savings Account.</li>
-              <li><strong>Active Bonus Promo:</strong> Register via UOB TMRW for the Dec 9, 2026 - Feb 28, 2027 overseas spend lucky draw (1 chance per S$500 FCY).</li>
-            </ul>
-          </div>
-
-          <div class="rounded-2xl bg-amberWarm-light/70 border border-amberWarm-border p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-serif text-lg font-medium text-ink">UOB Visa Signature (Cat 1 Overseas FCY)</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm text-white">4.0 mpd · S$1K-S$1.2K Band</span>
-            </div>
-            <ul class="text-xs text-inkSoft space-y-1 list-disc pl-4">
-              <li><strong>Minimum Spend:</strong> <strong>STRICT S$1,000 FCY per STATEMENT period</strong> (NOT calendar month). Missing S$1,000 drops the <strong>entire period</strong> to 0.4 mpd!</li>
-              <li><strong>Bonus Cap (Sep 2025 update):</strong> <strong>UNI$2,400 = S$1,200 per STATEMENT period</strong> (separate from Cat 2 Petrol/Contactless). Razor-thin <strong>S$200 sweet spot</strong>!</li>
-              <li><strong>Overseas Processing Rule:</strong> Must be billed in JPY AND processed outside Singapore. Direct official Japanese hotel sites qualify; watch out for OTAs (e.g. Agoda) that process Visa in Singapore.</li>
-              <li><strong>FCY Buffer Tip:</strong> UOB counts the SGD billed amount after Visa conversion + 3.25% FCY fee. Target <strong>S$1,020 to S$1,180</strong> estimated billed SGD so FX swings never push you under S$1,000 or over S$1,200.</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- INTERACTIVE SEQUENCER CONTROLS + OUTPUT -->
-        <div class="rounded-2xl bg-white border border-stoneLine p-4 sm:p-6 shadow-[0_1px_6px_rgba(30,33,31,0.03)] space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pb-4 border-b border-stoneLine/70 text-xs">
+      <section id="sec-raw" class="scroll-mt-28">
+        <details class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
+          <summary class="px-4 sm:px-5 py-3.5 bg-sand/60 cursor-pointer flex flex-wrap items-center justify-between gap-2 list-none">
             <div>
-              <label class="block text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Prepayment Strategy</label>
-              <select id="seq-strategy" class="w-full rounded-xl bg-paper border border-stoneLine px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-pine">
-                <option value="hybrid_4mo">Option A: 4-Mo Hybrid Miles Maximizer (Rec.)</option>
-                <option value="conservative_pa">Option B: Prepay High-Risk Only (6A + 7A)</option>
-                <option value="all_property">Option C: Pay All at Property (Oct 2027)</option>
+              <span class="font-serif text-lg font-medium text-ink">Raw CDP Sample Explorer</span>
+              <span id="raw-count-badge" class="ml-2 text-xs text-inkMuted tabular-nums">- rows</span>
+            </div>
+            <span class="text-xs font-semibold text-pine">Expand / Filter / Export CSV ▾</span>
+          </summary>
+
+          <div class="p-3.5 sm:p-4 space-y-3 border-t border-stoneLine">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="raw-filter-hotel" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 font-medium text-ink">
+                <option value="ALL">All 5 Hotels</option>
               </select>
-            </div>
-            <div>
-              <label class="block text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Stop 2 Furano Plan</label>
-              <select id="seq-2a-plan" class="w-full rounded-xl bg-paper border border-stoneLine px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-pine">
-                <option value="2A_BF">2A_BF (Breakfast Included)</option>
-                <option value="2A_RO">2A_RO (Room Only)</option>
+              <select id="raw-filter-regime" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 font-medium text-ink">
+                <option value="ALL">All Seasons</option>
+                <option value="shoulder">Shoulder / Live</option>
+                <option value="peak">Peaks Only</option>
               </select>
-            </div>
-            <div>
-              <label class="block text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted mb-1">Stop 6 Sapporo 2p Room</label>
-              <select id="seq-6a-room" class="w-full rounded-xl bg-paper border border-stoneLine px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-pine">
-                <option value="essential_double">Essential Double (Active Override ¥83,168)</option>
-                <option value="classy_twin">Classy Twin (Default Twin ¥105,982)</option>
+              <select id="raw-filter-status" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 font-medium text-ink">
+                <option value="ALL">All Statuses</option>
+                <option value="AVAIL">Both Avail</option>
+                <option value="SOLD_OUT">Any Sold Out</option>
               </select>
+              <button id="btn-export-csv" type="button" class="ml-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark cursor-pointer">
+                CSV
+              </button>
             </div>
-            <div>
-              <label class="block text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted mb-1">FX Rate (JPY / SGD)</label>
-              <input id="seq-fx" type="number" step="0.05" value="124.25" class="w-full rounded-xl bg-paper border border-stoneLine px-3 py-2 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-pine" />
-            </div>
-            <div>
-              <label class="block text-[10.5px] uppercase tracking-wider font-semibold text-inkMuted mb-1">UOB FCY Fee (%)</label>
-              <input id="seq-fcy" type="number" step="0.05" value="3.25" class="w-full rounded-xl bg-paper border border-stoneLine px-3 py-2 text-xs font-semibold text-ink tabular-nums focus:outline-none focus:border-pine" />
-            </div>
-          </div>
 
-          <!-- SUMMARY METRICS FOR SELECTED STRATEGY -->
-          <div id="seq-summary-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-          <!-- SCHEDULE CARDS -->
-          <div id="seq-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-          <!-- STRATEGY COMPARISON FOOTER -->
-          <div id="seq-compare-box" class="rounded-xl bg-sand/70 border border-stoneLine p-4 text-xs text-inkSoft leading-relaxed"></div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           SECTION 5: WRITTEN CONCLUSIONS, ARCHETYPES & CAVEATS
-           ================================================================ -->
-      <section id="sec-conclusions" class="scroll-mt-28 space-y-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Section 5 · Empirical Synthesis</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5">Data-Backed Conclusions &amp; Honest Caveats</h2>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <article class="rounded-2xl bg-white border border-stoneLine p-5 space-y-2.5">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-maple/15 text-maple">Archetype 1 · Scarcity Cliff (6A, 7A)</span>
-            <h3 class="font-serif text-xl font-medium text-ink">Inventory Vanishes Months Before Check-In</h3>
-            <p class="text-xs text-inkSoft leading-relaxed">
-              Both DirectIn S4 city hotels suffer severe 3-person and twin scarcity. At <strong>6A THE GATE HOTEL Sapporo</strong>, Scenic Hollywood Triple (3p) is 100% sold out across every sampled week inside 180 days, Essential Twin is already gone for Oct 25-28, and remaining 2p rooms surge +6.1%/month up to ¥209k before selling out inside 30 days. At <strong>7A Hotel Gracery Ginza</strong>, 100% of Thu-Sun weekends inside 90 days are sold out for both Standard Twin and Standard Triple. Do not wait on either stop.
-            </p>
-          </article>
-
-          <article class="rounded-2xl bg-white border border-stoneLine p-5 space-y-2.5">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-pine-light text-pine border border-pine-border">Archetype 2 · Early-Bird Cliff (1A)</span>
-            <h3 class="font-serif text-xl font-medium text-ink">Far-Out Pricing Beats Near-Term by +45% to +74%</h3>
-            <p class="text-xs text-inkSoft leading-relaxed">
-              <strong>1A Haneda Excel Hotel Tokyu</strong> offers your best relative entry point across all 5 stops (26.9th percentile: ¥25,542 2p / ¥27,216 3p vs ¥24,740 / ¥26,481 floor). Inside ~120 days of check-in, 3p Triple jumps sharply from ~¥27k to ¥39,321-¥47,400 (+45% to +74%) before selling out inside 14 days. Because Official Tokyu Tripla supports Free Cancellation + Pay at Hotel, locking now gives you an asymmetric free option.
-            </p>
-          </article>
-
-          <article class="rounded-2xl bg-white border border-stoneLine p-5 space-y-2.5">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Archetype 3 · Seasonal &amp; Gentle Creep (2A, 5A)</span>
-            <h3 class="font-serif text-xl font-medium text-ink">Hold Free-Cancel Ceiling, Watch for Dips</h3>
-            <p class="text-xs text-inkSoft leading-relaxed">
-              <strong>5A TOKYU STAY Hakodate</strong> sits at the 50th percentile, but already edged up +3.5% on 2p since Dec 1 (¥53,460 -&gt; ¥55,310) and hits 67%-100% 2p sell-out inside 60 days. <strong>2A La Vista Furano</strong> is driven mainly by Hokkaido seasonality (ski spike -&gt; spring trough -&gt; autumn high) and sits at the 79.4th percentile (actually dipping -¥1,080 on 2p today), yet still sells out ~50% of Sat-Mon weekends inside 90 days. Lock Free-Cancel now and keep 2A at the back of your prepayment queue (or Pay at Property).
-            </p>
-          </article>
-        </div>
-
-        <div class="rounded-2xl bg-sand/70 border border-stoneLine p-5 space-y-3">
-          <h3 class="font-serif text-lg font-medium text-ink">Important Caveats Before Clicking Prepay</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-inkSoft leading-relaxed">
-            <div>
-              <strong class="text-ink block mb-1">1. Refundable vs. Non-Refundable Prepay</strong>
-              Always check the exact cancellation rule before selecting Online Credit Card Payment. On Japanese official portals (DirectIn S4, Tokyu, Dormy), many online-prepaid rates are still <strong>free-cancellation until 1-3 days before check-in</strong> (refunded back to your card, though UOB may claw back UNI$ on refunds and you lose the 3.25% FCY spread). Avoid non-refundable prepay on <code>2A</code> Furano while still deciding between BF and RO.
-            </div>
-            <div>
-              <strong class="text-ink block mb-1">2. Cross-Sectional Seasonality vs. Longitudinal Time</strong>
-              Because nightly live tracking began Dec 1, 2026 (14 days of history), the 10.5-month chart is a cross-sectional snapshot across different months of 2027. Excluding Japan peak holidays removes major spikes (New Year, Snow Festival, Golden Week, Lavender, Obon), but regional shoulder differences remain (e.g., Tokyo summer Jul-Aug is cheaper than Tokyo autumn Oct, and Furano spring Apr-May is cheaper than Furano Oct).
-            </div>
-            <div>
-              <strong class="text-ink block mb-1">3. JPY/SGD Exchange Rate &amp; Opportunity Cost</strong>
-              Prepaying ~10 months early locks in today's FX (~¥124.25/S$) and loses ~2.5%-3.0% annual SGD cash yield (~S$140-S$170 across ~S$6,900). At 4 mpd, earning ~17,700 extra KrisFlyer miles by spacing prepayments (worth ~S$280-S$350 at 1.6c-2.0c/mile) PLUS avoiding +6%/mo escalation on <code>6A</code> and sell-outs on <code>7A</code> easily outweighs the cash-yield cost, while keeping <code>2A</code> and <code>1A</code> flexible preserves optionality.
+            <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-paper border-b border-stoneLine text-[10px] uppercase tracking-wider text-inkMuted">
+                  <tr>
+                    <th class="py-2 px-2.5">Hotel</th>
+                    <th class="py-2 px-2.5">Stay</th>
+                    <th class="py-2 px-2.5 text-right">Lead</th>
+                    <th class="py-2 px-2.5">Season</th>
+                    <th class="py-2 px-2.5 text-right">2p</th>
+                    <th class="py-2 px-2.5 text-right">3p</th>
+                    <th class="py-2 px-2.5 text-right">5p Total</th>
+                    <th class="py-2 px-2.5">Link</th>
+                  </tr>
+                </thead>
+                <tbody id="raw-table-body" class="divide-y divide-stoneLine/60"></tbody>
+              </table>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           SECTION 6: FILTERABLE RAW CDP SAMPLES TABLE + CSV EXPORT
-           ================================================================ -->
-      <section id="sec-raw" class="scroll-mt-28 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] font-semibold text-maple">Section 6 · Full Transparency &amp; Verification</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mt-0.5">Raw CDP Sample Explorer</h2>
-            <p class="text-xs sm:text-sm text-inkSoft mt-1">Inspect every probed stay date and click directly to the official booking engine to spot-check live quotes.</p>
-          </div>
-          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark transition-colors cursor-pointer self-start sm:self-auto">
-            Download CSV
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-stoneLine overflow-hidden shadow-[0_1px_6px_rgba(30,33,31,0.03)]">
-          <div class="px-4 py-3 bg-sand/60 border-b border-stoneLine flex flex-wrap items-center gap-3 text-xs">
-            <select id="raw-filter-hotel" class="rounded-xl bg-white border border-stoneLine px-3 py-1.5 font-medium text-ink">
-              <option value="ALL">All 5 Hotels (6 Series)</option>
-            </select>
-            <select id="raw-filter-regime" class="rounded-xl bg-white border border-stoneLine px-3 py-1.5 font-medium text-ink">
-              <option value="ALL">All Seasons</option>
-              <option value="shoulder">Shoulder / Live Only</option>
-              <option value="peak">Peak / High Season Only</option>
-            </select>
-            <select id="raw-filter-status" class="rounded-xl bg-white border border-stoneLine px-3 py-1.5 font-medium text-ink">
-              <option value="ALL">All Availability States</option>
-              <option value="AVAIL">Both Rooms Available</option>
-              <option value="SOLD_OUT">Any Room Sold Out</option>
-            </select>
-            <span id="raw-count-badge" class="ml-auto text-[11px] text-inkMuted tabular-nums">- rows</span>
-          </div>
-
-          <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 bg-paper border-b border-stoneLine text-[10.5px] uppercase tracking-wider text-inkMuted z-10">
-                <tr>
-                  <th class="py-2.5 px-3 font-semibold">Hotel</th>
-                  <th class="py-2.5 px-3 font-semibold">Stay Dates</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Lead</th>
-                  <th class="py-2.5 px-3 font-semibold">Season</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">2p Brothers</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">3p Parents+Sis</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Combined</th>
-                  <th class="py-2.5 px-3 font-semibold">Check Live</th>
-                </tr>
-              </thead>
-              <tbody id="raw-table-body" class="divide-y divide-stoneLine/60"></tbody>
-            </table>
-          </div>
-        </div>
+        </details>
       </section>
 
     </div>
   </main>
 
-  <footer class="border-t border-stoneLine mt-12 py-6 text-center text-[11px] text-inkMuted">
-    Hokkaido + Tokyo 2027 Cost Analysis · Generated via Chrome DevTools Protocol (<code>probe_hotel_leadtime_cdp.py</code>) · Private Organizer View
+  <footer class="border-t border-stoneLine mt-10 py-5 text-center text-[11px] text-inkMuted px-4">
+    Hokkaido + Tokyo 2027 · Full-Window CDP Study (<code>probe_hotel_leadtime_cdp.py</code>) · Free-Cancel FX-Only Risk Assumption
   </footer>
 
-  <!-- OPTIONAL INLINE FALLBACK PAYLOAD SLOT (used only if local file:// preview cannot fetch JSON) -->
   <script id="embedded-study-data" type="application/json">null</script>
 
   <script>
@@ -502,29 +397,27 @@
     'use strict';
 
     const COLORS = {
-      '1A': '#2E5A47',     // pine
-      '2A_BF': '#9A6324',  // amberWarm
-      '2A_RO': '#C0843D',  // warm ochre
-      '5A': '#2B6CB0',     // slate blue
-      '6A': '#9E4A35',     // maple
-      '7A': '#6B4E71',     // plum
+      '1A': '#2E5A47',
+      '2A_BF': '#9A6324',
+      '5A': '#2B6CB0',
+      '6A': '#9E4A35',
+      '7A': '#6B4E71',
     };
 
     const SHORT_NAMES = {
-      '1A': '1A Haneda Excel (1N)',
+      '1A': '1A Haneda (1N)',
       '2A_BF': '2A Furano BF (2N)',
-      '2A_RO': '2A Furano RO (2N)',
       '5A': '5A Hakodate (3N)',
-      '6A': '6A Sapporo Gate (3N)',
-      '7A': '7A Ginza Gracery (3N)',
+      '6A': '6A Sapporo (3N)',
+      '7A': '7A Ginza (3N)',
     };
 
     const STATE = {
       data: null,
       selectedHotel: 'ALL',
       bucketHotel: '6A',
-      occ: 'combined', // combined | 2p | 3p
-      ccy: 'JPY',      // JPY | SGD
+      occ: 'combined',
+      ccy: 'JPY',
       excludePeak: false,
       showBands: true,
       show6aExtra: true,
@@ -532,47 +425,18 @@
       fx: 124.25,
       fcyPct: 3.25,
       strategy: 'hybrid_4mo',
-      plan2a: '2A_BF',
       room6a: 'essential_double',
-      charts: {
-        forward: null,
-        bucketPrice: null,
-        bucketSellout: null,
-      },
+      charts: { forward: null, bucketPrice: null, bucketSellout: null },
     };
 
-    function escHtml(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function fmtJpy(n) {
-      if (n == null || !Number.isFinite(Number(n))) return '-';
-      return '¥' + Math.round(Number(n)).toLocaleString('en-US');
-    }
-
-    function fmtSgd(n) {
-      if (n == null || !Number.isFinite(Number(n))) return '-';
-      return 'S$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    }
-
-    function fmtSgd2(n) {
-      if (n == null || !Number.isFinite(Number(n))) return '-';
-      return 'S$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function fmtMoney(jpyVal) {
-      if (jpyVal == null || !Number.isFinite(Number(jpyVal))) return '-';
-      return STATE.ccy === 'SGD' ? fmtSgd(Number(jpyVal) / STATE.fx) : fmtJpy(jpyVal);
-    }
+    const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fmtJpy = (n) => (n == null || !Number.isFinite(Number(n)) ? '-' : '¥' + Math.round(Number(n)).toLocaleString('en-US'));
+    const fmtSgd = (n) => (n == null || !Number.isFinite(Number(n)) ? '-' : 'S$' + Math.round(Number(n)).toLocaleString('en-US'));
+    const fmtMoney = (jpy) => (jpy == null ? '-' : (STATE.ccy === 'SGD' ? fmtSgd(Number(jpy) / STATE.fx) : fmtJpy(jpy)));
 
     function shortDate(iso) {
-      if (!iso) return '';
-      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return iso;
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso || '';
       const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       return `${parseInt(m[3], 10)} ${mons[parseInt(m[2], 10) - 1]} '${m[1].slice(2)}`;
     }
@@ -581,22 +445,14 @@
       const embEl = document.getElementById('embedded-study-data');
       if (embEl) {
         try {
-          const parsed = JSON.parse(embEl.textContent || 'null');
-          if (parsed && Array.isArray(parsed.hotels) && parsed.hotels.length) {
-            return parsed;
-          }
+          const p = JSON.parse(embEl.textContent || 'null');
+          if (p && Array.isArray(p.hotels) && p.hotels.length) return p;
         } catch (_) {}
       }
-
-      const isGhPages = typeof window !== 'undefined' && /github\.io$/i.test(window.location.hostname || '');
-      const urls = isGhPages
-        ? [
-            `https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/hotel_leadtime_study_2027.json?t=${Date.now()}`,
-            `hotel_leadtime_study_2027.json?t=${Date.now()}`,
-          ]
+      const isGh = typeof window !== 'undefined' && /github\.io$/i.test(window.location.hostname || '');
+      const urls = isGh
+        ? [`https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/hotel_leadtime_study_2027.json?t=${Date.now()}`, `hotel_leadtime_study_2027.json?t=${Date.now()}`]
         : [`hotel_leadtime_study_2027.json?t=${Date.now()}`];
-
-      let lastErr = null;
       for (const u of urls) {
         try {
           const r = await fetch(u, { cache: 'no-store' });
@@ -604,133 +460,258 @@
             const j = await r.json();
             if (j && Array.isArray(j.hotels)) return j;
           }
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch (_) {}
       }
-      throw lastErr || new Error('Could not load hotel_leadtime_study_2027.json');
+      throw new Error('Could not load hotel_leadtime_study_2027.json');
     }
 
-    function getHotel(code) {
-      return (STATE.data.hotels || []).find((h) => h.code === code) || null;
-    }
+    const getHotel = (code) => (STATE.data.hotels || []).find((h) => h.code === code) || null;
 
-    function getSamplePrice(sample, occ) {
-      const r2 = sample.rooms['2p'] || {};
-      const r3 = sample.rooms['3p'] || {};
+    function getSamplePrice(s, occ) {
+      const r2 = s.rooms['2p'] || {}, r3 = s.rooms['3p'] || {};
       if (occ === '2p') return r2.status === 'AVAILABLE' ? r2.total_jpy : null;
       if (occ === '3p') return r3.status === 'AVAILABLE' ? r3.total_jpy : null;
-      if (r2.status === 'AVAILABLE' && r3.status === 'AVAILABLE' && r2.total_jpy && r3.total_jpy) {
-        return r2.total_jpy + r3.total_jpy;
-      }
-      return null;
+      return (r2.status === 'AVAILABLE' && r3.status === 'AVAILABLE' && r2.total_jpy && r3.total_jpy) ? (r2.total_jpy + r3.total_jpy) : null;
     }
 
-    function isSampleSoldOut(sample, occ) {
-      const r2 = sample.rooms['2p'] || {};
-      const r3 = sample.rooms['3p'] || {};
+    function isSampleSoldOut(s, occ) {
+      const r2 = s.rooms['2p'] || {}, r3 = s.rooms['3p'] || {};
       const so = (st) => st === 'HOTEL_SOLD_OUT' || st === 'TARGET_SOLD_OUT';
-      if (occ === '2p') return so(r2.status);
-      if (occ === '3p') return so(r3.status);
-      return so(r2.status) || so(r3.status);
+      return occ === '2p' ? so(r2.status) : (occ === '3p' ? so(r3.status) : (so(r2.status) || so(r3.status)));
     }
 
     function getLiveRefJpy(h, occ) {
       const s = h.summary || {};
-      if (occ === '2p') return s.live_2p_jpy;
-      if (occ === '3p') return s.live_3p_jpy;
-      return s.live_combined_jpy;
+      return occ === '2p' ? s.live_2p_jpy : (occ === '3p' ? s.live_3p_jpy : s.live_combined_jpy);
     }
 
     // =========================================================================
-    // RENDER SECTION 1: EXECUTIVE VERDICT MATRIX
+    // SECTION 1: MONTH-BY-MONTH TIMELINE & UOB SEQUENCER
     // =========================================================================
-    function renderVerdictMatrix() {
-      const tbody = document.getElementById('verdict-matrix-body');
-      const primaryCodes = ['6A', '7A', '1A', '5A', '2A_BF'];
-      const ordered = primaryCodes.map(getHotel).filter(Boolean);
+    function buildRoomsInventory() {
+      const h1 = getHotel('1A').summary;
+      const h2 = getHotel('2A_BF').summary;
+      const h5 = getHotel('5A').summary;
+      const h6 = getHotel('6A').summary;
+      const h7 = getHotel('7A').summary;
+      const jpy6a2p = STATE.room6a === 'essential_double' && h6.live_6a_essential_double_jpy ? h6.live_6a_essential_double_jpy : h6.live_2p_jpy;
+      return {
+        '1A_2p': { label: '1A Haneda 2p (Std Twin)', jpy: h1.live_2p_jpy },
+        '1A_3p': { label: '1A Haneda 3p (Triple)', jpy: h1.live_3p_jpy },
+        '2A_2p': { label: '2A Furano 2p (BF · Hollywood Twin)', jpy: h2.live_2p_jpy },
+        '2A_3p': { label: '2A Furano 3p (BF · Deluxe Twin)', jpy: h2.live_3p_jpy },
+        '5A_2p': { label: '5A Hakodate 2p (Std Twin)', jpy: h5.live_2p_jpy },
+        '5A_3p': { label: '5A Hakodate 3p (Corner Twin)', jpy: h5.live_3p_jpy },
+        '6A_2p': { label: STATE.room6a === 'essential_double' ? '6A Sapporo 2p (Ess. Double)' : '6A Sapporo 2p (Classy Twin)', jpy: jpy6a2p },
+        '6A_3p': { label: '6A Sapporo 3p (Scenic Triple)', jpy: h6.live_3p_jpy },
+        '7A_2p': { label: '7A Ginza 2p (Std Twin RO)', jpy: h7.live_2p_jpy },
+        '7A_3p': { label: '7A Ginza 3p (Std Triple RO)', jpy: h7.live_3p_jpy },
+      };
+    }
 
-      tbody.innerHTML = ordered.map((h) => {
-        const s = h.summary || {};
-        const v = h.verdict || {};
+    function evalBucketMiles(card, billedSgd) {
+      const blocks = Math.floor(billedSgd / 5) * 5;
+      if (card === 'ladys') {
+        const capped = Math.min(blocks, 1000), ov = Math.max(0, blocks - 1000);
+        return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 1000), status: billedSgd <= 1000 ? 'OPTIMAL' : 'OVERFLOW' };
+      }
+      if (card === 'vs') {
+        if (billedSgd < 1000) return { miles: Math.round(blocks * 0.4), overflowSgd: 0, status: 'UNDER_MIN' };
+        const capped = Math.min(blocks, 1200), ov = Math.max(0, blocks - 1200);
+        return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 1200), status: billedSgd <= 1200 ? 'OPTIMAL' : 'OVERFLOW' };
+      }
+      const capped = Math.min(blocks, 2200), ov = Math.max(0, blocks - 2200);
+      return { miles: Math.round(capped * 4 + ov * 0.4), overflowSgd: Math.max(0, billedSgd - 2200), status: ov > 0 ? 'OVERFLOW' : 'OPTIMAL' };
+    }
+
+    function computePlan(strategyKey, inv) {
+      const mult = 1 + STATE.fcyPct / 100;
+      let slots = [];
+      if (strategyKey === 'hybrid_4mo') {
+        slots = [
+          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 1)', items: ['7A_3p'], tip: 'Single-tx S$1K-S$1.2K bullseye. 7A 3p is 100% gone <90d & already sold out in Nov.' },
+          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'ladys', cardName: "UOB Lady's (Dec Cal)", items: ['6A_3p'], tip: 'Highest risk room: 6A 3p is 100% sold out <180d. Counts for Dec-Feb Lady\'s promo.' },
+          { month: 'Jan 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Jan Cal)", items: ['7A_2p'], tip: 'Near-100% cap fill. 7A 2p is 100% gone <90d; Nov 2027 opens higher (¥127k-¥135k).' },
+          { month: 'Jan 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-amberWarm text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 2)', items: ['6A_2p', '1A_2p', '1A_3p'], tip: STATE.room6a === 'essential_double' ? 'Pairs 6A Ess. Double + both 1A Haneda rooms cleanly inside S$1K-S$1.2K.' : 'Classy Twin + 1A exceeds S$1.2K; move 1A to Pay-at-Property or Apr Lady\'s.' },
+          { month: 'Feb 2027', tag: 'PREPAY (HOLD FLEX NOW)', tagCls: 'bg-plum text-white', card: 'ladys', cardName: "UOB Lady's (Feb Cal)", items: ['5A_3p'], tip: 'Locks 5A 3p under S$1K cap (final month of UOB Lady\'s overseas draw).' },
+          { month: 'Feb 2027', tag: 'PREPAY OR PAY LATER', tagCls: 'bg-pine text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 3)', items: ['5A_2p', '2A_2p'], tip: 'Pairs 5A 2p + 2A_BF 2p inside S$1K-S$1.2K. Recheck 2A for Dormy dips first.' },
+          { month: 'Mar 2027', tag: 'PREPAY LAST / PAY LATER', tagCls: 'bg-pine text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 4)', items: ['2A_3p'], tip: 'Clean S$1K-S$1.2K bullseye. Safest to keep Free-Cancel Pay Later until Mar, then prepay or keep for check-in.' },
+        ];
+      } else if (strategyKey === 'conservative_pa') {
+        slots = [
+          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'vs', cardName: 'UOB Visa Sig (Stmt 1)', items: ['7A_3p'], tip: 'Locks 7A 3p (100% <90d sold out) inside S$1K-S$1.2K.' },
+          { month: 'Dec 2026', tag: 'BOOK & PREPAY', tagCls: 'bg-maple text-white', card: 'ladys', cardName: "UOB Lady's (Dec Cal)", items: ['6A_3p'], tip: 'Locks 6A 3p (100% <180d sold out) under S$1K.' },
+          { month: 'Jan 2027', tag: 'BOOK & PREPAY', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Jan Cal)", items: ['7A_2p'], tip: 'Locks 7A 2p under S$1K cap.' },
+          { month: 'Feb 2027', tag: 'BOOK & PREPAY', tagCls: 'bg-amberWarm text-white', card: 'ladys', cardName: "UOB Lady's (Feb Cal)", items: ['6A_2p'], tip: 'Locks 6A 2p (+6.1%/mo climb) under S$1K cap.' },
+          { month: 'Oct 2027', tag: 'BOOK NOW · PAY AT PROPERTY', tagCls: 'bg-pine text-white', card: 'onsite_both', cardName: "Lady's + Visa Sig (Oct Cap S$2,200)", items: ['1A_2p', '1A_3p', '5A_2p', '5A_3p', '2A_2p', '2A_3p'], tip: 'Book Free-Cancel today, pay on-site in Oct. Zero early FX lock on these 3 stops, but overflows Oct caps.' },
+        ];
+      } else {
+        slots = [
+          { month: 'Oct 2027', tag: 'BOOK NOW · PAY ALL AT PROPERTY', tagCls: 'bg-ink text-paper', card: 'onsite_both', cardName: "Lady's (S$1K) + Visa Sig (S$1.2K) = S$2.2K Cap", items: ['1A_2p', '1A_3p', '2A_2p', '2A_3p', '5A_2p', '5A_3p', '6A_2p', '6A_3p', '7A_2p', '7A_3p'], tip: 'Free-Cancel locks rates, but paying all 10 rooms in Oct 2027 overflows monthly caps by ~S$4,900+ (0.4 mpd excess).' },
+        ];
+      }
+
+      let totalJpy = 0, totalBilled = 0, totalMiles = 0, totalOverflow = 0;
+      const enriched = slots.map((sl) => {
+        const roomObjs = sl.items.map((id) => inv[id]);
+        const jpy = roomObjs.reduce((a, r) => a + (r.jpy || 0), 0);
+        const billedSgd = (jpy / STATE.fx) * mult;
+        const ev = evalBucketMiles(sl.card, billedSgd);
+        totalJpy += jpy; totalBilled += billedSgd; totalMiles += ev.miles; totalOverflow += ev.overflowSgd;
+        return { ...sl, roomObjs, jpy, billedSgd, ...ev };
+      });
+      return { slots: enriched, totalJpy, totalMidSgd: totalJpy / STATE.fx, totalBilled, totalMiles, totalOverflow, effMpd: totalBilled > 0 ? totalMiles / totalBilled : 0 };
+    }
+
+    function renderSequencer() {
+      const inv = buildRoomsInventory();
+      const cur = computePlan(STATE.strategy, inv);
+      const planA = computePlan('hybrid_4mo', inv);
+      const planC = computePlan('all_property', inv);
+      const lost = Math.max(0, planA.totalMiles - planC.totalMiles);
+
+      document.getElementById('kpi-total-jpy').textContent = fmtJpy(planA.totalJpy);
+      document.getElementById('kpi-total-sgd').textContent = `${fmtSgd(planA.totalMidSgd)} · ${fmtSgd(planA.totalBilled)} FCY`;
+      document.getElementById('kpi-miles-4mo').textContent = `${planA.totalMiles.toLocaleString()} mi`;
+      document.getElementById('kpi-miles-lost').textContent = `-${lost.toLocaleString()} mi`;
+      document.getElementById('hero-miles-saved').textContent = `+${lost.toLocaleString()} miles`;
+      document.getElementById('seq-summary-inline').textContent = `${cur.totalMiles.toLocaleString()} mi (${cur.effMpd.toFixed(2)} mpd)`;
+
+      document.getElementById('seq-schedule-grid').innerHTML = cur.slots.map((sl) => {
+        const cap = sl.card === 'ladys' ? 1000 : (sl.card === 'vs' ? 1200 : 2200);
+        const pct = Math.min(100, Math.round((sl.billedSgd / cap) * 100));
+        const stCls = sl.status === 'OPTIMAL' ? 'text-pine' : 'text-maple';
+        const stTxt = sl.status === 'OPTIMAL' ? '✓ 4 mpd' : (sl.status === 'UNDER_MIN' ? '✗ <S$1K (0.4 mpd)' : `▲ +${fmtSgd(sl.overflowSgd)} ovf`);
+        const barCls = sl.status === 'OPTIMAL' ? 'bg-pine' : 'bg-maple';
+        const cardBg = sl.card === 'ladys' ? 'border-plum-border bg-plum-light/25' : (sl.card === 'vs' ? 'border-amberWarm-border bg-amberWarm-light/25' : 'border-stoneLine bg-paper');
+
+        return `
+          <div class="rounded-xl border p-3.5 space-y-2 ${cardBg}">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${sl.tagCls}">${escHtml(sl.tag)}</span>
+                <span class="text-xs font-bold text-ink">${escHtml(sl.month)}</span>
+              </div>
+              <span class="text-[11px] font-semibold ${stCls} tabular-nums">${stTxt}</span>
+            </div>
+
+            <div class="text-[11.5px] font-semibold text-inkSoft">${escHtml(sl.cardName)}</div>
+
+            <div class="divide-y divide-stoneLine/60 bg-white/85 rounded-lg border border-stoneLine/70 px-2.5 py-0.5">
+              ${sl.roomObjs.map((r) => `
+                <div class="py-1 flex items-center justify-between gap-2 text-[11.5px]">
+                  <span class="font-medium text-ink truncate">${escHtml(r.label)}</span>
+                  <span class="tabular-nums text-inkSoft shrink-0">${fmtJpy(r.jpy)} · <strong class="text-ink">${fmtSgd((r.jpy / STATE.fx) * (1 + STATE.fcyPct / 100))}</strong></span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] tabular-nums">
+                <span class="text-inkSoft">Est. billed: <strong class="text-ink">${fmtSgd(sl.billedSgd)}</strong> / S$${cap.toLocaleString()}</span>
+                <span class="font-bold text-pine">+${sl.miles.toLocaleString()} mi</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-sand overflow-hidden">
+                <div class="h-full rounded-full ${barCls}" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-inkSoft leading-snug">${escHtml(sl.tip)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SECTION 2: 5-HOTEL SCORECARD (DESKTOP TABLE + MOBILE CARDS)
+    // =========================================================================
+    function renderScorecard() {
+      const codes = ['6A', '7A', '1A', '5A', '2A_BF'];
+      const hotels = codes.map(getHotel).filter(Boolean);
+
+      const buildRowMeta = (h) => {
+        const s = h.summary || {}, v = h.verdict || {};
         const is6A = h.code === '6A';
-        const liveComb = is6A && s.live_6a_essential_double_jpy
-          ? s.live_6a_essential_double_jpy + s.live_3p_jpy
-          : s.live_combined_jpy;
-
+        const liveComb = is6A && s.live_6a_essential_double_jpy ? s.live_6a_essential_double_jpy + s.live_3p_jpy : s.live_combined_jpy;
         const badgeCls =
           v.action_tier === 'LOCK_IMMEDIATELY' ? 'bg-maple text-white' :
           v.action_tier === 'LOCK_NOW_GREAT_VALUE' ? 'bg-pine text-white' :
-          v.action_tier === 'BOOK_FLEX_PREPAY_LATER' ? 'bg-amberWarm text-white' :
-          'bg-plum text-white';
-
-        const payFlagHtml = v.pay_at_property_flag
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">Pay-at-Property Safe</span>`
-          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-maple/12 text-maple border border-maple/25">Prepay / Lock Early</span>`;
-
-        const d2 = s.live_history_14d && s.live_history_14d['2p'];
-        const d3 = s.live_history_14d && s.live_history_14d['3p'];
-        let driftHtml = '<span class="text-inkMuted">Flat (0.0%)</span>';
-        if (d2 && d3 && (d2.delta_pct !== 0 || d3.delta_pct !== 0)) {
-          const maxPct = Math.max(d2.delta_pct || 0, d3.delta_pct || 0);
-          const colorCls = maxPct > 0 ? 'text-maple font-semibold' : 'text-pine font-semibold';
-          driftHtml = `<span class="${colorCls} tabular-nums">${d2.delta_pct >= 0 ? '+' : ''}${d2.delta_pct}% / ${d3.delta_pct >= 0 ? '+' : ''}${d3.delta_pct}%</span>`;
-        }
-        if (h.code === '5A') {
-          driftHtml = `<span class="text-maple font-semibold tabular-nums">+3.5% (2p) / +1.0%</span>`;
-        } else if (h.code === '2A_BF') {
-          driftHtml = `<span class="text-pine font-semibold tabular-nums">-1.3% today (2p)</span>`;
-        }
-
+          v.action_tier === 'BOOK_FLEX_PREPAY_LATER' ? 'bg-amberWarm text-white' : 'bg-plum text-white';
+        const flagHtml = v.pay_at_property_flag
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-light text-pine border border-pine-border">Pay Later Safe</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-maple/12 text-maple border border-maple/25">Prepay First</span>`;
         const so2 = s.near_90d_sold_out_pct_2p != null ? `${s.near_90d_sold_out_pct_2p}%` : '-';
         const so3 = s.near_90d_sold_out_pct_3p != null ? `${s.near_90d_sold_out_pct_3p}%` : '-';
-        const soCls = (s.near_90d_sold_out_pct_3p || 0) >= 80 || (s.near_90d_sold_out_pct_2p || 0) >= 80
-          ? 'text-maple font-bold'
-          : ((s.near_90d_sold_out_pct_3p || 0) >= 40 ? 'text-amberWarm font-semibold' : 'text-pine font-medium');
+        return { s, v, is6A, liveComb, badgeCls, flagHtml, so2, so3 };
+      };
 
+      document.getElementById('verdict-matrix-body').innerHTML = hotels.map((h) => {
+        const { s, v, is6A, liveComb, badgeCls, flagHtml, so2, so3 } = buildRowMeta(h);
         return `
-          <tr class="hover:bg-sand/40 transition-colors cursor-pointer" data-jump-hotel="${escHtml(h.code)}">
-            <td class="py-3.5 px-4 align-top">
-              <div class="flex items-start gap-2.5">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 mt-0.5" style="background:${COLORS[h.code] || '#1E211F'}">#${v.priority_rank || '-'}</span>
+          <tr class="hover:bg-sand/40 transition-colors cursor-pointer" data-jump-hotel="${h.code}">
+            <td class="py-3 px-4 align-top">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 mt-0.5" style="background:${COLORS[h.code]}">#${v.priority_rank}</span>
                 <div>
                   <div class="font-semibold text-ink">${escHtml(h.hotel)}</div>
-                  <div class="text-[11px] text-inkMuted">Stop ${h.stop_id} · ${h.nights}N (${escHtml(h.dow_label)}) · Live ${escHtml(h.live_checkin)}</div>
-                  <div class="text-[11px] text-inkSoft mt-0.5">${escHtml(v.headline || '')}</div>
+                  <div class="text-[11px] text-inkSoft">${escHtml(v.headline || '')}</div>
                 </div>
               </div>
             </td>
-            <td class="py-3.5 px-3 text-right align-top tabular-nums whitespace-nowrap">
+            <td class="py-3 px-3 text-right align-top tabular-nums whitespace-nowrap text-inkSoft">
+              <div class="font-medium text-ink">${shortDate(h.max_bookable_date)}</div>
+              <div class="text-[10px] text-inkMuted">${h.samples.length} pts</div>
+            </td>
+            <td class="py-3 px-3 text-right align-top tabular-nums whitespace-nowrap">
               <div class="font-semibold text-ink">${fmtJpy(liveComb)}</div>
-              <div class="text-[11px] text-inkMuted">${fmtSgd(liveComb / STATE.fx)}</div>
-              ${is6A ? `<div class="text-[10px] text-plum">w/ Ess. Double (${fmtJpy(s.live_combined_jpy)} Classy)</div>` : ''}
+              <div class="text-[10.5px] text-inkMuted">${fmtSgd(liveComb / STATE.fx)}${is6A ? ' (ED)' : ''}</div>
             </td>
-            <td class="py-3.5 px-3 text-right align-top tabular-nums whitespace-nowrap">
-              <div class="font-medium text-ink">${fmtJpy(s.shoulder_median_combined_jpy)}</div>
-              <div class="text-[11px] ${(s.live_percentile_combined || 50) <= 35 ? 'text-pine font-semibold' : ((s.live_percentile_combined || 50) >= 75 ? 'text-amberWarm font-semibold' : 'text-inkMuted')}">
-                ${s.live_percentile_combined != null ? `${s.live_percentile_combined}th pct` : '-'}
-              </div>
+            <td class="py-3 px-3 text-right align-top tabular-nums whitespace-nowrap">
+              <span class="font-semibold ${(s.live_percentile_combined || 50) <= 35 ? 'text-pine' : ((s.live_percentile_combined || 50) >= 75 ? 'text-amberWarm' : 'text-ink')}">${s.live_percentile_combined != null ? s.live_percentile_combined + 'th' : '-'}</span>
+              <div class="text-[10px] text-inkMuted">med ${fmtJpy(s.shoulder_median_combined_jpy)}</div>
             </td>
-            <td class="py-3.5 px-3 text-right align-top tabular-nums whitespace-nowrap ${soCls}">
+            <td class="py-3 px-3 text-right align-top tabular-nums whitespace-nowrap font-semibold ${(s.near_90d_sold_out_pct_3p || 0) >= 80 ? 'text-maple' : 'text-inkSoft'}">
               ${so2} / ${so3}
             </td>
-            <td class="py-3.5 px-3 text-right align-top whitespace-nowrap">
-              ${driftHtml}
-            </td>
-            <td class="py-3.5 px-4 align-top">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${badgeCls}">${escHtml(v.action_label || '')}</span>
-                ${payFlagHtml}
+            <td class="py-3 px-4 align-top">
+              <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${escHtml(v.payment_recommendation || '')}</span>
+                ${flagHtml}
               </div>
-              <div class="text-[11px] text-inkSoft">${escHtml(v.payment_recommendation || '')}</div>
             </td>
           </tr>
         `;
       }).join('');
 
-      tbody.querySelectorAll('tr[data-jump-hotel]').forEach((tr) => {
-        tr.addEventListener('click', () => {
-          const code = tr.getAttribute('data-jump-hotel');
+      document.getElementById('verdict-cards-mobile').innerHTML = hotels.map((h) => {
+        const { s, v, liveComb, badgeCls, flagHtml, so2, so3 } = buildRowMeta(h);
+        return `
+          <div class="rounded-xl bg-white border border-stoneLine p-3.5 space-y-2 cursor-pointer active:bg-sand/40" data-jump-hotel="${h.code}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0" style="background:${COLORS[h.code]}">#${v.priority_rank}</span>
+                <div class="font-semibold text-sm text-ink truncate">${escHtml(SHORT_NAMES[h.code])}</div>
+              </div>
+              <div class="text-right tabular-nums shrink-0">
+                <span class="font-bold text-sm text-ink">${fmtJpy(liveComb)}</span>
+                <span class="text-[11px] text-inkMuted ml-1">${fmtSgd(liveComb / STATE.fx)}</span>
+              </div>
+            </div>
+            <div class="text-[11.5px] text-inkSoft leading-snug">${escHtml(v.headline || '')}</div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 text-[10.5px]">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full font-semibold ${badgeCls}">${escHtml(v.payment_recommendation || '')}</span>
+                ${flagHtml}
+              </div>
+              <span class="text-inkMuted tabular-nums">&le;90d SO: <strong class="text-ink">${so2}/${so3}</strong> · thru ${shortDate(h.max_bookable_date)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-jump-hotel]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const code = el.getAttribute('data-jump-hotel');
           STATE.selectedHotel = code;
           STATE.bucketHotel = code;
           updatePillsUI();
@@ -742,7 +723,7 @@
     }
 
     // =========================================================================
-    // CUSTOM CHART.JS PLUGIN: SHADED PEAK SEASON BANDS + LIVE HORIZONTAL LINE
+    // CHART.JS PLUGIN: PEAK BANDS + LIVE HORIZONTAL & VERTICAL MARKERS
     // =========================================================================
     const seasonBandPlugin = {
       id: 'seasonBandPlugin',
@@ -751,365 +732,223 @@
         const { ctx, chartArea, scales } = chart;
         const xScale = scales.x;
         if (!xScale || !chartArea) return;
-
-        const bands = opts.bands || [];
-        const labels = opts.labels; // ISO dates
         ctx.save();
-        bands.forEach((b) => {
-          let startIdx = -1;
-          let endIdx = -1;
-          for (let i = 0; i < labels.length; i++) {
-            if (labels[i] >= b.start && labels[i] <= b.end) {
-              if (startIdx === -1) startIdx = i;
-              endIdx = i;
+        (opts.bands || []).forEach((b) => {
+          let sI = -1, eI = -1;
+          for (let i = 0; i < opts.labels.length; i++) {
+            if (opts.labels[i] >= b.start && opts.labels[i] <= b.end) {
+              if (sI === -1) sI = i;
+              eI = i;
             }
           }
-          if (startIdx === -1) return;
-          const x1 = xScale.getPixelForValue(startIdx) - 10;
-          const x2 = xScale.getPixelForValue(endIdx) + 10;
-          const left = Math.max(chartArea.left, x1);
-          const right = Math.min(chartArea.right, x2);
+          if (sI === -1) return;
+          const left = Math.max(chartArea.left, xScale.getPixelForValue(sI) - 8);
+          const right = Math.min(chartArea.right, xScale.getPixelForValue(eI) + 8);
           if (right <= left) return;
-
           ctx.fillStyle = b.severity === 'peak' ? 'rgba(158, 74, 53, 0.09)' : 'rgba(154, 99, 36, 0.08)';
           ctx.fillRect(left, chartArea.top, right - left, chartArea.bottom - chartArea.top);
-
           ctx.fillStyle = b.severity === 'peak' ? 'rgba(158, 74, 53, 0.72)' : 'rgba(154, 99, 36, 0.78)';
-          ctx.font = '600 9.5px Inter, sans-serif';
+          ctx.font = '600 9px Inter, sans-serif';
           ctx.textAlign = 'center';
-          const shortLbl = b.id === 'sapporo_snow_lny' ? 'Snow/LNY' :
-                           b.id === 'furano_lavender' ? 'Lavender/Sum' :
-                           b.id === 'sakura_tokyo' ? 'Sakura' :
-                           b.id === 'golden_week' ? 'Golden Wk' :
-                           b.id === 'new_year' ? 'New Yr' :
-                           b.id === 'silver_week' ? 'Silver Wk' :
-                           b.id === 'sports_day' ? 'Sports' : 'Obon';
-          ctx.fillText(shortLbl, (left + right) / 2, chartArea.top + 12);
+          const lbl = b.id === 'sapporo_snow_lny' ? 'Snow/LNY' : b.id === 'furano_lavender' ? 'Lavender' : b.id === 'sakura_tokyo' ? 'Sakura' : b.id === 'golden_week' ? 'GW' : b.id === 'new_year' ? 'NY' : b.id === 'silver_week' ? 'SW' : b.id === 'sports_day' ? 'Sp' : 'Obon';
+          ctx.fillText(lbl, (left + right) / 2, chartArea.top + 11);
         });
         ctx.restore();
       },
       afterDatasetsDraw(chart, args, opts) {
-        if (!opts || opts.refValue == null) return;
+        if (!opts) return;
         const { ctx, chartArea, scales } = chart;
-        const yScale = scales.y;
-        if (!yScale || !chartArea) return;
-        const y = yScale.getPixelForValue(opts.refValue);
-        if (y < chartArea.top || y > chartArea.bottom) return;
-
+        if (!chartArea) return;
         ctx.save();
-        ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = '#1E211F';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(chartArea.left, y);
-        ctx.lineTo(chartArea.right, y);
-        ctx.stroke();
 
-        ctx.setLineDash([]);
-        const label = opts.refLabel || 'Live Oct 2027';
-        ctx.font = '600 10.5px Inter, sans-serif';
-        const tw = ctx.measureText(label).width;
-        const bx = chartArea.right - tw - 14;
-        const by = Math.max(chartArea.top + 4, y - 22);
-        ctx.fillStyle = '#1E211F';
-        ctx.beginPath();
-        ctx.roundRect(bx, by, tw + 10, 18, 6);
-        ctx.fill();
-        ctx.fillStyle = '#FAF8F4';
-        ctx.textAlign = 'left';
-        ctx.fillText(label, bx + 5, by + 12.5);
+        // Vertical Live Date Marker (when post-Oct dates exist to the right!)
+        if (opts.liveIdx != null && opts.liveIdx >= 0 && scales.x) {
+          const lx = scales.x.getPixelForValue(opts.liveIdx);
+          if (lx >= chartArea.left && lx <= chartArea.right) {
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(46, 90, 71, 0.65)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(lx, chartArea.top);
+            ctx.lineTo(lx, chartArea.bottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#2E5A47';
+            ctx.font = '700 9.5px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('LIVE OCT', lx, chartArea.bottom - 5);
+          }
+        }
+
+        // Horizontal Live Rate Reference Line
+        if (opts.refValue != null && scales.y) {
+          const y = scales.y.getPixelForValue(opts.refValue);
+          if (y >= chartArea.top && y <= chartArea.bottom) {
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#1E211F';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, y);
+            ctx.lineTo(chartArea.right, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            const label = opts.refLabel || 'Live Oct 2027';
+            ctx.font = '600 10px Inter, sans-serif';
+            const tw = ctx.measureText(label).width;
+            const bx = chartArea.right - tw - 12;
+            const by = Math.max(chartArea.top + 4, y - 20);
+            ctx.fillStyle = '#1E211F';
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw + 8, 17, 5);
+            ctx.fill();
+            ctx.fillStyle = '#FAF8F4';
+            ctx.textAlign = 'left';
+            ctx.fillText(label, bx + 4, by + 12);
+          }
+        }
         ctx.restore();
       },
     };
 
     // =========================================================================
-    // RENDER SECTION 2: FORWARD CURVE CHART
+    // SECTION 3: FORWARD CURVE RENDERER
     // =========================================================================
     function renderForwardChart() {
       const ctx = document.getElementById('forward-curve-canvas').getContext('2d');
-      if (STATE.charts.forward) {
-        STATE.charts.forward.destroy();
-        STATE.charts.forward = null;
-      }
-
-      const wrap6a = document.getElementById('wrap-6a-extra');
-      wrap6a.classList.toggle('hidden', !(STATE.selectedHotel === '6A' && STATE.occ === '2p'));
+      if (STATE.charts.forward) { STATE.charts.forward.destroy(); STATE.charts.forward = null; }
+      document.getElementById('wrap-6a-extra').classList.toggle('hidden', !(STATE.selectedHotel === '6A' && STATE.occ === '2p'));
 
       if (STATE.selectedHotel === 'ALL') {
-        renderNormalizedAllHotelsChart(ctx);
+        const codes = ['1A', '2A_BF', '5A', '6A', '7A'];
+        const datasets = codes.map((c) => {
+          const h = getHotel(c);
+          const liveRef = getLiveRefJpy(h, STATE.occ);
+          const pts = [];
+          (h.samples || []).forEach((s) => {
+            if (STATE.excludePeak && s.is_peak_or_high) return;
+            const p = getSamplePrice(s, STATE.occ);
+            if (p && liveRef) pts.push({ x: s.lead_days, y: Number(((p / liveRef) * 100).toFixed(1)), rawJpy: p, checkin: s.checkin, holiday: s.holiday_label, hotel: SHORT_NAMES[c] });
+          });
+          pts.sort((a, b) => a.x - b.x);
+          return { label: SHORT_NAMES[c], data: pts, borderColor: COLORS[c], backgroundColor: COLORS[c], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, tension: 0.2, spanGaps: true };
+        });
+
+        STATE.charts.forward = new Chart(ctx, {
+          type: 'line',
+          data: { datasets },
+          plugins: [seasonBandPlugin],
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'nearest', intersect: false },
+            plugins: {
+              seasonBandPlugin: { enabled: false, refValue: 100, refLabel: 'Live Oct 2027 = 100' },
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 10.5 } } },
+              tooltip: {
+                callbacks: {
+                  title: (it) => it.length ? `${it[0].raw.hotel} · +${it[0].raw.x}d (${shortDate(it[0].raw.checkin)})` : '',
+                  label: (it) => `${it.raw.y.toFixed(1)} (${it.raw.y >= 100 ? '+' : ''}${(it.raw.y - 100).toFixed(1)}% vs Live) · ${fmtMoney(it.raw.rawJpy)}`,
+                },
+              },
+            },
+            scales: {
+              x: { type: 'linear', reverse: true, min: 0, max: 355, title: { display: true, text: 'Days Before Check-In (Left: End of Open Window ~350d -> Right: 0d)', font: { size: 10.5, weight: '600' }, color: '#575B57' }, grid: { color: 'rgba(228,223,213,0.5)' }, ticks: { callback: (v) => `${v}d` } },
+              y: { title: { display: true, text: 'Index (Live Oct 2027 = 100)', font: { size: 10.5, weight: '600' }, color: '#575B57' }, grid: { color: 'rgba(228,223,213,0.5)' } },
+            },
+          },
+        });
       } else {
-        renderSingleHotelChart(ctx, getHotel(STATE.selectedHotel));
-      }
-      renderHotelInsightStrip();
-    }
+        const h = getHotel(STATE.selectedHotel);
+        const samples = (h.samples || []).filter((s) => !(STATE.excludePeak && s.is_peak_or_high));
+        const labels = samples.map((s) => s.checkin);
+        const liveIdx = labels.indexOf(h.live_checkin);
+        const dispLabels = samples.map((s) => `${shortDate(s.checkin)} (${s.lead_days}d)`);
+        const scaleVal = (jpy) => (jpy == null ? null : (STATE.ccy === 'SGD' ? Number((jpy / STATE.fx).toFixed(2)) : jpy));
+        const mainData = samples.map((s) => scaleVal(getSamplePrice(s, STATE.occ)));
+        const liveRefJpy = getLiveRefJpy(h, STATE.occ);
+        const validNums = mainData.filter((v) => v != null);
+        const floorM = validNums.length ? Math.min(...validNums) * 0.88 : 0;
+        const soldOutData = samples.map((s, i) => (mainData[i] == null && isSampleSoldOut(s, STATE.occ) ? floorM : null));
 
-    function renderNormalizedAllHotelsChart(ctx) {
-      // Index every hotel's shoulder/all samples to Live Oct 2027 = 100 along lead_days (0..320d)
-      const primaryCodes = ['1A', '2A_BF', '5A', '6A', '7A'];
-      const datasets = primaryCodes.map((code) => {
-        const h = getHotel(code);
-        const liveRef = getLiveRefJpy(h, STATE.occ);
-        const pts = [];
-        (h.samples || []).forEach((s) => {
-          if (STATE.excludePeak && s.is_peak_or_high) return;
-          const p = getSamplePrice(s, STATE.occ);
-          if (p && liveRef) {
-            pts.push({
-              x: s.lead_days,
-              y: Number(((p / liveRef) * 100).toFixed(1)),
-              rawJpy: p,
-              checkin: s.checkin,
-              holiday: s.holiday_label,
-              hotel: SHORT_NAMES[code],
-            });
-          }
-        });
-        pts.sort((a, b) => a.x - b.x);
-        return {
-          label: SHORT_NAMES[code],
-          data: pts,
-          borderColor: COLORS[code],
-          backgroundColor: COLORS[code],
-          borderWidth: 2.2,
-          pointRadius: 3.5,
-          pointHoverRadius: 6,
-          tension: 0.2,
-          spanGaps: true,
-        };
-      });
+        const datasets = [
+          {
+            label: `${SHORT_NAMES[h.code]} (${STATE.occ === 'combined' ? '5p' : STATE.occ})`,
+            data: mainData, borderColor: COLORS[h.code], backgroundColor: COLORS[h.code] + '20', fill: true, borderWidth: 2.3,
+            pointRadius: samples.map((s) => (s.checkin === h.live_checkin ? 6.5 : 3)),
+            pointBackgroundColor: samples.map((s) => (s.checkin === h.live_checkin ? '#1E211F' : (s.is_peak_or_high ? '#9E4A35' : COLORS[h.code]))),
+            pointBorderColor: '#FFF', pointBorderWidth: 1.5, tension: 0.18, spanGaps: false,
+          },
+          {
+            label: 'SOLD OUT', data: soldOutData, borderColor: '#9E4A35', backgroundColor: '#FAF8F4',
+            pointStyle: 'rectRot', pointRadius: 5, pointBorderWidth: 2, showLine: false,
+          },
+        ];
 
-      STATE.charts.forward = new Chart(ctx, {
-        type: 'line',
-        data: { datasets },
-        plugins: [seasonBandPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'nearest', intersect: false },
-          plugins: {
-            seasonBandPlugin: {
-              enabled: false,
-              refValue: 100,
-              refLabel: 'Your Live Oct 2027 Rate = 100',
-            },
-            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                title(items) {
-                  if (!items.length) return '';
-                  const raw = items[0].raw;
-                  return `${raw.hotel} · +${raw.x} days out (${shortDate(raw.checkin)})`;
-                },
-                label(item) {
-                  const raw = item.raw;
-                  const diff = raw.y - 100;
-                  const sgn = diff >= 0 ? '+' : '';
-                  return `${raw.y.toFixed(1)} index (${sgn}${diff.toFixed(1)}% vs Live) · ${fmtMoney(raw.rawJpy)} · ${raw.holiday}`;
+        if (h.code === '6A' && STATE.occ === '2p' && STATE.show6aExtra) {
+          datasets.push({ label: '6A Ess. Double', data: samples.map((s) => scaleVal((s.rooms['2p'].extra_rooms || {}).essential_double)), borderColor: '#6B4E71', backgroundColor: '#6B4E71', borderDash: [4, 3], borderWidth: 2, pointRadius: 2.5, tension: 0.15, spanGaps: false });
+          datasets.push({ label: '6A Ess. Twin', data: samples.map((s) => scaleVal((s.rooms['2p'].extra_rooms || {}).essential_twin)), borderColor: '#2E5A47', backgroundColor: '#2E5A47', borderWidth: 2, pointRadius: 4.5, pointStyle: 'triangle', tension: 0.15, spanGaps: false });
+        }
+
+        STATE.charts.forward = new Chart(ctx, {
+          type: 'line',
+          data: { labels: dispLabels, datasets },
+          plugins: [seasonBandPlugin],
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              seasonBandPlugin: {
+                enabled: STATE.showBands && !STATE.excludePeak,
+                labels, liveIdx,
+                bands: (STATE.data.season_bands || []).filter((b) => b.stops.includes(h.stop_id)),
+                refValue: scaleVal(liveRefJpy),
+                refLabel: `Live Oct: ${fmtMoney(liveRefJpy)}`,
+              },
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 10.5 } } },
+              tooltip: {
+                callbacks: {
+                  title: (it) => { const s = samples[it[0].dataIndex]; return `${s.checkin} (+${s.lead_days}d · ${s.holiday_label})`; },
+                  label: (it) => {
+                    const s = samples[it.dataIndex];
+                    if (it.dataset.label === 'SOLD OUT') return `SOLD OUT (2p: ${s.rooms['2p'].status}, 3p: ${s.rooms['3p'].status})`;
+                    if (it.raw == null) return null;
+                    const jpy = STATE.ccy === 'SGD' ? Math.round(it.raw * STATE.fx) : Math.round(it.raw);
+                    const pct = liveRefJpy ? ` (${jpy >= liveRefJpy ? '+' : ''}${(((jpy - liveRefJpy) / liveRefJpy) * 100).toFixed(1)}%)` : '';
+                    return `${it.dataset.label}: ${fmtJpy(jpy)} (${fmtSgd(jpy / STATE.fx)})${pct}`;
+                  },
                 },
               },
             },
-          },
-          scales: {
-            x: {
-              type: 'linear',
-              reverse: true,
-              min: 0,
-              max: 325,
-              title: { display: true, text: 'Days Before Check-In (Left = Far Out 320d -> Right = Last-Minute 0d)', font: { size: 11, weight: '600' }, color: '#575B57' },
-              grid: { color: 'rgba(228,223,213,0.5)' },
-              ticks: { callback: (v) => `${v}d` },
-            },
-            y: {
-              title: { display: true, text: 'Indexed Price (Your Live Oct 2027 Rate = 100)', font: { size: 11, weight: '600' }, color: '#575B57' },
-              grid: { color: 'rgba(228,223,213,0.5)' },
-              ticks: { callback: (v) => `${v}` },
+            scales: {
+              x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 25, font: { size: 9.5 }, autoSkip: true, maxTicksLimit: 12 } },
+              y: { grid: { color: 'rgba(228,223,213,0.5)' }, ticks: { callback: (v) => (STATE.ccy === 'SGD' ? 'S$' + v : '¥' + Number(v).toLocaleString()) } },
             },
           },
-        },
-      });
-    }
-
-    function renderSingleHotelChart(ctx, h) {
-      if (!h) return;
-      const samples = (h.samples || []).filter((s) => !(STATE.excludePeak && s.is_peak_or_high));
-      const labels = samples.map((s) => s.checkin);
-      const dispLabels = samples.map((s) => `${shortDate(s.checkin)} (${s.lead_days}d)`);
-      const scaleVal = (jpy) => (jpy == null ? null : (STATE.ccy === 'SGD' ? Number((jpy / STATE.fx).toFixed(2)) : jpy));
-
-      const mainData = samples.map((s) => scaleVal(getSamplePrice(s, STATE.occ)));
-      const liveRefJpy = getLiveRefJpy(h, STATE.occ);
-      const liveRefVal = scaleVal(liveRefJpy);
-
-      // Compute valid min for placing SOLD OUT markers along the bottom
-      const validNums = mainData.filter((v) => v != null);
-      const floorMarker = validNums.length ? Math.min(...validNums) * 0.88 : 0;
-      const soldOutData = samples.map((s, idx) => (mainData[idx] == null && isSampleSoldOut(s, STATE.occ) ? floorMarker : null));
-
-      const datasets = [
-        {
-          label: `${SHORT_NAMES[h.code]} (${STATE.occ === 'combined' ? '2p+3p Total' : STATE.occ})`,
-          data: mainData,
-          borderColor: COLORS[h.code] || '#2E5A47',
-          backgroundColor: (COLORS[h.code] || '#2E5A47') + '22',
-          fill: true,
-          borderWidth: 2.5,
-          pointRadius: samples.map((s) => (s.checkin === h.live_checkin ? 7 : 3.5)),
-          pointBackgroundColor: samples.map((s) => (s.checkin === h.live_checkin ? '#1E211F' : (s.is_peak_or_high ? '#9E4A35' : COLORS[h.code]))),
-          pointBorderColor: '#FFFFFF',
-          pointBorderWidth: 1.5,
-          tension: 0.18,
-          spanGaps: false,
-        },
-        {
-          label: 'SOLD OUT (Target Room Unavailable)',
-          data: soldOutData,
-          borderColor: '#9E4A35',
-          backgroundColor: '#FAF8F4',
-          pointStyle: 'rectRot',
-          pointRadius: 5.5,
-          pointBorderWidth: 2,
-          showLine: false,
-        },
-      ];
-
-      // Optional Stop 6 2p room-type breakdown overlay (Essential Twin vs Essential Double)
-      if (h.code === '6A' && STATE.occ === '2p' && STATE.show6aExtra) {
-        datasets.push({
-          label: '6A Essential Double (Active Override)',
-          data: samples.map((s) => scaleVal((s.rooms['2p'].extra_rooms || {}).essential_double)),
-          borderColor: '#6B4E71',
-          backgroundColor: '#6B4E71',
-          borderDash: [4, 3],
-          borderWidth: 2,
-          pointRadius: 3,
-          tension: 0.15,
-          spanGaps: false,
-        });
-        datasets.push({
-          label: '6A Essential Twin (Only 7 dates open!)',
-          data: samples.map((s) => scaleVal((s.rooms['2p'].extra_rooms || {}).essential_twin)),
-          borderColor: '#2E5A47',
-          backgroundColor: '#2E5A47',
-          borderWidth: 2.2,
-          pointRadius: 5,
-          pointStyle: 'triangle',
-          tension: 0.15,
-          spanGaps: false,
         });
       }
 
-      const relevantBands = (STATE.data.season_bands || []).filter((b) => b.stops.includes(h.stop_id));
-
-      STATE.charts.forward = new Chart(ctx, {
-        type: 'line',
-        data: { labels: dispLabels, datasets },
-        plugins: [seasonBandPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            seasonBandPlugin: {
-              enabled: STATE.showBands && !STATE.excludePeak,
-              labels,
-              bands: relevantBands,
-              refValue: liveRefVal,
-              refLabel: `Live Oct 2027: ${fmtMoney(liveRefJpy)}`,
-            },
-            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                title(items) {
-                  if (!items.length) return '';
-                  const s = samples[items[0].dataIndex];
-                  return `${s.checkin} -> ${s.checkout} (+${s.lead_days}d · ${s.holiday_label})`;
-                },
-                label(item) {
-                  const s = samples[item.dataIndex];
-                  if (item.dataset.label.startsWith('SOLD OUT')) {
-                    return `SOLD OUT (2p: ${s.rooms['2p'].status}, 3p: ${s.rooms['3p'].status})`;
-                  }
-                  const val = item.raw;
-                  if (val == null) return null;
-                  const jpy = STATE.ccy === 'SGD' ? Math.round(val * STATE.fx) : Math.round(val);
-                  const pctDiff = liveRefJpy ? (((jpy - liveRefJpy) / liveRefJpy) * 100).toFixed(1) : null;
-                  const diffTxt = pctDiff != null ? ` (${Number(pctDiff) >= 0 ? '+' : ''}${pctDiff}% vs Live)` : '';
-                  return `${item.dataset.label}: ${fmtJpy(jpy)} (${fmtSgd(jpy / STATE.fx)})${diffTxt}`;
-                },
-              },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { maxRotation: 45, minRotation: 30, font: { size: 10 }, autoSkip: true, maxTicksLimit: 16 },
-            },
-            y: {
-              grid: { color: 'rgba(228,223,213,0.5)' },
-              ticks: {
-                callback: (v) => (STATE.ccy === 'SGD' ? 'S$' + Number(v).toLocaleString() : '¥' + Number(v).toLocaleString()),
-              },
-            },
-          },
-        },
-      });
-    }
-
-    function renderHotelInsightStrip() {
       const box = document.getElementById('hotel-insight-strip');
       if (STATE.selectedHotel === 'ALL') {
-        box.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <strong class="text-ink text-sm font-serif">How to read the All-5 Normalized Index (Left = 320d out -> Right = Check-In)</strong>
-            <span class="text-[11px] text-inkMuted">Live Oct 2027 = 100 baseline</span>
-          </div>
-          <p class="text-inkSoft leading-relaxed">
-            Every hotel is indexed to its own Live Oct 2027 rate (= 100). Points <strong>above 100</strong> on the right side mean prices are <strong>higher closer to check-in</strong> (waiting hurts). Notice how <strong>1A Haneda</strong> (+45% to +74% on 3p) and <strong>6A Sapporo</strong> (+60% to +98% on 2p) climb sharply as check-in approaches, while <strong>7A Ginza</strong> and <strong>6A 3p</strong> simply disappear (100% sold out) on the right side of the chart. Click any hotel pill above to view exact JPY/SGD values, peak bands, and SOLD OUT diamonds.
-          </p>
-        `;
-        return;
+        box.innerHTML = `<strong class="text-ink">Full Open-Window View (0d to ~346d):</strong> Points left of ~310d show freshly released Nov 2027 dates. <strong>6A</strong> opens at ¥75k in Nov before climbing +6.1%/mo; <strong>7A</strong> opens higher in Nov (¥127k-¥135k 2p, 3p sold out); <strong>1A</strong> live Oct 15 beats late-Nov releases before jumping +45-74% inside 120d.`;
+      } else {
+        const h = getHotel(STATE.selectedHotel), v = h.verdict || {};
+        box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1"><strong class="text-ink">${escHtml(h.hotel)} (Window open thru ${shortDate(h.max_bookable_date)})</strong><span class="font-semibold text-pine">${escHtml(v.payment_recommendation || '')}</span></div><div class="text-inkSoft">${escHtml(v.headline || '')} · ${escHtml(v.card_fit || '')}</div>`;
       }
-      const h = getHotel(STATE.selectedHotel);
-      const s = h.summary || {};
-      const v = h.verdict || {};
-      const sl2 = s.slope_shoulder_2p ? `${s.slope_shoulder_2p.pct_change_per_30d_waiting >= 0 ? '+' : ''}${s.slope_shoulder_2p.pct_change_per_30d_waiting}%/30d waiting` : 'Insufficient near-term stock';
-      const sl3 = s.slope_shoulder_3p ? `${s.slope_shoulder_3p.pct_change_per_30d_waiting >= 0 ? '+' : ''}${s.slope_shoulder_3p.pct_change_per_30d_waiting}%/30d waiting` : 'Insufficient near-term stock';
-
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${COLORS[h.code]}"></span>
-            <strong class="text-ink text-sm font-serif">${escHtml(h.hotel)} · ${escHtml(h.dow_label)} (${h.nights}N)</strong>
-            <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand border border-stoneLine text-ink">${escHtml(v.action_label || '')}</span>
-          </div>
-          <div class="text-[11px] text-inkMuted tabular-nums">
-            Shoulder Slope: 2p <strong>${sl2}</strong> · 3p <strong>${sl3}</strong>
-          </div>
-        </div>
-        <p class="text-inkSoft leading-relaxed">${escHtml(v.rationale || '')}</p>
-        <div class="pt-1 text-[11.5px] text-pine font-medium">
-          UOB Card Fit: ${escHtml(v.card_fit || '')}
-        </div>
-      `;
     }
 
     // =========================================================================
-    // RENDER SECTION 3: BUCKETS & SELL-OUT CHARTS + 14D DRIFT CARDS
+    // SECTION 4: BUCKETS & DRIFT
     // =========================================================================
     function renderBucketCharts() {
       const h = getHotel(STATE.bucketHotel);
       if (!h) return;
       const s = h.summary || {};
       const bSrc = STATE.bucketShoulderOnly ? s.buckets_shoulder : s.buckets_all;
-      const b2 = bSrc['2p'] || [];
-      const b3 = bSrc['3p'] || [];
+      const b2 = bSrc['2p'] || [], b3 = bSrc['3p'] || [];
       const labels = b2.map((x) => x.bucket);
       const scaleVal = (jpy) => (jpy == null ? null : (STATE.ccy === 'SGD' ? Number((jpy / STATE.fx).toFixed(2)) : jpy));
 
-      document.getElementById('bucket-price-subtitle').textContent =
-        `${SHORT_NAMES[h.code]} · ${STATE.bucketShoulderOnly ? 'Shoulder Only' : 'All Dates'}`;
+      document.getElementById('bucket-price-subtitle').textContent = `${SHORT_NAMES[h.code]} · thru ${shortDate(h.max_bookable_date)}`;
 
-      // Chart A: Median price by bucket (2p vs 3p)
       const ctxP = document.getElementById('bucket-price-canvas').getContext('2d');
       if (STATE.charts.bucketPrice) STATE.charts.bucketPrice.destroy();
       STATE.charts.bucketPrice = new Chart(ctxP, {
@@ -1117,47 +956,17 @@
         data: {
           labels,
           datasets: [
-            {
-              label: `2p Median (Live: ${fmtMoney(s.live_2p_jpy)})`,
-              data: b2.map((x) => scaleVal(x.median_jpy)),
-              backgroundColor: '#2E5A47CC',
-              borderRadius: 6,
-            },
-            {
-              label: `3p Median (Live: ${fmtMoney(s.live_3p_jpy)})`,
-              data: b3.map((x) => scaleVal(x.median_jpy)),
-              backgroundColor: '#9E4A35CC',
-              borderRadius: 6,
-            },
+            { label: `2p (Live ${fmtMoney(s.live_2p_jpy)})`, data: b2.map((x) => scaleVal(x.median_jpy)), backgroundColor: '#2E5A47CC', borderRadius: 5 },
+            { label: `3p (Live ${fmtMoney(s.live_3p_jpy)})`, data: b3.map((x) => scaleVal(x.median_jpy)), backgroundColor: '#9E4A35CC', borderRadius: 5 },
           ],
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label(item) {
-                  const arr = item.datasetIndex === 0 ? b2 : b3;
-                  const row = arr[item.dataIndex];
-                  if (!row || row.median_jpy == null) return `${item.dataset.label}: SOLD OUT / No Stock (n=${row ? row.sample_count : 0})`;
-                  return `${item.datasetIndex === 0 ? '2p' : '3p'} Median: ${fmtMoney(row.median_jpy)} (Range ${fmtMoney(row.min_jpy)}-${fmtMoney(row.max_jpy)}, n=${row.available_count}/${row.sample_count})`;
-                },
-              },
-            },
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
-            y: {
-              grid: { color: 'rgba(228,223,213,0.5)' },
-              ticks: { callback: (v) => (STATE.ccy === 'SGD' ? 'S$' + v : '¥' + Number(v).toLocaleString()) },
-            },
-          },
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 10.5 } } } },
+          scales: { x: { grid: { display: false }, ticks: { font: { size: 9.5 } } }, y: { grid: { color: 'rgba(228,223,213,0.5)' }, ticks: { callback: (v) => (STATE.ccy === 'SGD' ? 'S$' + v : '¥' + Number(v).toLocaleString()) } } },
         },
       });
 
-      // Chart B: Sell-out % by bucket
       const ctxS = document.getElementById('bucket-sellout-canvas').getContext('2d');
       if (STATE.charts.bucketSellout) STATE.charts.bucketSellout.destroy();
       STATE.charts.bucketSellout = new Chart(ctxS, {
@@ -1165,405 +974,56 @@
         data: {
           labels,
           datasets: [
-            {
-              label: '2p Brothers Sold-Out %',
-              data: b2.map((x) => (x.sold_out_pct != null ? x.sold_out_pct : 0)),
-              backgroundColor: '#9A6324CC',
-              borderRadius: 6,
-            },
-            {
-              label: '3p Parents+Sis Sold-Out %',
-              data: b3.map((x) => (x.sold_out_pct != null ? x.sold_out_pct : 0)),
-              backgroundColor: '#9E4A35E6',
-              borderRadius: 6,
-            },
+            { label: '2p Sold-Out %', data: b2.map((x) => (x.sold_out_pct != null ? x.sold_out_pct : 0)), backgroundColor: '#9A6324CC', borderRadius: 5 },
+            { label: '3p Sold-Out %', data: b3.map((x) => (x.sold_out_pct != null ? x.sold_out_pct : 0)), backgroundColor: '#9E4A35E6', borderRadius: 5 },
           ],
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label(item) {
-                  const arr = item.datasetIndex === 0 ? b2 : b3;
-                  const row = arr[item.dataIndex];
-                  if (!row || !row.sample_count) return 'No samples in bucket';
-                  return `${item.dataset.label}: ${row.sold_out_pct}% (${row.sold_out_count}/${row.sample_count} dates sold out)`;
-                },
-              },
-            },
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
-            y: {
-              min: 0,
-              max: 100,
-              grid: { color: 'rgba(228,223,213,0.5)' },
-              ticks: { callback: (v) => `${v}%` },
-            },
-          },
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 10.5 } } } },
+          scales: { x: { grid: { display: false }, ticks: { font: { size: 9.5 } } }, y: { min: 0, max: 100, grid: { color: 'rgba(228,223,213,0.5)' }, ticks: { callback: (v) => `${v}%` } } },
         },
       });
     }
 
     function renderDriftCards() {
-      const grid = document.getElementById('drift-cards-grid');
-      const codes = ['1A', '2A_BF', '5A', '6A', '7A'];
-      grid.innerHTML = codes.map((c) => {
-        const h = getHotel(c);
-        const s = h.summary || {};
-        const d2 = (s.live_history_14d || {})['2p'];
-        const d3 = (s.live_history_14d || {})['3p'];
-        const p2First = d2 ? d2.first_jpy : s.live_2p_jpy;
-        const p2Now = s.live_2p_jpy;
-        const p2Diff = p2Now - p2First;
-        const p3First = d3 ? d3.first_jpy : s.live_3p_jpy;
-        const p3Now = s.live_3p_jpy;
-        const p3Diff = p3Now - p3First;
-        const badgeCls = p2Diff > 0 || p3Diff > 0 ? 'text-maple' : (p2Diff < 0 ? 'text-pine' : 'text-inkMuted');
-
+      document.getElementById('drift-cards-grid').innerHTML = ['1A', '2A_BF', '5A', '6A', '7A'].map((c) => {
+        const h = getHotel(c), s = h.summary || {};
+        const d2 = (s.live_history_14d || {})['2p'], d3 = (s.live_history_14d || {})['3p'];
+        const p2Diff = s.live_2p_jpy - (d2 ? d2.first_jpy : s.live_2p_jpy);
+        const p3Diff = s.live_3p_jpy - (d3 ? d3.first_jpy : s.live_3p_jpy);
+        const cls = p2Diff > 0 || p3Diff > 0 ? 'text-maple' : (p2Diff < 0 ? 'text-pine' : 'text-inkMuted');
         return `
-          <div class="rounded-xl bg-paper border border-stoneLine p-3 space-y-1">
-            <div class="flex items-center justify-between text-[11px]">
-              <strong class="text-ink">${escHtml(SHORT_NAMES[c].split(' (')[0])}</strong>
-              <span class="font-semibold ${badgeCls} tabular-nums">${p2Diff > 0 || p3Diff > 0 ? '▲ Rising' : (p2Diff < 0 ? '▼ Dipped' : '· Flat')}</span>
+          <div class="rounded-xl bg-paper border border-stoneLine p-2.5 text-[11px] space-y-0.5 tabular-nums">
+            <div class="flex items-center justify-between gap-1">
+              <strong class="text-ink truncate">${escHtml(SHORT_NAMES[c].split(' (')[0])}</strong>
+              <span class="font-semibold ${cls}">${p2Diff > 0 || p3Diff > 0 ? '▲' : (p2Diff < 0 ? '▼' : '·')}</span>
             </div>
-            <div class="text-[11px] text-inkSoft tabular-nums">
-              2p: ${fmtJpy(p2First)} -&gt; <strong>${fmtJpy(p2Now)}</strong> (${p2Diff >= 0 ? '+' : ''}${fmtJpy(p2Diff)})
-            </div>
-            <div class="text-[11px] text-inkSoft tabular-nums">
-              3p: ${fmtJpy(p3First)} -&gt; <strong>${fmtJpy(p3Now)}</strong> (${p3Diff >= 0 ? '+' : ''}${fmtJpy(p3Diff)})
-            </div>
-            <div class="text-[10px] text-inkMuted">Live drift: Dec 1 -&gt; Dec 14, 2026</div>
+            <div class="text-inkSoft">2p: ${p2Diff >= 0 ? '+' : ''}${fmtJpy(p2Diff)}</div>
+            <div class="text-inkSoft">3p: ${p3Diff >= 0 ? '+' : ''}${fmtJpy(p3Diff)}</div>
           </div>
         `;
       }).join('');
     }
 
     // =========================================================================
-    // SECTION 4: UOB 2-CARD MILES & PREPAYMENT SEQUENCER
+    // SECTION 5: RAW TABLE + CSV
     // =========================================================================
-    function buildRoomsInventory() {
-      const h1 = getHotel('1A').summary;
-      const h2 = getHotel(STATE.plan2a).summary;
-      const h5 = getHotel('5A').summary;
-      const h6 = getHotel('6A').summary;
-      const h7 = getHotel('7A').summary;
-      const jpy6a2p = STATE.room6a === 'essential_double' && h6.live_6a_essential_double_jpy
-        ? h6.live_6a_essential_double_jpy
-        : h6.live_2p_jpy;
-      const lbl6a2p = STATE.room6a === 'essential_double' ? '6A Sapporo 2p (Essential Double)' : '6A Sapporo 2p (Classy Twin)';
-
-      return {
-        '1A_2p': { id: '1A_2p', label: '1A Haneda 2p (Std Twin)', jpy: h1.live_2p_jpy, stop: 1, risk: 'High Cliff (<120d)' },
-        '1A_3p': { id: '1A_3p', label: '1A Haneda 3p (Triple)', jpy: h1.live_3p_jpy, stop: 1, risk: 'High Cliff (<120d)' },
-        '2A_2p': { id: '2A_2p', label: `${STATE.plan2a} Furano 2p (Hollywood Twin)`, jpy: h2.live_2p_jpy, stop: 2, risk: 'Seasonal · Pay-at-Prop Safe' },
-        '2A_3p': { id: '2A_3p', label: `${STATE.plan2a} Furano 3p (Deluxe Twin)`, jpy: h2.live_3p_jpy, stop: 2, risk: 'Seasonal · Pay-at-Prop Safe' },
-        '5A_2p': { id: '5A_2p', label: '5A Hakodate 2p (Std Twin)', jpy: h5.live_2p_jpy, stop: 5, risk: 'Drifting +3.5% · <60d SO' },
-        '5A_3p': { id: '5A_3p', label: '5A Hakodate 3p (Corner Twin)', jpy: h5.live_3p_jpy, stop: 5, risk: 'Moderate · Free-Cancel First' },
-        '6A_2p': { id: '6A_2p', label: lbl6a2p, jpy: jpy6a2p, stop: 6, risk: 'Extreme (+6.1%/mo)' },
-        '6A_3p': { id: '6A_3p', label: '6A Sapporo 3p (Scenic Triple)', jpy: h6.live_3p_jpy, stop: 6, risk: 'Extreme (100% <180d SO)' },
-        '7A_2p': { id: '7A_2p', label: '7A Ginza 2p (Std Twin RO)', jpy: h7.live_2p_jpy, stop: 7, risk: 'Extreme (100% <90d SO)' },
-        '7A_3p': { id: '7A_3p', label: '7A Ginza 3p (Std Triple RO)', jpy: h7.live_3p_jpy, stop: 7, risk: 'Extreme (100% <90d SO)' },
-      };
-    }
-
-    function evalBucketMiles(cardType, billedSgd) {
-      // UOB awards UNI$ per S$5 block rounded down
-      const eligibleBlocks = Math.floor(billedSgd / 5) * 5;
-      if (cardType === 'ladys') {
-        const capped = Math.min(eligibleBlocks, 1000);
-        const overflow = Math.max(0, eligibleBlocks - 1000);
-        const miles = Math.round(capped * 4.0 + overflow * 0.4);
-        const status = billedSgd <= 1000 ? 'OPTIMAL' : 'OVERFLOW';
-        return { miles, overflowSgd: Math.max(0, billedSgd - 1000), status };
-      }
-      if (cardType === 'vs') {
-        if (billedSgd < 1000) {
-          return { miles: Math.round(eligibleBlocks * 0.4), overflowSgd: 0, status: 'UNDER_MIN' };
-        }
-        const capped = Math.min(eligibleBlocks, 1200);
-        const overflow = Math.max(0, eligibleBlocks - 1200);
-        const miles = Math.round(capped * 4.0 + overflow * 0.4);
-        const status = billedSgd <= 1200 ? (billedSgd < 1025 ? 'TIGHT_FLOOR' : 'OPTIMAL') : 'OVERFLOW';
-        return { miles, overflowSgd: Math.max(0, billedSgd - 1200), status };
-      }
-      // On-site Oct 2027 compression across both cards combined (S$1,000 Lady's + S$1,200 VS = S$2,200 cap)
-      const capTotal = 2200;
-      const capped = Math.min(eligibleBlocks, capTotal);
-      const overflow = Math.max(0, eligibleBlocks - capTotal);
-      return { miles: Math.round(capped * 4.0 + overflow * 0.4), overflowSgd: Math.max(0, billedSgd - capTotal), status: overflow > 0 ? 'OVERFLOW' : 'OPTIMAL' };
-    }
-
-    function computePlanFor(strategyKey, inv) {
-      const mult = 1 + STATE.fcyPct / 100;
-      const toBilled = (jpy) => (jpy / STATE.fx) * mult;
-
-      let slots = [];
-      if (strategyKey === 'hybrid_4mo') {
-        // Smart pairing that hits UOB Visa Signature S$1,000-S$1,200 bullseyes and UOB Lady's <=S$1,000 caps
-        const vs2a3pBilled = toBilled(inv['2A_3p'].jpy);
-        const vs2a3pItems = vs2a3pBilled < 1025 ? ['2A_3p'] : ['2A_3p'];
-        slots = [
-          {
-            month: 'Month 1 (Dec 2026)',
-            card: 'vs',
-            cardName: 'UOB Visa Signature (Stmt Cycle 1)',
-            mode: 'Prepay Online (Official)',
-            items: ['7A_3p'],
-            note: 'Single-tx bullseye inside S$1,000-S$1,200. Locks 7A Ginza 3p (100% <90d sold-out risk).',
-          },
-          {
-            month: 'Month 1 (Dec 2026)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Dec Calendar Mo)",
-            mode: 'Prepay Online (Official)',
-            items: ['6A_3p'],
-            note: 'Locks #1 highest-risk room (6A Sapporo 3p, 100% sold out <180d) + qualifies for UOB Lady\'s Dec-Feb overseas draw.',
-          },
-          {
-            month: 'Month 2 (Jan 2027)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Jan Calendar Mo)",
-            mode: 'Prepay Online (Official)',
-            items: ['7A_2p'],
-            note: 'Near-100% utilization of Jan Lady\'s S$1,000 cap. Locks 7A Ginza 2p Twin (100% <90d sold-out risk).',
-          },
-          {
-            month: 'Month 2 (Jan 2027)',
-            card: 'vs',
-            cardName: 'UOB Visa Signature (Stmt Cycle 2)',
-            mode: 'Prepay Online (Official)',
-            items: ['6A_2p', '1A_2p', '1A_3p'],
-            note: STATE.room6a === 'essential_double'
-              ? 'Pairs 6A Essential Double + both 1A Haneda rooms cleanly into the S$1,000-S$1,200 band (locks 1A 27th-pct floor before <120d cliff).'
-              : 'Classy Twin + both 1A rooms exceeds S$1,200 slightly; move 1A to a separate Lady\'s month or Pay-at-Property.',
-          },
-          {
-            month: 'Month 3 (Feb 2027)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Feb Calendar Mo)",
-            mode: 'Prepay Online (Official)',
-            items: ['5A_3p'],
-            note: 'Locks 5A Hakodate 3p Corner Twin under S$1,000 cap (last month of Lady\'s overseas draw promo).',
-          },
-          {
-            month: 'Month 3 (Feb 2027)',
-            card: 'vs',
-            cardName: 'UOB Visa Signature (Stmt Cycle 3)',
-            mode: 'Prepay Online (or Pay-at-Prop)',
-            items: ['5A_2p', '2A_2p'],
-            note: 'Pairs 5A 2p + 2A 2p into S$1,000-S$1,200 band. Hold both as Free-Cancel now; only prepay once BF vs RO is finalized.',
-          },
-          {
-            month: 'Month 4 (Mar 2027)',
-            card: 'vs',
-            cardName: 'UOB Visa Signature (Stmt Cycle 4)',
-            mode: 'Prepay Last (or Pay-at-Prop)',
-            items: vs2a3pItems,
-            note: STATE.plan2a === '2A_BF'
-              ? '2A_BF 3p (~S$1,147 billed) hits the exact S$1,000-S$1,200 Visa Sig bullseye. Hold Free-Cancel first to watch for Dormy dips.'
-              : 'WARNING: 2A_RO 3p (~S$1,012 billed) sits right on the S$1,000 Visa Sig cliff! Add ~S$40 other FCY spend in that statement cycle or pay on Lady\'s if JPY softens.',
-          },
-        ];
-      } else if (strategyKey === 'conservative_pa') {
-        slots = [
-          {
-            month: 'Month 1 (Dec 2026)',
-            card: 'vs',
-            cardName: 'UOB Visa Signature (Stmt Cycle 1)',
-            mode: 'Prepay Online (High-Risk)',
-            items: ['7A_3p'],
-            note: 'Locks 7A Ginza 3p (100% <90d sold out) inside S$1,000-S$1,200 bullseye.',
-          },
-          {
-            month: 'Month 1 (Dec 2026)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Dec Calendar Mo)",
-            mode: 'Prepay Online (High-Risk)',
-            items: ['6A_3p'],
-            note: 'Locks 6A Sapporo 3p (100% <180d sold out) cleanly under S$1,000.',
-          },
-          {
-            month: 'Month 2 (Jan 2027)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Jan Calendar Mo)",
-            mode: 'Prepay Online (High-Risk)',
-            items: ['7A_2p'],
-            note: 'Locks 7A Ginza 2p Twin (100% <90d sold out) cleanly under S$1,000.',
-          },
-          {
-            month: 'Month 3 (Feb 2027)',
-            card: 'ladys',
-            cardName: "UOB Lady's Card (Feb Calendar Mo)",
-            mode: 'Prepay Online (High-Risk)',
-            items: ['6A_2p'],
-            note: 'Locks 6A Sapporo 2p (+6.1%/mo escalation) cleanly under S$1,000.',
-          },
-          {
-            month: 'Oct 2027 (On-Site Check-In)',
-            card: 'onsite_both',
-            cardName: "UOB Lady's + Visa Sig (Oct 2027 Combined Cap S$2,200)",
-            mode: 'Book Free-Cancel Now · Pay at Property',
-            items: ['1A_2p', '1A_3p', '5A_2p', '5A_3p', '2A_2p', '2A_3p'],
-            note: 'Book Free-Cancel now to lock all rates, then pay at check-in. Keeps maximum cash & FX flexibility, but overflows Oct 2027 monthly caps.',
-          },
-        ];
-      } else {
-        slots = [
-          {
-            month: 'Oct 2027 (All 5 Stops at Check-In)',
-            card: 'onsite_both',
-            cardName: "UOB Lady's (S$1,000) + Visa Sig (S$1,200) = S$2,200 Total Cap",
-            mode: 'Book Free-Cancel Now · Pay All at Property',
-            items: ['1A_2p', '1A_3p', '2A_2p', '2A_3p', '5A_2p', '5A_3p', '6A_2p', '6A_3p', '7A_2p', '7A_3p'],
-            note: 'Even though Free-Cancel protects room prices, paying all 10 rooms during Oct 15-31, 2027 busts both monthly caps by ~S$4,900+ (earning just 0.4 mpd on the excess).',
-          },
-        ];
-      }
-
-      let totalJpy = 0;
-      let totalBilled = 0;
-      let totalMiles = 0;
-      let totalOverflow = 0;
-
-      const enriched = slots.map((sl) => {
-        const roomObjs = sl.items.map((id) => inv[id]);
-        const jpy = roomObjs.reduce((a, r) => a + (r.jpy || 0), 0);
-        const midSgd = jpy / STATE.fx;
-        const billedSgd = midSgd * mult;
-        const ev = evalBucketMiles(sl.card, billedSgd);
-        totalJpy += jpy;
-        totalBilled += billedSgd;
-        totalMiles += ev.miles;
-        totalOverflow += ev.overflowSgd;
-        return { ...sl, roomObjs, jpy, midSgd, billedSgd, ...ev };
-      });
-
-      const effMpd = totalBilled > 0 ? totalMiles / totalBilled : 0;
-      const fcyFeeSgd = totalBilled - (totalJpy / STATE.fx);
-      const cpmCents = totalMiles > 0 ? (fcyFeeSgd / totalMiles) * 100 : 0;
-
-      return { slots: enriched, totalJpy, totalMidSgd: totalJpy / STATE.fx, totalBilled, totalMiles, totalOverflow, effMpd, fcyFeeSgd, cpmCents };
-    }
-
-    function renderSequencer() {
-      const inv = buildRoomsInventory();
-      const cur = computePlanFor(STATE.strategy, inv);
-      const planA = computePlanFor('hybrid_4mo', inv);
-      const planC = computePlanFor('all_property', inv);
-
-      // Update top hero KPIs to stay 100% synchronized with FX/overrides
-      document.getElementById('kpi-total-jpy').textContent = fmtJpy(planA.totalJpy);
-      document.getElementById('kpi-total-sgd').textContent = `${fmtSgd(planA.totalMidSgd)} mid · ${fmtSgd(planA.totalBilled)} w/ FCY`;
-      document.getElementById('kpi-miles-4mo').textContent = `${planA.totalMiles.toLocaleString()} mi`;
-      const milesLost = Math.max(0, planA.totalMiles - planC.totalMiles);
-      document.getElementById('kpi-miles-lost').textContent = `-${milesLost.toLocaleString()} mi`;
-
-      const sumEl = document.getElementById('seq-summary-strip');
-      sumEl.innerHTML = `
-        <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
-          <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">Total 10-Room Spend</div>
-          <div class="text-base font-bold text-ink tabular-nums mt-0.5">${fmtJpy(cur.totalJpy)}</div>
-          <div class="text-[11px] text-inkSoft tabular-nums">${fmtSgd2(cur.totalMidSgd)} mid · ${fmtSgd2(cur.totalBilled)} billed</div>
-        </div>
-        <div class="rounded-xl bg-pine-light/70 border border-pine-border p-3.5">
-          <div class="text-[10px] uppercase tracking-wider font-semibold text-pine">Total KrisFlyer Miles</div>
-          <div class="text-base font-bold text-pine tabular-nums mt-0.5">${cur.totalMiles.toLocaleString()} miles</div>
-          <div class="text-[11px] text-pine/80 tabular-nums">Effective ${cur.effMpd.toFixed(2)} mpd</div>
-        </div>
-        <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
-          <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">Cap Overflow (0.4 mpd)</div>
-          <div class="text-base font-bold ${cur.totalOverflow > 10 ? 'text-maple' : 'text-pine'} tabular-nums mt-0.5">${fmtSgd2(cur.totalOverflow)}</div>
-          <div class="text-[11px] text-inkSoft">${cur.totalOverflow > 10 ? 'Spillover above monthly caps' : 'Cleanly inside caps'}</div>
-        </div>
-        <div class="rounded-xl bg-paper border border-stoneLine p-3.5">
-          <div class="text-[10px] uppercase tracking-wider font-semibold text-inkMuted">Est. 3.25% FCY Cost / Mile</div>
-          <div class="text-base font-bold text-ink tabular-nums mt-0.5">${cur.cpmCents.toFixed(2)}c / mile</div>
-          <div class="text-[11px] text-inkSoft tabular-nums">Total FCY fee ~${fmtSgd2(cur.fcyFeeSgd)}</div>
-        </div>
-      `;
-
-      const gridEl = document.getElementById('seq-schedule-grid');
-      gridEl.innerHTML = cur.slots.map((sl) => {
-        const capMax = sl.card === 'ladys' ? 1000 : (sl.card === 'vs' ? 1200 : 2200);
-        const pctFill = Math.min(100, Math.round((sl.billedSgd / capMax) * 100));
-        const stBadge =
-          sl.status === 'OPTIMAL' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine text-white">✓ 4.0 mpd Sweet Spot</span>` :
-          sl.status === 'TIGHT_FLOOR' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm text-white">⚠ Near S$1,000 Floor</span>` :
-          sl.status === 'UNDER_MIN' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-maple text-white">✗ Below S$1K Min (0.4 mpd)</span>` :
-          `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-maple text-white">▲ Cap Overflow (${fmtSgd(sl.overflowSgd)})</span>`;
-
-        const barColor = sl.status === 'OPTIMAL' ? 'bg-pine' : (sl.status === 'TIGHT_FLOOR' ? 'bg-amberWarm' : 'bg-maple');
-        const cardTint = sl.card === 'ladys' ? 'border-plum-border bg-plum-light/25' : (sl.card === 'vs' ? 'border-amberWarm-border bg-amberWarm-light/25' : 'border-stoneLine bg-paper');
-
-        return `
-          <div class="rounded-xl border p-4 space-y-2.5 ${cardTint}">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="text-[10.5px] uppercase tracking-wider font-semibold text-maple">${escHtml(sl.month)} · ${escHtml(sl.mode)}</div>
-                <div class="font-semibold text-sm text-ink mt-0.5">${escHtml(sl.cardName)}</div>
-              </div>
-              ${stBadge}
-            </div>
-
-            <div class="divide-y divide-stoneLine/60 bg-white/80 rounded-lg border border-stoneLine/70 px-3 py-1">
-              ${sl.roomObjs.map((r) => `
-                <div class="py-1.5 flex items-center justify-between gap-2 text-xs">
-                  <span class="font-medium text-ink">${escHtml(r.label)}</span>
-                  <span class="tabular-nums text-inkSoft whitespace-nowrap">${fmtJpy(r.jpy)} · <strong class="text-ink">${fmtSgd((r.jpy / STATE.fx) * (1 + STATE.fcyPct / 100))}</strong></span>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[11px] tabular-nums">
-                <span class="text-inkSoft">Est. Billed (incl. ${STATE.fcyPct}% FCY): <strong class="text-ink">${fmtSgd2(sl.billedSgd)}</strong> / S$${capMax.toLocaleString()} cap</span>
-                <span class="font-bold text-pine">+${sl.miles.toLocaleString()} mi</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-sand border border-stoneLine/70 overflow-hidden">
-                <div class="h-full rounded-full ${barColor}" style="width:${pctFill}%"></div>
-              </div>
-            </div>
-
-            <p class="text-[11.5px] text-inkSoft leading-relaxed">${escHtml(sl.note)}</p>
-          </div>
-        `;
-      }).join('');
-
-      const cmpEl = document.getElementById('seq-compare-box');
-      const planB = computePlanFor('conservative_pa', inv);
-      cmpEl.innerHTML = `
-        <strong class="text-ink">Strategy Comparison (All 10 Open Rooms):</strong>
-        <strong>Option A (4-Mo Hybrid)</strong> earns <strong class="text-pine">${planA.totalMiles.toLocaleString()} miles</strong> (${planA.effMpd.toFixed(2)} mpd, ${planA.cpmCents.toFixed(2)}c/mi) vs.
-        <strong>Option B (Prepay 6A+7A Only, rest Pay-at-Property)</strong> at <strong>${planB.totalMiles.toLocaleString()} miles</strong> (${planB.effMpd.toFixed(2)} mpd) vs.
-        <strong>Option C (Pay All at Property in Oct 2027)</strong> at <strong class="text-maple">${planC.totalMiles.toLocaleString()} miles</strong> (${planC.effMpd.toFixed(2)} mpd, losing <strong>${milesLost.toLocaleString()} miles</strong> to Oct cap overflow).
-        Remember: Stops 3 (Tamanoyu) and 4 (Nonokaze) will ALSO open later in 2027 (~S$4,000+ combined), so clearing the 5 open stops early keeps your mid-2027 card caps completely free for the two expensive onsen ryokans!
-      `;
-    }
-
-    // =========================================================================
-    // SECTION 6: RAW SAMPLE TABLE + CSV EXPORT
-    // =========================================================================
-    function getFilteredRawRows() {
-      const fHotel = document.getElementById('raw-filter-hotel').value;
-      const fRegime = document.getElementById('raw-filter-regime').value;
-      const fStatus = document.getElementById('raw-filter-status').value;
-
+    function getFilteredRows() {
+      const fH = document.getElementById('raw-filter-hotel').value;
+      const fR = document.getElementById('raw-filter-regime').value;
+      const fS = document.getElementById('raw-filter-status').value;
       const rows = [];
       (STATE.data.hotels || []).forEach((h) => {
-        if (fHotel !== 'ALL' && h.code !== fHotel) return;
+        if (fH !== 'ALL' && h.code !== fH) return;
         (h.samples || []).forEach((s) => {
-          if (fRegime === 'shoulder' && s.is_peak_or_high) return;
-          if (fRegime === 'peak' && !s.is_peak_or_high) return;
-          const r2 = s.rooms['2p'] || {};
-          const r3 = s.rooms['3p'] || {};
-          const bothAvail = r2.status === 'AVAILABLE' && r3.status === 'AVAILABLE';
+          if (fR === 'shoulder' && s.is_peak_or_high) return;
+          if (fR === 'peak' && !s.is_peak_or_high) return;
+          const r2 = s.rooms['2p'] || {}, r3 = s.rooms['3p'] || {};
+          const both = r2.status === 'AVAILABLE' && r3.status === 'AVAILABLE';
           const anySO = ['HOTEL_SOLD_OUT', 'TARGET_SOLD_OUT'].includes(r2.status) || ['HOTEL_SOLD_OUT', 'TARGET_SOLD_OUT'].includes(r3.status);
-          if (fStatus === 'AVAIL' && !bothAvail) return;
-          if (fStatus === 'SOLD_OUT' && !anySO) return;
+          if (fS === 'AVAIL' && !both) return;
+          if (fS === 'SOLD_OUT' && !anySO) return;
           rows.push({ h, s, r2, r3 });
         });
       });
@@ -1571,29 +1031,23 @@
     }
 
     function renderRawTable() {
-      const rows = getFilteredRawRows();
+      const rows = getFilteredRows();
       document.getElementById('raw-count-badge').textContent = `${rows.length} rows`;
-      const tbody = document.getElementById('raw-table-body');
-
-      tbody.innerHTML = rows.map(({ h, s, r2, r3 }) => {
+      document.getElementById('raw-table-body').innerHTML = rows.map(({ h, s, r2, r3 }) => {
         const isLive = s.checkin === h.live_checkin;
-        const p2Txt = r2.total_jpy ? fmtJpy(r2.total_jpy) : `<span class="text-maple font-semibold">${escHtml(r2.status)}</span>`;
-        const p3Txt = r3.total_jpy ? fmtJpy(r3.total_jpy) : `<span class="text-maple font-semibold">${escHtml(r3.status)}</span>`;
-        const comb = r2.total_jpy && r3.total_jpy ? `${fmtJpy(r2.total_jpy + r3.total_jpy)} <span class="text-inkMuted">(${fmtSgd((r2.total_jpy + r3.total_jpy) / STATE.fx)})</span>` : '<span class="text-inkMuted">-</span>';
-        const regCls = isLive ? 'bg-pine text-white font-semibold' : (s.is_peak_or_high ? 'bg-maple/15 text-maple font-semibold' : 'bg-sand text-inkSoft');
-
+        const comb = r2.total_jpy && r3.total_jpy ? fmtJpy(r2.total_jpy + r3.total_jpy) : '-';
         return `
-          <tr class="${isLive ? 'bg-pine-light/40' : 'hover:bg-sand/30'}">
-            <td class="py-2 px-3 font-medium text-ink whitespace-nowrap">${escHtml(SHORT_NAMES[h.code] || h.code)}</td>
-            <td class="py-2 px-3 tabular-nums whitespace-nowrap">${escHtml(s.checkin)} -&gt; ${escHtml(s.checkout)}</td>
-            <td class="py-2 px-3 text-right tabular-nums">+${s.lead_days}d</td>
-            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] ${regCls}">${escHtml(s.holiday_label)}</span></td>
-            <td class="py-2 px-3 text-right tabular-nums">${p2Txt}</td>
-            <td class="py-2 px-3 text-right tabular-nums">${p3Txt}</td>
-            <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${comb}</td>
-            <td class="py-2 px-3 whitespace-nowrap">
-              ${r2.url ? `<a href="${escHtml(r2.url)}" target="_blank" rel="noopener" class="text-pine hover:underline font-medium mr-2">2p ↗</a>` : ''}
-              ${r3.url ? `<a href="${escHtml(r3.url)}" target="_blank" rel="noopener" class="text-plum hover:underline font-medium">3p ↗</a>` : ''}
+          <tr class="${isLive ? 'bg-pine-light/50 font-semibold' : ''}">
+            <td class="py-1.5 px-2.5 whitespace-nowrap">${escHtml(SHORT_NAMES[h.code])}</td>
+            <td class="py-1.5 px-2.5 tabular-nums whitespace-nowrap">${escHtml(s.checkin)}</td>
+            <td class="py-1.5 px-2.5 text-right tabular-nums">+${s.lead_days}d</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">${escHtml(s.holiday_label)}</td>
+            <td class="py-1.5 px-2.5 text-right tabular-nums">${r2.total_jpy ? fmtJpy(r2.total_jpy) : '<span class="text-maple">SO</span>'}</td>
+            <td class="py-1.5 px-2.5 text-right tabular-nums">${r3.total_jpy ? fmtJpy(r3.total_jpy) : '<span class="text-maple">SO</span>'}</td>
+            <td class="py-1.5 px-2.5 text-right tabular-nums">${comb}</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              ${r2.url ? `<a href="${escHtml(r2.url)}" target="_blank" rel="noopener" class="text-pine hover:underline mr-1.5">2p</a>` : ''}
+              ${r3.url ? `<a href="${escHtml(r3.url)}" target="_blank" rel="noopener" class="text-plum hover:underline">3p</a>` : ''}
             </td>
           </tr>
         `;
@@ -1601,127 +1055,64 @@
     }
 
     function exportCsv() {
-      const rows = getFilteredRawRows();
-      const hdr = ['code', 'hotel', 'checkin', 'checkout', 'lead_days', 'season_regime', 'holiday_label', 'status_2p', 'total_2p_jpy', 'status_3p', 'total_3p_jpy', 'combined_jpy', 'combined_sgd'];
-      const lines = [hdr.join(',')];
+      const rows = getFilteredRows();
+      const lines = ['code,hotel,checkin,checkout,lead_days,season,status_2p,jpy_2p,status_3p,jpy_3p'];
       rows.forEach(({ h, s, r2, r3 }) => {
-        const comb = r2.total_jpy && r3.total_jpy ? r2.total_jpy + r3.total_jpy : '';
-        const combSgd = comb ? (comb / STATE.fx).toFixed(2) : '';
-        const vals = [
-          h.code, `"${String(h.hotel).replace(/"/g, '""')}"`, s.checkin, s.checkout, s.lead_days,
-          s.season_regime, `"${String(s.holiday_label).replace(/"/g, '""')}"`,
-          r2.status, r2.total_jpy || '', r3.status, r3.total_jpy || '', comb, combSgd,
-        ];
-        lines.push(vals.join(','));
+        lines.push([h.code, `"${h.hotel}"`, s.checkin, s.checkout, s.lead_days, `"${s.holiday_label}"`, r2.status, r2.total_jpy || '', r3.status, r3.total_jpy || ''].join(','));
       });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'hokkaido_2027_hotel_leadtime_cdp.csv';
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'hokkaido_2027_full_window_cdp.csv';
       a.click();
     }
 
-    // =========================================================================
-    // PILLS & EVENT WIRING
-    // =========================================================================
     function updatePillsUI() {
-      const curvePills = document.getElementById('hotel-selector-pills');
-      const allCodes = ['ALL', '6A', '7A', '1A', '5A', '2A_BF', '2A_RO'];
-      curvePills.innerHTML = allCodes.map((c) => {
-        const active = STATE.selectedHotel === c;
-        const lbl = c === 'ALL' ? 'All 5 Hotels (Indexed = 100)' : SHORT_NAMES[c];
-        return `<button type="button" data-sel-hotel="${c}" class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${active ? 'bg-ink text-paper' : 'bg-sand text-inkSoft hover:bg-stoneLine/70'}">${escHtml(lbl)}</button>`;
+      const cPills = document.getElementById('hotel-selector-pills');
+      cPills.innerHTML = ['ALL', '6A', '7A', '1A', '5A', '2A_BF'].map((c) => {
+        const on = STATE.selectedHotel === c;
+        return `<button type="button" data-sel-hotel="${c}" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer ${on ? 'bg-ink text-paper' : 'bg-sand text-inkSoft hover:bg-stoneLine/70'}">${c === 'ALL' ? 'All 5 Indexed' : SHORT_NAMES[c]}</button>`;
       }).join('');
-      curvePills.querySelectorAll('button[data-sel-hotel]').forEach((b) => {
-        b.addEventListener('click', () => {
-          STATE.selectedHotel = b.getAttribute('data-sel-hotel');
-          if (STATE.selectedHotel !== 'ALL') STATE.bucketHotel = STATE.selectedHotel;
-          updatePillsUI();
-          renderForwardChart();
-          renderBucketCharts();
-        });
-      });
+      cPills.querySelectorAll('button[data-sel-hotel]').forEach((b) => b.addEventListener('click', () => {
+        STATE.selectedHotel = b.getAttribute('data-sel-hotel');
+        if (STATE.selectedHotel !== 'ALL') STATE.bucketHotel = STATE.selectedHotel;
+        updatePillsUI(); renderForwardChart(); renderBucketCharts();
+      }));
 
       const bPills = document.getElementById('bucket-hotel-pills');
-      const bCodes = ['6A', '7A', '1A', '5A', '2A_BF', '2A_RO'];
-      bPills.innerHTML = bCodes.map((c) => {
-        const active = STATE.bucketHotel === c;
-        return `<button type="button" data-b-hotel="${c}" class="px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${active ? 'bg-pine text-white' : 'bg-sand text-inkSoft hover:bg-stoneLine/70'}">${escHtml(SHORT_NAMES[c])}</button>`;
+      bPills.innerHTML = ['6A', '7A', '1A', '5A', '2A_BF'].map((c) => {
+        const on = STATE.bucketHotel === c;
+        return `<button type="button" data-b-hotel="${c}" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer ${on ? 'bg-pine text-white' : 'bg-sand text-inkSoft hover:bg-stoneLine/70'}">${SHORT_NAMES[c]}</button>`;
       }).join('');
-      bPills.querySelectorAll('button[data-b-hotel]').forEach((b) => {
-        b.addEventListener('click', () => {
-          STATE.bucketHotel = b.getAttribute('data-b-hotel');
-          updatePillsUI();
-          renderBucketCharts();
-        });
-      });
+      bPills.querySelectorAll('button[data-b-hotel]').forEach((b) => b.addEventListener('click', () => {
+        STATE.bucketHotel = b.getAttribute('data-b-hotel');
+        updatePillsUI(); renderBucketCharts();
+      }));
 
       document.querySelectorAll('.occ-btn').forEach((b) => {
         const on = b.getAttribute('data-occ') === STATE.occ;
-        b.className = `occ-btn px-3 py-1 rounded-full transition-colors cursor-pointer ${on ? 'bg-ink text-paper font-semibold' : 'text-inkSoft font-medium hover:text-ink'}`;
+        b.className = `occ-btn px-2.5 py-1 rounded-full cursor-pointer ${on ? 'bg-ink text-paper font-semibold' : 'text-inkSoft font-medium'}`;
       });
       document.querySelectorAll('.ccy-btn').forEach((b) => {
         const on = b.getAttribute('data-ccy') === STATE.ccy;
-        b.className = `ccy-btn px-2.5 py-1 rounded-full transition-colors cursor-pointer ${on ? 'bg-pine text-white font-semibold' : 'text-inkSoft font-medium hover:text-ink'}`;
+        b.className = `ccy-btn px-2 py-1 rounded-full cursor-pointer ${on ? 'bg-pine text-white font-semibold' : 'text-inkSoft font-medium'}`;
       });
     }
 
     function wireControls() {
-      document.querySelectorAll('.occ-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          STATE.occ = b.getAttribute('data-occ');
-          updatePillsUI();
-          renderForwardChart();
-        });
-      });
-      document.querySelectorAll('.ccy-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          STATE.ccy = b.getAttribute('data-ccy');
-          updatePillsUI();
-          renderForwardChart();
-          renderBucketCharts();
-        });
-      });
-      document.getElementById('chk-exclude-peak').addEventListener('change', (e) => {
-        STATE.excludePeak = e.target.checked;
-        renderForwardChart();
-      });
-      document.getElementById('chk-show-bands').addEventListener('change', (e) => {
-        STATE.showBands = e.target.checked;
-        renderForwardChart();
-      });
-      document.getElementById('chk-6a-extra').addEventListener('change', (e) => {
-        STATE.show6aExtra = e.target.checked;
-        renderForwardChart();
-      });
-      document.getElementById('chk-bucket-shoulder').addEventListener('change', (e) => {
-        STATE.bucketShoulderOnly = e.target.checked;
-        renderBucketCharts();
-      });
-
-      ['seq-strategy', 'seq-2a-plan', 'seq-6a-room', 'seq-fx', 'seq-fcy'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', () => {
-          STATE.strategy = document.getElementById('seq-strategy').value;
-          STATE.plan2a = document.getElementById('seq-2a-plan').value;
-          STATE.room6a = document.getElementById('seq-6a-room').value;
-          const fx = parseFloat(document.getElementById('seq-fx').value);
-          const fcy = parseFloat(document.getElementById('seq-fcy').value);
-          if (Number.isFinite(fx) && fx > 50) {
-            STATE.fx = fx;
-            document.getElementById('hdr-fx-badge').textContent = `FX ¥${fx.toFixed(2)}/S$`;
-          }
-          if (Number.isFinite(fcy) && fcy >= 0 && fcy <= 10) STATE.fcyPct = fcy;
-          renderVerdictMatrix();
-          renderForwardChart();
-          renderBucketCharts();
-          renderSequencer();
-          renderRawTable();
-        });
-      });
-
-      ['raw-filter-hotel', 'raw-filter-regime', 'raw-filter-status'].forEach((id) => {
-        document.getElementById(id).addEventListener('change', renderRawTable);
-      });
+      document.querySelectorAll('.occ-btn').forEach((b) => b.addEventListener('click', () => { STATE.occ = b.getAttribute('data-occ'); updatePillsUI(); renderForwardChart(); }));
+      document.querySelectorAll('.ccy-btn').forEach((b) => b.addEventListener('click', () => { STATE.ccy = b.getAttribute('data-ccy'); updatePillsUI(); renderForwardChart(); renderBucketCharts(); }));
+      document.getElementById('chk-exclude-peak').addEventListener('change', (e) => { STATE.excludePeak = e.target.checked; renderForwardChart(); });
+      document.getElementById('chk-show-bands').addEventListener('change', (e) => { STATE.showBands = e.target.checked; renderForwardChart(); });
+      document.getElementById('chk-6a-extra').addEventListener('change', (e) => { STATE.show6aExtra = e.target.checked; renderForwardChart(); });
+      document.getElementById('chk-bucket-shoulder').addEventListener('change', (e) => { STATE.bucketShoulderOnly = e.target.checked; renderBucketCharts(); });
+      ['seq-strategy', 'seq-6a-room', 'seq-fx'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
+        STATE.strategy = document.getElementById('seq-strategy').value;
+        STATE.room6a = document.getElementById('seq-6a-room').value;
+        const fx = parseFloat(document.getElementById('seq-fx').value);
+        if (Number.isFinite(fx) && fx > 50) { STATE.fx = fx; document.getElementById('hdr-fx-badge').textContent = `¥${fx.toFixed(2)}/S$`; }
+        renderSequencer(); renderScorecard(); renderForwardChart(); renderBucketCharts();
+      }));
+      ['raw-filter-hotel', 'raw-filter-regime', 'raw-filter-status'].forEach((id) => document.getElementById(id).addEventListener('change', renderRawTable));
       document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
     }
 
@@ -1732,11 +1123,10 @@
         const meta = STATE.data.metadata || {};
         STATE.fx = Number(meta.fx_jpy_per_sgd) || 124.25;
         document.getElementById('seq-fx').value = STATE.fx.toFixed(2);
-        document.getElementById('hdr-fx-badge').textContent = `FX ¥${STATE.fx.toFixed(2)}/S$`;
-        document.getElementById('hdr-probe-stamp').textContent = `Probed ${meta.generated_at_jst || ''}`;
-        document.getElementById('kpi-probes-txt').textContent = `${Number(meta.total_room_probes || 0).toLocaleString('en-US')}`;
+        document.getElementById('hdr-fx-badge').textContent = `¥${STATE.fx.toFixed(2)}/S$`;
+        document.getElementById('hdr-probe-stamp').textContent = `CDP ${meta.generated_at_jst || ''}`;
+        document.getElementById('hdr-probes-pill').textContent = `${meta.total_room_probes || 0} CDP probes (thru Nov 2027)`;
 
-        // Populate raw hotel dropdown
         const sel = document.getElementById('raw-filter-hotel');
         (STATE.data.hotels || []).forEach((h) => {
           const opt = document.createElement('option');
@@ -1747,18 +1137,17 @@
 
         banner.classList.add('hidden');
         document.getElementById('app-content').classList.remove('hidden');
-
         wireControls();
         updatePillsUI();
-        renderVerdictMatrix();
+        renderSequencer();
+        renderScorecard();
         renderForwardChart();
         renderBucketCharts();
         renderDriftCards();
-        renderSequencer();
         renderRawTable();
       } catch (err) {
-        banner.className = 'rounded-2xl bg-maple/10 border border-maple/30 p-6 text-center text-sm text-maple font-medium';
-        banner.textContent = `Failed to load hotel_leadtime_study_2027.json: ${err && err.message ? err.message : err}`;
+        banner.className = 'rounded-2xl bg-maple/10 border border-maple/30 p-6 text-center text-sm text-maple';
+        banner.textContent = `Failed to load dataset: ${err.message || err}`;
       }
     }
 

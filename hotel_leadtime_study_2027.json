@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "metadata": {
-    "generated_at_jst": "2026-12-15 00:45 JST",
+    "generated_at_jst": "2026-12-15 19:01 JST",
     "probe_date_jst": "2026-12-15",
     "fx_jpy_per_sgd": 124.25,
     "driver_used": "sb_cdp (cdp)",
-    "total_hotels": 6,
-    "total_room_probes": 374,
+    "total_hotels": 5,
+    "total_room_probes": 330,
     "elapsed_sec": 0.0
   },
   "season_bands": [
@@ -174,22 +174,22 @@
         "shoulder_median_2p_jpy": 27150,
         "shoulder_median_3p_jpy": 28641,
         "shoulder_median_combined_jpy": 55791,
-        "shoulder_min_combined_jpy": 51221,
+        "shoulder_min_combined_jpy": 48190,
         "shoulder_max_combined_jpy": 81334,
-        "live_percentile_2p": 23.3,
-        "live_percentile_3p": 26.9,
-        "live_percentile_combined": 26.9,
+        "live_percentile_2p": 23.7,
+        "live_percentile_3p": 26.5,
+        "live_percentile_combined": 26.5,
         "near_90d_sold_out_pct_2p": 0.0,
         "near_90d_sold_out_pct_3p": 0.0,
         "slope_shoulder_2p": {
-          "n_points": 15,
-          "jpy_change_per_30d_waiting": 1129,
-          "pct_change_per_30d_waiting": 3.73
+          "n_points": 19,
+          "jpy_change_per_30d_waiting": 929,
+          "pct_change_per_30d_waiting": 3.16
         },
         "slope_shoulder_3p": {
-          "n_points": 13,
-          "jpy_change_per_30d_waiting": 1868,
-          "pct_change_per_30d_waiting": 5.43
+          "n_points": 17,
+          "jpy_change_per_30d_waiting": 1580,
+          "pct_change_per_30d_waiting": 4.81
         },
         "live_history_14d": {
           "2p": {
@@ -446,12 +446,24 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
+              "sample_count": 4,
+              "available_count": 4,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 26346,
+              "min_jpy": 23134,
+              "max_jpy": 27150
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
               "sample_count": 3,
               "available_count": 3,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 27150,
-              "min_jpy": 25542,
+              "min_jpy": 27150,
               "max_jpy": 27150
             }
           ],
@@ -532,12 +544,24 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
+              "sample_count": 4,
+              "available_count": 4,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 27928,
+              "min_jpy": 25056,
+              "max_jpy": 28641
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
               "sample_count": 3,
               "available_count": 3,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 28641,
-              "min_jpy": 27216,
+              "min_jpy": 28641,
               "max_jpy": 28641
             }
           ]
@@ -620,12 +644,24 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
+              "sample_count": 4,
+              "available_count": 4,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 26346,
+              "min_jpy": 23134,
+              "max_jpy": 27150
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
               "sample_count": 3,
               "available_count": 3,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 27150,
-              "min_jpy": 25542,
+              "min_jpy": 27150,
               "max_jpy": 27150
             }
           ],
@@ -706,12 +742,24 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
+              "sample_count": 4,
+              "available_count": 4,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 27928,
+              "min_jpy": 25056,
+              "max_jpy": 28641
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
               "sample_count": 3,
               "available_count": 3,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 28641,
-              "min_jpy": 27216,
+              "min_jpy": 28641,
               "max_jpy": 28641
             }
           ]
@@ -1876,16 +1924,258 @@
               "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F29&checkout=2027%2F10%2F30&adults=3&room_count=1&locale=en&currency=JPY"
             }
           }
+        },
+        {
+          "checkin": "2027-11-05",
+          "checkout": "2027-11-06",
+          "lead_days": 325,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 23134,
+              "per_night_jpy": 23134,
+              "room_label": "Standard Twin Room (23 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 22330,
+              "date_echo": true,
+              "note": "rooms=16 prices=[22330, 23134, 23642, 24494]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "standard_double_23": 23134
+              },
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F05&checkout=2027%2F11%2F06&adults=2&room_count=1&locale=en&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 25056,
+              "per_night_jpy": 25056,
+              "room_label": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 25056,
+              "date_echo": true,
+              "note": "rooms=6 prices=[25056, 26622, 27840, 29580]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F05&checkout=2027%2F11%2F06&adults=3&room_count=1&locale=en&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-12",
+          "checkout": "2027-11-13",
+          "lead_days": 332,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 27150,
+              "per_night_jpy": 27150,
+              "room_label": "Standard Twin Room (23 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 26346,
+              "date_echo": true,
+              "note": "rooms=16 prices=[26346, 27150, 27896, 28746]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "standard_double_23": 27150
+              },
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F12&checkout=2027%2F11%2F13&adults=2&room_count=1&locale=en&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 28641,
+              "per_night_jpy": 28641,
+              "room_label": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 28641,
+              "date_echo": true,
+              "note": "rooms=6 prices=[28641, 30432, 31824, 33813]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F12&checkout=2027%2F11%2F13&adults=3&room_count=1&locale=en&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-19",
+          "checkout": "2027-11-20",
+          "lead_days": 339,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 27150,
+              "per_night_jpy": 27150,
+              "room_label": "Standard Twin Room (23 m²) (RO · Member)",
+              "options_count": 6,
+              "lowest_any_jpy": 26346,
+              "date_echo": true,
+              "note": "rooms=15 prices=[26346, 27150, 27896, 28746]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "standard_double_23": 27150,
+                "excel_twin_28": 30362
+              },
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F19&checkout=2027%2F11%2F20&adults=2&room_count=1&locale=en&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 28641,
+              "per_night_jpy": 28641,
+              "room_label": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 28641,
+              "date_echo": true,
+              "note": "rooms=6 prices=[28641, 30432, 31824, 33813]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F19&checkout=2027%2F11%2F20&adults=3&room_count=1&locale=en&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-26",
+          "checkout": "2027-11-27",
+          "lead_days": 346,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 27150,
+              "per_night_jpy": 27150,
+              "room_label": "Standard Twin Room (23 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 26346,
+              "date_echo": true,
+              "note": "rooms=16 prices=[26346, 27150, 27896, 28746]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "standard_double_23": 27150
+              },
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F26&checkout=2027%2F11%2F27&adults=2&room_count=1&locale=en&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 28641,
+              "per_night_jpy": 28641,
+              "room_label": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+              "options_count": 4,
+              "lowest_any_jpy": 28641,
+              "date_echo": true,
+              "note": "rooms=6 prices=[28641, 30432, 31824, 33813]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 30",
+                  "early bird 60"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: early bird 30, early bird 60 · Member Rate · Pay at Hotel · Free Cancel Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F11%2F26&checkout=2027%2F11%2F27&adults=3&room_count=1&locale=en&currency=JPY"
+            }
+          }
         }
       ],
+      "max_bookable_date": "2027-11-26",
       "verdict": {
         "priority_rank": 3,
         "action_tier": "LOCK_NOW_GREAT_VALUE",
         "action_label": "Book Now (Best Value · 27th Pct)",
-        "payment_recommendation": "Book Free-Cancel Now · Prepay or Pay-at-Property Flexible",
+        "payment_recommendation": "Book Free-Cancel Now · Prepay Month 2 (or Pay Later)",
         "pay_at_property_flag": true,
         "risk_score": 78,
-        "headline": "Live rate is near the floor (26.9th pct); 3p jumps +45% to +74% inside 120d",
+        "headline": "Live Oct 15 (¥25.5k/¥27.2k) beats late-Nov releases (¥27.2k/¥28.6k); 3p jumps +45-74% <120d",
         "rationale": "Haneda Excel sits at the 26.9th percentile of the open horizon (¥25,542 2p / ¥27,216 3p vs ¥24,740 / ¥26,481 floor). Crossing inside ~120 days triggers a sharp cliff: 3p Triple jumps from ~¥26.5k-¥28.6k to ¥39,321-¥47,400 (+45% to +74%, +5.43%/mo slope) before selling out inside 14 days, while 2p rises +3.73%/mo. Official Tokyu Hotels Tripla offers Free Cancellation + Pay at Hotel, so booking now captures a free call option with zero downside.",
         "card_fit": "Small ticket (both rooms combined ¥52,758 ~S$438 billed): easy to pair with 6A 2p (~S$691) = ~S$1,129 for UOB Visa Signature, drop into a light UOB Lady's month, or safely leave as Pay-at-Property."
       }
@@ -2217,13 +2507,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
+              "sample_count": 5,
               "available_count": 4,
-              "sold_out_count": 2,
-              "sold_out_pct": 33.3,
+              "sold_out_count": 1,
+              "sold_out_pct": 20.0,
               "median_jpy": 80910,
               "min_jpy": 73800,
               "max_jpy": 81900
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ],
           "3p": [
@@ -2303,13 +2605,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
+              "sample_count": 5,
               "available_count": 4,
-              "sold_out_count": 2,
-              "sold_out_pct": 33.3,
+              "sold_out_count": 1,
+              "sold_out_pct": 20.0,
               "median_jpy": 137295,
               "min_jpy": 132300,
               "max_jpy": 137970
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ]
         },
@@ -2391,13 +2705,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 5,
+              "sample_count": 4,
               "available_count": 4,
-              "sold_out_count": 1,
-              "sold_out_pct": 20.0,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
               "median_jpy": 80910,
               "min_jpy": 73800,
               "max_jpy": 81900
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ],
           "3p": [
@@ -2477,13 +2803,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 5,
+              "sample_count": 4,
               "available_count": 4,
-              "sold_out_count": 1,
-              "sold_out_pct": 20.0,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
               "median_jpy": 137295,
               "min_jpy": 132300,
               "max_jpy": 137970
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ]
         }
@@ -4204,2450 +4542,19 @@
               "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F23&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
             }
           }
-        },
-        {
-          "checkin": "2027-10-30",
-          "checkout": "2027-11-01",
-          "lead_days": 319,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22860,
-              "date_echo": true,
-              "note": "prices=[22860, 23085, 23400, 26550]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 24930,
-              "date_echo": true,
-              "note": "prices=[24930, 29610]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
         }
       ],
+      "max_bookable_date": "2027-10-23",
       "verdict": {
         "priority_rank": 5,
         "action_tier": "BOOK_FLEX_WATCH_DIPS",
         "action_label": "Book Flex / Pay at Property (Watch Dips)",
-        "payment_recommendation": "Safest to Hold Pay-at-Property (Prepay Last Only If Locked)",
+        "payment_recommendation": "Book Free-Cancel Now · Prepay Last (Month 3-4) or Pay Later",
         "pay_at_property_flag": true,
         "risk_score": 58,
-        "headline": "High 79.4th-pct seasonal rate & 2p dipped -¥1,080 today, but ~50% <90d sell-out",
+        "headline": "Seasonal curve (79th pct, 2p dipped -¥1,080), ~50% Sat-Mon sold out <90d; BF locked",
         "rationale": "La Vista Furano exhibits classic Hokkaido seasonal pricing (winter ski spike ¥155k-¥170k -> spring mud-season trough ¥95k-¥113k -> Jul-Oct high ¥131k-¥138k) rather than pure lead-time inflation. Your live Oct 16-18 BF quote sits at the 79.4th percentile and actually dropped -¥1,080 on 2p today (¥81,900 -> ¥80,820). Still, Sat-Mon weekend inventory hits 46%-54% sell-out inside 90 days. Safest move: lock a refundable Pay-at-Property reservation now to secure both rooms while keeping BF vs RO flexibility and rebooking if Dormy discounts further.",
         "card_fit": "If you lock BF and prepay in Month 4: 3p (¥137,970 ~S$1,147 billed) is a clean UOB Visa Signature S$1,000-S$1,200 bullseye; 2p (¥80,820 ~S$672 billed) pairs with 5A 2p (~S$460) or sits on UOB Lady's."
-      }
-    },
-    {
-      "code": "2A_RO",
-      "stop_id": 2,
-      "hotel": "La Vista Furano Hills (Room Only)",
-      "city": "Furano / Biei",
-      "live_checkin": "2027-10-16",
-      "live_checkout": "2027-10-18",
-      "nights": 2,
-      "dow_label": "Sat -> Mon",
-      "meal": "RO",
-      "engine": "dormy",
-      "tokyo_tax_pct": 0.0,
-      "onsite_tax_jpy": {
-        "2p": 1200,
-        "3p": 1800
-      },
-      "target_rooms": {
-        "2p": "Hollywood Twin (18 m2, RO)",
-        "3p": "Deluxe Twin (36 m2, RO)"
-      },
-      "elapsed_sec": 280.9,
-      "summary": {
-        "live_2p_jpy": 70020,
-        "live_3p_jpy": 121770,
-        "live_6a_essential_double_jpy": null,
-        "live_combined_jpy": 191790,
-        "live_combined_sgd": 1543.58,
-        "live_2p_sgd": 563.54,
-        "live_3p_sgd": 980.04,
-        "zy_mode32_share_jpy": 116190,
-        "zy_mode32_share_sgd": 935.13,
-        "shoulder_median_2p_jpy": 64800,
-        "shoulder_median_3p_jpy": 115560,
-        "shoulder_median_combined_jpy": 175950,
-        "shoulder_min_combined_jpy": 102060,
-        "shoulder_max_combined_jpy": 239400,
-        "live_percentile_2p": 73.5,
-        "live_percentile_3p": 72.2,
-        "live_percentile_combined": 78.1,
-        "near_90d_sold_out_pct_2p": 53.8,
-        "near_90d_sold_out_pct_3p": 46.2,
-        "slope_shoulder_2p": {
-          "n_points": 17,
-          "jpy_change_per_30d_waiting": -880,
-          "pct_change_per_30d_waiting": -1.41
-        },
-        "slope_shoulder_3p": {
-          "n_points": 18,
-          "jpy_change_per_30d_waiting": 604,
-          "pct_change_per_30d_waiting": 0.53
-        },
-        "live_history_14d": {
-          "2p": {
-            "days_tracked": 14,
-            "first_date": "2026-12-01",
-            "last_date": "2026-12-14",
-            "first_jpy": 71100,
-            "last_jpy": 71100,
-            "delta_jpy": 0,
-            "delta_pct": 0.0,
-            "points": [
-              {
-                "d": "2026-12-01",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-02",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-03",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-04",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-05",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-06",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-07",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-08",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-09",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-10",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-11",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-12",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-13",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-14",
-                "v": 71100,
-                "s": "live",
-                "p": ""
-              }
-            ]
-          },
-          "3p": {
-            "days_tracked": 14,
-            "first_date": "2026-12-01",
-            "last_date": "2026-12-14",
-            "first_jpy": 121770,
-            "last_jpy": 121770,
-            "delta_jpy": 0,
-            "delta_pct": 0.0,
-            "points": [
-              {
-                "d": "2026-12-01",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-02",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-03",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-04",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-05",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-06",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-07",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-08",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-09",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-10",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-11",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-12",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-13",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              },
-              {
-                "d": "2026-12-14",
-                "v": 121770,
-                "s": "live",
-                "p": ""
-              }
-            ]
-          }
-        },
-        "policy_observed": {
-          "early_bird_tags": [],
-          "free_cancel_seen": false,
-          "pay_at_hotel_seen": false,
-          "online_prepay_seen": false
-        },
-        "buckets_all": {
-          "2p": [
-            {
-              "bucket": "0-14d",
-              "min_days": 0,
-              "max_days": 14,
-              "sample_count": 2,
-              "available_count": 1,
-              "sold_out_count": 1,
-              "sold_out_pct": 50.0,
-              "median_jpy": 54000,
-              "min_jpy": 54000,
-              "max_jpy": 54000
-            },
-            {
-              "bucket": "15-30d",
-              "min_days": 15,
-              "max_days": 30,
-              "sample_count": 2,
-              "available_count": 1,
-              "sold_out_count": 1,
-              "sold_out_pct": 50.0,
-              "median_jpy": 90900,
-              "min_jpy": 90900,
-              "max_jpy": 90900
-            },
-            {
-              "bucket": "31-60d",
-              "min_days": 31,
-              "max_days": 60,
-              "sample_count": 5,
-              "available_count": 0,
-              "sold_out_count": 5,
-              "sold_out_pct": 100.0,
-              "median_jpy": null,
-              "min_jpy": null,
-              "max_jpy": null
-            },
-            {
-              "bucket": "61-90d",
-              "min_days": 61,
-              "max_days": 90,
-              "sample_count": 4,
-              "available_count": 4,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 58950,
-              "min_jpy": 40050,
-              "max_jpy": 82440
-            },
-            {
-              "bucket": "91-180d",
-              "min_days": 91,
-              "max_days": 180,
-              "sample_count": 8,
-              "available_count": 5,
-              "sold_out_count": 3,
-              "sold_out_pct": 37.5,
-              "median_jpy": 54000,
-              "min_jpy": 35100,
-              "max_jpy": 71100
-            },
-            {
-              "bucket": "181-270d",
-              "min_days": 181,
-              "max_days": 270,
-              "sample_count": 7,
-              "available_count": 6,
-              "sold_out_count": 1,
-              "sold_out_pct": 14.3,
-              "median_jpy": 67950,
-              "min_jpy": 61200,
-              "max_jpy": 95400
-            },
-            {
-              "bucket": "271-330d",
-              "min_days": 271,
-              "max_days": 330,
-              "sample_count": 6,
-              "available_count": 4,
-              "sold_out_count": 2,
-              "sold_out_pct": 33.3,
-              "median_jpy": 70110,
-              "min_jpy": 63000,
-              "max_jpy": 71100
-            }
-          ],
-          "3p": [
-            {
-              "bucket": "0-14d",
-              "min_days": 0,
-              "max_days": 14,
-              "sample_count": 2,
-              "available_count": 0,
-              "sold_out_count": 2,
-              "sold_out_pct": 100.0,
-              "median_jpy": null,
-              "min_jpy": null,
-              "max_jpy": null
-            },
-            {
-              "bucket": "15-30d",
-              "min_days": 15,
-              "max_days": 30,
-              "sample_count": 2,
-              "available_count": 1,
-              "sold_out_count": 1,
-              "sold_out_pct": 50.0,
-              "median_jpy": 148500,
-              "min_jpy": 148500,
-              "max_jpy": 148500
-            },
-            {
-              "bucket": "31-60d",
-              "min_days": 31,
-              "max_days": 60,
-              "sample_count": 5,
-              "available_count": 2,
-              "sold_out_count": 3,
-              "sold_out_pct": 60.0,
-              "median_jpy": 154170,
-              "min_jpy": 139590,
-              "max_jpy": 168750
-            },
-            {
-              "bucket": "61-90d",
-              "min_days": 61,
-              "max_days": 90,
-              "sample_count": 4,
-              "available_count": 4,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 97200,
-              "min_jpy": 72360,
-              "max_jpy": 135540
-            },
-            {
-              "bucket": "91-180d",
-              "min_days": 91,
-              "max_days": 180,
-              "sample_count": 8,
-              "available_count": 5,
-              "sold_out_count": 3,
-              "sold_out_pct": 37.5,
-              "median_jpy": 101520,
-              "min_jpy": 66960,
-              "max_jpy": 128250
-            },
-            {
-              "bucket": "181-270d",
-              "min_days": 181,
-              "max_days": 270,
-              "sample_count": 7,
-              "available_count": 6,
-              "sold_out_count": 1,
-              "sold_out_pct": 14.3,
-              "median_jpy": 115695,
-              "min_jpy": 104760,
-              "max_jpy": 145800
-            },
-            {
-              "bucket": "271-330d",
-              "min_days": 271,
-              "max_days": 330,
-              "sample_count": 6,
-              "available_count": 4,
-              "sold_out_count": 2,
-              "sold_out_pct": 33.3,
-              "median_jpy": 121095,
-              "min_jpy": 116100,
-              "max_jpy": 121770
-            }
-          ]
-        },
-        "buckets_shoulder": {
-          "2p": [
-            {
-              "bucket": "0-14d",
-              "min_days": 0,
-              "max_days": 14,
-              "sample_count": 1,
-              "available_count": 1,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 54000,
-              "min_jpy": 54000,
-              "max_jpy": 54000
-            },
-            {
-              "bucket": "15-30d",
-              "min_days": 15,
-              "max_days": 30,
-              "sample_count": 1,
-              "available_count": 1,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 90900,
-              "min_jpy": 90900,
-              "max_jpy": 90900
-            },
-            {
-              "bucket": "31-60d",
-              "min_days": 31,
-              "max_days": 60,
-              "sample_count": 3,
-              "available_count": 0,
-              "sold_out_count": 3,
-              "sold_out_pct": 100.0,
-              "median_jpy": null,
-              "min_jpy": null,
-              "max_jpy": null
-            },
-            {
-              "bucket": "61-90d",
-              "min_days": 61,
-              "max_days": 90,
-              "sample_count": 4,
-              "available_count": 4,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 58950,
-              "min_jpy": 40050,
-              "max_jpy": 82440
-            },
-            {
-              "bucket": "91-180d",
-              "min_days": 91,
-              "max_days": 180,
-              "sample_count": 7,
-              "available_count": 4,
-              "sold_out_count": 3,
-              "sold_out_pct": 42.9,
-              "median_jpy": 49950,
-              "min_jpy": 35100,
-              "max_jpy": 62100
-            },
-            {
-              "bucket": "181-270d",
-              "min_days": 181,
-              "max_days": 270,
-              "sample_count": 3,
-              "available_count": 3,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 67500,
-              "min_jpy": 64800,
-              "max_jpy": 68400
-            },
-            {
-              "bucket": "271-330d",
-              "min_days": 271,
-              "max_days": 330,
-              "sample_count": 5,
-              "available_count": 4,
-              "sold_out_count": 1,
-              "sold_out_pct": 20.0,
-              "median_jpy": 70110,
-              "min_jpy": 63000,
-              "max_jpy": 71100
-            }
-          ],
-          "3p": [
-            {
-              "bucket": "0-14d",
-              "min_days": 0,
-              "max_days": 14,
-              "sample_count": 1,
-              "available_count": 0,
-              "sold_out_count": 1,
-              "sold_out_pct": 100.0,
-              "median_jpy": null,
-              "min_jpy": null,
-              "max_jpy": null
-            },
-            {
-              "bucket": "15-30d",
-              "min_days": 15,
-              "max_days": 30,
-              "sample_count": 1,
-              "available_count": 1,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 148500,
-              "min_jpy": 148500,
-              "max_jpy": 148500
-            },
-            {
-              "bucket": "31-60d",
-              "min_days": 31,
-              "max_days": 60,
-              "sample_count": 3,
-              "available_count": 2,
-              "sold_out_count": 1,
-              "sold_out_pct": 33.3,
-              "median_jpy": 154170,
-              "min_jpy": 139590,
-              "max_jpy": 168750
-            },
-            {
-              "bucket": "61-90d",
-              "min_days": 61,
-              "max_days": 90,
-              "sample_count": 4,
-              "available_count": 4,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 97200,
-              "min_jpy": 72360,
-              "max_jpy": 135540
-            },
-            {
-              "bucket": "91-180d",
-              "min_days": 91,
-              "max_days": 180,
-              "sample_count": 7,
-              "available_count": 4,
-              "sold_out_count": 3,
-              "sold_out_pct": 42.9,
-              "median_jpy": 94500,
-              "min_jpy": 66960,
-              "max_jpy": 110700
-            },
-            {
-              "bucket": "181-270d",
-              "min_days": 181,
-              "max_days": 270,
-              "sample_count": 3,
-              "available_count": 3,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
-              "median_jpy": 115020,
-              "min_jpy": 104760,
-              "max_jpy": 116370
-            },
-            {
-              "bucket": "271-330d",
-              "min_days": 271,
-              "max_days": 330,
-              "sample_count": 5,
-              "available_count": 4,
-              "sold_out_count": 1,
-              "sold_out_pct": 20.0,
-              "median_jpy": 121095,
-              "min_jpy": 116100,
-              "max_jpy": 121770
-            }
-          ]
-        }
-      },
-      "samples": [
-        {
-          "checkin": "2026-12-19",
-          "checkout": "2026-12-21",
-          "lead_days": 4,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 54000,
-              "per_night_jpy": 27000,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 3,
-              "lowest_any_jpy": 54000,
-              "date_echo": true,
-              "note": "prices=[13500, 13725, 15300, 15750]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2026%2F12%2F19&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 1,
-              "lowest_any_jpy": 96477,
-              "date_echo": true,
-              "note": "target_sold_out (lowest_vacant=Non-Smoking Quadruple Room ¥96,477)",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2026%2F12%2F19&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2026-12-26",
-          "checkout": "2026-12-28",
-          "lead_days": 11,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "New Year Peak",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 15750,
-              "date_echo": true,
-              "note": "prices=[15750, 15975, 16650, 18450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2026%2F12%2F26&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22230,
-              "date_echo": true,
-              "note": "prices=[22230, 22950, 23400, 23850]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2026%2F12%2F26&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-01-02",
-          "checkout": "2027-01-04",
-          "lead_days": 18,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "New Year Peak",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 15750,
-              "date_echo": true,
-              "note": "prices=[15750, 15975, 16650, 18450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F02&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22230,
-              "date_echo": true,
-              "note": "prices=[22230, 22950, 23400, 23850]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F02&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-01-09",
-          "checkout": "2027-01-11",
-          "lead_days": 25,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 90900,
-              "per_night_jpy": 45450,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F09&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 148500,
-              "per_night_jpy": 74250,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F09&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-01-16",
-          "checkout": "2027-01-18",
-          "lead_days": 32,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 2,
-              "lowest_any_jpy": 108000,
-              "date_echo": true,
-              "note": "target_sold_out (lowest_vacant=Non-Smoking Superior Twin Room ¥108,000)",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 139590,
-              "per_night_jpy": 69795,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 1,
-              "lowest_any_jpy": 139590,
-              "date_echo": true,
-              "note": "prices=[22230, 22950, 24300, 27450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-01-23",
-          "checkout": "2027-01-25",
-          "lead_days": 39,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22050,
-              "date_echo": true,
-              "note": "prices=[22050, 22275, 22500, 23175]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F23&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 168750,
-              "per_night_jpy": 84375,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F23&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-01-30",
-          "checkout": "2027-02-01",
-          "lead_days": 46,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22050,
-              "date_echo": true,
-              "note": "prices=[22050, 22275, 22500, 22950]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22230,
-              "date_echo": true,
-              "note": "prices=[22230, 23850, 26910, 27450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F01%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-02-06",
-          "checkout": "2027-02-08",
-          "lead_days": 53,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Sapporo Snow Festival & LNY",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 18000,
-              "date_echo": true,
-              "note": "prices=[18000, 20070, 20250, 21150]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F06&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22230,
-              "date_echo": true,
-              "note": "prices=[22230, 23850, 26910, 27450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F06&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-02-13",
-          "checkout": "2027-02-15",
-          "lead_days": 60,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Sapporo Snow Festival & LNY",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 17100,
-              "date_echo": true,
-              "note": "prices=[17100, 17325, 18000, 18450]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F13&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 18000,
-              "date_echo": true,
-              "note": "prices=[18000, 19440, 22230, 22950]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F13&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-02-20",
-          "checkout": "2027-02-22",
-          "lead_days": 67,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 82440,
-              "per_night_jpy": 41220,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F20&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 135540,
-              "per_night_jpy": 67770,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F20&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-02-27",
-          "checkout": "2027-03-01",
-          "lead_days": 74,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 66600,
-              "per_night_jpy": 33300,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 66600,
-              "date_echo": true,
-              "note": "prices=[10800, 11025, 11250, 11475]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F27&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 105840,
-              "per_night_jpy": 52920,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 105840,
-              "date_echo": true,
-              "note": "prices=[13680, 14400, 14760, 15120]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F02%2F27&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-03-06",
-          "checkout": "2027-03-08",
-          "lead_days": 81,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 51300,
-              "per_night_jpy": 25650,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F06&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 88560,
-              "per_night_jpy": 44280,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F06&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-03-13",
-          "checkout": "2027-03-15",
-          "lead_days": 88,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 40050,
-              "per_night_jpy": 20025,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 38700,
-              "date_echo": true,
-              "note": "prices=[6300, 6525, 6750, 7200]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F13&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 72360,
-              "per_night_jpy": 36180,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 72360,
-              "date_echo": true,
-              "note": "prices=[7920, 9000, 9720, 10080]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F13&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-03-20",
-          "checkout": "2027-03-22",
-          "lead_days": 95,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 35100,
-              "per_night_jpy": 17550,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F20&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 66960,
-              "per_night_jpy": 33480,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F20&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-03-27",
-          "checkout": "2027-03-29",
-          "lead_days": 102,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 2,
-              "lowest_any_jpy": 53100,
-              "date_echo": true,
-              "note": "target_sold_out (lowest_vacant=Non-Smoking Deluxe Twin Room ¥53,100)",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F27&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 1,
-              "lowest_any_jpy": 78030,
-              "date_echo": true,
-              "note": "target_sold_out (lowest_vacant=Non-smoking quadruple room ¥78,030)",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F03%2F27&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-04-10",
-          "checkout": "2027-04-12",
-          "lead_days": 116,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 45900,
-              "per_night_jpy": 22950,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 45000,
-              "date_echo": true,
-              "note": "prices=[10800, 11025, 11700, 11925]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F04%2F10&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 87480,
-              "per_night_jpy": 43740,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 87480,
-              "date_echo": true,
-              "note": "prices=[14400, 14760, 19080, 19710]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F04%2F10&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-04-24",
-          "checkout": "2027-04-26",
-          "lead_days": 130,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 54000,
-              "per_night_jpy": 27000,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 53100,
-              "date_echo": true,
-              "note": "prices=[10800, 11025, 11700, 11925]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F04%2F24&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 101520,
-              "per_night_jpy": 50760,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 101520,
-              "date_echo": true,
-              "note": "prices=[14760, 15840, 16200, 16560]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F04%2F24&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-05-01",
-          "checkout": "2027-05-03",
-          "lead_days": 137,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Golden Week",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 71100,
-              "per_night_jpy": 35550,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F01&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 128250,
-              "per_night_jpy": 64125,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F01&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-05-08",
-          "checkout": "2027-05-10",
-          "lead_days": 144,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 12150,
-              "date_echo": true,
-              "note": "prices=[12150, 12375, 12600, 12825]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F08&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 16200,
-              "date_echo": true,
-              "note": "prices=[16200, 16560, 16920, 17280]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F08&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-05-22",
-          "checkout": "2027-05-24",
-          "lead_days": 158,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 62100,
-              "per_night_jpy": 31050,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 61200,
-              "date_echo": true,
-              "note": "prices=[12150, 12375, 12600, 12825]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F22&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 110700,
-              "per_night_jpy": 55350,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 110700,
-              "date_echo": true,
-              "note": "prices=[16200, 16560, 16920, 17280]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F05%2F22&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-06-05",
-          "checkout": "2027-06-07",
-          "lead_days": 172,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 12150,
-              "date_echo": true,
-              "note": "prices=[12150, 12375, 12600, 12825]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F06%2F05&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 16200,
-              "date_echo": true,
-              "note": "prices=[16200, 16560, 16920, 17280]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F06%2F05&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-06-19",
-          "checkout": "2027-06-21",
-          "lead_days": 186,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 64800,
-              "per_night_jpy": 32400,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 63000,
-              "date_echo": true,
-              "note": "prices=[13050, 13275, 13500, 13725]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F06%2F19&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 115020,
-              "per_night_jpy": 57510,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 115020,
-              "date_echo": true,
-              "note": "prices=[17640, 18000, 18360, 19080]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F06%2F19&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-07-03",
-          "checkout": "2027-07-05",
-          "lead_days": 200,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Furano Lavender & Summer Peak",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 14850,
-              "date_echo": true,
-              "note": "prices=[14850, 15300, 15750, 16200]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F03&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 19800,
-              "date_echo": true,
-              "note": "prices=[19800, 21600, 22230, 22950]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F03&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-07-17",
-          "checkout": "2027-07-19",
-          "lead_days": 214,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Furano Lavender & Summer Peak",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 95400,
-              "per_night_jpy": 47700,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 91800,
-              "date_echo": true,
-              "note": "prices=[13950, 14175, 14400, 14625]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F17&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 145800,
-              "per_night_jpy": 72900,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 145800,
-              "date_echo": true,
-              "note": "prices=[17640, 18000, 20070, 20700]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F17&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-07-31",
-          "checkout": "2027-08-02",
-          "lead_days": 228,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Furano Lavender & Summer Peak",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 61200,
-              "per_night_jpy": 30600,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 58500,
-              "date_echo": true,
-              "note": "prices=[13500, 13725, 13950, 14175]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F31&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 114210,
-              "per_night_jpy": 57105,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 114210,
-              "date_echo": true,
-              "note": "prices=[17640, 18000, 19800, 20070]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F07%2F31&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-08-14",
-          "checkout": "2027-08-16",
-          "lead_days": 242,
-          "season_regime": "peak_event",
-          "is_peak_or_high": true,
-          "holiday_label": "Furano Lavender & Summer Peak + Obon Holiday",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 72900,
-              "per_night_jpy": 36450,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 66600,
-              "date_echo": true,
-              "note": "prices=[13950, 14175, 14400, 14625]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F08%2F14&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 118800,
-              "per_night_jpy": 59400,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 118800,
-              "date_echo": true,
-              "note": "prices=[17640, 18000, 19080, 19440]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F08%2F14&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-08-28",
-          "checkout": "2027-08-30",
-          "lead_days": 256,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 68400,
-              "per_night_jpy": 34200,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 67500,
-              "date_echo": true,
-              "note": "prices=[13050, 13275, 13500, 13950]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F08%2F28&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 116370,
-              "per_night_jpy": 58185,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 116370,
-              "date_echo": true,
-              "note": "prices=[15480, 15840, 16200, 17640]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F08%2F28&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-09-11",
-          "checkout": "2027-09-13",
-          "lead_days": 270,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 67500,
-              "per_night_jpy": 33750,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 67500,
-              "date_echo": true,
-              "note": "prices=[13050, 13275, 13950, 14175]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F09%2F11&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 104760,
-              "per_night_jpy": 52380,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 104760,
-              "date_echo": true,
-              "note": "prices=[14400, 15480, 16200, 18000]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F09%2F11&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-09-25",
-          "checkout": "2027-09-27",
-          "lead_days": 284,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 70200,
-              "per_night_jpy": 35100,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 69120,
-              "date_echo": true,
-              "note": "prices=[13050, 13275, 13950, 14175]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F09%2F25&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 120420,
-              "per_night_jpy": 60210,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 120420,
-              "date_echo": true,
-              "note": "prices=[16200, 18000, 18360, 18720]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F09%2F25&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-10-02",
-          "checkout": "2027-10-04",
-          "lead_days": 291,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 63000,
-              "per_night_jpy": 31500,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F02&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 116100,
-              "per_night_jpy": 58050,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F02&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-10-09",
-          "checkout": "2027-10-11",
-          "lead_days": 298,
-          "season_regime": "high_season",
-          "is_peak_or_high": true,
-          "holiday_label": "Sports Day 3-Day Weekend",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 14850,
-              "date_echo": true,
-              "note": "prices=[14850, 15075, 17100, 17325]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F09&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 18360,
-              "date_echo": true,
-              "note": "prices=[18360, 20700, 21150, 22050]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F09&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-10-16",
-          "checkout": "2027-10-18",
-          "lead_days": 305,
-          "season_regime": "live_target",
-          "is_peak_or_high": false,
-          "holiday_label": "Live Oct 2027 Trip Date",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 70020,
-              "per_night_jpy": 35010,
-              "room_label": "Hollywood Twin 18 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 121770,
-              "per_night_jpy": 60885,
-              "room_label": "Deluxe Twin 36 m2 (RO) · 2N Official total",
-              "options_count": null,
-              "date_echo": true,
-              "note": "dormy_calendar_grid",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0",
-              "from_calendar_cache": true
-            }
-          }
-        },
-        {
-          "checkin": "2027-10-23",
-          "checkout": "2027-10-25",
-          "lead_days": 312,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "AVAILABLE",
-              "total_jpy": 71100,
-              "per_night_jpy": 35550,
-              "room_label": "Hollywood Twin 18 m² (RO) · 2N Official total",
-              "options_count": 6,
-              "lowest_any_jpy": 70020,
-              "date_echo": true,
-              "note": "prices=[14850, 15075, 15750, 15975]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F23&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "AVAILABLE",
-              "total_jpy": 121770,
-              "per_night_jpy": 60885,
-              "room_label": "Deluxe Twin 36 m² (RO) · 2N Official total",
-              "options_count": 2,
-              "lowest_any_jpy": 121770,
-              "date_echo": true,
-              "note": "prices=[18360, 19080, 22230, 24480]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F23&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        },
-        {
-          "checkin": "2027-10-30",
-          "checkout": "2027-11-01",
-          "lead_days": 319,
-          "season_regime": "shoulder",
-          "is_peak_or_high": false,
-          "holiday_label": "Regular / Shoulder",
-          "rooms": {
-            "2p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 20160,
-              "date_echo": true,
-              "note": "prices=[20160, 20385, 20700, 23850]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            },
-            "3p": {
-              "status": "TARGET_SOLD_OUT",
-              "total_jpy": null,
-              "per_night_jpy": null,
-              "room_label": "",
-              "options_count": 0,
-              "lowest_any_jpy": 22230,
-              "date_echo": true,
-              "note": "prices=[22230, 26910]",
-              "plan_signals": {
-                "early_bird_tags": [],
-                "has_prepay": false,
-                "has_pay_at_hotel": false,
-                "has_non_refundable": false,
-                "has_free_cancel": false,
-                "has_member_rate": false,
-                "summary": "Standard Official Plan"
-              },
-              "extra_rooms": {},
-              "url": "https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F30&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1197&number_of_adults[]=3&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0"
-            }
-          }
-        }
-      ],
-      "verdict": {
-        "priority_rank": 5,
-        "action_tier": "BOOK_FLEX_WATCH_DIPS",
-        "action_label": "Book Flex / Pay at Property (Watch Dips)",
-        "payment_recommendation": "Safest to Hold Pay-at-Property (Prepay Last Only If Locked)",
-        "pay_at_property_flag": true,
-        "risk_score": 56,
-        "headline": "Room-Only mirrors BF seasonality (78.1st pct); 2p dipped -¥1,080 today",
-        "rationale": "Room-Only tracks BF closely (¥10,800 cheaper on 2p, ¥16,200 cheaper on 3p) with identical 46%-54% near-term weekend sell-out risk and today's -¥1,080 dip on 2p. Hold a Free-Cancel reservation rather than locking non-refundable prepayment early, especially while deciding between BF and RO.",
-        "card_fit": "Watch the UOB Visa Signature S$1,000 floor: 2A_RO 3p (¥121,770 ~S$1,012 billed) sits right on the S$1,000 edge if JPY weakens even 1.5%. Pair with another small FCY charge or use UOB Lady's if under S$1,000."
       }
     },
     {
@@ -6686,20 +4593,20 @@
         "shoulder_median_combined_jpy": 149351,
         "shoulder_min_combined_jpy": 118485,
         "shoulder_max_combined_jpy": 343197,
-        "live_percentile_2p": 50.0,
-        "live_percentile_3p": 52.4,
-        "live_percentile_combined": 50.0,
+        "live_percentile_2p": 55.0,
+        "live_percentile_3p": 56.5,
+        "live_percentile_combined": 55.0,
         "near_90d_sold_out_pct_2p": 53.8,
         "near_90d_sold_out_pct_3p": 30.8,
         "slope_shoulder_2p": {
-          "n_points": 18,
-          "jpy_change_per_30d_waiting": 315,
-          "pct_change_per_30d_waiting": 0.53
+          "n_points": 20,
+          "jpy_change_per_30d_waiting": 674,
+          "pct_change_per_30d_waiting": 1.14
         },
         "slope_shoulder_3p": {
-          "n_points": 21,
-          "jpy_change_per_30d_waiting": -433,
-          "pct_change_per_30d_waiting": -0.44
+          "n_points": 23,
+          "jpy_change_per_30d_waiting": 226,
+          "pct_change_per_30d_waiting": 0.23
         },
         "live_history_14d": {
           "2p": {
@@ -6980,13 +4887,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
-              "available_count": 6,
+              "sample_count": 7,
+              "available_count": 7,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 55310,
-              "min_jpy": 54648,
+              "min_jpy": 50010,
               "max_jpy": 77336
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 50010,
+              "min_jpy": 50010,
+              "max_jpy": 50010
             }
           ],
           "3p": [
@@ -7066,13 +4985,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
-              "available_count": 5,
+              "sample_count": 7,
+              "available_count": 6,
               "sold_out_count": 1,
-              "sold_out_pct": 16.7,
+              "sold_out_pct": 14.3,
               "median_jpy": 94041,
-              "min_jpy": 93069,
+              "min_jpy": 84807,
               "max_jpy": 131463
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 84807,
+              "min_jpy": 84807,
+              "max_jpy": 84807
             }
           ]
         },
@@ -7154,13 +5085,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 4,
-              "available_count": 4,
+              "sample_count": 5,
+              "available_count": 5,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 55310,
-              "min_jpy": 54648,
+              "min_jpy": 50010,
               "max_jpy": 55310
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 50010,
+              "min_jpy": 50010,
+              "max_jpy": 50010
             }
           ],
           "3p": [
@@ -7240,13 +5183,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 4,
-              "available_count": 4,
+              "sample_count": 5,
+              "available_count": 5,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 94041,
-              "min_jpy": 93069,
+              "min_jpy": 84807,
               "max_jpy": 94041
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 84807,
+              "min_jpy": 84807,
+              "max_jpy": 84807
             }
           ]
         }
@@ -9185,16 +7140,133 @@
               "url": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-29&checkOut=2027-11-01"
             }
           }
+        },
+        {
+          "checkin": "2027-11-05",
+          "checkout": "2027-11-08",
+          "lead_days": 325,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 50010,
+              "per_night_jpy": 16670,
+              "room_label": "Standard Twin 19 m² (RO, Member -10%)",
+              "options_count": 6,
+              "lowest_any_jpy": 43902,
+              "date_echo": true,
+              "note": "prices=[43902, 44878, 46340, 48780]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 14",
+                  "early bird 28"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": true,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "EB: early bird 14, early bird 28 · Member Rate · Non-Refundable Plan Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-11-05&checkOut=2027-11-08"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 84807,
+              "per_night_jpy": 28269,
+              "room_label": "Corner Twin 33 m² (RO, Member -10%)",
+              "options_count": 2,
+              "lowest_any_jpy": 84807,
+              "date_echo": true,
+              "note": "prices=[84807, 86691, 89517, 94230]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 14",
+                  "early bird 28"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": true,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "EB: early bird 14, early bird 28 · Member Rate · Non-Refundable Plan Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-11-05&checkOut=2027-11-08"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-12",
+          "checkout": "2027-11-15",
+          "lead_days": 332,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 50010,
+              "per_night_jpy": 16670,
+              "room_label": "Standard Twin 19 m² (RO, Member -10%)",
+              "options_count": 6,
+              "lowest_any_jpy": 43902,
+              "date_echo": true,
+              "note": "prices=[43902, 44878, 46340, 48780]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 14",
+                  "early bird 28"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": true,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "EB: early bird 14, early bird 28 · Member Rate · Non-Refundable Plan Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-11-12&checkOut=2027-11-15"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 84807,
+              "per_night_jpy": 28269,
+              "room_label": "Corner Twin 33 m² (RO, Member -10%)",
+              "options_count": 2,
+              "lowest_any_jpy": 84807,
+              "date_echo": true,
+              "note": "prices=[84807, 86691, 89517, 94230]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "early bird 14",
+                  "early bird 28"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": true,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "EB: early bird 14, early bird 28 · Member Rate · Non-Refundable Plan Seen"
+              },
+              "extra_rooms": {},
+              "url": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-11-12&checkOut=2027-11-15"
+            }
+          }
         }
       ],
+      "max_bookable_date": "2027-11-12",
       "verdict": {
         "priority_rank": 4,
         "action_tier": "BOOK_FLEX_PREPAY_LATER",
         "action_label": "Book Flex Now · Prepay Later",
-        "payment_recommendation": "Lock Free-Cancel Now -> Prepay Month 3 (or Pay at Property)",
+        "payment_recommendation": "Book Free-Cancel Now · Prepay Month 3",
         "pay_at_property_flag": true,
         "risk_score": 68,
-        "headline": "Fair 50th-pct rate, but already drifting up (+3.5% in 14d) & 2p sells out <60d",
+        "headline": "50th pct now, but drifting up (+3.5% since Dec 1) & 2p hits 67-100% sold out <60d",
         "rationale": "Live Oct 22-25 rates (¥55,310 2p / ¥94,041 3p) sit exactly at the 50th percentile of shoulder weekends, with a nearly flat overall slope. However, live longitudinal tracking shows steady upward creep (+1.2% Dec 1-14, plus another +¥1,202 jump on 2p today to ¥55,310, +3.5% cumulative), and Standard Twin (2p) sells out on 66.7% of 31-60d weekends and 100% inside 30 days. Early-Bird 14d/28d promos do not beat your current rate once inventory tightens.",
         "card_fit": "3p Corner Twin (¥94,041 ~S$781 billed) fits cleanly on UOB Lady's; 2p Standard Twin (¥55,310 ~S$460 billed) pairs neatly with 2A_BF 2p (~S$672) = ~S$1,132 for UOB Visa Signature."
       }
@@ -9230,25 +7302,25 @@
         "live_3p_sgd": 789.56,
         "zy_mode32_share_jpy": 106986,
         "zy_mode32_share_sgd": 861.05,
-        "shoulder_median_2p_jpy": 95783,
-        "shoulder_median_3p_jpy": 94065,
-        "shoulder_median_combined_jpy": 176474,
-        "shoulder_min_combined_jpy": 166831,
+        "shoulder_median_2p_jpy": 90181,
+        "shoulder_median_3p_jpy": 91743,
+        "shoulder_median_combined_jpy": 167890,
+        "shoulder_min_combined_jpy": 161679,
         "shoulder_max_combined_jpy": 215711,
-        "live_percentile_2p": 75.0,
-        "live_percentile_3p": 75.0,
-        "live_percentile_combined": 75.0,
+        "live_percentile_2p": 79.5,
+        "live_percentile_3p": 85.0,
+        "live_percentile_combined": 85.0,
         "near_90d_sold_out_pct_2p": 38.5,
         "near_90d_sold_out_pct_3p": 92.3,
         "slope_shoulder_2p": {
-          "n_points": 18,
-          "jpy_change_per_30d_waiting": 6315,
-          "pct_change_per_30d_waiting": 6.06
+          "n_points": 22,
+          "jpy_change_per_30d_waiting": 5927,
+          "pct_change_per_30d_waiting": 5.98
         },
         "slope_shoulder_3p": {
-          "n_points": 6,
-          "jpy_change_per_30d_waiting": 6667,
-          "pct_change_per_30d_waiting": 6.86
+          "n_points": 10,
+          "jpy_change_per_30d_waiting": 6628,
+          "pct_change_per_30d_waiting": 7.11
         },
         "live_history_14d": {
           "2p": {
@@ -9526,13 +7598,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
-              "available_count": 6,
+              "sample_count": 8,
+              "available_count": 8,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
-              "median_jpy": 79330,
+              "median_jpy": 77563,
               "min_jpy": 74380,
               "max_jpy": 105982
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 75089,
+              "min_jpy": 75088,
+              "max_jpy": 75090
             }
           ],
           "3p": [
@@ -9612,13 +7696,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
-              "available_count": 6,
+              "sample_count": 8,
+              "available_count": 8,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
-              "median_jpy": 92451,
-              "min_jpy": 90228,
+              "median_jpy": 91743,
+              "min_jpy": 86589,
               "max_jpy": 98103
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 86691,
+              "min_jpy": 86589,
+              "max_jpy": 86793
             }
           ]
         },
@@ -9700,13 +7796,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 5,
-              "available_count": 5,
+              "sample_count": 7,
+              "available_count": 7,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
-              "median_jpy": 81450,
+              "median_jpy": 77916,
               "min_jpy": 74380,
               "max_jpy": 105982
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 75089,
+              "min_jpy": 75088,
+              "max_jpy": 75090
             }
           ],
           "3p": [
@@ -9786,13 +7894,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 5,
-              "available_count": 5,
+              "sample_count": 7,
+              "available_count": 7,
               "sold_out_count": 0,
               "sold_out_pct": 0.0,
               "median_jpy": 92451,
-              "min_jpy": 91035,
+              "min_jpy": 86589,
               "max_jpy": 98103
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 86691,
+              "min_jpy": 86589,
+              "max_jpy": 86793
             }
           ]
         }
@@ -11617,16 +9737,249 @@
               "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=3&children=0&rooms=1&currency=JPY"
             }
           }
+        },
+        {
+          "checkin": "2027-11-01",
+          "checkout": "2027-11-04",
+          "lead_days": 321,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 77916,
+              "per_night_jpy": 25972,
+              "room_label": "Essential Hollywood Twin 26 m² (RO, Member 90d EB)",
+              "options_count": 6,
+              "lowest_any_jpy": 77916,
+              "date_echo": true,
+              "note": "prices=[77916, 80330, 80536, 82448]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "essential_twin": 77916,
+                "essential_double": 77916,
+                "scenic_double": 80536,
+                "classy_twin": 96086,
+                "luxe_twin": 162100
+              },
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271101&checkout_date=20271104&adults=2&children=0&rooms=1&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 89619,
+              "per_night_jpy": 29873,
+              "room_label": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+              "options_count": 3,
+              "lowest_any_jpy": 89619,
+              "date_echo": true,
+              "note": "prices=[89619, 92394, 94833, 96084]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {},
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271101&checkout_date=20271104&adults=3&children=0&rooms=1&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-08",
+          "checkout": "2027-11-11",
+          "lead_days": 328,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 75090,
+              "per_night_jpy": 25030,
+              "room_label": "Essential Hollywood Twin 26 m² (RO, Member 90d EB)",
+              "options_count": 6,
+              "lowest_any_jpy": 75090,
+              "date_echo": true,
+              "note": "prices=[75090, 77418, 77508, 79458]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "essential_twin": 75090,
+                "essential_double": 75090,
+                "scenic_double": 77508,
+                "classy_twin": 92652,
+                "luxe_twin": 157458
+              },
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271108&checkout_date=20271111&adults=2&children=0&rooms=1&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 86589,
+              "per_night_jpy": 28863,
+              "room_label": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+              "options_count": 3,
+              "lowest_any_jpy": 86589,
+              "date_echo": true,
+              "note": "prices=[86589, 89271, 91629, 93258]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {},
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271108&checkout_date=20271111&adults=3&children=0&rooms=1&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-15",
+          "checkout": "2027-11-18",
+          "lead_days": 335,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 75090,
+              "per_night_jpy": 25030,
+              "room_label": "Essential Hollywood Twin 26 m² (RO, Member 90d EB)",
+              "options_count": 6,
+              "lowest_any_jpy": 75090,
+              "date_echo": true,
+              "note": "prices=[75090, 77418, 77508, 79458]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "essential_twin": 75090,
+                "essential_double": 75090,
+                "scenic_double": 77508,
+                "classy_twin": 92652,
+                "luxe_twin": 157458
+              },
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271115&checkout_date=20271118&adults=2&children=0&rooms=1&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 86589,
+              "per_night_jpy": 28863,
+              "room_label": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+              "options_count": 3,
+              "lowest_any_jpy": 86589,
+              "date_echo": true,
+              "note": "prices=[86589, 89271, 91629, 93258]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {},
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271115&checkout_date=20271118&adults=3&children=0&rooms=1&currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-22",
+          "checkout": "2027-11-25",
+          "lead_days": 342,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 75088,
+              "per_night_jpy": 25029,
+              "room_label": "Essential Hollywood Twin 26 m² (RO, Member 90d EB)",
+              "options_count": 6,
+              "lowest_any_jpy": 75088,
+              "date_echo": true,
+              "note": "prices=[75088, 77414, 77712, 79456]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "essential_twin": 75088,
+                "essential_double": 75088,
+                "scenic_double": 77712,
+                "classy_twin": 93262,
+                "luxe_twin": 158064
+              },
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271122&checkout_date=20271125&adults=2&children=0&rooms=1&currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 86793,
+              "per_night_jpy": 28931,
+              "room_label": "Scenic Hollywood Triple 31 m² (RO, Member 90d EB)",
+              "options_count": 3,
+              "lowest_any_jpy": 86793,
+              "date_echo": true,
+              "note": "prices=[86793, 89484, 91839, 93258]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {},
+              "url": "https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271122&checkout_date=20271125&adults=3&children=0&rooms=1&currency=JPY"
+            }
+          }
         }
       ],
+      "max_bookable_date": "2027-11-22",
       "verdict": {
         "priority_rank": 1,
         "action_tier": "LOCK_IMMEDIATELY",
         "action_label": "Book Immediately (Highest Risk)",
-        "payment_recommendation": "Book Free-Cancel Now -> Prepay Month 1-2 (UOB Lady's)",
+        "payment_recommendation": "Month 1-2 Prepay (UOB Lady's)",
         "pay_at_property_flag": false,
         "risk_score": 96,
-        "headline": "100% 3p sell-out inside 180d and +6.1%/mo 2p price escalation",
+        "headline": "3p is 100% sold out <180d; freshly opened Nov 2027 starts at ¥75k before surging +6.1%/mo",
         "rationale": "Scenic Hollywood Triple (3p) was SOLD OUT on 100% of sampled shoulder dates inside 180 days (only 10 of 32 dates open all year, all >180d out). Essential Twin (2p) is already sold out for Oct 25-28 (only 7 of 32 dates open all year). Remaining 2p rates climb +6.1% per 30 days closer to check-in (up to ¥209,334 at 31-60d, then 100% sold out inside 30d), and your live Oct 2027 quote already crept up +1.94% (2p) / +1.68% (3p) in the past 14 days. Zero merit in waiting.",
         "card_fit": "3p (¥98,103 ~S$815 billed) and 2p Essential Double (¥83,168 ~S$691 billed) each fit cleanly under UOB Lady's S$1,000/calendar-month cap with zero minimum-spend risk."
       }
@@ -11662,20 +10015,20 @@
         "live_3p_sgd": 1115.01,
         "zy_mode32_share_jpy": 151130,
         "zy_mode32_share_sgd": 1216.34,
-        "shoulder_median_2p_jpy": 89040,
+        "shoulder_median_2p_jpy": 108610,
         "shoulder_median_3p_jpy": 119550,
         "shoulder_median_combined_jpy": 197820,
         "shoulder_min_combined_jpy": 169420,
         "shoulder_max_combined_jpy": 267100,
-        "live_percentile_2p": 78.6,
+        "live_percentile_2p": 55.0,
         "live_percentile_3p": 77.3,
         "live_percentile_combined": 70.0,
         "near_90d_sold_out_pct_2p": 100.0,
         "near_90d_sold_out_pct_3p": 100.0,
         "slope_shoulder_2p": {
-          "n_points": 7,
-          "jpy_change_per_30d_waiting": -4659,
-          "pct_change_per_30d_waiting": -4.91
+          "n_points": 10,
+          "jpy_change_per_30d_waiting": -7825,
+          "pct_change_per_30d_waiting": -7.4
         },
         "slope_shoulder_3p": {
           "n_points": 11,
@@ -11934,13 +10287,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
-              "available_count": 2,
+              "sample_count": 7,
+              "available_count": 3,
               "sold_out_count": 4,
-              "sold_out_pct": 66.7,
-              "median_jpy": 120290,
+              "sold_out_pct": 57.1,
+              "median_jpy": 123040,
               "min_jpy": 117540,
-              "max_jpy": 123040
+              "max_jpy": 131120
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 130980,
+              "min_jpy": 126760,
+              "max_jpy": 135200
             }
           ],
           "3p": [
@@ -12020,13 +10385,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 6,
+              "sample_count": 7,
               "available_count": 6,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
+              "sold_out_count": 1,
+              "sold_out_pct": 14.3,
               "median_jpy": 136305,
               "min_jpy": 104790,
               "max_jpy": 144060
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 0,
+              "sold_out_count": 2,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ]
         },
@@ -12108,13 +10485,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 4,
-              "available_count": 2,
+              "sample_count": 5,
+              "available_count": 3,
               "sold_out_count": 2,
-              "sold_out_pct": 50.0,
-              "median_jpy": 120290,
+              "sold_out_pct": 40.0,
+              "median_jpy": 123040,
               "min_jpy": 117540,
-              "max_jpy": 123040
+              "max_jpy": 131120
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 130980,
+              "min_jpy": 126760,
+              "max_jpy": 135200
             }
           ],
           "3p": [
@@ -12194,13 +10583,25 @@
               "bucket": "271-330d",
               "min_days": 271,
               "max_days": 330,
-              "sample_count": 4,
+              "sample_count": 5,
               "available_count": 4,
-              "sold_out_count": 0,
-              "sold_out_pct": 0.0,
+              "sold_out_count": 1,
+              "sold_out_pct": 20.0,
               "median_jpy": 139875,
               "min_jpy": 125700,
               "max_jpy": 144060
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 2,
+              "available_count": 0,
+              "sold_out_count": 2,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
             }
           ]
         }
@@ -14032,16 +12433,188 @@
               "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271028&checkout_date=20271031&adults=3&rooms=1"
             }
           }
+        },
+        {
+          "checkin": "2027-11-04",
+          "checkout": "2027-11-07",
+          "lead_days": 324,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 131120,
+              "per_night_jpy": 43707,
+              "room_label": "Standard Twin 23 m² (RO, Member 60d EB)",
+              "options_count": 4,
+              "lowest_any_jpy": 94460,
+              "date_echo": true,
+              "note": "prices=[94460, 96260, 96540, 98340]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "double_ro": 94460,
+                "standard_twin_bf": 144920
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271104&checkout_date=20271107&adults=2&rooms=1"
+            },
+            "3p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 1,
+              "lowest_any_jpy": 141660,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Standard Twin Room (23 sq m / 2 beds + sofa bed) ¥141,660)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "standard_triple_bf": null
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271104&checkout_date=20271107&adults=3&rooms=1"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-11",
+          "checkout": "2027-11-14",
+          "lead_days": 331,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 126760,
+              "per_night_jpy": 42253,
+              "room_label": "Standard Twin 23 m² (RO, Member 60d EB)",
+              "options_count": 4,
+              "lowest_any_jpy": 91120,
+              "date_echo": true,
+              "note": "prices=[91120, 92920, 93120, 94920]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "double_ro": 91120,
+                "standard_twin_bf": 140540
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271111&checkout_date=20271114&adults=2&rooms=1"
+            },
+            "3p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 1,
+              "lowest_any_jpy": 137490,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Standard Twin Room (23 sq m / 2 beds + sofa bed) ¥137,490)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "standard_triple_bf": null
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271111&checkout_date=20271114&adults=3&rooms=1"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-25",
+          "checkout": "2027-11-28",
+          "lead_days": 345,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 135200,
+              "per_night_jpy": 45067,
+              "room_label": "Standard Twin 23 m² (RO, Member 60d EB)",
+              "options_count": 4,
+              "lowest_any_jpy": 97400,
+              "date_echo": true,
+              "note": "prices=[97400, 99200, 99540, 101340]",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "double_ro": 97400,
+                "standard_twin_bf": 149000
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271125&checkout_date=20271128&adults=2&rooms=1"
+            },
+            "3p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 1,
+              "lowest_any_jpy": 145770,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Standard Twin Room (23 sq m / 2 beds + sofa bed) ¥145,770)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": true,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate · Pay at Hotel"
+              },
+              "extra_rooms": {
+                "standard_triple_bf": null
+              },
+              "url": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date=20271125&checkout_date=20271128&adults=3&rooms=1"
+            }
+          }
         }
       ],
+      "max_bookable_date": "2027-11-25",
       "verdict": {
         "priority_rank": 2,
         "action_tier": "LOCK_IMMEDIATELY",
         "action_label": "Book Immediately (Extreme Scarcity)",
-        "payment_recommendation": "Prepay Month 1-2 (3p Visa Sig + 2p Lady's Bullseye)",
+        "payment_recommendation": "Month 1-2 Prepay (3p Visa Sig + 2p Lady's)",
         "pay_at_property_flag": false,
         "risk_score": 92,
-        "headline": "100% sold out inside 90d on Thu-Sun; Oct rate is below Oct median",
+        "headline": "100% sold out <90d; Nov 2027 opens higher (¥127k-¥135k 2p, 3p already sold out)",
         "rationale": "Both Standard Twin (2p) and Standard Triple (3p) were 100% SOLD OUT on every sampled Thu-Sun weekend inside 90 days, and 40%-60% sold out even at 91-180 days out. While the naive cross-sectional slope looks negative (-4.9%/mo), that is purely a Tokyo humid-summer trough (Jun-Aug at ¥76k/¥95k). Against actual October shoulder weekends (¥120k/¥140k median), your live Oct 28-31 quote (¥117,540 / ¥138,540) is slightly below the Oct median. Waiting risks losing both rooms entirely.",
         "card_fit": "Textbook 2-card split: 3p (¥138,540 ~S$1,151 billed) hits the exact UOB Visa Signature S$1,000-S$1,200 sweet spot; 2p (¥117,540 ~S$977 billed) fills UOB Lady's S$1,000 cap cleanly."
       }
