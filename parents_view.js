@@ -857,8 +857,8 @@
             <h2 class="font-serif text-3xl font-medium text-ink mt-1">Flights &amp; Getting Around</h2>
             ${anyTentative ? '<p class="text-sm text-inkSoft mt-1">Items marked <strong class="text-amberWarm">Tentative</strong> are our preferred options and will switch to Confirmed once booked.</p>' : ''}
           </div>
-          <a href="hokkaido_tokyo_2027_parents_flights.html" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark shadow-xs transition-colors shrink-0">
-            ✈ Compare Flight Timings &amp; Fares →
+          <a href="hokkaido_tokyo_2027_parents_flights.html" target="_blank" rel="noopener" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-pine text-white hover:bg-pine-dark shadow-xs transition-colors shrink-0">
+            ✈ Compare Flight Timings &amp; Fares ↗
           </a>
         </div>
 
