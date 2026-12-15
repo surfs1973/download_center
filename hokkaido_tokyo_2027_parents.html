@@ -122,6 +122,10 @@
 
       const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
       const queryParams = new URLSearchParams(window.location.search);
+      const incomingTab = (hashParams.get('tab') || queryParams.get('tab') || '').trim().toLowerCase();
+      if (['overview', 'hotels', 'transport', 'itinerary'].includes(incomingTab)) {
+        ui.activeTab = incomingTab;
+      }
       const incomingApiUrl = (hashParams.get('api') || queryParams.get('api') || '').trim();
       if (incomingApiUrl) {
         try { localStorage.setItem(PARENTS_API_STORAGE_KEY, incomingApiUrl); } catch (_) {}
