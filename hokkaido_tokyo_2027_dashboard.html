@@ -239,7 +239,8 @@
         state: initialState,
         ui: {
           activeTab: 'hotels',
-          hotelsViewMode: 'planner',
+          hotelsViewMode: 'timeline',
+          collapsedTimelineMonths: {},
           expandedPlannerRooms: {},
           hideWindowsStrip: false,
           activeItineraryDay: 1,
@@ -1754,8 +1755,93 @@
         if (act === 'toggle-windows-strip') { app.ui.hideWindowsStrip = !app.ui.hideWindowsStrip; return renderActiveTab(); }
         if (act === 'toggle-booking-timeline') { app.ui.hideBookingTimeline = !app.ui.hideBookingTimeline; return renderActiveTab(); }
         if (act === 'prepay-set-view') {
-          app.ui.hotelsViewMode = actEl.dataset.view === 'stops' ? 'stops' : 'planner';
+          app.ui.hotelsViewMode = actEl.dataset.view === 'stops' ? 'stops' : 'timeline';
           return renderActiveTab();
+        }
+        if (act === 'timeline-toggle-month') {
+          const mid = actEl.dataset.month;
+          if (!mid) return;
+          if (!app.ui.collapsedTimelineMonths) app.ui.collapsedTimelineMonths = {};
+          app.ui.collapsedTimelineMonths[mid] = !app.ui.collapsedTimelineMonths[mid];
+          return renderActiveTab();
+        }
+        if (act === 'timeline-mark-locked' || act === 'timeline-mark-prepaid') {
+          const bk = actEl.dataset.key;
+          const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
+          if (!rm) return;
+          const isPrepay = act === 'timeline-mark-prepaid';
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          if (!plan.roomJpyOverrides) plan.roomJpyOverrides = {};
+          if (!plan.skippedRebookKeys) plan.skippedRebookKeys = {};
+
+          // Read live JPY from the row's input box if present, else override/actual/planned
+          const rowEl = actEl.closest('[data-timeline-row]');
+          const jpyIn = rowEl ? rowEl.querySelector('[data-action="timeline-edit-jpy"]') : null;
+          const typedJpy = jpyIn ? Math.max(0, Math.round(C.toNum(jpyIn.value, 0))) : 0;
+          const simJpy = C.toNum(plan.roomJpyOverrides[bk], 0);
+          const lockedJpy = typedJpy || simJpy || Math.round(C.toNum(rm.ActualJPY, 0)) || Math.round(C.toNum(rm.PlannedJPY, 0));
+
+          rm.Status = isPrepay ? 'PaidLocked' : 'BookedFreeCancel';
+          if (lockedJpy > 0) rm.ActualJPY = lockedJpy;
+          rm.PaymentTiming = isPrepay ? 'PayNow' : 'PayAtProperty';
+
+          let planDirty = false;
+          if (plan.roomJpyOverrides[bk]) { delete plan.roomJpyOverrides[bk]; planDirty = true; }
+          if (isPrepay && plan.skippedRebookKeys[bk]) { delete plan.skippedRebookKeys[bk]; planDirty = true; }
+
+          if (planDirty) {
+            const jsonStr = JSON.stringify(plan);
+            app.state.settings.prepayPlanJSON = jsonStr;
+            persistLocalAndCloud({
+              action: 'batchUpsert',
+              items: [
+                { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm },
+                { sheet: 'Settings', keyCol: 'Key', keyVal: 'prepayPlanJSON', row: { Key: 'prepayPlanJSON', Value: jsonStr } },
+              ],
+            });
+          } else {
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+          }
+          renderActiveTab();
+          showToast(isPrepay
+            ? `Stop ${rm.StopID} (${rm.RoomGroup}) marked Prepaid at ${C.formatJpy(rm.ActualJPY || 0)}`
+            : `Stop ${rm.StopID} (${rm.RoomGroup}) locked Pay-at-Hotel at ${C.formatJpy(rm.ActualJPY || 0)}`);
+          return;
+        }
+        if (act === 'timeline-uncheck' || act === 'timeline-uncheck-paid') {
+          const bk = actEl.dataset.key;
+          const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
+          if (!rm) return;
+          if (act === 'timeline-uncheck-paid') {
+            rm.Status = 'BookedFreeCancel';
+            rm.PaymentTiming = 'PayAtProperty';
+          } else {
+            rm.Status = [1, 2, 5, 6, 7].includes(Number(rm.StopID)) ? 'WindowOpen' : 'Waiting';
+            rm.ActualJPY = '';
+            rm.PaymentTiming = 'PayAtProperty';
+          }
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+          renderActiveTab();
+          showToast(act === 'timeline-uncheck-paid'
+            ? `Reverted Stop ${rm.StopID} back to Locked (Pay at Hotel)`
+            : `Reset Stop ${rm.StopID} back to unbooked`);
+          return;
+        }
+        if (act === 'timeline-skip-rebook' || act === 'timeline-undo-skip') {
+          const bk = actEl.dataset.key;
+          if (!bk) return;
+          const plan = C.parsePrepayPlanConfig(app.state.settings);
+          if (!plan.skippedRebookKeys) plan.skippedRebookKeys = {};
+          if (act === 'timeline-skip-rebook') {
+            plan.skippedRebookKeys[bk] = true;
+            savePrepayPlanConfig(plan);
+            showToast("Skipped rebook - keeping locked Pay-at-Hotel (moved to Oct '27 Trust 0%)");
+          } else {
+            delete plan.skippedRebookKeys[bk];
+            savePrepayPlanConfig(plan);
+            showToast('Restored room to UOB prepay rebook month');
+          }
+          return;
         }
         if (act === 'prepay-toggle-room-details') {
           const bk = actEl.dataset.key;
@@ -2768,7 +2854,7 @@
           showToast('Switched booking strategy preset');
           return;
         }
-        if (act === 'prepay-edit-jpy') {
+        if (act === 'prepay-edit-jpy' || act === 'timeline-edit-jpy') {
           const bk = el.dataset.key;
           if (!bk) return;
           const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
@@ -2776,6 +2862,7 @@
           const nextJpy = Math.max(0, Math.round(C.toNum(el.value, 0)));
           const plan = C.parsePrepayPlanConfig(app.state.settings);
           if (!plan.roomJpyOverrides) plan.roomJpyOverrides = {};
+          const deferDom = Boolean(window.__timelineBtnPointerDown);
           const alreadyBooked = ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(rm.Status || '')) || Number(rm.ActualJPY) > 0;
           if (alreadyBooked) {
             rm.ActualJPY = nextJpy > 0 ? nextJpy : '';
@@ -2794,18 +2881,25 @@
             } else {
               persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
             }
-            renderActiveTab();
-            showToast(nextJpy > 0 ? `Updated Actual JPY for Stop ${rm.StopID} -> ${C.formatJpy(nextJpy)}` : `Cleared Actual JPY for Stop ${rm.StopID}`);
+            if (!deferDom) {
+              renderActiveTab();
+              showToast(nextJpy > 0 ? `Updated locked JPY for Stop ${rm.StopID} -> ${C.formatJpy(nextJpy)}` : `Cleared locked JPY for Stop ${rm.StopID}`);
+            }
           } else {
             const baseLiveJpy = Math.round(C.toNum(rm.PlannedJPY, 0));
             if (nextJpy > 0 && nextJpy !== baseLiveJpy) {
               plan.roomJpyOverrides[bk] = nextJpy;
-              savePrepayPlanConfig(plan);
-              showToast(`Simulating Stop ${rm.StopID} (${rm.RoomGroup}) at ${C.formatJpy(nextJpy)}`);
             } else {
               delete plan.roomJpyOverrides[bk];
+            }
+            if (deferDom) {
+              app.state.settings.prepayPlanJSON = JSON.stringify(plan);
+              C.saveLocalState(app.state);
+            } else {
               savePrepayPlanConfig(plan);
-              showToast(`Reset Stop ${rm.StopID} to live rate (${C.formatJpy(baseLiveJpy)})`);
+              showToast(nextJpy > 0 && nextJpy !== baseLiveJpy
+                ? `Updated Stop ${rm.StopID} (${rm.RoomGroup}) rate to ${C.formatJpy(nextJpy)}`
+                : `Reset Stop ${rm.StopID} to live rate (${C.formatJpy(baseLiveJpy)})`);
             }
           }
           return;
@@ -2980,9 +3074,15 @@
       document.getElementById('app-modal').addEventListener('click', (e) => {
         if (e.target.id === 'app-modal') closeModal();
       });
+      document.addEventListener('pointerdown', (e) => {
+        window.__timelineBtnPointerDown = Boolean(e.target && e.target.closest && e.target.closest('button[data-action^="timeline-"], button[data-action="edit-hotel-room"]'));
+      }, true);
+      document.addEventListener('pointerup', () => {
+        setTimeout(() => { window.__timelineBtnPointerDown = false; }, 120);
+      }, true);
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModal();
-        if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.action === 'prepay-edit-jpy') {
+        if (e.key === 'Enter' && e.target && e.target.dataset && (e.target.dataset.action === 'prepay-edit-jpy' || e.target.dataset.action === 'timeline-edit-jpy')) {
           e.preventDefault();
           e.target.blur();
         }

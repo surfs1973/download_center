@@ -4095,6 +4095,7 @@
       preUsed,
       cardRules: {},
       roomJpyOverrides: {},
+      skippedRebookKeys: {},
       assignments,
     };
   }
@@ -4131,6 +4132,12 @@
       });
       const cardRules = (parsed.cardRules && typeof parsed.cardRules === 'object') ? parsed.cardRules : {};
       const roomJpyOverrides = (parsed.roomJpyOverrides && typeof parsed.roomJpyOverrides === 'object') ? parsed.roomJpyOverrides : {};
+      const skippedRebookKeys = {};
+      if (parsed.skippedRebookKeys && typeof parsed.skippedRebookKeys === 'object') {
+        Object.keys(parsed.skippedRebookKeys).forEach((bk) => {
+          if (parsed.skippedRebookKeys[bk]) skippedRebookKeys[bk] = true;
+        });
+      }
       return {
         version: 2,
         presetKey: String(parsed.presetKey || 'custom'),
@@ -4139,6 +4146,7 @@
         preUsed,
         cardRules,
         roomJpyOverrides,
+        skippedRebookKeys,
         assignments: mergedAssignments,
       };
     } catch (_) {
@@ -4563,6 +4571,243 @@
     return cfg;
   }
 
+  // =========================================================================
+  // KISS FIXED MONTH-BY-MONTH BOOKING TIMELINE (1 Optimal Execution Plan)
+  // =========================================================================
+  const FIXED_BOOKING_TIMELINE = {
+    decPrepay: {
+      monthId: '2026-12',
+      monthLabel: 'Dec 2026',
+      cardId: 'uob_vs',
+      cardLabel: 'UOB Visa Signature',
+      capNote: 'S$1,000 - S$1,200 statement cap (Dec UOB Lady\'s is maxed on flights)',
+      keys: ['S7_BROTHERS'],
+    },
+    decLockPayLater: {
+      monthId: '2026-12',
+      monthLabel: 'Dec 2026',
+      priorityKeys: ['S6_PARENTS', 'S6_BROTHERS', 'S7_PARENTS'],
+      standardKeys: ['S1_PARENTS', 'S1_BROTHERS', 'S5_BROTHERS', 'S5_PARENTS', 'S2_BROTHERS', 'S2_PARENTS'],
+    },
+    rebookMonths: [
+      {
+        monthId: '2027-01',
+        monthLabel: 'Jan 2027',
+        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
+        buckets: [
+          { id: '2027-01:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'S$1,000 calendar month cap', keys: ['S6_PARENTS'] },
+          { id: '2027-01:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S6_BROTHERS', 'S1_PARENTS', 'S1_BROTHERS'] },
+        ],
+      },
+      {
+        monthId: '2027-02',
+        monthLabel: 'Feb 2027',
+        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
+        buckets: [
+          { id: '2027-02:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'S$1,000 calendar month cap', keys: ['S5_PARENTS'] },
+          { id: '2027-02:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S2_BROTHERS', 'S5_BROTHERS'] },
+        ],
+      },
+      {
+        monthId: '2027-03',
+        monthLabel: 'Mar 2027',
+        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
+        buckets: [
+          { id: '2027-03:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S2_PARENTS'] },
+        ],
+      },
+    ],
+    windowOpenMonths: [
+      {
+        monthId: '2027-04',
+        monthLabel: 'Apr 2027',
+        title: 'Stop 4 Opens - Lake View Toya Nonokaze Resort',
+        subtitle: 'Book immediately on opening day (Nonokaze Club lakefront peak foliage inventory).',
+        stopId: 4,
+        buckets: [
+          { id: '2027-04:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on open (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S4_BROTHERS'] },
+          { id: '2027-04:trust_freedom', cardId: 'trust_freedom', cardLabel: 'Trust Freedom (0% FX)', capNote: 'Book Pay-at-Hotel (exceeds UOB cap; pay at check-in Oct \'27)', actionMode: 'pay_at_hotel', keys: ['S4_PARENTS'] },
+        ],
+      },
+      {
+        monthId: '2027-06',
+        monthLabel: 'Jun 2027',
+        title: 'Stop 3 Opens (Minute 1!) - Takinoya Bekkan Tamanoyu',
+        subtitle: 'Only 3 en-suite rooms exist. Lock Parents+Sister en-suite FIRST, then Brothers. Official + OTA backups shown.',
+        stopId: 3,
+        includeOtas: true,
+        buckets: [
+          { id: '2027-06:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'Prepay on Minute 1 (S$1,000 - S$1,200 cap)', actionMode: 'prepay', keys: ['S3_PARENTS'] },
+          { id: '2027-06:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on Minute 1 (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S3_BROTHERS'] },
+        ],
+      },
+    ],
+    octPayAtHotelBaseKeys: ['S7_PARENTS', 'S4_PARENTS'],
+  };
+
+  function evaluateFixedTimeline(hotelBookings, bookingWindows, plan, fxRate) {
+    const fx = Math.max(50, toNum(fxRate, 124.25));
+    const cfg = plan || buildDefaultPrepayPlan('scarcity_first');
+    const mileVal = Math.max(0.5, toNum(cfg.mileValueCents, 1.5));
+    const skippedMap = (cfg && cfg.skippedRebookKeys) || {};
+    const overrides = (cfg && cfg.roomJpyOverrides) || {};
+    const bookings = Array.isArray(hotelBookings) && hotelBookings.length ? hotelBookings : DEFAULT_HOTEL_BOOKINGS;
+
+    const roomMap = {};
+    bookings.forEach((raw) => {
+      const bk = raw.BookingKey;
+      const sid = Number(raw.StopID || 0);
+      const is3p = String(raw.RatePax || '').toLowerCase() === '3p' || String(raw.RoomGroup || '').toLowerCase().includes('parent');
+      const status = String(raw.Status || 'Waiting');
+      const isLocked = ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(status);
+      const isPaid = status === 'PaidLocked';
+      const actualJpy = toNum(raw.ActualJPY, 0);
+      const plannedJpy = toNum(raw.PlannedJPY, 0);
+      const simJpy = toNum(overrides[bk], 0);
+
+      // Latest live scraped website price for this exact room option (used to compare vs your locked price in Jan-Mar)
+      let liveWebsiteJpy = plannedJpy;
+      const opts = Array.isArray(raw.AvailableRoomOptions) ? raw.AvailableRoomOptions : [];
+      if (opts.length > 0 && raw.RoomType) {
+        const matchedOpt = opts.find((o) => String(o.name || '').trim() === String(raw.RoomType || '').trim());
+        if (matchedOpt && toNum(matchedOpt.total_jpy, 0) > 0) {
+          liveWebsiteJpy = toNum(matchedOpt.total_jpy, 0);
+        } else if (toNum(raw.CatalogBenchmarkJPY, 0) > 0) {
+          liveWebsiteJpy = toNum(raw.CatalogBenchmarkJPY, 0);
+        }
+      } else if (toNum(raw.CatalogBenchmarkJPY, 0) > 0) {
+        liveWebsiteJpy = toNum(raw.CatalogBenchmarkJPY, 0);
+      }
+
+      const displayJpy = actualJpy > 0 ? actualJpy : (simJpy > 0 ? simJpy : plannedJpy);
+      const isSkippedRebook = Boolean(skippedMap[bk]) && !isPaid;
+      const liveDeltaVsLocked = (actualJpy > 0 && liveWebsiteJpy > 0) ? (liveWebsiteJpy - actualJpy) : null;
+
+      roomMap[bk] = {
+        bookingKey: bk,
+        stopId: sid,
+        pax: is3p ? '3p' : '2p',
+        is3p,
+        raw,
+        status,
+        isLocked,
+        isPaid,
+        isSkippedRebook,
+        actualJpy,
+        plannedJpy,
+        simJpy,
+        liveWebsiteJpy,
+        jpy: displayJpy,
+        liveDeltaVsLocked,
+      };
+    });
+
+    const evalCardGroup = (cardId, keys, includeSkipped) => {
+      const items = keys.map((k) => roomMap[k]).filter(Boolean);
+      const activeItems = includeSkipped ? items : items.filter((rm) => !rm.isSkippedRebook);
+      const txMidSgds = activeItems.map((rm) => round2((rm.jpy || 0) / fx));
+      const rewards = computeCardBucketRewards(cardId, txMidSgds, {
+        cardRules: cfg.cardRules,
+        mileValueCents: mileVal,
+      });
+      return { items, activeItems, rewards };
+    };
+
+    const decPrepayEval = evalCardGroup(FIXED_BOOKING_TIMELINE.decPrepay.cardId, FIXED_BOOKING_TIMELINE.decPrepay.keys, true);
+    const decPriorityItems = FIXED_BOOKING_TIMELINE.decLockPayLater.priorityKeys.map((k) => roomMap[k]).filter(Boolean);
+    const decStandardItems = FIXED_BOOKING_TIMELINE.decLockPayLater.standardKeys.map((k) => roomMap[k]).filter(Boolean);
+    const allDecLockItems = decPriorityItems.concat(decStandardItems);
+
+    const rebookMonths = FIXED_BOOKING_TIMELINE.rebookMonths.map((mo) => {
+      const buckets = mo.buckets.map((b) => {
+        const res = evalCardGroup(b.cardId, b.keys, false);
+        const skippedInBucket = res.items.filter((rm) => rm.isSkippedRebook).length;
+        const allDone = res.items.length > 0 && res.items.every((rm) => rm.isPaid || rm.isSkippedRebook);
+        let warning = '';
+        if (res.activeItems.length > 0 && res.rewards.status === 'UNDER_MIN') {
+          warning = `${mo.monthLabel} ${b.cardLabel} is S$${Math.round(res.rewards.billedSgd)} (under S$${res.rewards.rule.minSpendSgd} min - drops to 0.4 mpd). Click Skip on the remaining room(s) here to keep Pay-at-Hotel on Trust 0% FX instead.`;
+        } else if (res.activeItems.length > 0 && res.rewards.status === 'OVERFLOW') {
+          warning = `${mo.monthLabel} ${b.cardLabel} exceeds cap by +S$${Math.round(res.rewards.overflowSgd)}.`;
+        }
+        return Object.assign({}, b, res, { skippedInBucket, allDone, warning });
+      });
+      return Object.assign({}, mo, {
+        buckets,
+        allDone: buckets.every((b) => b.allDone),
+      });
+    });
+
+    const windowOpenMonths = FIXED_BOOKING_TIMELINE.windowOpenMonths.map((mo) => {
+      const buckets = mo.buckets.map((b) => {
+        const res = evalCardGroup(b.cardId, b.keys, true);
+        const allDone = res.items.length > 0 && res.items.every((rm) => (b.actionMode === 'prepay' ? rm.isPaid : rm.isLocked));
+        return Object.assign({}, b, res, { allDone });
+      });
+      return Object.assign({}, mo, {
+        buckets,
+        allDone: buckets.every((b) => b.allDone),
+      });
+    });
+
+    // Oct 2027 Pay-at-Hotel (Trust Freedom 0% FX): base uncapped rooms + any skipped rebooks from Jan-Mar
+    const octKeys = FIXED_BOOKING_TIMELINE.octPayAtHotelBaseKeys.slice();
+    rebookMonths.forEach((mo) => {
+      mo.buckets.forEach((b) => {
+        b.items.forEach((rm) => {
+          if (rm.isSkippedRebook && !octKeys.includes(rm.bookingKey)) {
+            octKeys.push(rm.bookingKey);
+          }
+        });
+      });
+    });
+    const octTrustEval = evalCardGroup('trust_freedom', octKeys, true);
+
+    // Aggregate totals across all 14 rooms (avoid double-counting S4_PARENTS which appears in Apr window + Oct check-in)
+    const countedBuckets = [decPrepayEval.rewards, octTrustEval.rewards];
+    rebookMonths.forEach((mo) => mo.buckets.forEach((b) => {
+      if (b.activeItems.length > 0) countedBuckets.push(b.rewards);
+    }));
+    windowOpenMonths.forEach((mo) => mo.buckets.forEach((b) => {
+      if (b.cardId !== 'trust_freedom') countedBuckets.push(b.rewards);
+    }));
+
+    const totalMiles = countedBuckets.reduce((acc, r) => acc + r.totalMiles, 0);
+    const totalFcyFeeSgd = round2(countedBuckets.reduce((acc, r) => acc + r.fcyFeeSgd, 0));
+    const totalNetBenefitSgd = round2(totalMiles * (mileVal / 100) - totalFcyFeeSgd);
+
+    const allRoomsList = Object.values(roomMap);
+    const lockedCount = allRoomsList.filter((r) => r.isLocked).length;
+    const paidCount = allRoomsList.filter((r) => r.isPaid).length;
+    const decLockedCount = allDecLockItems.filter((r) => r.isLocked).length;
+    const decPrepaidCount = decPrepayEval.items.filter((r) => r.isPaid).length;
+
+    return {
+      fx,
+      mileValueCents: mileVal,
+      roomMap,
+      decPrepay: Object.assign({}, FIXED_BOOKING_TIMELINE.decPrepay, decPrepayEval),
+      decPriorityItems,
+      decStandardItems,
+      rebookMonths,
+      windowOpenMonths,
+      octTrust: Object.assign({ monthId: '2027-10', monthLabel: 'Oct 2027', cardId: 'trust_freedom', cardLabel: 'Trust Freedom (0% FX · 1.3 mpd · Uncapped)' }, octTrustEval),
+      counts: {
+        total: allRoomsList.length,
+        locked: lockedCount,
+        paid: paidCount,
+        decLockTotal: allDecLockItems.length,
+        decLocked: decLockedCount,
+        decPrepayTotal: decPrepayEval.items.length,
+        decPrepaid: decPrepaidCount,
+      },
+      totals: {
+        totalMiles,
+        totalFcyFeeSgd,
+        totalNetBenefitSgd,
+      },
+    };
+  }
+
   const API = {
     DEFAULT_SPREADSHEET_ID,
     DEFAULT_CONFIRMATIONS_FOLDER_ID,
@@ -4583,6 +4828,8 @@
     DEFAULT_PREPAY_CARDS,
     ROOM_SCARCITY_PROFILES,
     getRoomScarcityProfile,
+    FIXED_BOOKING_TIMELINE,
+    evaluateFixedTimeline,
     resolvePrepayCardRule,
     computeCardBucketRewards,
     buildDefaultPrepayPlan,
