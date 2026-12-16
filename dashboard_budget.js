@@ -84,15 +84,17 @@
     return lines.join('\n');
   }
 
-  function renderPaidBySelect(action, key, currentVal, s) {
+  function renderPaidBySelect(action, key, currentVal, s, includeSelf) {
     const C = global.TripDashboardCore;
-    const val = String(currentVal || 'me').toLowerCase();
-    const opts = [
+    const val = String(currentVal || (includeSelf ? 'self' : 'me')).toLowerCase();
+    const opts = [];
+    if (includeSelf) opts.push(['self', 'Each Self-Paid']);
+    opts.push(
       ['me', s.meName || 'ZY'],
       ['bro2', s.bro2Name || 'CY'],
       ['sister', s.sisterName || 'QY'],
-      ['parents', `${s.parent1Name || 'Dad'} & ${s.parent2Name || 'Mum'}`],
-    ];
+      ['parents', `${s.parent1Name || 'Dad'} & ${s.parent2Name || 'Mum'}`]
+    );
     return `
       <select data-action="${C.escHtml(action)}" data-key="${C.escHtml(key)}" aria-label="Paid by for ${C.escHtml(key)}"
         class="px-2 py-1 rounded-lg bg-paper border border-stoneLine text-[11px] font-medium text-ink cursor-pointer">
@@ -207,7 +209,7 @@
                 </span>
               </div>
               <div class="font-serif text-xl font-semibold text-ink">${C.formatSgd(hi.flights.perAdultSGD)}<span class="font-sans text-[11px] font-normal text-inkMuted"> / adult</span></div>
-              <div class="text-[11px] text-inkSoft">3 Siblings: <strong>${C.formatSgd(hi.flights.siblings3TotalSGD)}</strong> · Parents self-paid (S$0)</div>
+              <div class="text-[11px] text-inkSoft">${hi.flights.isSelfPaid ? 'Everyone paid own ticket (S$0 owed between siblings)' : `3 Siblings: ${C.formatSgd(hi.flights.siblings3TotalSGD)} · Parents self-paid (S$0)`}</div>
             </div>
 
             <div class="rounded-xl bg-amberWarm-light/40 border border-amberWarm-border p-3.5 space-y-1">
@@ -312,9 +314,9 @@
                 <tr class="hover:bg-paper/60">
                   <td class="py-2.5 pr-3">
                     <div class="font-semibold text-ink">Flights (SQ 634 / NH 55 / NH 54 / SQ 633)</div>
-                    <div class="text-[10.5px] text-inkMuted">${hi.flights.pnr ? `PNR ${C.escHtml(hi.flights.pnr)} · ` : ''}${C.formatSgd(hi.flights.perAdultSGD)}/adult · Parents self-paid (S$0 here)</div>
+                    <div class="text-[10.5px] text-inkMuted">${hi.flights.pnr ? `PNR ${C.escHtml(hi.flights.pnr)} · ` : ''}${C.formatSgd(hi.flights.perAdultSGD)}/adult · ${hi.flights.isSelfPaid ? 'Everyone paid their own ticket (S$0 settlement)' : 'Parents self-paid (S$0 here)'}</div>
                   </td>
-                  <td class="py-2.5 pr-3 whitespace-nowrap">${renderPaidBySelect('budget-transport-paidby', 'FLT_1', hi.flights.paidBy, s)}</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap">${renderPaidBySelect('budget-transport-paidby', 'FLT_1', hi.flights.paidBy, s, true)}</td>
                   <td class="py-2.5 pr-3 whitespace-nowrap">
                     <button type="button" data-action="budget-toggle-transport-paid" data-key="FLT_1"
                       class="px-2.5 py-1 rounded-lg text-[10.5px] font-semibold cursor-pointer ${hi.flights.isPaid ? 'bg-pine text-white' : 'bg-white hover:bg-pine-light text-ink border border-stoneLine'}">

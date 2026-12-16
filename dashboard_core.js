@@ -349,9 +349,9 @@
       FlightOrModel: 'SQ 634 · A350-900 Medium Haul · Economy (N) (7h 00m)', TerminalOrPickup: 'Changi Terminal 2',
       Dropoff: 'Haneda Intl Terminal 3 → Shuttle/Keikyu to T2 (~15m)', PNR: '', Status: 'Confirmed',
       BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (N) · Free standard seat selection · 1,647 KrisFlyer mi/adult',
-      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 6996.50, CostSGD: 6996.50,
+      PaidBy: 'self', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 6996.50, CostSGD: 6996.50,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed non-stop Singapore Airlines afternoon flight to Haneda (A350-900 Medium Haul). Easy transfer from T3 to our T2 airport hotel.',
-      Notes: 'Confirmed multi-city Economy Value ticket for 5 adults (SQ 634 / NH 55 / NH 54 / SQ 633). Edit Multi-City Ticket anytime to add PNR or final billed amount.',
+      Notes: 'Confirmed multi-city Economy Value ticket for 5 adults (SQ 634 / NH 55 / NH 54 / SQ 633). Everyone paid for their own ticket.',
     },
     {
       LegID: 'FLT_2', Type: 'DomFlight', Route: 'Tokyo (HND) → Sapporo (CTS)', Date: '2027-10-16',
@@ -359,7 +359,7 @@
       FlightOrModel: 'NH 55 · Boeing 777-200 · Economy (W) (1h 35m)', TerminalOrPickup: 'Haneda Intl Terminal 2 (Hotel lobby level!)',
       Dropoff: 'New Chitose Terminal D', PNR: '', Status: 'Confirmed',
       BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (W) · Operated by ANA · Partner seat rules apply',
-      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
+      PaidBy: 'self', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed morning hop from Terminal 2 (same building as our hotel!) landing at Sapporo New Chitose Terminal D at 10:35.',
       Notes: 'Confirmed Economy (W) on multi-city ticket (FLT_1). Walk out of Haneda Excel directly to ANA T2 check-in by ~07:45.',
     },
@@ -369,7 +369,7 @@
       FlightOrModel: 'NH 54 · Boeing 787-9 · Economy (W) (1h 40m)', TerminalOrPickup: 'New Chitose Terminal D',
       Dropoff: 'Haneda Intl Terminal 2', PNR: '', Status: 'Confirmed',
       BaggageOrLuggage: '2 pieces (confirm 23 kg/pc or 25 kg total with SQ/ANA)', SeatOrOptions: 'Economy (W) · Operated by ANA · Partner seat rules apply',
-      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
+      PaidBy: 'self', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed morning flight back to Tokyo Haneda T2. Take the ~07:15 JR Rapid Airport train from Sapporo Station (~37 min).',
       Notes: 'Confirmed Economy (W) on multi-city ticket (FLT_1). Verify 2-piece baggage weight rule with SQ/ANA before departure.',
     },
@@ -379,7 +379,7 @@
       FlightOrModel: 'SQ 633 · A350-900 Medium Haul · Economy (N) (7h 40m)', TerminalOrPickup: 'Haneda Intl Terminal 3 (depart Ginza ~13:30)',
       Dropoff: 'Singapore Changi Airport', PNR: '', Status: 'Confirmed',
       BaggageOrLuggage: '25 kg checked / adult', SeatOrOptions: 'Economy (N) · Free standard seat selection · 1,647 KrisFlyer mi/adult',
-      PaidBy: 'me', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
+      PaidBy: 'self', PaymentMode: "UOB Lady's Card", CostCurrency: 'SGD', CostAmount: 0, CostSGD: 0,
       EmailTag: '', AttachmentURL: '', ParentNote: 'Confirmed afternoon flight home from Haneda T3 (A350-900 Medium Haul), leaving a leisurely final morning in Ginza before heading to the airport.',
       Notes: 'Confirmed Economy (N) on multi-city ticket (FLT_1). Total KrisFlyer earned: 3,294 mi/adult (1,647 × 2 SQ legs).',
     },
@@ -1946,19 +1946,24 @@
       else hotelsPaidByMeSGD = round2(hotelsPaidByMeSGD + hr.sgd);
     });
 
-    const fltPaidBy = String(fltRow.PaidBy || 'me').toLowerCase();
+    const fltPaidBy = String(fltRow.PaidBy || 'self').toLowerCase();
+    const fltIsSelfPaid = (fltPaidBy === 'self' || fltPaidBy === 'each' || fltPaidBy === 'all');
     const fltPaidFlag = fltIsBooked;
     const flt3SibsTotalSGD = round2(flightPerAdult * 3);
     const carPaidBy = String(carRow.PaidBy || 'me').toLowerCase();
     const carPaidFlag = carIsBooked;
 
-    // Hard items direct-paid credit per person (from marked-paid hard items + non-pot logged expenses + repayments)
-    const hardDirectBro2SGD = round2(hotelsPaidByBro2SGD + (fltPaidFlag && fltPaidBy === 'bro2' ? flt3SibsTotalSGD : 0) + paidByBro2NonPot);
-    const hardDirectSisterSGD = round2(hotelsPaidBySisterSGD + (fltPaidFlag && fltPaidBy === 'sister' ? flt3SibsTotalSGD : 0) + paidBySisterNonPot);
+    // Hard items direct-paid credit per person (when flights are self-paid, each adult gets credit for their own ticket -> S$0 owed!)
+    const fltCreditBro2 = fltPaidFlag ? (fltIsSelfPaid ? flightPerAdult : (fltPaidBy === 'bro2' ? flt3SibsTotalSGD : 0)) : 0;
+    const fltCreditSister = fltPaidFlag ? (fltIsSelfPaid ? flightPerAdult : (fltPaidBy === 'sister' ? flt3SibsTotalSGD : 0)) : 0;
+    const fltCreditMe = fltPaidFlag ? (fltIsSelfPaid ? flightPerAdult : (fltPaidBy === 'me' ? flt3SibsTotalSGD : 0)) : 0;
+
+    const hardDirectBro2SGD = round2(hotelsPaidByBro2SGD + fltCreditBro2 + paidByBro2NonPot);
+    const hardDirectSisterSGD = round2(hotelsPaidBySisterSGD + fltCreditSister + paidBySisterNonPot);
     const hardDirectParentsSGD = round2(hotelsPaidByParentsSGD + paidByParents);
     const hardDirectMeSGD = round2(
       hotelsPaidByMeSGD +
-      (fltPaidFlag && fltPaidBy === 'me' ? flt3SibsTotalSGD : 0) +
+      fltCreditMe +
       (carPaidFlag && carPaidBy === 'me' ? carEstSGD : 0) +
       paidByMe
     );
@@ -2001,6 +2006,7 @@
         perAdultSGD: flightPerAdult,
         siblings3TotalSGD: flt3SibsTotalSGD,
         isPaid: fltPaidFlag,
+        isSelfPaid: fltIsSelfPaid,
         paidBy: fltPaidBy,
         status: fltRow.Status || 'Confirmed',
         pnr: fltRow.PNR || '',
@@ -2056,9 +2062,10 @@
       };
     };
 
+    const fltRoleTxt = fltIsSelfPaid ? 'Self-Paid Flight' : '1 Flight';
     const settlementBill = {
-      bro2: makePersonBill('bro2', settings.bro2Name, '2p Room ÷ 2 · 1 Flight · 1 Pot Share', bro2HardPaidShareSGD, bro2HardProjSGD, hardDirectBro2SGD, bro2RepaidToMe, potFrontedByBro2, pr.bro2),
-      sister: makePersonBill('sister', settings.sisterName, '3p Room ÷ 3 · 1 Flight · 1 Pot Share', sisterHardPaidShareSGD, sisterHardProjSGD, hardDirectSisterSGD, sisterRepaidToMe, potFrontedBySister, pr.sister),
+      bro2: makePersonBill('bro2', settings.bro2Name, `2p Room ÷ 2 · ${fltRoleTxt} · 1 Pot Share`, bro2HardPaidShareSGD, bro2HardProjSGD, hardDirectBro2SGD, bro2RepaidToMe, potFrontedByBro2, pr.bro2),
+      sister: makePersonBill('sister', settings.sisterName, `3p Room ÷ 3 · ${fltRoleTxt} · 1 Pot Share`, sisterHardPaidShareSGD, sisterHardProjSGD, hardDirectSisterSGD, sisterRepaidToMe, potFrontedBySister, pr.sister),
       parents: makePersonBill(
         'parents',
         `${settings.parent1Name} & ${settings.parent2Name}`,
@@ -3846,6 +3853,7 @@
     if (id === 'bro2') return s.bro2Name;
     if (id === 'sister') return s.sisterName;
     if (id === 'parents') return `${s.parent1Name} & ${s.parent2Name}`;
+    if (id === 'self' || id === 'each') return 'Each Self-Paid';
     if (id === 'drivers') return `${s.meName} & ${s.bro2Name} (Drivers)`;
     if (id === 'all') return 'All 5 Travelers';
     return personId || s.meName;
