@@ -22,6 +22,47 @@
     return ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(String(status || ''));
   }
 
+  function paymentActionMeta(cardId, monthShort) {
+    if (cardId === 'uob_vs') {
+      return {
+        needsPrepay: true,
+        pill: `💳 Prepay ${monthShort}`,
+        pillCls: 'bg-amberWarm-light text-amberWarm border-amberWarm-border',
+        bucketTag: `💳 PREPAY IN ${monthShort.toUpperCase()}`,
+        bucketBanner: `Prepay in ${monthShort} to capture this statement's S$1,000-S$1,200 4 mpd cap (use-it-or-lose-it).`,
+        tip: `UOB Visa Sig has a strict S$1,000-S$1,200 statement cap - prepay in ${monthShort} to lock 4 mpd.`,
+      };
+    }
+    if (cardId === 'uob_ladys') {
+      return {
+        needsPrepay: true,
+        pill: `💳 Prepay ${monthShort}`,
+        pillCls: 'bg-plum-light text-plum border-plum-border',
+        bucketTag: `💳 PREPAY IN ${monthShort.toUpperCase()}`,
+        bucketBanner: `Prepay in ${monthShort} to capture this calendar month's S$1,000 4 mpd cap (use-it-or-lose-it).`,
+        tip: `UOB Lady's has a S$1,000 calendar-month cap - prepay in ${monthShort} to capture 4 mpd.`,
+      };
+    }
+    if (cardId === 'trust_freedom') {
+      return {
+        needsPrepay: false,
+        pill: '🏨 Pay at Hotel OK',
+        pillCls: 'bg-pine-light text-pine border-pine-border',
+        bucketTag: '🏨 NO PREPAY NEEDED',
+        bucketBanner: `Book Free-Cancel Pay-at-Hotel in ${monthShort} to secure the room - no need to prepay early since Trust Freedom has no limit (0% FX). Pay at check-in (prepay only if site requires Pay Now).`,
+        tip: 'Trust Freedom is uncapped (0% FX, 1.3 mpd) - book Free-Cancel Pay-at-Hotel now and swipe Trust at check-in.',
+      };
+    }
+    return {
+      needsPrepay: false,
+      pill: '🏨 Pay at Hotel',
+      pillCls: 'bg-sand text-inkSoft border-stoneLine',
+      bucketTag: '🏨 PAY AT HOTEL',
+      bucketBanner: "Book Free-Cancel Pay-at-Hotel now to lock the room; pick your card at check-in Oct '27.",
+      tip: 'Book Free-Cancel Pay-at-Hotel now; settle at check-in Oct 2027.',
+    };
+  }
+
   function urlHost(url) {
     try {
       return new URL(url).hostname.replace(/^www\./, '');
@@ -441,9 +482,9 @@
           </div>
         </div>
 
-        <!-- Row 3: Month/Card Assignment + Edit/PDF/Details Controls -->
+        <!-- Row 3: Month/Card Assignment + Prepay vs Pay-at-Hotel Indicator + Vault Controls -->
         <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-stoneLine/40">
-          <div class="flex items-center gap-1">
+          <div class="flex flex-wrap items-center gap-1">
             <select aria-label="Target month for ${C.escHtml(rm.bookingKey)}" data-action="prepay-assign-month" data-key="${C.escHtml(rm.bookingKey)}"
               class="rounded-md bg-paper border border-stoneLine px-1.5 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">
               ${monthOptsHtml(b.monthId)}
@@ -452,6 +493,10 @@
               class="rounded-md bg-paper border border-stoneLine px-1.5 py-0.5 text-[10.5px] font-medium text-ink cursor-pointer">
               ${cardOptsHtml(b.cardId)}
             </select>
+            ${!rm.isPaid ? (() => {
+              const pm = paymentActionMeta(b.cardId, b.monthShort);
+              return `<span class="px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold whitespace-nowrap ${pm.pillCls}" title="${C.escHtml(pm.tip)}">${C.escHtml(pm.pill)}</span>`;
+            })() : ''}
           </div>
           <div class="flex flex-wrap items-center gap-1">
             <button type="button" data-action="edit-hotel-room" data-key="${C.escHtml(rm.bookingKey)}"
@@ -646,6 +691,11 @@
                             class="rounded-md bg-white border border-stoneLine px-1.5 py-0.5 text-[11px] font-medium text-ink cursor-pointer">
                             ${cardOptsHtml(assign.card)}
                           </select>
+                          ${rm.Status !== 'PaidLocked' ? (() => {
+                            const mMeta = C.PREPAY_MONTHS.find((m) => m.id === assign.month) || { short: assign.month };
+                            const pm = paymentActionMeta(assign.card, mMeta.short);
+                            return `<span class="px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold whitespace-nowrap ${pm.pillCls}" title="${C.escHtml(pm.tip)}">${C.escHtml(pm.pill)}</span>`;
+                          })() : ''}
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 tabular-nums">
                           <label class="inline-flex items-center rounded-lg border px-1.5 py-0.5 bg-white ${simOverride > 0 ? 'border-plum ring-1 ring-plum/25' : 'border-stoneLine'}">
@@ -936,19 +986,35 @@
           : `Per-tx S$5 blocks (${rw.rule.baseMpd} mpd)${rw.roundingLossMiles > 0 ? ` · -${rw.roundingLossMiles} mi rounding` : ''}`)
         : (b.cardId === 'pay_later' ? 'Book Free-Cancel now; pick a card before Oct 2027' : (rw.status === 'CAP_FULL' ? 'S$0 hotel cap left this month' : ''));
 
+      const pm = paymentActionMeta(b.cardId, b.monthShort);
+      const allSecuredNoPrepay = !pm.needsPrepay && b.rooms.length > 0 && b.rooms.every((r) => r.isBooked);
+      const bucketDone = b.allPaid || allSecuredNoPrepay;
+      const bucketTint = bucketDone ? 'border-pine-border bg-pine-light/35' : tintCls;
+      const bucketActionPill = b.rooms.length > 0
+        ? (bucketDone
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-pine text-white border-pine">${b.allPaid ? '✓ PAID' : '✓ SECURED (PAY AT HOTEL)'}</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${pm.pillCls}" title="${C.escHtml(pm.tip)}">${C.escHtml(pm.bucketTag)}</span>`)
+        : '';
+      const bucketPayBanner = (b.rooms.length > 0 && !bucketDone)
+        ? `<div class="rounded-lg px-2.5 py-1.5 text-[10.5px] leading-snug border ${pm.needsPrepay ? 'bg-white/80 border-stoneLine/80 text-inkSoft' : 'bg-white/90 border-pine-border/80 text-pine'}">${C.escHtml(pm.bucketBanner)}</div>`
+        : '';
+
       return `
         <div data-drop-bucket="1" data-drop-month="${C.escHtml(b.monthId)}" data-drop-card="${C.escHtml(b.cardId)}"
-          class="rounded-xl border p-3 space-y-2.5 transition-all ${tintCls}">
+          class="rounded-xl border p-3 space-y-2.5 transition-all ${bucketTint}">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${cm.pillCls}">${C.escHtml(b.monthShort)}</span>
               <span class="text-xs font-bold text-ink">${C.escHtml(cm.label)}</span>
+              ${bucketActionPill}
             </div>
             <div class="flex items-center gap-1.5 tabular-nums">
               <span class="text-[10.5px] ${sb.cls}">${C.escHtml(sb.text)}</span>
               ${rw.totalMiles > 0 ? `<span class="text-[11px] font-bold text-pine">+${rw.totalMiles.toLocaleString('en-US')} mi</span>` : ''}
             </div>
           </div>
+
+          ${bucketPayBanner}
 
           ${preUsedRow}
 
@@ -1072,7 +1138,7 @@
               <div class="rounded-xl bg-sand/70 border border-stoneLine px-3 py-2 text-[11.5px] text-inkSoft flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-maple text-white mr-1">SCARCITY FIRST</span>
-                  Lock <strong class="text-ink">LOCK NOW</strong> rooms (Stops 6 &amp; 7) in <strong class="text-ink">Dec '26</strong> (use Trust 0% FX if UOB cap is full; never risk sell-out for S$10 of miles), then fill Jan-Feb UOB caps with flexible stops.
+                  <strong class="text-ink">💳 Prepay UOB buckets</strong> in their target month to use monthly caps; for <strong class="text-pine">🏨 Trust 0% buckets</strong>, book Free-Cancel Pay-at-Hotel now (no prepay needed since Trust has no limit).
                 </div>
                 <span class="text-[10.5px] text-inkMuted">Tap "☐ To Book" to check off · Edit ¥ live · Tap Details ▾ for login &amp; room pick</span>
               </div>

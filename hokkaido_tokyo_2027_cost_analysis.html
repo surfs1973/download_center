@@ -799,15 +799,30 @@
           `;
         }).join('') : `<div class="py-2 text-[11px] text-inkSoft">Cap reserved for pre-used spend (S$0 left for hotels).</div>`;
 
+        const payHintTag = b.rooms.length === 0 ? '' : (
+          (b.cardId === 'uob_vs' || b.cardId === 'uob_ladys')
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${b.cardId === 'uob_vs' ? 'bg-amberWarm-light text-amberWarm border-amberWarm-border' : 'bg-plum-light text-plum border-plum-border'}">💳 PREPAY ${escHtml(b.monthShort.toUpperCase())}</span>`
+            : (b.cardId === 'trust_freedom'
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-pine-light text-pine border-pine-border" title="Trust Freedom has no cap - book Pay-at-Hotel now and swipe Trust at check-in">🏨 NO PREPAY NEEDED</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-sand text-inkSoft border-stoneLine">🏨 PAY AT HOTEL</span>`)
+        );
+
         return `
           <div class="rounded-xl border p-3.5 space-y-2 ${cardBg}">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${pillCls}">${escHtml(b.monthShort)}</span>
                 <span class="text-xs font-bold text-ink">${escHtml(rw.rule.label)} (${escHtml(rw.rule.cycleLabel)})</span>
+                ${payHintTag}
               </div>
               <span class="text-[11px] tabular-nums ${stCls}">${escHtml(stTxt)}</span>
             </div>
+
+            ${b.rooms.length > 0 && b.cardId === 'trust_freedom' ? `
+              <div class="text-[10.5px] text-pine bg-white/80 border border-pine-border/70 rounded-lg px-2.5 py-1">
+                Book Free-Cancel Pay-at-Hotel in <strong>${escHtml(b.monthShort)}</strong> to lock the room - no need to prepay early (Trust Freedom is uncapped &amp; 0% FX; swipe at check-in).
+              </div>
+            ` : ''}
 
             ${b.preUsedSgd > 0 ? `
               <div class="rounded-lg bg-white/85 border border-plum-border/70 px-2.5 py-1 flex items-center justify-between text-[11px]">
