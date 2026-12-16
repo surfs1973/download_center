@@ -4096,7 +4096,7 @@
       const status = String(rm.Status || 'Waiting');
       const isBooked = ['BookedFreeCancel', 'Rechecked', 'PaidLocked'].includes(status);
       const isPaid = status === 'PaidLocked';
-      const probe = bookingWindows ? getStopProbeData(sid, bookingWindows, rm.RateKey && rm.RateKey.startsWith('7C') ? '7C' : '7A') : null;
+      const probe = bookingWindows ? getStopProbeData(bookingWindows, sid, rm.RateKey && rm.RateKey.startsWith('7C') ? '7C' : '7A') : null;
       const probeOpen = Boolean(probe && probe.official && probe.official.probeState === 'VERIFIED_OPEN');
       const isOpen = probeOpen || status === 'WindowOpen' || isBooked || [1, 2, 5, 6, 7].includes(sid);
       const actualJpy = toNum(rm.ActualJPY, 0);
