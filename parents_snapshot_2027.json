@@ -1,8 +1,8 @@
 {
   "ok": true,
   "view": "parents",
-  "generated_at_jst": "2026-12-16 12:10 JST",
-  "serverTimeIso": "2026-12-16T03:10:05.056Z",
+  "generated_at_jst": "2026-12-16 15:07 JST",
+  "serverTimeIso": "2026-12-16T06:07:53.569Z",
   "settings": {
     "tripTitle": "Hokkaido + Tokyo 2027",
     "tripDates": "Oct 15 – 31, 2027",
@@ -308,7 +308,7 @@
       "FlightOrModel": "",
       "TerminalOrPickup": "",
       "Dropoff": "",
-      "Status": "Planned",
+      "Status": "Confirmed",
       "BaggageOrLuggage": "",
       "SeatOrOptions": "",
       "Notes": ""
@@ -324,7 +324,7 @@
       "FlightOrModel": "",
       "TerminalOrPickup": "",
       "Dropoff": "",
-      "Status": "Planned",
+      "Status": "Confirmed",
       "BaggageOrLuggage": "",
       "SeatOrOptions": "",
       "Notes": ""
@@ -340,7 +340,7 @@
       "FlightOrModel": "",
       "TerminalOrPickup": "",
       "Dropoff": "",
-      "Status": "Planned",
+      "Status": "Confirmed",
       "BaggageOrLuggage": "",
       "SeatOrOptions": "",
       "Notes": ""
@@ -356,7 +356,7 @@
       "FlightOrModel": "",
       "TerminalOrPickup": "",
       "Dropoff": "",
-      "Status": "Planned",
+      "Status": "Confirmed",
       "BaggageOrLuggage": "",
       "SeatOrOptions": "",
       "Notes": ""

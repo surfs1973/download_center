@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-12-16 01:24 JST",
+  "generated_at_jst": "2026-12-16 15:07 JST",
   "probe_date_jst": "2026-12-16",
-  "elapsed_sec": 158.9,
+  "elapsed_sec": 160.4,
   "hotels": [
     {
       "stop_id": 1,
@@ -1318,29 +1318,105 @@
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
-            48438,
-            49514,
-            51130,
-            53820,
-            54108,
-            55016
+            49248,
+            50342,
+            51986,
+            54720,
+            54918,
+            55936
           ],
           "target_prices_3p_jpy": [
-            94041,
-            96132,
-            99264,
-            104490,
-            106812,
-            110295
+            95256,
+            97374,
+            100545,
+            105840,
+            108192,
+            111720
           ],
-          "matched_total_2p_jpy": 54108,
+          "matched_total_2p_jpy": 54918,
           "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10%)",
-          "matched_total_3p_jpy": 94041,
+          "matched_total_3p_jpy": 95256,
           "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10%)",
           "room_options_2p": [
             {
               "name": "Comfort Double Room 16㎡",
-              "total_jpy": 48438,
+              "total_jpy": 49248,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 54918,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 54918,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 60912,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 88290,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 102060,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 113400,
+              "plan_note": "RO · Member -10%"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 95256,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 122310,
+              "plan_note": "RO · Member -10%"
+            }
+          ],
+          "matched_room_kw_2p": [
+            "standard twin",
+            "19"
+          ],
+          "matched_room_kw_3p": [
+            "corner",
+            "33"
+          ],
+          "booking_url_2p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "booking_url_3p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-22",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                49248,
+                50342,
+                51986
+              ],
+              "note": "prices=[49248, 50342, 51986, 54720]"
+            }
+          ],
+          "open_now_1p": true,
+          "matched_total_1p_jpy": 48357,
+          "matched_room_label_1p": "Comfort Double 16 m² (RO, Member -10%)",
+          "room_options_1p": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 48357,
               "plan_note": "RO · Member -10%"
             },
             {
@@ -1374,82 +1450,6 @@
               "plan_note": "RO · Member -10%"
             }
           ],
-          "room_options_3p": [
-            {
-              "name": "Corner Twin Room 33㎡",
-              "total_jpy": 94041,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Universal Room 35㎡",
-              "total_jpy": 120690,
-              "plan_note": "RO · Member -10%"
-            }
-          ],
-          "matched_room_kw_2p": [
-            "standard twin",
-            "19"
-          ],
-          "matched_room_kw_3p": [
-            "corner",
-            "33"
-          ],
-          "booking_url_2p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
-          "booking_url_3p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D3%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25",
-          "probe_count": 1,
-          "probes": [
-            {
-              "date": "2027-10-22",
-              "open": true,
-              "date_echo": true,
-              "prices": [
-                48438,
-                49514,
-                51130
-              ],
-              "note": "prices=[48438, 49514, 51130, 53820]"
-            }
-          ],
-          "open_now_1p": true,
-          "matched_total_1p_jpy": 47628,
-          "matched_room_label_1p": "Comfort Double 16 m² (RO, Member -10%)",
-          "room_options_1p": [
-            {
-              "name": "Comfort Double Room 16㎡",
-              "total_jpy": 47628,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Standard Double Room 19㎡",
-              "total_jpy": 53298,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Standard Twin Room 19㎡",
-              "total_jpy": 53298,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Hollywood Twin Room 21㎡",
-              "total_jpy": 59049,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Corner Twin Room 33㎡",
-              "total_jpy": 85698,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Luxury Twin Room 34㎡",
-              "total_jpy": 99063,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Universal Room 35㎡",
-              "total_jpy": 110070,
-              "plan_note": "RO · Member -10%"
-            }
-          ],
           "booking_url_1p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D1%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25"
         },
         {
@@ -1476,18 +1476,18 @@
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
-            17581,
-            17940,
-            18555,
-            18934,
-            19535,
-            19639
+            17875,
+            18240,
+            18862,
+            19247,
+            19861,
+            19933
           ],
           "target_prices_3p_jpy": [
-            37926,
-            38700,
-            44982,
-            45900
+            38416,
+            39200,
+            45472,
+            46400
           ],
           "matched_total_2p_jpy": null,
           "matched_room_label_2p": "",
@@ -1512,11 +1512,11 @@
               "open": true,
               "date_echo": true,
               "prices": [
-                17581,
-                17940,
-                18555
+                17875,
+                18240,
+                18862
               ],
-              "note": "prices=[17581, 17940, 18555, 18934] (some room types sold out)"
+              "note": "prices=[17875, 18240, 18862, 19247] (some room types sold out)"
             }
           ],
           "open_now_1p": false,
@@ -1850,71 +1850,71 @@
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
-            92760,
-            93700,
-            94560,
-            94800,
-            95500,
-            95760
+            95580,
+            97380,
+            97680,
+            99480,
+            100800,
+            102600
           ],
           "target_prices_3p_jpy": [
-            129120,
-            131820,
-            132000,
-            134700,
-            136197,
-            138540
+            143190,
+            145890,
+            146340,
+            149040,
+            150999,
+            152610
           ],
-          "matched_total_2p_jpy": 117540,
+          "matched_total_2p_jpy": 132640,
           "matched_room_label_2p": "Standard Twin 23 m² (RO, Member 60d EB)",
-          "matched_total_3p_jpy": 138540,
+          "matched_total_3p_jpy": 152610,
           "matched_room_label_3p": "Standard Triple 23 m² (RO, Member 60d EB)",
           "room_options_2p": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 92760,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 93700,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 109160,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 117540,
+              "total_jpy": 110680,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 119620,
+              "total_jpy": 123220,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 132640,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 123780,
+              "total_jpy": 138900,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 133200,
+              "total_jpy": 148300,
               "plan_note": "RO · Lowest Member rate"
             }
           ],
           "room_options_3p": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 129120,
+              "total_jpy": 143190,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 138540,
+              "total_jpy": 152610,
               "plan_note": "RO · Lowest Member rate"
             }
           ],
@@ -1934,63 +1934,63 @@
               "open": true,
               "date_echo": true,
               "prices": [
-                92760,
-                93700,
-                94560
+                95580,
+                97380,
+                97680
               ],
-              "note": "prices=[92760, 93700, 94560, 94800]"
+              "note": "prices=[95580, 97380, 97680, 99480]"
             }
           ],
-          "matched_total_2p_bf_jpy": 131340,
+          "matched_total_2p_bf_jpy": 146440,
           "matched_room_label_2p_bf": "Standard Twin 23 m² (BF, Member 60d EB)",
-          "matched_total_3p_bf_jpy": 159210,
+          "matched_total_3p_bf_jpy": 173250,
           "matched_room_label_3p_bf": "Standard Triple 23 m² (BF, Member 60d EB)",
           "room_options_2p_bf": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 106500,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 107460,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 122960,
-              "plan_note": "BF · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 131340,
+              "total_jpy": 124480,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 133420,
+              "total_jpy": 137020,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 146440,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 137580,
+              "total_jpy": 152680,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 147000,
+              "total_jpy": 162100,
               "plan_note": "BF · Lowest Member rate"
             }
           ],
           "room_options_3p_bf": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 149820,
+              "total_jpy": 163890,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 159210,
+              "total_jpy": 173250,
               "plan_note": "BF · Lowest Member rate"
             }
           ]
@@ -2021,18 +2021,18 @@
           "target_prices_2p_jpy": [
             33777,
             34466,
-            35979,
-            36713,
-            37096,
-            37475
+            37051,
+            37807,
+            38213,
+            38521
           ],
           "target_prices_3p_jpy": [
-            55419,
-            56550,
-            59858,
-            61080,
-            63533,
-            64830
+            60936,
+            62180,
+            65366,
+            66700,
+            69051,
+            70460
           ],
           "matched_total_2p_jpy": null,
           "matched_room_label_2p": "",
@@ -2058,9 +2058,9 @@
               "prices": [
                 33777,
                 34466,
-                35979
+                37051
               ],
-              "note": "prices=[33777, 34466, 35979, 36713] (some room types sold out)"
+              "note": "prices=[33777, 34466, 37051, 37807] (some room types sold out)"
             }
           ],
           "matched_total_2p_bf_jpy": null,
@@ -2136,7 +2136,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2267,7 +2267,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2428,7 +2428,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2509,7 +2509,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2725,7 +2725,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2791,7 +2791,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2857,7 +2857,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2978,7 +2978,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3099,7 +3099,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-22",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3110,7 +3110,7 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 94041,
+          "defaultJpy": 95256,
           "defaultLabel": "Corner Twin 33 m² (RO, Member -10%)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-16)",
@@ -3118,18 +3118,18 @@
           "options": [
             {
               "name": "Corner Twin Room 33㎡",
-              "total_jpy": 94041,
+              "total_jpy": 95256,
               "plan_note": "RO · Member -10%"
             },
             {
               "name": "Universal Room 35㎡",
-              "total_jpy": 120690,
+              "total_jpy": 122310,
               "plan_note": "RO · Member -10%"
             }
           ]
         },
         "2p": {
-          "defaultJpy": 54108,
+          "defaultJpy": 54918,
           "defaultLabel": "Standard Twin 19 m² (RO, Member -10%)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-16)",
@@ -3137,7 +3137,51 @@
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
-              "total_jpy": 48438,
+              "total_jpy": 49248,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Double Room 19㎡",
+              "total_jpy": 54918,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Standard Twin Room 19㎡",
+              "total_jpy": 54918,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Hollywood Twin Room 21㎡",
+              "total_jpy": 60912,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Corner Twin Room 33㎡",
+              "total_jpy": 88290,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Luxury Twin Room 34㎡",
+              "total_jpy": 102060,
+              "plan_note": "RO · Member -10%"
+            },
+            {
+              "name": "Universal Room 35㎡",
+              "total_jpy": 113400,
+              "plan_note": "RO · Member -10%"
+            }
+          ]
+        },
+        "1p": {
+          "defaultJpy": 48357,
+          "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
+          "status": "live",
+          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-16)",
+          "proxyDates": "",
+          "options": [
+            {
+              "name": "Comfort Double Room 16㎡",
+              "total_jpy": 48357,
               "plan_note": "RO · Member -10%"
             },
             {
@@ -3171,50 +3215,6 @@
               "plan_note": "RO · Member -10%"
             }
           ]
-        },
-        "1p": {
-          "defaultJpy": 47628,
-          "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
-          "status": "live",
-          "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-16)",
-          "proxyDates": "",
-          "options": [
-            {
-              "name": "Comfort Double Room 16㎡",
-              "total_jpy": 47628,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Standard Double Room 19㎡",
-              "total_jpy": 53298,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Standard Twin Room 19㎡",
-              "total_jpy": 53298,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Hollywood Twin Room 21㎡",
-              "total_jpy": 59049,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Corner Twin Room 33㎡",
-              "total_jpy": 85698,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Luxury Twin Room 34㎡",
-              "total_jpy": 99063,
-              "plan_note": "RO · Member -10%"
-            },
-            {
-              "name": "Universal Room 35㎡",
-              "total_jpy": 110070,
-              "plan_note": "RO · Member -10%"
-            }
-          ]
         }
       }
     },
@@ -3230,7 +3230,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-25",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3301,17 +3301,17 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 4156,
-        "2p": 3526
+        "3p": 4578,
+        "2p": 3979
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 138540,
+          "defaultJpy": 152610,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
@@ -3319,56 +3319,56 @@
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 129120,
+              "total_jpy": 143190,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 138540,
+              "total_jpy": 152610,
               "plan_note": "RO · Lowest Member rate"
             }
           ]
         },
         "2p": {
-          "defaultJpy": 117540,
+          "defaultJpy": 132640,
           "defaultLabel": "Standard Twin 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 92760,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 93700,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 109160,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 117540,
+              "total_jpy": 110680,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 119620,
+              "total_jpy": 123220,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 132640,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 123780,
+              "total_jpy": 138900,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 133200,
+              "total_jpy": 148300,
               "plan_note": "RO · Lowest Member rate"
             }
           ]
@@ -3387,17 +3387,17 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 4776,
-        "2p": 3940
+        "3p": 5198,
+        "2p": 4393
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 159210,
+          "defaultJpy": 173250,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
@@ -3405,56 +3405,56 @@
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 149820,
+              "total_jpy": 163890,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 159210,
+              "total_jpy": 173250,
               "plan_note": "BF · Lowest Member rate"
             }
           ]
         },
         "2p": {
-          "defaultJpy": 131340,
+          "defaultJpy": 146440,
           "defaultLabel": "Standard Twin 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 106500,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 107460,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 122960,
-              "plan_note": "BF · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 131340,
+              "total_jpy": 124480,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 133420,
+              "total_jpy": 137020,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 146440,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 137580,
+              "total_jpy": 152680,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 147000,
+              "total_jpy": 162100,
               "plan_note": "BF · Lowest Member rate"
             }
           ]
@@ -3473,17 +3473,17 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 4156,
-        "2p": 2783
+        "3p": 4578,
+        "2p": 2867
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 138540,
+          "defaultJpy": 152610,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
@@ -3491,56 +3491,56 @@
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 129120,
+              "total_jpy": 143190,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 138540,
+              "total_jpy": 152610,
               "plan_note": "RO · Lowest Member rate"
             }
           ]
         },
         "2p": {
-          "defaultJpy": 92760,
-          "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (RO, Official)",
+          "defaultJpy": 95580,
+          "defaultLabel": "Double (15m²/bed width 140cm) (RO, Official)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 92760,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 93700,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 95580,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 109160,
-              "plan_note": "RO · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 117540,
+              "total_jpy": 110680,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 119620,
+              "total_jpy": 123220,
+              "plan_note": "RO · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 132640,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 123780,
+              "total_jpy": 138900,
               "plan_note": "RO · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 133200,
+              "total_jpy": 148300,
               "plan_note": "RO · Lowest Member rate"
             }
           ]
@@ -3559,17 +3559,17 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-16 01:24 JST",
+      "probedAt": "2026-12-16 15:07 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 4776,
-        "2p": 3195
+        "3p": 5198,
+        "2p": 3281
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 159210,
+          "defaultJpy": 173250,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
@@ -3577,56 +3577,56 @@
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
-              "total_jpy": 149820,
+              "total_jpy": 163890,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Standard Triple Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 159210,
+              "total_jpy": 173250,
               "plan_note": "BF · Lowest Member rate"
             }
           ]
         },
         "2p": {
-          "defaultJpy": 106500,
-          "defaultLabel": "Concept flooring double (15m²/bed width 140cm) (BF, Official)",
+          "defaultJpy": 109360,
+          "defaultLabel": "Double (15m²/bed width 140cm) (BF, Official)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-16)",
           "proxyDates": "",
           "options": [
             {
-              "name": "Concept flooring double (15m²/bed width 140cm)",
-              "total_jpy": 106500,
+              "name": "Double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
-              "name": "Double (15m²/bed width 140cm)",
-              "total_jpy": 107460,
+              "name": "Concept flooring double (15m²/bed width 140cm)",
+              "total_jpy": 109360,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Double Room (15 sq m / Bed width 140 cm)",
-              "total_jpy": 122960,
-              "plan_note": "BF · Lowest Member rate"
-            },
-            {
-              "name": "Twin (23㎡/Bed width 110cm)",
-              "total_jpy": 131340,
+              "total_jpy": 124480,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Comfort Double (21m²/bed width 160cm)",
-              "total_jpy": 133420,
+              "total_jpy": 137020,
+              "plan_note": "BF · Lowest Member rate"
+            },
+            {
+              "name": "Twin (23㎡/Bed width 110cm)",
+              "total_jpy": 146440,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Hollywood Twin (21 sq m / bed width 97 cm)",
-              "total_jpy": 137580,
+              "total_jpy": 152680,
               "plan_note": "BF · Lowest Member rate"
             },
             {
               "name": "Executive Floor Smart Twin Room (23 sq m / Bed width 110 cm)",
-              "total_jpy": 147000,
+              "total_jpy": 162100,
               "plan_note": "BF · Lowest Member rate"
             }
           ]
