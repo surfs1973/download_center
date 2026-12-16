@@ -161,19 +161,21 @@
       const roomsHtml = b.rooms.length > 0 ? b.rooms.map((rm) => {
         const billedRoom = C.round2((rm.jpy / fx) * (1 + rw.rule.fcyPct / 100));
         const stBtnCls = rm.isPaid
-          ? 'bg-pine text-white border-pine'
+          ? 'bg-pine text-white border-pine hover:bg-pine-dark'
           : (rm.isBooked
-            ? 'bg-pine-light text-pine border-pine-border'
-            : 'bg-sand text-inkSoft border-stoneLine hover:border-ink/40');
-        const stBtnTxt = rm.isPaid ? '✓ Paid' : (rm.isBooked ? '✓ Flex' : 'To Book');
+            ? 'bg-pine-light text-pine border-pine-border hover:bg-pine hover:text-white'
+            : 'bg-white text-ink border-ink/30 hover:border-pine hover:text-pine hover:bg-pine-light/40 shadow-2xs');
+        const stBtnTxt = rm.isPaid ? '✓ Paid' : (rm.isBooked ? '✓ Flex' : '☐ To Book');
 
         return `
-          <div draggable="true" data-drag-room="${C.escHtml(rm.bookingKey)}"
-            class="py-2 px-2 hover:bg-sand/40 transition-colors space-y-1.5 cursor-grab active:cursor-grabbing">
+          <div data-room-row="${C.escHtml(rm.bookingKey)}"
+            class="py-2 px-2 hover:bg-sand/40 transition-colors space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <button type="button" data-action="prepay-cycle-status" data-key="${C.escHtml(rm.bookingKey)}" title="Click to cycle: To Book -> Flex Booked -> Paid Locked"
-                  class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border shrink-0 cursor-pointer transition-colors ${stBtnCls}">
+                <span draggable="true" data-drag-room="${C.escHtml(rm.bookingKey)}" title="Drag to move to another month or card" aria-hidden="true"
+                  class="hidden sm:inline-flex items-center px-0.5 text-[11px] leading-none text-inkMuted hover:text-ink cursor-grab active:cursor-grabbing select-none shrink-0">⋮⋮</span>
+                <button type="button" draggable="false" data-action="prepay-cycle-status" data-key="${C.escHtml(rm.bookingKey)}" title="Tap to cycle status: To Book -> Flex Booked -> Paid Locked"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 cursor-pointer select-none transition-colors active:scale-95 ${stBtnCls}">
                   ${stBtnTxt}
                 </button>
                 <span class="text-[11.5px] font-medium ${rm.isPaid ? 'line-through text-inkMuted' : 'text-ink'} truncate" title="${C.escHtml(rm.hotelName + ' · ' + rm.roomType)}">
@@ -418,7 +420,7 @@
                   <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white mr-1">DAY 1</span>
                   <strong class="text-ink">Book Free-Cancel (Pay Later) now</strong> for ${ev.counts.unbooked} unbooked room${ev.counts.unbooked === 1 ? '' : 's'}, then prepay on each target month below.
                 </div>
-                <span class="text-[10.5px] text-inkMuted">Drag rooms or use Month/Card dropdowns · Tap status pill to check off</span>
+                <span class="text-[10.5px] text-inkMuted">Drag ⋮⋮ or use Month/Card dropdowns · Tap "☐ To Book" pill to cycle (Flex -> Paid)</span>
               </div>
             ` : ''}
 

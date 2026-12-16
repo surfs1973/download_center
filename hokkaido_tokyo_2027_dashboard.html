@@ -2501,18 +2501,24 @@
 
       let draggedRoomKey = '';
       document.addEventListener('dragstart', (e) => {
-        const row = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
-        if (!row) return;
-        draggedRoomKey = row.dataset.dragRoom || '';
+        if (e.target && e.target.closest && e.target.closest('button, select, input, a')) {
+          e.preventDefault();
+          return;
+        }
+        const handle = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
+        if (!handle) return;
+        draggedRoomKey = handle.dataset.dragRoom || '';
         if (e.dataTransfer) {
           e.dataTransfer.effectAllowed = 'move';
           try { e.dataTransfer.setData('text/plain', draggedRoomKey); } catch (_) {}
         }
-        row.classList.add('opacity-50');
+        const rowEl = handle.closest('[data-room-row]') || handle;
+        rowEl.classList.add('opacity-50');
       });
       document.addEventListener('dragend', (e) => {
-        const row = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
-        if (row) row.classList.remove('opacity-50');
+        const handle = e.target && e.target.closest ? e.target.closest('[data-drag-room]') : null;
+        const rowEl = (handle && handle.closest('[data-room-row]')) || handle;
+        if (rowEl) rowEl.classList.remove('opacity-50');
         document.querySelectorAll('[data-drop-bucket]').forEach((b) => b.classList.remove('ring-2', 'ring-pine'));
         draggedRoomKey = '';
       });
@@ -2539,6 +2545,8 @@
         const nextCard = bucket.dataset.dropCard;
         if (!nextMonth || !nextCard) return;
         const plan = C.parsePrepayPlanConfig(app.state.settings);
+        const cur = plan.assignments && plan.assignments[rk];
+        if (cur && cur.month === nextMonth && cur.card === nextCard) return;
         plan.assignments[rk] = { month: nextMonth, card: nextCard };
         plan.presetKey = 'custom';
         savePrepayPlanConfig(plan);
