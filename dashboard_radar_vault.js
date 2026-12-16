@@ -340,6 +340,12 @@
             </div>
           ` : ''}
 
+          ${rm.scarcity ? `
+            <div class="rounded-lg px-2.5 py-1.5 text-[10.5px] border ${(rm.scarcity.tier === 'EXTREME' || rm.scarcity.tier === 'CRITICAL') ? 'bg-maple/8 border-maple/25 text-maple' : 'bg-sand/70 border-stoneLine text-inkSoft'}">
+              <strong>Scarcity (${C.escHtml(rm.scarcity.tier)} · Risk ${rm.scarcity.riskScore}/100):</strong> ${C.escHtml(rm.scarcity.reason)}
+            </div>
+          ` : ''}
+
           <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10.5px]">
             ${off && off.lastBookableDate ? `<span class="text-inkMuted">Scraped thru <code class="px-1 py-0.5 rounded bg-white border border-stoneLine text-ink">${C.escHtml(off.lastBookableDate)}</code></span>` : ''}
             ${!rm.isOpen && off && off.earliestOpenSGT ? `<span class="text-maple font-semibold">Est. opens: ${C.escHtml(off.earliestOpenSGT)}</span>` : ''}
@@ -349,6 +355,20 @@
         </div>
       `;
     }
+
+    const sc = rm.scarcity || (C.getRoomScarcityProfile ? C.getRoomScarcityProfile(rm.bookingKey, rm.stopId) : null);
+    const scBadgeCls = !sc ? '' : (
+      (sc.tier === 'EXTREME' || sc.tier === 'CRITICAL')
+        ? 'bg-maple/12 text-maple border-maple/30'
+        : (sc.tier === 'HIGH'
+          ? 'bg-amberWarm-light text-amberWarm border-amberWarm-border'
+          : (sc.tier === 'MODERATE'
+            ? 'bg-sand text-inkSoft border-stoneLine'
+            : 'bg-pine-light/70 text-pine border-pine-border'))
+    );
+    const scBadgeHtml = (!rm.isBooked && !rm.isPaid && sc)
+      ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide border shrink-0 ${scBadgeCls}" title="${C.escHtml('Risk ' + sc.riskScore + '/100: ' + sc.reason)}">${C.escHtml(sc.badge)}</span>`
+      : '';
 
     return `
       <div data-room-row="${C.escHtml(rm.bookingKey)}" data-room-stop="${rm.stopId}"
@@ -371,6 +391,7 @@
                 <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold shrink-0 ${isParents ? 'bg-plum-light text-plum border border-plum-border' : 'bg-pine-light text-pine border border-pine-border'}">
                   ${occLabel} · ${C.escHtml(groupShort)}
                 </span>
+                ${scBadgeHtml}
               </div>
               <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] text-inkSoft mt-0.5">
                 ${dateRange ? `<span class="tabular-nums font-medium">${C.escHtml(dateRange)}</span><span>·</span>` : ''}
@@ -1009,15 +1030,16 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <select aria-label="Choose booking strategy preset" data-action="prepay-apply-preset"
                   class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink cursor-pointer">
-                  <option value="rec_4mo" ${plan.presetKey === 'rec_4mo' ? 'selected' : ''}>Rec: 4-Mo UOB Max (Dec Lady's Full)</option>
-                  <option value="fast_dec_trust" ${plan.presetKey === 'fast_dec_trust' ? 'selected' : ''}>Fast Dec Lock (Visa Sig + Trust 0%)</option>
-                  <option value="all_trust" ${plan.presetKey === 'all_trust' ? 'selected' : ''}>Zero-FX Cash Saver (All Trust 0%)</option>
-                  <option value="all_pay_later" ${plan.presetKey === 'all_pay_later' ? 'selected' : ''}>Pay All at Property (Oct 2027)</option>
-                  ${!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(plan.presetKey) ? `<option value="${C.escHtml(plan.presetKey)}" selected>${plan.presetKey === 'auto_fit' ? 'Auto-Fitted Caps' : 'Custom Plan'}</option>` : ''}
+                  <option value="scarcity_first" ${plan.presetKey === 'scarcity_first' ? 'selected' : ''}>Rec: Scarcity-First (Lock 6A/7A Now · Zero Gamble)</option>
+                  <option value="fast_dec_trust" ${plan.presetKey === 'fast_dec_trust' ? 'selected' : ''}>Lock All 10 Open Today (Dec Visa Sig + Trust 0%)</option>
+                  <option value="all_trust" ${plan.presetKey === 'all_trust' ? 'selected' : ''}>Zero-FX Cash Saver (All Trust 0% on Open Month)</option>
+                  <option value="all_pay_later" ${plan.presetKey === 'all_pay_later' ? 'selected' : ''}>Free-Cancel Pay at Property (Book Now, Charge Oct '27)</option>
+                  <option value="rec_4mo" ${plan.presetKey === 'rec_4mo' ? 'selected' : ''}>Aggressive 4-Mo Miles (Higher Sell-Out Risk)</option>
+                  ${!['scarcity_first', 'fast_dec_trust', 'all_trust', 'all_pay_later', 'rec_4mo'].includes(plan.presetKey) ? `<option value="${C.escHtml(plan.presetKey)}" selected>${plan.presetKey === 'auto_fit' ? 'Auto-Fitted (Scarcity-First)' : 'Custom Plan'}</option>` : ''}
                 </select>
-                <button type="button" data-action="prepay-autofit"
+                <button type="button" data-action="prepay-autofit" title="Locks EXTREME/CRITICAL rooms in their opening month first (using Trust 0% FX if UOB caps are full), then packs flexible rooms into UOB caps"
                   class="px-2.5 py-1.5 rounded-xl bg-pine-light text-pine border border-pine-border font-semibold hover:bg-pine hover:text-white transition-colors cursor-pointer">
-                  ⚡ Auto-Fit Caps
+                  ⚡ Auto-Fit (Scarcity-First)
                 </button>
                 ${simOverrideCount > 0 ? `
                   <button type="button" data-action="prepay-clear-all-sims"
@@ -1049,10 +1071,10 @@
             ${ev.counts.unbooked > 0 && viewMode === 'planner' ? `
               <div class="rounded-xl bg-sand/70 border border-stoneLine px-3 py-2 text-[11.5px] text-inkSoft flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-pine text-white mr-1">WORKFLOW</span>
-                  Open <strong class="text-ink">Official / OTA link</strong> -> type live <strong class="text-ink">¥ price</strong> to test caps -> tap <strong class="text-ink">☐ To Book</strong> to check off (<strong class="text-pine">✓ Flex</strong> -> <strong class="text-pine">✓ Paid</strong>).
+                  <span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-maple text-white mr-1">SCARCITY FIRST</span>
+                  Lock <strong class="text-ink">LOCK NOW</strong> rooms (Stops 6 &amp; 7) in <strong class="text-ink">Dec '26</strong> (use Trust 0% FX if UOB cap is full; never risk sell-out for S$10 of miles), then fill Jan-Feb UOB caps with flexible stops.
                 </div>
-                <span class="text-[10.5px] text-inkMuted">Drag ⋮⋮ or use Month/Card dropdowns · Tap Details ▾ for room pick &amp; login</span>
+                <span class="text-[10.5px] text-inkMuted">Tap "☐ To Book" to check off · Edit ¥ live · Tap Details ▾ for login &amp; room pick</span>
               </div>
             ` : ''}
 

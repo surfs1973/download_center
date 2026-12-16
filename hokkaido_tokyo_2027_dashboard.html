@@ -1817,13 +1817,13 @@
           const fx = C.toNum(app.state.settings.fxRate, 124.25);
           const opt = C.optimizePrepayAssignments(rooms, plan, fx);
           savePrepayPlanConfig(opt);
-          showToast('Auto-fitted un-paid rooms to your 3 card caps!');
+          showToast('Auto-fitted (Scarcity-First): critical rooms locked in open month, caps packed cleanly!');
           return;
         }
         if (act === 'prepay-reset-plan') {
-          const fresh = C.buildDefaultPrepayPlan('rec_4mo');
+          const fresh = C.buildDefaultPrepayPlan('scarcity_first');
           savePrepayPlanConfig(fresh);
-          showToast("Reset planner to default (Dec Lady's maxed on flights)");
+          showToast("Reset to Scarcity-First plan (6A/7A locked Dec, Dec Lady's maxed on flights)");
           return;
         }
         if (act === 'prepay-remove-preused') {
@@ -2755,8 +2755,8 @@
         if (act === 'filter-notes-tag') { app.ui.notesTagFilter = el.value || 'All'; return renderActiveTab(); }
 
         if (act === 'prepay-apply-preset') {
-          const val = String(el.value || 'rec_4mo');
-          if (!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
+          const val = String(el.value || 'scarcity_first');
+          if (!['scarcity_first', 'rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
           const cur = C.parsePrepayPlanConfig(app.state.settings);
           const next = C.buildDefaultPrepayPlan(val);
           next.preUsed = cur.preUsed;

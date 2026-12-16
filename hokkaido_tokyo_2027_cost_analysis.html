@@ -218,14 +218,15 @@
 
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
               <select id="seq-strategy" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-semibold text-ink cursor-pointer">
-                <option value="rec_4mo">Rec: 4-Mo UOB Max (Dec Lady's Full)</option>
-                <option value="fast_dec_trust">Fast Dec Lock (Visa Sig + Trust 0%)</option>
+                <option value="scarcity_first">Rec: Scarcity-First (Lock 6A/7A Now · Zero Gamble)</option>
+                <option value="fast_dec_trust">Lock All 10 Open Today (Dec Visa Sig + Trust 0%)</option>
                 <option value="all_trust">Zero-FX Cash Saver (All Trust 0%)</option>
                 <option value="all_pay_later">Pay All at Property (Oct 2027)</option>
+                <option value="rec_4mo">Aggressive 4-Mo Miles (Higher Sell-Out Risk)</option>
                 <option value="custom" hidden>Custom Plan</option>
               </select>
               <button id="btn-seq-autofit" type="button" class="px-2.5 py-1.5 rounded-xl bg-pine-light text-pine border border-pine-border font-semibold hover:bg-pine hover:text-white transition-colors cursor-pointer">
-                ⚡ Auto-Fit Caps
+                ⚡ Auto-Fit (Scarcity-First)
               </button>
               <select id="seq-6a-room" class="rounded-xl bg-paper border border-stoneLine px-2.5 py-1.5 text-xs font-medium text-ink cursor-pointer">
                 <option value="classy_twin">6A 2p: Classy Twin</option>
@@ -503,7 +504,7 @@
       fx: 124.25,
       fxOverridden: false,
       room6a: 'classy_twin',
-      plan: C.buildDefaultPrepayPlan('rec_4mo'),
+      plan: C.buildDefaultPrepayPlan('scarcity_first'),
       simPreset: 'live',
       simApplyToPlanner: false,
       simPct: { '1A': 0, '2A_BF': 0, '5A': 0, '6A': 0, '7A': 0, '4A': 0, '3B': 0 },
@@ -1381,7 +1382,7 @@
 
       document.getElementById('seq-strategy').addEventListener('change', (e) => {
         const val = e.target.value;
-        if (!['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
+        if (!['scarcity_first', 'rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(val)) return;
         const next = C.buildDefaultPrepayPlan(val);
         next.preUsed = STATE.plan.preUsed;
         next.cardRules = STATE.plan.cardRules;
@@ -1475,7 +1476,7 @@
         document.getElementById('sim-mile-val').value = STATE.plan.mileValueCents;
         document.getElementById('sim-mile-val-lbl').textContent = `${STATE.plan.mileValueCents.toFixed(1)}c`;
         const stratSel = document.getElementById('seq-strategy');
-        stratSel.value = ['rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(STATE.plan.presetKey) ? STATE.plan.presetKey : 'custom';
+        stratSel.value = ['scarcity_first', 'rec_4mo', 'fast_dec_trust', 'all_trust', 'all_pay_later'].includes(STATE.plan.presetKey) ? STATE.plan.presetKey : 'custom';
 
         updateFxDisplay();
         document.getElementById('hdr-probe-stamp').textContent = `CDP ${meta.generated_at_jst || ''}`;

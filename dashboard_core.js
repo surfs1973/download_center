@@ -3971,56 +3971,115 @@
     };
   }
 
+  // Empirical scarcity profiles from 330-probe CDP study (hotel_leadtime_study_2027.json)
+  // Rule: Secure the room FIRST; never delay an EXTREME/CRITICAL room to chase S$10 of UOB miles.
+  const ROOM_SCARCITY_PROFILES = {
+    S3_PARENTS:  { tier: 'EXTREME',  riskScore: 99, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; lock Parents+Sis en-suite first on open minute' },
+    S3_BROTHERS: { tier: 'EXTREME',  riskScore: 98, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; lock immediately after Parents room on open minute' },
+    S6_PARENTS:  { tier: 'CRITICAL', riskScore: 96, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <180d (61% sold out overall) and climbing +6.1%/mo' },
+    S6_BROTHERS: { tier: 'CRITICAL', riskScore: 94, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: 'Essential Twin already sold out for Oct 25-28; remaining 2p climbs +6.1%/mo' },
+    S7_PARENTS:  { tier: 'CRITICAL', riskScore: 93, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <90d (53% sold out overall); jumped +10.2% intraday' },
+    S7_BROTHERS: { tier: 'CRITICAL', riskScore: 92, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <90d (72% sold out overall); jumped +12.8% intraday' },
+    S4_PARENTS:  { tier: 'CRITICAL', riskScore: 88, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage inventory; lock immediately on Apr open' },
+    S4_BROTHERS: { tier: 'CRITICAL', riskScore: 86, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage inventory; lock immediately on Apr open' },
+    S1_PARENTS:  { tier: 'HIGH',     riskScore: 78, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: '27th pct value now; sharp +45% to +74% price cliff inside 120d' },
+    S1_BROTHERS: { tier: 'HIGH',     riskScore: 75, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: '27th pct value now; climbs +3.7%/mo closer to check-in' },
+    S5_BROTHERS: { tier: 'MODERATE', riskScore: 70, maxDeferMonths: 2, openMonth: '2026-12', badge: 'Flex Early', reason: 'Creeping up (+1.5% intraday); 67-100% sold out <60d' },
+    S5_PARENTS:  { tier: 'MODERATE', riskScore: 66, maxDeferMonths: 2, openMonth: '2026-12', badge: 'Flex Early', reason: 'Steady upward creep (+1.3% intraday); book Free-Cancel now' },
+    S2_BROTHERS: { tier: 'LOW',      riskScore: 58, maxDeferMonths: 3, openMonth: '2026-12', badge: 'Flex / Cap', reason: 'Seasonal Hokkaido curve (~50% sold out <90d); best UOB cap filler' },
+    S2_PARENTS:  { tier: 'LOW',      riskScore: 56, maxDeferMonths: 3, openMonth: '2026-12', badge: 'Flex / Cap', reason: 'Seasonal Hokkaido curve; ideal UOB Visa Sig bullseye in Month 2-3' },
+  };
+
+  function getRoomScarcityProfile(bookingKey, stopId) {
+    if (bookingKey && ROOM_SCARCITY_PROFILES[bookingKey]) {
+      return Object.assign({}, ROOM_SCARCITY_PROFILES[bookingKey]);
+    }
+    const sid = Number(stopId || 0);
+    if (sid === 3) return { tier: 'EXTREME', riskScore: 98, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1', reason: 'Only 3 en-suite rooms; lock on open minute' };
+    if (sid === 4) return { tier: 'CRITICAL', riskScore: 87, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open', reason: 'Peak foliage lakefront; lock on open month' };
+    if (sid === 6 || sid === 7) return { tier: 'CRITICAL', riskScore: 93, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now', reason: 'High sell-out and price jump risk; lock immediately' };
+    if (sid === 1) return { tier: 'HIGH', riskScore: 76, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: 'Sharp late price cliff; lock early' };
+    if (sid === 5) return { tier: 'MODERATE', riskScore: 68, maxDeferMonths: 2, openMonth: '2026-12', badge: 'Flex Early', reason: 'Moderate upward creep; lock Free-Cancel now' };
+    return { tier: 'LOW', riskScore: 57, maxDeferMonths: 3, openMonth: '2026-12', badge: 'Flex / Cap', reason: 'Flexible seasonal room; good UOB cap filler' };
+  }
+
+  function addPrepayMonths(monthId, offset) {
+    const ids = PREPAY_MONTHS.map((m) => m.id);
+    const idx = ids.indexOf(monthId);
+    if (idx < 0) return monthId;
+    return ids[Math.max(0, Math.min(ids.length - 1, idx + Number(offset || 0)))];
+  }
+
   function buildDefaultPrepayPlan(presetKey) {
-    const key = String(presetKey || 'rec_4mo');
+    const key = String(presetKey || 'scarcity_first');
     const preUsed = {
       '2026-12:uob_ladys': { amountSgd: 1000, note: 'Plane Tickets (Dec Maxed)' },
     };
 
-    const recAssignments = {
-      S7_PARENTS: { month: '2026-12', card: 'uob_vs' },
-      S6_PARENTS: { month: '2027-01', card: 'uob_ladys' },
+    // Scarcity-First (Default): Lock ALL 4 Critical open rooms (6A & 7A) in Dec '26 immediately
+    // (S7_BROTHERS hits Dec Visa Sig bullseye; 6A 3p/2p + S7_PARENTS lock on Trust Freedom 0% FX with zero delay).
+    // Fill Jan-Feb '27 UOB caps cleanly with High/Moderate/Low rooms (1A, 5A, 2A).
+    // Lock 4A immediately in Apr '27 and 3B on Minute-1 in Jun '27.
+    const scarcityFirstAssignments = {
+      S7_BROTHERS: { month: '2026-12', card: 'uob_vs' },
+      S6_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
+      S6_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+      S7_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
+      S1_PARENTS:  { month: '2027-01', card: 'uob_vs' },
+      S1_BROTHERS: { month: '2027-01', card: 'uob_vs' },
+      S2_BROTHERS: { month: '2027-01', card: 'uob_vs' },
+      S5_BROTHERS: { month: '2027-01', card: 'uob_ladys' },
+      S5_PARENTS:  { month: '2027-02', card: 'uob_ladys' },
+      S2_PARENTS:  { month: '2027-02', card: 'uob_vs' },
+      S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
+      S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
+      S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
+      S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
+    };
+
+    // Aggressive 4-Mo Miles-Max (opt-in legacy preset; carries higher sell-out/price-surge risk on 6A/7A)
+    const aggressive4MoAssignments = {
+      S7_PARENTS:  { month: '2026-12', card: 'uob_vs' },
+      S6_PARENTS:  { month: '2027-01', card: 'uob_ladys' },
       S6_BROTHERS: { month: '2027-01', card: 'uob_vs' },
-      S1_PARENTS: { month: '2027-01', card: 'uob_vs' },
+      S1_PARENTS:  { month: '2027-01', card: 'uob_vs' },
       S7_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
       S5_BROTHERS: { month: '2027-02', card: 'uob_vs' },
       S2_BROTHERS: { month: '2027-02', card: 'uob_vs' },
-      S5_PARENTS: { month: '2027-03', card: 'uob_ladys' },
+      S5_PARENTS:  { month: '2027-03', card: 'uob_ladys' },
       S1_BROTHERS: { month: '2027-03', card: 'uob_ladys' },
-      S2_PARENTS: { month: '2027-03', card: 'uob_vs' },
-      // Upcoming stops (auto-included once open or when toggled on)
+      S2_PARENTS:  { month: '2027-03', card: 'uob_vs' },
       S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
-      S4_PARENTS: { month: '2027-04', card: 'trust_freedom' },
+      S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
       S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
-      S3_PARENTS: { month: '2027-06', card: 'uob_vs' },
+      S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
     };
 
-    let assignments = JSON.parse(JSON.stringify(recAssignments));
+    let assignments = JSON.parse(JSON.stringify(key === 'rec_4mo' ? aggressive4MoAssignments : scarcityFirstAssignments));
     if (key === 'fast_dec_trust') {
+      // Lock ALL 10 currently open rooms in Dec '26 immediately (Visa Sig bullseye + Trust 0% FX for the rest)
       assignments = {
-        S7_PARENTS: { month: '2026-12', card: 'uob_vs' },
-        S6_PARENTS: { month: '2026-12', card: 'trust_freedom' },
-        S7_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+        S7_BROTHERS: { month: '2026-12', card: 'uob_vs' },
+        S6_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
         S6_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
-        S1_PARENTS: { month: '2026-12', card: 'trust_freedom' },
+        S7_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
+        S1_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
         S1_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
-        S5_PARENTS: { month: '2027-01', card: 'uob_ladys' },
-        S5_BROTHERS: { month: '2027-01', card: 'uob_vs' },
-        S2_BROTHERS: { month: '2027-01', card: 'uob_vs' },
-        S2_PARENTS: { month: '2027-02', card: 'uob_vs' },
+        S5_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
+        S5_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
+        S2_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
+        S2_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
         S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
-        S4_PARENTS: { month: '2027-04', card: 'trust_freedom' },
+        S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
         S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
-        S3_PARENTS: { month: '2027-06', card: 'uob_vs' },
+        S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
       };
     } else if (key === 'all_trust') {
       Object.keys(assignments).forEach((bk) => {
-        const isUpcoming = bk.startsWith('S4_') || bk.startsWith('S3_');
         assignments[bk] = {
           month: bk.startsWith('S4_') ? '2027-04' : (bk.startsWith('S3_') ? '2027-06' : '2026-12'),
           card: 'trust_freedom',
         };
-        if (!isUpcoming) assignments[bk].month = '2026-12';
       });
     } else if (key === 'all_pay_later') {
       Object.keys(assignments).forEach((bk) => {
@@ -4041,7 +4100,7 @@
   }
 
   function parsePrepayPlanConfig(settings) {
-    const fallback = buildDefaultPrepayPlan('rec_4mo');
+    const fallback = buildDefaultPrepayPlan('scarcity_first');
     const raw = settings && settings.prepayPlanJSON;
     if (!raw) return fallback;
     try {
@@ -4107,6 +4166,7 @@
       const shortStop = `Stop ${sid}`;
       const paxLabel = is3p ? '3p' : '2p';
       const shortRoom = String(rm.RoomType || '').split('(')[0].trim().slice(0, 28);
+      const scarcity = getRoomScarcityProfile(rm.BookingKey, sid);
       return {
         bookingKey: rm.BookingKey,
         stopId: sid,
@@ -4124,6 +4184,7 @@
         liveJpy,
         overrideJpy,
         jpy: effectiveJpy,
+        scarcity,
       };
     });
     return rooms;
@@ -4131,7 +4192,7 @@
 
   function evaluatePrepayPlan(rooms, plan, fxRate) {
     const fx = Math.max(50, toNum(fxRate, 124.25));
-    const cfg = plan || buildDefaultPrepayPlan('rec_4mo');
+    const cfg = plan || buildDefaultPrepayPlan('scarcity_first');
     const mileVal = Math.max(0.5, toNum(cfg.mileValueCents, 1.5));
     const allRooms = Array.isArray(rooms) ? rooms : [];
 
@@ -4240,6 +4301,7 @@
     const netAdvantageVsTrustSgd = round2(totalNetBenefitSgd - trustBaseline.netBenefitSgd);
 
     const warnings = [];
+    const scarcityWarnings = [];
     buckets.forEach((b) => {
       if (b.rewards.status === 'UNDER_MIN') {
         warnings.push(`${b.monthShort} ${b.rewards.rule.shortLabel}: S$${Math.round(b.rewards.combinedPeriodSgd)} < S$${b.rewards.rule.minSpendSgd} min (drops to 0.4 mpd!)`);
@@ -4248,6 +4310,24 @@
       } else if (b.rewards.tightMinBuffer) {
         warnings.push(`${b.monthShort} ${b.rewards.rule.shortLabel}: S$${Math.round(b.rewards.combinedPeriodSgd)} is tight vs S$${b.rewards.rule.minSpendSgd} min (watch FX dip)`);
       }
+      // Scarcity Guardrail: flag any UNBOOKED EXTREME/CRITICAL room deferred past its opening month
+      b.rooms.forEach((rm) => {
+        if (rm.isBooked || rm.isPaid) return;
+        const sc = rm.scarcity || getRoomScarcityProfile(rm.bookingKey, rm.stopId);
+        const openMo = rm.isOpen ? '2026-12' : sc.openMonth;
+        const maxMo = addPrepayMonths(openMo, sc.maxDeferMonths);
+        const openMeta = PREPAY_MONTHS.find((m) => m.id === openMo) || { short: openMo };
+        if ((sc.tier === 'EXTREME' || sc.tier === 'CRITICAL') && (b.monthId > openMo || b.cardId === 'pay_later')) {
+          const msg = `SCARCITY RISK: ${rm.label} (${sc.reason}) is set to ${b.monthShort} instead of ${openMeta.short} - lock immediately on ${openMeta.short} (use Trust 0% if UOB cap is full)!`;
+          scarcityWarnings.push(msg);
+          warnings.unshift(msg);
+        } else if (sc.tier === 'HIGH' && b.monthId > maxMo && b.cardId !== 'pay_later') {
+          const maxMeta = PREPAY_MONTHS.find((m) => m.id === maxMo) || { short: maxMo };
+          const msg = `SCARCITY RISK: ${rm.label} (${sc.reason}) is delayed to ${b.monthShort} (recommended by ${maxMeta.short}).`;
+          scarcityWarnings.push(msg);
+          warnings.push(msg);
+        }
+      });
     });
 
     const bookedCount = activeRooms.filter((r) => r.isBooked).length;
@@ -4260,6 +4340,7 @@
       upcomingRooms,
       buckets,
       warnings,
+      scarcityWarnings,
       counts: {
         total: activeRooms.length,
         booked: bookedCount,
@@ -4300,20 +4381,11 @@
 
   function optimizePrepayAssignments(rooms, plan, fxRate) {
     const fx = Math.max(50, toNum(fxRate, 124.25));
-    const cfg = JSON.parse(JSON.stringify(plan || buildDefaultPrepayPlan('rec_4mo')));
-    const mileVal = Math.max(0.5, toNum(cfg.mileValueCents, 1.5));
+    const cfg = JSON.parse(JSON.stringify(plan || buildDefaultPrepayPlan('scarcity_first')));
     const vsRule = resolvePrepayCardRule('uob_vs', cfg.cardRules);
     const ladysRule = resolvePrepayCardRule('uob_ladys', cfg.cardRules);
     const fcyMultVs = 1 + vsRule.fcyPct / 100;
     const fcyMultLadys = 1 + ladysRule.fcyPct / 100;
-
-    // Priority order: highest scarcity / earliest lock first
-    const priorityRank = {
-      S7_PARENTS: 1, S6_PARENTS: 2, S7_BROTHERS: 3, S6_BROTHERS: 4,
-      S1_PARENTS: 5, S1_BROTHERS: 6, S5_PARENTS: 7, S5_BROTHERS: 8,
-      S2_BROTHERS: 9, S2_PARENTS: 10, S4_PARENTS: 11, S4_BROTHERS: 12,
-      S3_PARENTS: 13, S3_BROTHERS: 14,
-    };
 
     const allRooms = Array.isArray(rooms) ? rooms : [];
     const activeRooms = cfg.includeUpcomingStops
@@ -4342,109 +4414,148 @@
         const rule = resolvePrepayCardRule(a.card, cfg.cardRules);
         addUsed(a.month, a.card, round2(((rm.jpy || 0) / fx) * (1 + rule.fcyPct / 100)));
       } else {
-        toPlace.push(rm);
+        const sc = rm.scarcity || getRoomScarcityProfile(rm.bookingKey, rm.stopId);
+        const openMonth = (rm.isOpen || rm.isBooked) ? '2026-12' : sc.openMonth;
+        const maxMonth = addPrepayMonths(openMonth, sc.maxDeferMonths);
+        toPlace.push(Object.assign({}, rm, { _sc: sc, _openMonth: openMonth, _maxMonth: maxMonth }));
       }
     });
-
-    const earliestMonthFor = (rm) => {
-      if (rm.isOpen || rm.isBooked) return '2026-12';
-      if (rm.stopId === 4) return '2027-04';
-      if (rm.stopId === 3) return '2027-06';
-      return '2026-12';
-    };
-
-    // Sort by priority so high-scarcity stops lock earliest
-    toPlace.sort((a, b) => (priorityRank[a.bookingKey] || 99) - (priorityRank[b.bookingKey] || 99));
 
     const placed = new Set();
     const months = PREPAY_MONTHS.map((m) => m.id).filter((id) => id <= '2027-09');
 
-    // Pass 1: Fit single rooms in Visa Sig [min, cap] bullseye or pair 2 rooms to hit Visa Sig [min, cap]
+    // STEP A: SCARCITY LOCK (EXTREME & CRITICAL rooms, maxDeferMonths === 0)
+    // Lock strictly in their opening month: try clean UOB Visa Sig / Lady's fit in that SAME month first,
+    // then immediately put any remaining/overflowing critical rooms on Trust Freedom 0% FX (NEVER defer a month!).
     months.forEach((mId) => {
-      const vsUsed = getUsed(mId, 'uob_vs');
-      const vsRem = Math.max(0, round2(vsRule.capSgd - vsUsed));
-      const vsNeedMin = Math.max(0, round2(vsRule.minSpendSgd - vsUsed));
-      if (vsRem < 100) return;
+      const crit = toPlace
+        .filter((rm) => !placed.has(rm.bookingKey) && rm._sc.maxDeferMonths === 0 && rm._openMonth === mId)
+        .sort((a, b) => (b._sc.riskScore || 0) - (a._sc.riskScore || 0));
+      if (!crit.length) return;
 
-      const eligible = toPlace.filter((rm) => !placed.has(rm.bookingKey) && earliestMonthFor(rm) <= mId);
-      if (!eligible.length) return;
-
-      // Try single room that satisfies min and <= cap
-      const singleHit = eligible.find((rm) => {
-        const b = round2(((rm.jpy || 0) / fx) * fcyMultVs);
-        return b >= vsNeedMin && b <= vsRem;
-      });
-      if (singleHit) {
-        const b = round2(((singleHit.jpy || 0) / fx) * fcyMultVs);
-        cfg.assignments[singleHit.bookingKey] = { month: mId, card: 'uob_vs' };
-        addUsed(mId, 'uob_vs', b);
-        placed.add(singleHit.bookingKey);
-        return;
+      const vsRem = Math.max(0, round2(vsRule.capSgd - getUsed(mId, 'uob_vs')));
+      const vsNeedMin = Math.max(0, round2(vsRule.minSpendSgd - getUsed(mId, 'uob_vs')));
+      if (vsRem >= 100) {
+        const cleanSingles = crit.filter((rm) => {
+          const b = round2(((rm.jpy || 0) / fx) * fcyMultVs);
+          return b >= vsNeedMin && b <= vsRem;
+        });
+        if (cleanSingles.length) {
+          cleanSingles.sort((a, b) => (b.jpy - a.jpy) || ((b._sc.riskScore || 0) - (a._sc.riskScore || 0)));
+          const pick = cleanSingles[0];
+          cfg.assignments[pick.bookingKey] = { month: mId, card: 'uob_vs' };
+          addUsed(mId, 'uob_vs', round2(((pick.jpy || 0) / fx) * fcyMultVs));
+          placed.add(pick.bookingKey);
+        } else {
+          // Try pair of critical rooms in mId fitting cleanly in [vsNeedMin, vsRem]
+          let bestPair = null;
+          let bestSum = 0;
+          for (let i = 0; i < crit.length; i++) {
+            const bi = round2(((crit[i].jpy || 0) / fx) * fcyMultVs);
+            if (bi > vsRem) continue;
+            for (let j = i + 1; j < crit.length; j++) {
+              const bj = round2(((crit[j].jpy || 0) / fx) * fcyMultVs);
+              const s2 = round2(bi + bj);
+              if (s2 >= vsNeedMin && s2 <= vsRem && s2 > bestSum) {
+                bestSum = s2;
+                bestPair = [crit[i], crit[j]];
+              }
+            }
+          }
+          if (bestPair) {
+            bestPair.forEach((rm) => {
+              cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_vs' };
+              addUsed(mId, 'uob_vs', round2(((rm.jpy || 0) / fx) * fcyMultVs));
+              placed.add(rm.bookingKey);
+            });
+          }
+        }
       }
 
-      // Try best pair/triple (greedy subset) hitting [vsNeedMin, vsRem]
-      let bestCombo = null;
-      let bestSum = 0;
-      for (let i = 0; i < eligible.length; i++) {
-        const bi = round2(((eligible[i].jpy || 0) / fx) * fcyMultVs);
-        if (bi > vsRem) continue;
-        for (let j = i + 1; j < eligible.length; j++) {
-          const bj = round2(((eligible[j].jpy || 0) / fx) * fcyMultVs);
-          const s2 = round2(bi + bj);
-          if (s2 >= vsNeedMin && s2 <= vsRem && s2 > bestSum) {
-            bestSum = s2;
-            bestCombo = [eligible[i], eligible[j]];
+      // Remaining critical rooms in mId: try clean UOB Lady's <= cap in mId
+      crit.filter((rm) => !placed.has(rm.bookingKey)).forEach((rm) => {
+        const b = round2(((rm.jpy || 0) / fx) * fcyMultLadys);
+        if (round2(getUsed(mId, 'uob_ladys') + b) <= ladysRule.capSgd) {
+          cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_ladys' };
+          addUsed(mId, 'uob_ladys', b);
+          placed.add(rm.bookingKey);
+        }
+      });
+
+      // Any critical room still unplaced in mId -> Trust Freedom 0% FX in mId immediately (zero delay, zero overflow!)
+      crit.filter((rm) => !placed.has(rm.bookingKey)).forEach((rm) => {
+        cfg.assignments[rm.bookingKey] = { month: mId, card: 'trust_freedom' };
+        placed.add(rm.bookingKey);
+      });
+    });
+
+    // STEP B: Pack HIGH / MODERATE / LOW rooms strictly within [openMonth .. maxMonth]
+    // Prioritize rooms approaching their deadline first, filling UOB Visa Sig [min, cap] and UOB Lady's <= cap cleanly.
+    months.forEach((mId) => {
+      const elig = toPlace
+        .filter((rm) => !placed.has(rm.bookingKey) && rm._openMonth <= mId && mId <= rm._maxMonth)
+        .sort((a, b) => a._maxMonth.localeCompare(b._maxMonth) || ((b._sc.riskScore || 0) - (a._sc.riskScore || 0)));
+      if (!elig.length) return;
+
+      const vsRem = Math.max(0, round2(vsRule.capSgd - getUsed(mId, 'uob_vs')));
+      const vsNeedMin = Math.max(0, round2(vsRule.minSpendSgd - getUsed(mId, 'uob_vs')));
+      if (vsRem >= 100) {
+        let bestCombo = null;
+        let bestUrg = -1;
+        let bestSum = 0;
+        const consider = (combo) => {
+          const s = round2(combo.reduce((acc, rm) => acc + round2(((rm.jpy || 0) / fx) * fcyMultVs), 0));
+          if (s >= vsNeedMin && s <= vsRem) {
+            const urg = combo.filter((rm) => rm._maxMonth === mId).length;
+            if (urg > bestUrg || (urg === bestUrg && s > bestSum)) {
+              bestUrg = urg;
+              bestSum = s;
+              bestCombo = combo;
+            }
           }
-          for (let k = j + 1; k < eligible.length; k++) {
-            const bk = round2(((eligible[k].jpy || 0) / fx) * fcyMultVs);
-            const s3 = round2(s2 + bk);
-            if (s3 >= vsNeedMin && s3 <= vsRem && s3 > bestSum) {
-              bestSum = s3;
-              bestCombo = [eligible[i], eligible[j], eligible[k]];
+        };
+        for (let i = 0; i < elig.length; i++) {
+          const bi = round2(((elig[i].jpy || 0) / fx) * fcyMultVs);
+          if (bi > vsRem) continue;
+          consider([elig[i]]);
+          for (let j = i + 1; j < elig.length; j++) {
+            const bj = round2(((elig[j].jpy || 0) / fx) * fcyMultVs);
+            if (bi + bj > vsRem) continue;
+            consider([elig[i], elig[j]]);
+            for (let k = j + 1; k < elig.length; k++) {
+              consider([elig[i], elig[j], elig[k]]);
             }
           }
         }
+        if (bestCombo) {
+          bestCombo.forEach((rm) => {
+            cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_vs' };
+            addUsed(mId, 'uob_vs', round2(((rm.jpy || 0) / fx) * fcyMultVs));
+            placed.add(rm.bookingKey);
+          });
+        }
       }
-      if (bestCombo) {
-        bestCombo.forEach((rm) => {
-          const b = round2(((rm.jpy || 0) / fx) * fcyMultVs);
-          cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_vs' };
-          addUsed(mId, 'uob_vs', b);
+
+      // Pack remaining eligible rooms cleanly into UOB Lady's <= cap
+      elig.filter((rm) => !placed.has(rm.bookingKey)).forEach((rm) => {
+        const b = round2(((rm.jpy || 0) / fx) * fcyMultLadys);
+        if (round2(getUsed(mId, 'uob_ladys') + b) <= ladysRule.capSgd) {
+          cfg.assignments[rm.bookingKey] = { month: mId, card: 'uob_ladys' };
+          addUsed(mId, 'uob_ladys', b);
           placed.add(rm.bookingKey);
-        });
-      }
+        }
+      });
+
+      // Any room hitting its maxMonth deadline still unplaced -> Trust Freedom 0% FX in mId (never breach deadline!)
+      elig.filter((rm) => !placed.has(rm.bookingKey) && rm._maxMonth === mId).forEach((rm) => {
+        cfg.assignments[rm.bookingKey] = { month: mId, card: 'trust_freedom' };
+        placed.add(rm.bookingKey);
+      });
     });
 
-    // Pass 2: Pack remaining rooms into earliest UOB Lady's <= cap, or if a single room > cap compare Visa Sig vs Trust Freedom
-    toPlace.forEach((rm) => {
-      if (placed.has(rm.bookingKey)) return;
-      const minM = earliestMonthFor(rm);
-      const midSgd = round2((rm.jpy || 0) / fx);
-      const billedLadys = round2(midSgd * fcyMultLadys);
-
-      if (billedLadys <= ladysRule.capSgd) {
-        const fitMonth = months.find((mId) => mId >= minM && round2(getUsed(mId, 'uob_ladys') + billedLadys) <= ladysRule.capSgd);
-        if (fitMonth) {
-          cfg.assignments[rm.bookingKey] = { month: fitMonth, card: 'uob_ladys' };
-          addUsed(fitMonth, 'uob_ladys', billedLadys);
-          placed.add(rm.bookingKey);
-          return;
-        }
-      }
-
-      // Single room exceeds Lady's cap (or no Lady's slot left): compare free Visa Sig month vs Trust Freedom 0% FX
-      const freeVsMonth = months.find((mId) => mId >= minM && getUsed(mId, 'uob_vs') === 0);
-      const trustEv = computeCardBucketRewards('trust_freedom', [midSgd], { cardRules: cfg.cardRules, mileValueCents: mileVal });
-      if (freeVsMonth) {
-        const vsEv = computeCardBucketRewards('uob_vs', [midSgd], { cardRules: cfg.cardRules, mileValueCents: mileVal });
-        if (vsEv.netBenefitSgd > trustEv.netBenefitSgd) {
-          cfg.assignments[rm.bookingKey] = { month: freeVsMonth, card: 'uob_vs' };
-          addUsed(freeVsMonth, 'uob_vs', vsEv.billedSgd);
-          placed.add(rm.bookingKey);
-          return;
-        }
-      }
-      cfg.assignments[rm.bookingKey] = { month: minM, card: 'trust_freedom' };
+    // Safety fallback for any remaining unplaced rooms
+    toPlace.filter((rm) => !placed.has(rm.bookingKey)).forEach((rm) => {
+      cfg.assignments[rm.bookingKey] = { month: rm._openMonth || '2026-12', card: 'trust_freedom' };
       placed.add(rm.bookingKey);
     });
 
@@ -4470,6 +4581,8 @@
     PREPAY_MONTHS,
     PREPAY_CARD_ORDER,
     DEFAULT_PREPAY_CARDS,
+    ROOM_SCARCITY_PROFILES,
+    getRoomScarcityProfile,
     resolvePrepayCardRule,
     computeCardBucketRewards,
     buildDefaultPrepayPlan,
