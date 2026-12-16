@@ -1205,6 +1205,20 @@
                 <span><strong>Tamanoyu Fallback Used:</strong> Booked regular non-ensuite room for ${C.escHtml(s.meName)} &amp; ${C.escHtml(s.bro2Name)} (using public/private bath)</span>
               </label>
             ` : ''}
+            <div class="rounded-xl bg-sand/50 border border-stoneLine p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-ink">Confirmation PDF / Screenshot (Google Drive)</div>
+                <div id="modal-hotel-pdf-status" class="text-[11px] text-inkSoft mt-0.5 truncate">
+                  ${rm.AttachmentURL
+                    ? `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`
+                    : 'No file uploaded yet (saves privately to Hokkaido 2027 / Confirmations)'}
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sand text-ink border border-stoneLine font-semibold cursor-pointer shrink-0">
+                <span>📎 ${rm.AttachmentURL ? 'Replace PDF' : 'Upload PDF'}</span>
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml,.txt" data-action="upload-hotel-file" data-key="${C.escHtml(rm.BookingKey)}" class="hidden" />
+              </label>
+            </div>
             <label class="block"><span class="text-inkSoft">Special Requests (connecting rooms, cleaning, dietary, late arrival, parking)</span><textarea name="SpecialRequests" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.SpecialRequests)}</textarea></label>
             <label class="flex items-center gap-2 text-pine font-medium cursor-pointer">
               <input type="checkbox" name="alsoLogExpense" class="accent-[#2E5A47]" />
@@ -3038,6 +3052,10 @@
             return showSettingsModal();
           }
           showToast(`Uploading ${file.name} privately to Google Drive…`);
+          const modalPdfEl = document.getElementById('modal-hotel-pdf-status');
+          if (modalPdfEl && act === 'upload-hotel-file') {
+            modalPdfEl.textContent = `Uploading ${file.name}…`;
+          }
           try {
             const b64 = await C.fileToBase64(file);
             const isHotel = act === 'upload-hotel-file';
@@ -3054,7 +3072,13 @@
             });
             if (isHotel) {
               const rm = app.state.hotelBookings.find((r) => r.BookingKey === keyVal);
-              if (rm && res.attachment) { rm.AttachmentURL = res.attachment.fileUrl; rm.AttachmentName = res.attachment.fileName; }
+              if (rm && res.attachment) {
+                rm.AttachmentURL = res.attachment.fileUrl;
+                rm.AttachmentName = res.attachment.fileName;
+                if (modalPdfEl) {
+                  modalPdfEl.innerHTML = `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">✓ 📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`;
+                }
+              }
             } else {
               const tr = app.state.flightsTransport.find((r) => r.LegID === keyVal);
               if (tr && res.attachment) { tr.AttachmentURL = res.attachment.fileUrl; }
@@ -3063,6 +3087,9 @@
             renderActiveTab();
             showToast('Uploaded privately to Hokkaido 2027 / Confirmations!');
           } catch (err) {
+            if (modalPdfEl && act === 'upload-hotel-file') {
+              modalPdfEl.textContent = 'Upload failed: ' + err.message;
+            }
             showToast('Drive upload failed: ' + err.message);
           } finally {
             el.value = '';

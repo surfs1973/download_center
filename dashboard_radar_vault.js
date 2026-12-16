@@ -157,8 +157,8 @@
           ${actionBtnHtml}
 
           <button type="button" data-action="edit-hotel-room" data-key="${C.escHtml(item.bookingKey)}"
-            class="text-xs text-inkMuted hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
-            Ref / PDF
+            class="text-xs ${item.raw && item.raw.AttachmentURL ? 'text-pine font-semibold' : 'text-inkMuted'} hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
+            ${item.raw && item.raw.AttachmentURL ? 'Ref / PDF ✓' : 'Ref / PDF'}
           </button>
         </div>
       </div>
@@ -233,8 +233,8 @@
           ` : ''}
           ${actionBtns}
           <button type="button" data-action="edit-hotel-room" data-key="${C.escHtml(item.bookingKey)}"
-            class="text-xs text-inkMuted hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
-            Ref / PDF
+            class="text-xs ${item.raw && item.raw.AttachmentURL ? 'text-pine font-semibold' : 'text-inkMuted'} hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
+            ${item.raw && item.raw.AttachmentURL ? 'Ref / PDF ✓' : 'Ref / PDF'}
           </button>
         </div>
       </div>
@@ -278,8 +278,8 @@
           ${actionBtnHtml}
 
           <button type="button" data-action="edit-hotel-room" data-key="${C.escHtml(item.bookingKey)}"
-            class="text-xs text-inkMuted hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
-            Ref / PDF
+            class="text-xs ${item.raw && item.raw.AttachmentURL ? 'text-pine font-semibold' : 'text-inkMuted'} hover:text-ink underline underline-offset-2 cursor-pointer px-1 whitespace-nowrap">
+            ${item.raw && item.raw.AttachmentURL ? 'Ref / PDF ✓' : 'Ref / PDF'}
           </button>
         </div>
       </div>
