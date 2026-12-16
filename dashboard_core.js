@@ -3974,14 +3974,14 @@
   // Empirical scarcity profiles from 330-probe CDP study (hotel_leadtime_study_2027.json)
   // Rule: Secure the room FIRST; never delay an EXTREME/CRITICAL room to chase S$10 of UOB miles.
   const ROOM_SCARCITY_PROFILES = {
-    S3_PARENTS:  { tier: 'EXTREME',  riskScore: 99, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; lock Parents+Sis en-suite first on open minute' },
-    S3_BROTHERS: { tier: 'EXTREME',  riskScore: 98, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; lock immediately after Parents room on open minute' },
+    S3_PARENTS:  { tier: 'EXTREME',  riskScore: 99, maxDeferMonths: 0, openMonth: '2027-05', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; 489pro probe opens May 1 JST (Apr 30 23:00 SGT)' },
+    S3_BROTHERS: { tier: 'EXTREME',  riskScore: 98, maxDeferMonths: 0, openMonth: '2027-05', badge: 'Minute-1',   reason: 'Only 3 en-suite rooms in entire ryokan; lock immediately after Parents room on May 1 JST open' },
     S6_PARENTS:  { tier: 'CRITICAL', riskScore: 96, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <180d (61% sold out overall) and climbing +6.1%/mo' },
     S6_BROTHERS: { tier: 'CRITICAL', riskScore: 94, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: 'Essential Twin already sold out for Oct 25-28; remaining 2p climbs +6.1%/mo' },
     S7_PARENTS:  { tier: 'CRITICAL', riskScore: 93, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <90d (53% sold out overall); jumped +10.2% intraday' },
     S7_BROTHERS: { tier: 'CRITICAL', riskScore: 92, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now',   reason: '100% sold out <90d (72% sold out overall); jumped +12.8% intraday' },
-    S4_PARENTS:  { tier: 'CRITICAL', riskScore: 88, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage inventory; lock immediately on Apr open' },
-    S4_BROTHERS: { tier: 'CRITICAL', riskScore: 86, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage inventory; lock immediately on Apr open' },
+    S4_PARENTS:  { tier: 'CRITICAL', riskScore: 88, maxDeferMonths: 0, openMonth: '2027-02', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage; live probe opens Feb 1 JST / Jan 31 23:00 SGT (watch Jan 1 probe)' },
+    S4_BROTHERS: { tier: 'CRITICAL', riskScore: 86, maxDeferMonths: 0, openMonth: '2027-02', badge: 'Lock Open',  reason: 'Nonokaze Club lakefront peak foliage; live probe opens Feb 1 JST / Jan 31 23:00 SGT (watch Jan 1 probe)' },
     S1_PARENTS:  { tier: 'HIGH',     riskScore: 78, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: '27th pct value now; sharp +45% to +74% price cliff inside 120d' },
     S1_BROTHERS: { tier: 'HIGH',     riskScore: 75, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: '27th pct value now; climbs +3.7%/mo closer to check-in' },
     S5_BROTHERS: { tier: 'MODERATE', riskScore: 70, maxDeferMonths: 2, openMonth: '2026-12', badge: 'Flex Early', reason: 'Creeping up (+1.5% intraday); 67-100% sold out <60d' },
@@ -3995,8 +3995,8 @@
       return Object.assign({}, ROOM_SCARCITY_PROFILES[bookingKey]);
     }
     const sid = Number(stopId || 0);
-    if (sid === 3) return { tier: 'EXTREME', riskScore: 98, maxDeferMonths: 0, openMonth: '2027-06', badge: 'Minute-1', reason: 'Only 3 en-suite rooms; lock on open minute' };
-    if (sid === 4) return { tier: 'CRITICAL', riskScore: 87, maxDeferMonths: 0, openMonth: '2027-04', badge: 'Lock Open', reason: 'Peak foliage lakefront; lock on open month' };
+    if (sid === 3) return { tier: 'EXTREME', riskScore: 98, maxDeferMonths: 0, openMonth: '2027-05', badge: 'Minute-1', reason: 'Only 3 en-suite rooms; lock on May 1 JST open minute' };
+    if (sid === 4) return { tier: 'CRITICAL', riskScore: 87, maxDeferMonths: 0, openMonth: '2027-02', badge: 'Lock Open', reason: 'Peak foliage lakefront; live probe opens Feb 1 JST (Jan 31 23:00 SGT)' };
     if (sid === 6 || sid === 7) return { tier: 'CRITICAL', riskScore: 93, maxDeferMonths: 0, openMonth: '2026-12', badge: 'Lock Now', reason: 'High sell-out and price jump risk; lock immediately' };
     if (sid === 1) return { tier: 'HIGH', riskScore: 76, maxDeferMonths: 1, openMonth: '2026-12', badge: 'Lock Early', reason: 'Sharp late price cliff; lock early' };
     if (sid === 5) return { tier: 'MODERATE', riskScore: 68, maxDeferMonths: 2, openMonth: '2026-12', badge: 'Flex Early', reason: 'Moderate upward creep; lock Free-Cancel now' };
@@ -4018,8 +4018,8 @@
 
     // Scarcity-First (Default): Lock ALL 4 Critical open rooms (6A & 7A) in Dec '26 immediately
     // (S7_BROTHERS hits Dec Visa Sig bullseye; 6A 3p/2p + S7_PARENTS lock on Trust Freedom 0% FX with zero delay).
-    // Fill Jan-Feb '27 UOB caps cleanly with High/Moderate/Low rooms (1A, 5A, 2A).
-    // Lock 4A immediately in Apr '27 and 3B on Minute-1 in Jun '27.
+    // Fill Jan-Mar '27 UOB caps cleanly while reserving Feb Lady's for Stop 4 Nonokaze (~Feb 1 JST / Jan 31 23:00 SGT).
+    // Lock 3B Tamanoyu on Minute-1 in May '27 (~May 1 JST / Apr 30 23:00 SGT).
     const scarcityFirstAssignments = {
       S7_BROTHERS: { month: '2026-12', card: 'uob_vs' },
       S6_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
@@ -4029,12 +4029,12 @@
       S1_BROTHERS: { month: '2027-01', card: 'uob_vs' },
       S2_BROTHERS: { month: '2027-01', card: 'uob_vs' },
       S5_BROTHERS: { month: '2027-01', card: 'uob_ladys' },
-      S5_PARENTS:  { month: '2027-02', card: 'uob_ladys' },
+      S4_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
+      S4_PARENTS:  { month: '2027-02', card: 'trust_freedom' },
       S2_PARENTS:  { month: '2027-02', card: 'uob_vs' },
-      S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
-      S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
-      S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
-      S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
+      S5_PARENTS:  { month: '2027-03', card: 'uob_ladys' },
+      S3_BROTHERS: { month: '2027-05', card: 'uob_ladys' },
+      S3_PARENTS:  { month: '2027-05', card: 'uob_vs' },
     };
 
     // Aggressive 4-Mo Miles-Max (opt-in legacy preset; carries higher sell-out/price-surge risk on 6A/7A)
@@ -4043,16 +4043,16 @@
       S6_PARENTS:  { month: '2027-01', card: 'uob_ladys' },
       S6_BROTHERS: { month: '2027-01', card: 'uob_vs' },
       S1_PARENTS:  { month: '2027-01', card: 'uob_vs' },
-      S7_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
+      S4_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
+      S4_PARENTS:  { month: '2027-02', card: 'trust_freedom' },
       S5_BROTHERS: { month: '2027-02', card: 'uob_vs' },
       S2_BROTHERS: { month: '2027-02', card: 'uob_vs' },
       S5_PARENTS:  { month: '2027-03', card: 'uob_ladys' },
       S1_BROTHERS: { month: '2027-03', card: 'uob_ladys' },
       S2_PARENTS:  { month: '2027-03', card: 'uob_vs' },
-      S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
-      S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
-      S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
-      S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
+      S7_BROTHERS: { month: '2027-04', card: 'uob_vs' },
+      S3_BROTHERS: { month: '2027-05', card: 'uob_ladys' },
+      S3_PARENTS:  { month: '2027-05', card: 'uob_vs' },
     };
 
     let assignments = JSON.parse(JSON.stringify(key === 'rec_4mo' ? aggressive4MoAssignments : scarcityFirstAssignments));
@@ -4069,15 +4069,15 @@
         S5_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
         S2_PARENTS:  { month: '2026-12', card: 'trust_freedom' },
         S2_BROTHERS: { month: '2026-12', card: 'trust_freedom' },
-        S4_BROTHERS: { month: '2027-04', card: 'uob_ladys' },
-        S4_PARENTS:  { month: '2027-04', card: 'trust_freedom' },
-        S3_BROTHERS: { month: '2027-06', card: 'uob_ladys' },
-        S3_PARENTS:  { month: '2027-06', card: 'uob_vs' },
+        S4_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
+        S4_PARENTS:  { month: '2027-02', card: 'trust_freedom' },
+        S3_BROTHERS: { month: '2027-05', card: 'uob_ladys' },
+        S3_PARENTS:  { month: '2027-05', card: 'uob_vs' },
       };
     } else if (key === 'all_trust') {
       Object.keys(assignments).forEach((bk) => {
         assignments[bk] = {
-          month: bk.startsWith('S4_') ? '2027-04' : (bk.startsWith('S3_') ? '2027-06' : '2026-12'),
+          month: bk.startsWith('S4_') ? '2027-02' : (bk.startsWith('S3_') ? '2027-05' : '2026-12'),
           card: 'trust_freedom',
         };
       });
@@ -4593,7 +4593,7 @@
       {
         monthId: '2027-01',
         monthLabel: 'Jan 2027',
-        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
+        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip). Watch Jan 1 probe for Nonokaze early drop.',
         buckets: [
           { id: '2027-01:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'S$1,000 calendar month cap', keys: ['S6_PARENTS'] },
           { id: '2027-01:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S6_BROTHERS', 'S1_PARENTS', 'S1_BROTHERS'] },
@@ -4602,9 +4602,8 @@
       {
         monthId: '2027-02',
         monthLabel: 'Feb 2027',
-        subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
+        subtitle: 'UOB Visa Signature slot (Feb UOB Lady\'s is reserved for Stop 4 Nonokaze opening above). Rebook ONLY if live <= locked Dec rate.',
         buckets: [
-          { id: '2027-02:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'S$1,000 calendar month cap', keys: ['S5_PARENTS'] },
           { id: '2027-02:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S2_BROTHERS', 'S5_BROTHERS'] },
         ],
       },
@@ -4613,32 +4612,33 @@
         monthLabel: 'Mar 2027',
         subtitle: 'Attempt rebook to Prepay ONLY if live website price <= your locked Dec rate (otherwise click Skip).',
         buckets: [
+          { id: '2027-03:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'S$1,000 calendar month cap', keys: ['S5_PARENTS'] },
           { id: '2027-03:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'S$1,000 - S$1,200 statement cap', keys: ['S2_PARENTS'] },
         ],
       },
     ],
     windowOpenMonths: [
       {
-        monthId: '2027-04',
-        monthLabel: 'Apr 2027',
+        monthId: '2027-02',
+        monthLabel: 'Feb 2027',
         title: 'Stop 4 Opens - Lake View Toya Nonokaze Resort',
-        subtitle: 'Book immediately on opening day (Nonokaze Club lakefront peak foliage inventory).',
+        subtitle: 'Live probe cutoff is Aug 30, 2027 (~8 mo batch -> opens Feb 1 00:00 JST / Jan 31 23:00 SGT; watch Jan 1 probe for early seasonal drop). If prepaying at Jan 31 23:00 SGT, pay after 00:01 SGT Feb 1 (or lock Pay-at-Hotel first) so it posts in Feb UOB Lady\'s cap.',
         stopId: 4,
         buckets: [
-          { id: '2027-04:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on open (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S4_BROTHERS'] },
-          { id: '2027-04:trust_freedom', cardId: 'trust_freedom', cardLabel: 'Trust Freedom (0% FX)', capNote: 'Book Pay-at-Hotel (exceeds UOB cap; pay at check-in Oct \'27)', actionMode: 'pay_at_hotel', keys: ['S4_PARENTS'] },
+          { id: '2027-02:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on Feb open (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S4_BROTHERS'] },
+          { id: '2027-02:trust_freedom', cardId: 'trust_freedom', cardLabel: 'Trust Freedom (0% FX)', capNote: 'Book Pay-at-Hotel on open (exceeds UOB cap; pay at check-in Oct \'27)', actionMode: 'pay_at_hotel', keys: ['S4_PARENTS'] },
         ],
       },
       {
-        monthId: '2027-06',
-        monthLabel: 'Jun 2027',
+        monthId: '2027-05',
+        monthLabel: 'May 2027',
         title: 'Stop 3 Opens (Minute 1!) - Takinoya Bekkan Tamanoyu',
-        subtitle: 'Only 3 en-suite rooms exist. Lock Parents+Sister en-suite FIRST, then Brothers. Official + OTA backups shown.',
+        subtitle: 'Live 489pro probe cutoff is May 31, 2027 (~5 mo batch -> opens May 1 00:00 JST / Apr 30 23:00 SGT). Only 3 en-suite rooms exist: lock Parents+Sister FIRST, then Brothers. Official + OTA backups shown.',
         stopId: 3,
         includeOtas: true,
         buckets: [
-          { id: '2027-06:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'Prepay on Minute 1 (S$1,000 - S$1,200 cap)', actionMode: 'prepay', keys: ['S3_PARENTS'] },
-          { id: '2027-06:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on Minute 1 (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S3_BROTHERS'] },
+          { id: '2027-05:uob_vs', cardId: 'uob_vs', cardLabel: 'UOB Visa Signature', capNote: 'Prepay on Minute 1 (S$1,000 - S$1,200 cap)', actionMode: 'prepay', keys: ['S3_PARENTS'] },
+          { id: '2027-05:uob_ladys', cardId: 'uob_ladys', cardLabel: "UOB Lady's", capNote: 'Prepay on Minute 1 (<= S$1,000 cap)', actionMode: 'prepay', keys: ['S3_BROTHERS'] },
         ],
       },
     ],

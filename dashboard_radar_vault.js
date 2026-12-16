@@ -241,7 +241,7 @@
     `;
   }
 
-  // Row inside Apr 2027 (Stop 4) & Jun 2027 (Stop 3 - includes OTAs!)
+  // Row inside Feb 2027 (Stop 4) & May 2027 (Stop 3 - includes OTAs!)
   function renderWindowOpenRow(app, item, bucket, includeOtas, fx, bw, stop7Code) {
     const C = global.TripDashboardCore;
     const links = getRoomLinks(bw, item.raw, item.is3p, stop7Code);
@@ -392,33 +392,9 @@
       true
     );
 
-    // 2. JAN / FEB / MAR 2027 (Optional Prepay Rebooks)
-    const rebookHtml = tl.rebookMonths.map((mo) => {
-      const doneCnt = mo.buckets.reduce((a, b) => a + b.items.filter((r) => r.isPaid || r.isSkippedRebook).length, 0);
-      const totCnt = mo.buckets.reduce((a, b) => a + b.items.length, 0);
-      const body = mo.buckets.map((b) => `
-        <div>
-          ${renderCapBarLine(C.escHtml(b.cardLabel), C.escHtml(b.capNote), b.rewards)}
-          ${b.warning ? `<div class="px-4 py-2 bg-maple/8 border-b border-maple/20 text-xs text-maple font-medium">${C.escHtml(b.warning)}</div>` : ''}
-          <div class="divide-y divide-stoneLine/60">
-            ${b.items.map((it) => renderRebookTimelineRow(app, it, b.cardId, fx, bw, stop7Code)).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      return renderMonthCard(
-        mo.monthId,
-        `${mo.monthLabel} · Optional Rebook to Prepay`,
-        mo.subtitle,
-        `${doneCnt}/${totCnt} settled`,
-        mo.allDone,
-        body,
-        true
-      );
-    }).join('');
-
-    // 3. APR & JUN 2027 (Upcoming Window Openings)
-    const windowHtml = tl.windowOpenMonths.map((mo) => {
+    // 2 & 3. JAN - MAY 2027 (Chronological: Jan Rebook -> Feb Stop 4 Nonokaze Open -> Feb Rebook -> Mar Rebook -> May Stop 3 Tamanoyu Open)
+    const chronoEntries = [];
+    tl.windowOpenMonths.forEach((mo) => {
       const probe = C.getStopProbeData(bw, mo.stopId, stop7Code);
       const openSgt = probe && probe.official && probe.official.earliestOpenSGT ? `Est. open: ${probe.official.earliestOpenSGT}` : '';
       const sub = openSgt ? `${openSgt} · ${mo.subtitle}` : mo.subtitle;
@@ -431,16 +407,50 @@
         </div>
       `).join('');
 
-      return renderMonthCard(
-        mo.monthId,
-        `${mo.monthLabel} · ${mo.title}`,
-        sub,
-        mo.allDone ? '✓ Done' : 'Window upcoming',
-        mo.allDone,
-        body,
-        true
-      );
-    }).join('');
+      chronoEntries.push({
+        sortKey: `${mo.monthId}_0_window`,
+        html: renderMonthCard(
+          `win_${mo.monthId}`,
+          `${mo.monthLabel} · ${mo.title}`,
+          sub,
+          mo.allDone ? '✓ Done' : 'Window upcoming',
+          mo.allDone,
+          body,
+          true
+        ),
+      });
+    });
+
+    tl.rebookMonths.forEach((mo) => {
+      const doneCnt = mo.buckets.reduce((a, b) => a + b.items.filter((r) => r.isPaid || r.isSkippedRebook).length, 0);
+      const totCnt = mo.buckets.reduce((a, b) => a + b.items.length, 0);
+      const body = mo.buckets.map((b) => `
+        <div>
+          ${renderCapBarLine(C.escHtml(b.cardLabel), C.escHtml(b.capNote), b.rewards)}
+          ${b.warning ? `<div class="px-4 py-2 bg-maple/8 border-b border-maple/20 text-xs text-maple font-medium">${C.escHtml(b.warning)}</div>` : ''}
+          <div class="divide-y divide-stoneLine/60">
+            ${b.items.map((it) => renderRebookTimelineRow(app, it, b.cardId, fx, bw, stop7Code)).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      chronoEntries.push({
+        sortKey: `${mo.monthId}_1_rebook`,
+        html: renderMonthCard(
+          `rebook_${mo.monthId}`,
+          `${mo.monthLabel} · Optional Rebook to Prepay`,
+          mo.subtitle,
+          `${doneCnt}/${totCnt} settled`,
+          mo.allDone,
+          body,
+          true
+        ),
+      });
+    });
+
+    chronoEntries.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    const rebookHtml = chronoEntries.map((e) => e.html).join('');
+    const windowHtml = '';
 
     // 4. OCT 2027 (Check-In · Pay at Hotel on Trust Freedom 0% FX)
     const octTotalJpy = tl.octTrust.items.reduce((a, r) => a + (r.jpy || 0), 0);
@@ -467,7 +477,7 @@
                       class="text-xs text-inkMuted hover:text-ink underline cursor-pointer">Restore to UOB</button>
                   ` : ''}
                   <button type="button" data-action="edit-hotel-room" data-key="${C.escHtml(it.bookingKey)}"
-                    class="text-xs text-inkMuted hover:text-ink underline cursor-pointer">Ref / PDF</button>
+                    class="text-xs ${it.raw && it.raw.AttachmentURL ? 'text-pine font-semibold' : 'text-inkMuted'} hover:text-ink underline cursor-pointer">${it.raw && it.raw.AttachmentURL ? 'Ref / PDF ✓' : 'Ref / PDF'}</button>
                 </div>
               </div>
             `;

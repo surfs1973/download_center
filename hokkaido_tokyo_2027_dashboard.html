@@ -1219,24 +1219,29 @@
                 <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml,.txt" data-action="upload-hotel-file" data-key="${C.escHtml(rm.BookingKey)}" class="hidden" />
               </label>
             </div>
-            <label class="block"><span class="text-inkSoft">Special Requests (connecting rooms, cleaning, dietary, late arrival, parking)</span><textarea name="SpecialRequests" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.SpecialRequests)}</textarea></label>
+            <label class="block"><span class="text-inkSoft">Notes &amp; Special Requests (saved to Sheet Notes)</span><textarea name="Notes" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.Notes || rm.SpecialRequests || '')}</textarea></label>
             <label class="flex items-center gap-2 text-pine font-medium cursor-pointer">
               <input type="checkbox" name="alsoLogExpense" class="accent-[#2E5A47]" />
               <span>Also log this Actual JPY into Module 4 Expense Ledger now</span>
             </label>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-white border border-stoneLine cursor-pointer">Cancel</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Room</button>
+              <button type="submit" id="modal-hotel-save-btn" class="px-5 py-2 rounded-xl bg-pine text-white font-semibold cursor-pointer">Save Room</button>
             </div>
           </form>
         `);
         document.getElementById('hotel-edit-form').addEventListener('submit', (ev) => {
           ev.preventDefault();
+          if (window.__hotelPdfUploading) {
+            showToast('Wait a moment for the PDF upload to finish before saving.');
+            return;
+          }
           const fd = new FormData(ev.target);
           const prevRoomType = rm.RoomType;
-          ['RoomType', 'Status', 'BookingRef', 'Channel', 'ActualJPY', 'OnsiteTaxEstJPY', 'PaymentTiming', 'PaymentMode', 'FreeCancelCutoff', 'EmailTag', 'SpecialRequests'].forEach((k) => {
+          ['RoomType', 'Status', 'BookingRef', 'Channel', 'ActualJPY', 'OnsiteTaxEstJPY', 'PaymentTiming', 'PaymentMode', 'FreeCancelCutoff', 'EmailTag', 'Notes'].forEach((k) => {
             rm[k] = fd.get(k);
           });
+          rm.SpecialRequests = rm.Notes;
           if (rm.RoomType !== prevRoomType) rm._RoomTypeFromOption = false;
           const nextPlanJPY = Number(fd.get('PlannedJPY') || 0);
           const wantLock = Boolean(fd.get('lockManualPlanned'));
@@ -1257,7 +1262,9 @@
           }
           if (rm.BookingKey === 'S3_BROTHERS') rm.FallbackUsed = fd.get('FallbackUsed') ? 'TRUE' : 'FALSE';
 
-          const batchItems = [{ sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm }];
+          const safeRow = Object.assign({}, rm);
+          if (!safeRow.AttachmentURL) delete safeRow.AttachmentURL;
+          const batchItems = [{ sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: safeRow }];
           if (ovChanged) {
             const ovJson = JSON.stringify(nextOv);
             app.state.settings.hotelRoomOverridesJSON = ovJson;
@@ -1803,18 +1810,20 @@
           if (plan.roomJpyOverrides[bk]) { delete plan.roomJpyOverrides[bk]; planDirty = true; }
           if (isPrepay && plan.skippedRebookKeys[bk]) { delete plan.skippedRebookKeys[bk]; planDirty = true; }
 
+          const safeRow = Object.assign({}, rm);
+          if (!safeRow.AttachmentURL) delete safeRow.AttachmentURL;
           if (planDirty) {
             const jsonStr = JSON.stringify(plan);
             app.state.settings.prepayPlanJSON = jsonStr;
             persistLocalAndCloud({
               action: 'batchUpsert',
               items: [
-                { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm },
+                { sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: safeRow },
                 { sheet: 'Settings', keyCol: 'Key', keyVal: 'prepayPlanJSON', row: { Key: 'prepayPlanJSON', Value: jsonStr } },
               ],
             });
           } else {
-            persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm });
+            persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: safeRow });
           }
           renderActiveTab();
           showToast(isPrepay
@@ -3053,8 +3062,11 @@
           }
           showToast(`Uploading ${file.name} privately to Google Drive…`);
           const modalPdfEl = document.getElementById('modal-hotel-pdf-status');
-          if (modalPdfEl && act === 'upload-hotel-file') {
-            modalPdfEl.textContent = `Uploading ${file.name}…`;
+          const modalSaveBtn = document.getElementById('modal-hotel-save-btn');
+          if (act === 'upload-hotel-file') {
+            window.__hotelPdfUploading = true;
+            if (modalPdfEl) modalPdfEl.textContent = `Uploading ${file.name}…`;
+            if (modalSaveBtn) { modalSaveBtn.disabled = true; modalSaveBtn.textContent = 'Uploading PDF…'; modalSaveBtn.classList.add('opacity-60'); }
           }
           try {
             const b64 = await C.fileToBase64(file);
@@ -3092,6 +3104,10 @@
             }
             showToast('Drive upload failed: ' + err.message);
           } finally {
+            if (act === 'upload-hotel-file') {
+              window.__hotelPdfUploading = false;
+              if (modalSaveBtn) { modalSaveBtn.disabled = false; modalSaveBtn.textContent = 'Save Room'; modalSaveBtn.classList.remove('opacity-60'); }
+            }
             el.value = '';
           }
         }
