@@ -1301,17 +1301,18 @@
         });
       }
 
-      function showAddExpenseModal(defaultAlloc) {
+      function showAddExpenseModal(defaultAlloc, defaultCategory) {
         const s = app.state.settings;
         const modes = app.state.paymentModes || C.DEFAULT_PAYMENT_MODES;
         const today = new Date().toISOString().slice(0, 10);
         const initAlloc = ['shared_pot', 'zy_car', 'custom'].includes(defaultAlloc) ? defaultAlloc : 'shared_pot';
+        const initCat = defaultCategory || (initAlloc === 'zy_car' ? 'Fuel / Tolls' : 'Food');
         const customRules = Object.entries(window.DashboardModule5.SPLIT_RULE_LABELS)
           .filter(([k]) => k !== 'Shared_Pot' && k !== 'ZY_Car_Expense');
-        openModal('Log Expense (Card Pool JPY / ZY Car / Custom Split)', `
+        openModal('Log Transaction (Shared Pot / ZY Car / Custom Split)', `
           <form id="expense-form" class="space-y-3 text-xs">
             <div class="rounded-xl bg-paper border border-stoneLine px-3 py-2 text-[11px] text-inkSoft leading-relaxed">
-              <strong class="text-pine">Eat &amp; Experience = Shared Pot (Card Pool · raw JPY receipts)</strong> · <strong class="text-amberWarm">Cash Pouch</strong> = Manual Note Count only (no per-receipt logging) · <strong class="text-ink">Wear, Keep &amp; Move</strong> (shopping, personal Suica) = Own Card · <strong class="text-amberWarm">Car</strong> = 100% ${C.escHtml(s.meName)}
+              <strong class="text-pine">Shared Pot</strong> = Train, meals, attractions, hotel taxes &amp; small stuff · <strong class="text-amberWarm">ZY Car</strong> = Fuel, HEP/tolls &amp; parking (100% ${C.escHtml(s.meName)}) · <strong class="text-plum">Custom</strong> = Individual/custom split
             </div>
             <!-- Expense Allocation Type Selector -->
             <div class="space-y-1.5">
@@ -1320,8 +1321,8 @@
                 <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'shared_pot' ? 'border-pine bg-pine-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
                   <input type="radio" name="AllocationType" value="shared_pot" ${initAlloc === 'shared_pot' ? 'checked' : ''} class="mt-0.5 accent-[#2E5A47]" />
                   <div>
-                    <div class="font-semibold text-ink">Shared Pot (Card)</div>
-                    <div class="text-[10px] text-inkSoft">Raw JPY receipt · Multi-card pool</div>
+                    <div class="font-semibold text-ink">Shared Pot</div>
+                    <div class="text-[10px] text-inkSoft">Deducts from Pot (raw JPY)</div>
                   </div>
                 </label>
                 <label class="alloc-pill flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${initAlloc === 'zy_car' ? 'border-amberWarm bg-amberWarm-light/60' : 'border-stoneLine bg-white hover:bg-paper'}">
@@ -1335,7 +1336,7 @@
                   <input type="radio" name="AllocationType" value="custom" ${initAlloc === 'custom' ? 'checked' : ''} class="mt-0.5 accent-[#6B4E71]" />
                   <div>
                     <div class="font-semibold text-ink">Custom / Individual</div>
-                    <div class="text-[10px] text-inkSoft">Bullet-by-bullet non-pot split</div>
+                    <div class="text-[10px] text-inkSoft">Custom non-pot split</div>
                   </div>
                 </label>
               </div>
@@ -1345,7 +1346,7 @@
               <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
               <label class="block"><span class="text-inkSoft">Category</span>
                 <select name="Category" id="exp-category-select" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                  ${['Food', 'Attraction', 'Local Transit', 'Fuel / Tolls', 'Parking', 'Train', 'Tax', 'Hotel', 'Flight', 'Car', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}">${c}</option>`).join('')}
+                  ${['Food', 'Train', 'Attraction', 'Tax', 'Local Transit', 'Fuel / Tolls', 'Parking', 'Hotel', 'Flight', 'Car', 'Connectivity', 'Insurance', 'Other'].map((c) => `<option value="${c}" ${c === initCat ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </label>
               <label class="block sm:col-span-2"><span class="text-inkSoft">Description</span><input name="Description" placeholder="e.g. Furano Soup Curry (5 pax), Mt. Hakodate Ropeway, or ENEOS Fuel" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
@@ -1531,10 +1532,11 @@
           <form id="settlement-form" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block"><span class="text-inkSoft">Date</span><input name="Date" type="date" value="${today}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" required /></label>
-              <label class="block"><span class="text-inkSoft">From Sibling</span>
+              <label class="block"><span class="text-inkSoft">From Person</span>
                 <select name="FromPerson" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
                   <option value="bro2">${C.escHtml(s.bro2Name)}</option>
                   <option value="sister">${C.escHtml(s.sisterName)}</option>
+                  <option value="parents">${C.escHtml(s.parent1Name)} &amp; ${C.escHtml(s.parent2Name)}</option>
                 </select>
               </label>
               <label class="block"><span class="text-inkSoft">Amount Repaid (SGD)</span><input name="AmountSGD" type="number" step="0.01" placeholder="e.g. 1399.50" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" required /></label>
@@ -2013,8 +2015,33 @@
           return;
         }
         if (act === 'filter-checklist-phase') { app.ui.checklistPhase = actEl.dataset.val; return renderActiveTab(); }
-        if (act === 'open-add-expense') return showAddExpenseModal(actEl.dataset.alloc);
+        if (act === 'open-add-expense') return showAddExpenseModal(actEl.dataset.alloc, actEl.dataset.cat);
         if (act === 'open-add-settlement') return showAddSettlementModal();
+        if (act === 'budget-toggle-hotel-paid') {
+          const bk = actEl.dataset.key;
+          const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
+          if (!rm) return;
+          const wasPaid = rm.Status === 'PaidLocked';
+          rm.Status = wasPaid ? 'BookedFreeCancel' : 'PaidLocked';
+          rm.PaymentTiming = wasPaid ? 'PayAtProperty' : 'PayNow';
+          const safeRow = Object.assign({}, rm);
+          if (!safeRow.AttachmentURL) delete safeRow.AttachmentURL;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: safeRow });
+          renderActiveTab();
+          showToast(wasPaid ? `Marked Stop ${rm.StopID} (${rm.RoomGroup}) as Locked (Unpaid)` : `Marked Stop ${rm.StopID} (${rm.RoomGroup}) as Paid ✓`);
+          return;
+        }
+        if (act === 'budget-toggle-transport-paid') {
+          const lid = actEl.dataset.key;
+          const tr = (app.state.flightsTransport || []).find((t) => t.LegID === lid);
+          if (!tr) return;
+          const wasPaid = ['Booked', 'Confirmed'].includes(String(tr.Status || ''));
+          tr.Status = wasPaid ? 'Waiting' : (lid === 'FLT_1' ? 'Confirmed' : 'Booked');
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: tr.LegID, row: tr });
+          renderActiveTab();
+          showToast(wasPaid ? `Marked ${lid} as Unpaid` : `Marked ${lid} as Paid ✓`);
+          return;
+        }
         if (act === 'open-add-fx') return showAddFxModal();
         if (act === 'edit-hotel-room') return showEditHotelModal(actEl.dataset.key);
         if (act === 'edit-transport') return showEditTransportModal(actEl.dataset.id);
@@ -2788,6 +2815,7 @@
           const cfg = C.parseSharedPotConfig(app.state.settings, app.state.itinerary);
           if (field === 'flatFoodPerPaxSGD') cfg.flatFoodPerPaxSGD = C.round2(val);
           else if (field === 'perPersonContributionJPY') cfg.perPersonContributionJPY = Math.round(val);
+          else if (field === 'parentsContributionJPY') cfg.fundingStatus.parentsContributionJPY = Math.round(val);
           else if (field === 'cashPouchTargetJPY') cfg.cashPouchTargetJPY = Math.round(val);
           else if (field === 'cashPouchActualCountJPY') {
             cfg.cashPouchActualCountJPY = Math.round(val);
@@ -2813,7 +2841,36 @@
           else if (key === 'includeJrHokutoInPot') cfg.includeJrHokutoInPot = checked;
           else if (key === 'cyFunded') cfg.fundingStatus.cyFunded = checked;
           else if (key === 'qyFunded') cfg.fundingStatus.qyFunded = checked;
+          else if (key === 'parentsContribute') {
+            cfg.fundingStatus.parentsContribute = checked;
+            if (checked && !cfg.fundingStatus.parentsContributionJPY) {
+              cfg.fundingStatus.parentsContributionJPY = Math.round(cfg.perPersonContributionJPY * 2);
+            }
+          }
+          else if (key === 'parentsFunded') cfg.fundingStatus.parentsFunded = checked;
           return saveSharedPotConfig(cfg);
+        }
+
+        if (el.dataset.action === 'budget-hotel-paidby') {
+          const bk = el.dataset.key;
+          const rm = (app.state.hotelBookings || []).find((r) => r.BookingKey === bk);
+          if (!rm) return;
+          rm.PaidBy = el.value;
+          const safeRow = Object.assign({}, rm);
+          if (!safeRow.AttachmentURL) delete safeRow.AttachmentURL;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: safeRow });
+          renderActiveTab();
+          return showToast(`Updated Paid By for ${rm.BookingKey}`);
+        }
+
+        if (el.dataset.action === 'budget-transport-paidby') {
+          const lid = el.dataset.key;
+          const tr = (app.state.flightsTransport || []).find((t) => t.LegID === lid);
+          if (!tr) return;
+          tr.PaidBy = el.value;
+          persistLocalAndCloud({ action: 'upsertRow', sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: tr.LegID, row: tr });
+          renderActiveTab();
+          return showToast(`Updated Paid By for ${lid}`);
         }
 
         if (el.dataset.potSelect === 'activeTripDayOverride') {

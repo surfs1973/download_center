@@ -1005,6 +1005,9 @@
       fundingStatus: {
         cyFunded: Boolean(fsObj.cyFunded),
         qyFunded: Boolean(fsObj.qyFunded),
+        parentsContribute: Boolean(fsObj.parentsContribute),
+        parentsContributionJPY: Math.max(0, Math.round(toNum(fsObj.parentsContributionJPY, 0))),
+        parentsFunded: Boolean(fsObj.parentsFunded),
       },
       activeTripDayOverride: (p.activeTripDayOverride !== null && p.activeTripDayOverride !== undefined && p.activeTripDayOverride !== '' && Number(p.activeTripDayOverride) >= 1 && Number(p.activeTripDayOverride) <= 17)
         ? Math.round(Number(p.activeTripDayOverride))
@@ -1324,6 +1327,61 @@
       exceedsRefundFloor: remainingJPY > refundFloorJPY,
     };
 
+    const parentsContribute = Boolean(cfg.fundingStatus.parentsContribute);
+    const parentsTargetJPY = parentsContribute
+      ? (cfg.fundingStatus.parentsContributionJPY > 0 ? cfg.fundingStatus.parentsContributionJPY : Math.round(perPaxFundedJPY * 2))
+      : 0;
+    const parentsTargetSGD = round2(parentsTargetJPY / rate);
+    const zyCoversParentsJPY = Math.max(0, Math.round(perPaxFundedJPY * 2) - parentsTargetJPY);
+    const zyEffectivePotJPY = Math.round(perPaxFundedJPY + zyCoversParentsJPY);
+    const zyEffectivePotSGD = round2(zyEffectivePotJPY / rate);
+
+    const perShareSpentJPY = Math.round(spentJPY / 5);
+    const cySpentShareJPY = perShareSpentJPY;
+    const qySpentShareJPY = perShareSpentJPY;
+    const parentsSpentShareJPY = parentsContribute ? Math.round((spentJPY * 2) / 5) : 0;
+    const zySpentShareJPY = Math.round(spentJPY - cySpentShareJPY - qySpentShareJPY - parentsSpentShareJPY);
+
+    const potRefunds = {
+      bro2: {
+        contributedJPY: perPaxFundedJPY,
+        contributedSGD: perPaxFundedSGD,
+        funded: cfg.fundingStatus.cyFunded,
+        spentShareJPY: cySpentShareJPY,
+        spentShareSGD: round2(cySpentShareJPY / rate),
+        refundJPY: Math.round(perPaxFundedJPY - cySpentShareJPY),
+        refundSGD: round2((perPaxFundedJPY - cySpentShareJPY) / rate),
+      },
+      sister: {
+        contributedJPY: perPaxFundedJPY,
+        contributedSGD: perPaxFundedSGD,
+        funded: cfg.fundingStatus.qyFunded,
+        spentShareJPY: qySpentShareJPY,
+        spentShareSGD: round2(qySpentShareJPY / rate),
+        refundJPY: Math.round(perPaxFundedJPY - qySpentShareJPY),
+        refundSGD: round2((perPaxFundedJPY - qySpentShareJPY) / rate),
+      },
+      parents: {
+        contributing: parentsContribute,
+        contributedJPY: parentsTargetJPY,
+        contributedSGD: parentsTargetSGD,
+        funded: parentsContribute && cfg.fundingStatus.parentsFunded,
+        spentShareJPY: parentsSpentShareJPY,
+        spentShareSGD: round2(parentsSpentShareJPY / rate),
+        refundJPY: parentsContribute ? Math.round(parentsTargetJPY - parentsSpentShareJPY) : 0,
+        refundSGD: parentsContribute ? round2((parentsTargetJPY - parentsSpentShareJPY) / rate) : 0,
+      },
+      me: {
+        contributedJPY: zyEffectivePotJPY,
+        contributedSGD: zyEffectivePotSGD,
+        funded: true,
+        spentShareJPY: zySpentShareJPY,
+        spentShareSGD: round2(zySpentShareJPY / rate),
+        refundJPY: Math.round(zyEffectivePotJPY - zySpentShareJPY),
+        refundSGD: round2((zyEffectivePotJPY - zySpentShareJPY) / rate),
+      },
+    };
+
     return {
       fx: rate,
       config: cfg,
@@ -1378,6 +1436,10 @@
           zyOwnJPY: perPaxFundedJPY,
           parentsJPY: Math.round(perPaxFundedJPY * 2),
           zyTotalJPY: Math.round(perPaxFundedJPY * 3),
+          parentsContribJPY: parentsTargetJPY,
+          parentsContribSGD: parentsTargetSGD,
+          zyEffectiveJPY: zyEffectivePotJPY,
+          zyEffectiveSGD: zyEffectivePotSGD,
           qySGD: perPaxFundedSGD,
           cySGD: perPaxFundedSGD,
           zyOwnSGD: perPaxFundedSGD,
@@ -1395,7 +1457,10 @@
         isShortfall: surplusPerPaxJPY < 0,
         cyFunded: cfg.fundingStatus.cyFunded,
         qyFunded: cfg.fundingStatus.qyFunded,
+        parentsContribute,
+        parentsFunded: cfg.fundingStatus.parentsFunded,
       },
+      potRefunds,
       pools: {
         cashPouchTargetJPY,
         cashPouchTargetSGD,
@@ -1806,9 +1871,10 @@
     projectedBill.myTrueTotalSGD = round2(projectedBill.meOwnSGD + projectedBill.parentsCoverageSGD);
     projectedBill.deltaVsBaselineSGD = round2(projectedBill.myTrueTotalSGD - plannedBaseline.myTrueTotalSGD);
 
-    // Settlements (repayments logged from Siblings -> Me, or Me -> Sibling)
+    // Settlements (repayments logged from Siblings/Parents -> Me, or Me -> Sibling/Parents)
     let bro2RepaidToMe = 0;
     let sisterRepaidToMe = 0;
+    let parentsRepaidToMe = 0;
     (state.settlements || []).forEach((st) => {
       const amt = toNum(st.AmountSGD, 0);
       const fr = String(st.FromPerson || '').toLowerCase();
@@ -1817,7 +1883,205 @@
       if (fr === 'me' && to === 'bro2') bro2RepaidToMe -= amt;
       if (fr === 'sister' && to === 'me') sisterRepaidToMe += amt;
       if (fr === 'me' && to === 'sister') sisterRepaidToMe -= amt;
+      if (fr === 'parents' && to === 'me') parentsRepaidToMe += amt;
+      if (fr === 'me' && to === 'parents') parentsRepaidToMe -= amt;
     });
+
+    // Hard Items Paid-By & Payment Status Tracker (Hotels 3+2, Flights, Car)
+    const hotelRoomsTracker = (state.hotelBookings || []).map((rm) => {
+      const is3p = String(rm.RatePax || '').toLowerCase() === '3p' || String(rm.RoomGroup || '').toLowerCase().includes('parent');
+      const status = String(rm.Status || 'Waiting');
+      const isPaid = status === 'PaidLocked';
+      const isBooked = ['BookedFreeCancel', 'BookedNonRefund', 'Rechecked', 'PaidLocked'].includes(status);
+      const actualJpy = toNum(rm.ActualJPY, 0);
+      const plannedJpy = toNum(rm.PlannedJPY, 0);
+      const jpy = actualJpy > 0 ? actualJpy : plannedJpy;
+      const savedSgd = toNum(rm.ActualSGD, 0);
+      const sgd = savedSgd > 0 ? round2(savedSgd) : round2(jpy / fx);
+      const paidBy = String(rm.PaidBy || 'me').toLowerCase();
+      let meOwnSGD = 0, parentsSGD = 0, bro2SGD = 0, sisterSGD = 0;
+      if (is3p) {
+        parentsSGD = round2((sgd * 2) / 3);
+        sisterSGD = round2(sgd - parentsSGD);
+      } else {
+        bro2SGD = round2(sgd / 2);
+        meOwnSGD = round2(sgd - bro2SGD);
+      }
+      return {
+        bookingKey: rm.BookingKey,
+        stopId: Number(rm.StopID || 0),
+        city: rm.City || '',
+        hotelName: rm.HotelName || '',
+        roomGroup: rm.RoomGroup || (is3p ? 'Parents+Sister' : 'Brothers'),
+        is3p,
+        status,
+        isBooked,
+        isPaid,
+        paidBy,
+        paymentMode: rm.PaymentMode || '',
+        bookingRef: rm.BookingRef || '',
+        jpy: Math.round(jpy),
+        sgd,
+        meOwnSGD,
+        parentsSGD,
+        bro2SGD,
+        sisterSGD,
+      };
+    });
+
+    let hotelsPaidTotalSGD = 0, hotelsPaidMeOwnSGD = 0, hotelsPaidParentsSGD = 0, hotelsPaidBro2SGD = 0, hotelsPaidSisterSGD = 0;
+    let hotelsPaidByMeSGD = 0, hotelsPaidByBro2SGD = 0, hotelsPaidBySisterSGD = 0, hotelsPaidByParentsSGD = 0;
+    let hotelsPaidCount = 0;
+    hotelRoomsTracker.forEach((hr) => {
+      if (!hr.isPaid) return;
+      hotelsPaidCount += 1;
+      hotelsPaidTotalSGD = round2(hotelsPaidTotalSGD + hr.sgd);
+      hotelsPaidMeOwnSGD = round2(hotelsPaidMeOwnSGD + hr.meOwnSGD);
+      hotelsPaidParentsSGD = round2(hotelsPaidParentsSGD + hr.parentsSGD);
+      hotelsPaidBro2SGD = round2(hotelsPaidBro2SGD + hr.bro2SGD);
+      hotelsPaidSisterSGD = round2(hotelsPaidSisterSGD + hr.sisterSGD);
+      if (hr.paidBy === 'bro2') hotelsPaidByBro2SGD = round2(hotelsPaidByBro2SGD + hr.sgd);
+      else if (hr.paidBy === 'sister') hotelsPaidBySisterSGD = round2(hotelsPaidBySisterSGD + hr.sgd);
+      else if (hr.paidBy === 'parents') hotelsPaidByParentsSGD = round2(hotelsPaidByParentsSGD + hr.sgd);
+      else hotelsPaidByMeSGD = round2(hotelsPaidByMeSGD + hr.sgd);
+    });
+
+    const fltPaidBy = String(fltRow.PaidBy || 'me').toLowerCase();
+    const fltPaidFlag = fltIsBooked;
+    const flt3SibsTotalSGD = round2(flightPerAdult * 3);
+    const carPaidBy = String(carRow.PaidBy || 'me').toLowerCase();
+    const carPaidFlag = carIsBooked;
+
+    // Hard items direct-paid credit per person (from marked-paid hard items + non-pot logged expenses + repayments)
+    const hardDirectBro2SGD = round2(hotelsPaidByBro2SGD + (fltPaidFlag && fltPaidBy === 'bro2' ? flt3SibsTotalSGD : 0) + paidByBro2NonPot);
+    const hardDirectSisterSGD = round2(hotelsPaidBySisterSGD + (fltPaidFlag && fltPaidBy === 'sister' ? flt3SibsTotalSGD : 0) + paidBySisterNonPot);
+    const hardDirectParentsSGD = round2(hotelsPaidByParentsSGD + paidByParents);
+    const hardDirectMeSGD = round2(
+      hotelsPaidByMeSGD +
+      (fltPaidFlag && fltPaidBy === 'me' ? flt3SibsTotalSGD : 0) +
+      (carPaidFlag && carPaidBy === 'me' ? carEstSGD : 0) +
+      paidByMe
+    );
+
+    // Avoid double-counting hard items that were ALSO logged into Expenses as Hotel/Flight/Car
+    const nonBaselineBro2Exp = round2(extrasBro2);
+    const nonBaselineSisterExp = round2(extrasSister);
+    const nonBaselineMeOwnExp = round2(extrasMeOwn + carOpsTotalSGD);
+    const nonBaselineParentsExp = round2(extrasParentsCov);
+
+    const bro2HardPaidShareSGD = round2(hotelsPaidBro2SGD + (fltPaidFlag ? flightPerAdult : 0) + nonBaselineBro2Exp);
+    const sisterHardPaidShareSGD = round2(hotelsPaidSisterSGD + (fltPaidFlag ? flightPerAdult : 0) + nonBaselineSisterExp);
+    const parentsHardPaidShareSGD = round2(hotelsPaidParentsSGD + nonBaselineParentsExp);
+    const meOwnHardPaidShareSGD = round2(hotelsPaidMeOwnSGD + (fltPaidFlag ? flightPerAdult : 0) + (carPaidFlag ? carEstSGD : 0) + nonBaselineMeOwnExp);
+
+    const bro2HardProjSGD = round2(hotelSummary.projected.bro2ShareSGD + flightPerAdult + nonBaselineBro2Exp);
+    const sisterHardProjSGD = round2(hotelSummary.projected.sisterShareSGD + flightPerAdult + nonBaselineSisterExp);
+    const parentsHardProjSGD = round2(hotelSummary.projected.parentsCoverageSGD + nonBaselineParentsExp);
+    const meOwnHardProjSGD = round2(hotelSummary.projected.meShareSGD + flightPerAdult + carEstSGD + nonBaselineMeOwnExp);
+
+    const hardItemsSummary = {
+      hotels: {
+        rooms: hotelRoomsTracker,
+        paidCount: hotelsPaidCount,
+        bookedCount: hotelSummary.bookedRoomCount,
+        totalCount: hotelRoomsTracker.length,
+        paidTotalSGD: hotelsPaidTotalSGD,
+        projectedTotalSGD: hotelSummary.projected.grandTotalSGD,
+        paidShares: { meOwnSGD: hotelsPaidMeOwnSGD, parentsSGD: hotelsPaidParentsSGD, bro2SGD: hotelsPaidBro2SGD, sisterSGD: hotelsPaidSisterSGD },
+        projectedShares: {
+          meOwnSGD: hotelSummary.projected.meShareSGD,
+          parentsSGD: hotelSummary.projected.parentsCoverageSGD,
+          bro2SGD: hotelSummary.projected.bro2ShareSGD,
+          sisterSGD: hotelSummary.projected.sisterShareSGD,
+        },
+      },
+      flights: {
+        legId: 'FLT_1',
+        total5PaxSGD: fltTotal5Pax,
+        perAdultSGD: flightPerAdult,
+        siblings3TotalSGD: flt3SibsTotalSGD,
+        isPaid: fltPaidFlag,
+        paidBy: fltPaidBy,
+        status: fltRow.Status || 'Confirmed',
+        pnr: fltRow.PNR || '',
+        paymentMode: fltRow.PaymentMode || "UOB Lady's Card",
+      },
+      car: {
+        legId: 'CAR_1',
+        estSGD: carEstSGD,
+        carOpsSGD: carOpsTotalSGD,
+        carOpsCount,
+        isPaid: carPaidFlag,
+        paidBy: carPaidBy,
+        status: carRow.Status || 'Waiting',
+        paymentMode: carRow.PaymentMode || 'UOB Visa Signature',
+      },
+      train: {
+        legId: 'TRN_1',
+        totalJPY: trnTotalJPY,
+        totalSGD: trnTotalSGD,
+        foldedIntoPot: jrFolded,
+        isPaid: trnIsBooked,
+      },
+    };
+
+    const pr = sharedPot.potRefunds;
+    const makePersonBill = (id, name, roleNote, hardPaidShare, hardProjShare, hardPaidDirect, repaidToMe, potFronted, potObj) => {
+      // Hard balance: positive means overpaid/credit; negative means still owed to ZY for paid hard items
+      const hardCredits = round2(hardPaidDirect + repaidToMe + potFronted);
+      const hardBalanceSGD = round2(hardCredits - hardPaidShare);
+      // Actual pot refund: if funded, refund = potContributed - potSpentShare; if not yet funded, potRefundIfFunded shown separately
+      const actualPotCashInSGD = potObj.funded ? potObj.contributedSGD : 0;
+      const potBalanceSGD = round2(actualPotCashInSGD - potObj.spentShareSGD);
+      const combinedRefundSGD = round2(hardBalanceSGD + potBalanceSGD);
+      return {
+        id,
+        name,
+        roleNote,
+        hardPaidShareSGD: hardPaidShare,
+        hardProjShareSGD: hardProjShare,
+        hardPaidDirectSGD: hardPaidDirect,
+        repaidToMeSGD: round2(repaidToMe),
+        potFrontedSGD: round2(potFronted),
+        hardBalanceSGD,
+        potTargetJPY: potObj.contributedJPY,
+        potTargetSGD: potObj.contributedSGD,
+        potFunded: potObj.funded,
+        potSpentShareJPY: potObj.spentShareJPY,
+        potSpentShareSGD: potObj.spentShareSGD,
+        potRefundIfFundedJPY: potObj.refundJPY,
+        potRefundIfFundedSGD: potObj.refundSGD,
+        potBalanceSGD,
+        combinedRefundSGD,
+      };
+    };
+
+    const settlementBill = {
+      bro2: makePersonBill('bro2', settings.bro2Name, '2p Room ÷ 2 · 1 Flight · 1 Pot Share', bro2HardPaidShareSGD, bro2HardProjSGD, hardDirectBro2SGD, bro2RepaidToMe, potFrontedByBro2, pr.bro2),
+      sister: makePersonBill('sister', settings.sisterName, '3p Room ÷ 3 · 1 Flight · 1 Pot Share', sisterHardPaidShareSGD, sisterHardProjSGD, hardDirectSisterSGD, sisterRepaidToMe, potFrontedBySister, pr.sister),
+      parents: makePersonBill(
+        'parents',
+        `${settings.parent1Name} & ${settings.parent2Name}`,
+        pr.parents.contributing ? '3p Room 2/3 (by ZY) · Self-Paid Flights · Contributing to Pot' : `3p Room 2/3 + 2 Pot Shares covered by ${settings.meName} · Self-Paid Flights`,
+        parentsHardPaidShareSGD,
+        parentsHardProjSGD,
+        hardDirectParentsSGD,
+        parentsRepaidToMe,
+        0,
+        pr.parents
+      ),
+      me: makePersonBill(
+        'me',
+        settings.meName,
+        pr.parents.contributing ? 'Own + Parents Hotels · 100% Car · Own Pot Share' : 'Own + Parents Hotels & 3 Pot Shares · 100% Car',
+        round2(meOwnHardPaidShareSGD + parentsHardPaidShareSGD),
+        round2(meOwnHardProjSGD + parentsHardProjSGD),
+        hardDirectMeSGD,
+        0,
+        0,
+        pr.me
+      ),
+    };
 
     // Burn-to-Zero & Hard Stop Settlement Ledger (Tracker B):
     // - Zero surplus refunds for normal leftovers (only if a major ticket is cancelled and excess > ~S$500 / ¥62,000, refund 1/5 flat manually).
@@ -1857,12 +2121,14 @@
     });
 
     const myActualTrueTotal = round2(actualMeOwn + actualParentsCov);
-    const myNetOutOfPocket = round2(paidByMe - bro2RepaidToMe - sisterRepaidToMe);
+    const myNetOutOfPocket = round2(paidByMe - bro2RepaidToMe - sisterRepaidToMe - parentsRepaidToMe);
 
     return {
       fx,
       hotelSummary,
       sharedPot,
+      hardItemsSummary,
+      settlementBill,
       plannedBaseline,
       projectedBill,
       projectedBreakdown,
@@ -1908,7 +2174,7 @@
         actualParentsCovSGD: round2(actualParentsCov),
         actualTrueTotalSGD: myActualTrueTotal,
         totalPaidByMeSGD: round2(paidByMe),
-        repaymentsReceivedSGD: round2(bro2RepaidToMe + sisterRepaidToMe),
+        repaymentsReceivedSGD: round2(bro2RepaidToMe + sisterRepaidToMe + parentsRepaidToMe),
         expectedReimbursementsSGD: totalOwedToMe,
         myNetOutOfPocketSGD: myNetOutOfPocket,
       },
