@@ -167,6 +167,7 @@
       const GH_RAW_BASE = 'https://raw.githubusercontent.com/surfs1973/download_center/refs/heads/main/';
       const MODULES = [
         'dashboard_core.js',
+        'booking_pdf_parser.js',
         'dashboard_price_charts.js',
         'dashboard_radar_vault.js',
         'dashboard_transport_itinerary.js',
@@ -1167,8 +1168,12 @@
         const overrides = C.parseRoomOverrides(s);
         const curOv = overrides[rm.BookingKey] || null;
         const isManualLocked = Boolean(curOv && curOv.mode === 'manual');
+        const plannedNum = C.toNum(rm.PlannedJPY, 0);
+        const actualNum = C.toNum(rm.ActualJPY, 0);
+        const taxNum = C.toNum(rm.OnsiteTaxEstJPY, 0);
+        const isPayNow = rm.PaymentTiming === 'PayNow' || rm.Status === 'PaidLocked';
         openModal(`Edit Stop ${rm.StopID} · ${rm.RoomGroup}`, `
-          <form id="hotel-edit-form" class="space-y-3 text-xs">
+          <form id="hotel-edit-form" data-booking-key="${C.escHtml(rm.BookingKey)}" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block"><span class="text-inkSoft">Room Type</span><input name="RoomType" value="${C.escHtml(rm.RoomType)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
               <label class="block"><span class="text-inkSoft">Pipeline Status</span>
@@ -1178,13 +1183,13 @@
               </label>
               <label class="block"><span class="text-inkSoft">Booking Confirmation #</span><input name="BookingRef" value="${C.escHtml(rm.BookingRef)}" placeholder="e.g. JPC-123456" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine font-mono" /></label>
               <label class="block"><span class="text-inkSoft">Channel</span><input name="Channel" value="${C.escHtml(rm.Channel)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine" /></label>
-              <label class="block"><span class="text-inkSoft">Target / Planned JPY (Expected Spend)</span><input name="PlannedJPY" type="number" value="${C.escHtml(rm.PlannedJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
-              <label class="block"><span class="text-inkSoft">Actual Booked JPY (once booked)</span><input name="ActualJPY" type="number" value="${C.escHtml(rm.ActualJPY)}" placeholder="Leave blank until booked" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
-              <label class="block"><span class="text-inkSoft">Est. Onsite Tax (JPY)</span><input name="OnsiteTaxEstJPY" type="number" value="${C.escHtml(rm.OnsiteTaxEstJPY)}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Target / Planned JPY (Expected Spend)</span><input name="PlannedJPY" type="number" value="${plannedNum > 0 ? Math.round(plannedNum) : ''}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Actual Booked JPY (once booked)</span><input name="ActualJPY" type="number" value="${actualNum > 0 ? Math.round(actualNum) : ''}" placeholder="Leave blank until booked" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
+              <label class="block"><span class="text-inkSoft">Est. Onsite Tax (JPY)</span><input name="OnsiteTaxEstJPY" type="number" value="${taxNum > 0 ? Math.round(taxNum) : ''}" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine tabular-nums" /></label>
               <label class="block"><span class="text-inkSoft">Payment Timing</span>
                 <select name="PaymentTiming" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">
-                  <option value="PayAtProperty" ${rm.PaymentTiming !== 'PayNow' ? 'selected' : ''}>Pay at Property</option>
-                  <option value="PayNow" ${rm.PaymentTiming === 'PayNow' ? 'selected' : ''}>Pay Now (Prepaid)</option>
+                  <option value="PayAtProperty" ${!isPayNow ? 'selected' : ''}>Pay at Property</option>
+                  <option value="PayNow" ${isPayNow ? 'selected' : ''}>Pay Now (Prepaid)</option>
                 </select>
               </label>
               <label class="block"><span class="text-inkSoft">Mode of Payment (Card / Cash)</span>
@@ -1205,19 +1210,22 @@
                 <span><strong>Tamanoyu Fallback Used:</strong> Booked regular non-ensuite room for ${C.escHtml(s.meName)} &amp; ${C.escHtml(s.bro2Name)} (using public/private bath)</span>
               </label>
             ` : ''}
-            <div class="rounded-xl bg-sand/50 border border-stoneLine p-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-semibold text-ink">Confirmation PDF / Screenshot (Google Drive)</div>
-                <div id="modal-hotel-pdf-status" class="text-[11px] text-inkSoft mt-0.5 truncate">
-                  ${rm.AttachmentURL
-                    ? `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`
-                    : 'No file uploaded yet (saves privately to Hokkaido 2027 / Confirmations)'}
+            <div class="rounded-xl bg-sand/50 border border-stoneLine p-3 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-ink">Confirmation PDF / Screenshot (Google Drive)</div>
+                  <div id="modal-hotel-pdf-status" class="text-[11px] text-inkSoft mt-0.5 break-words">
+                    ${rm.AttachmentURL
+                      ? `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`
+                      : 'No file uploaded yet (saves privately to Hokkaido 2027 / Confirmations)'}
+                  </div>
                 </div>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sand text-ink border border-stoneLine font-semibold cursor-pointer shrink-0">
+                  <span>📎 ${rm.AttachmentURL ? 'Replace PDF' : 'Upload PDF'}</span>
+                  <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml,.txt" data-action="upload-hotel-file" data-key="${C.escHtml(rm.BookingKey)}" class="hidden" />
+                </label>
               </div>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sand text-ink border border-stoneLine font-semibold cursor-pointer shrink-0">
-                <span>📎 ${rm.AttachmentURL ? 'Replace PDF' : 'Upload PDF'}</span>
-                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml,.txt" data-action="upload-hotel-file" data-key="${C.escHtml(rm.BookingKey)}" class="hidden" />
-              </label>
+              <div class="text-[10.5px] text-inkMuted">Uploading a confirmation PDF auto-fills Ref #, JPY, Status (Pay at hotel vs Prepaid), Cutoff &amp; Notes.</div>
             </div>
             <label class="block"><span class="text-inkSoft">Notes &amp; Special Requests (saved to Sheet Notes)</span><textarea name="Notes" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-stoneLine">${C.escHtml(rm.Notes || rm.SpecialRequests || '')}</textarea></label>
             <label class="flex items-center gap-2 text-pine font-medium cursor-pointer">
@@ -3117,18 +3125,31 @@
             el.value = '';
             return showSettingsModal();
           }
-          showToast(`Uploading ${file.name} privately to Google Drive…`);
+          showToast(`Parsing & uploading ${file.name} privately to Google Drive…`);
           const modalPdfEl = document.getElementById('modal-hotel-pdf-status');
           const modalSaveBtn = document.getElementById('modal-hotel-save-btn');
           if (act === 'upload-hotel-file') {
             window.__hotelPdfUploading = true;
-            if (modalPdfEl) modalPdfEl.textContent = `Uploading ${file.name}…`;
-            if (modalSaveBtn) { modalSaveBtn.disabled = true; modalSaveBtn.textContent = 'Uploading PDF…'; modalSaveBtn.classList.add('opacity-60'); }
+            if (modalPdfEl) modalPdfEl.textContent = `Parsing & uploading ${file.name}…`;
+            if (modalSaveBtn) { modalSaveBtn.disabled = true; modalSaveBtn.textContent = 'Parsing & Uploading…'; modalSaveBtn.classList.add('opacity-60'); }
           }
           try {
-            const b64 = await C.fileToBase64(file);
             const isHotel = act === 'upload-hotel-file';
             const keyVal = isHotel ? el.dataset.key : el.dataset.id;
+            const rmForParse = isHotel ? (app.state.hotelBookings || []).find((r) => r.BookingKey === keyVal) : null;
+
+            const parsePromise = (isHotel && window.BookingPdfParser && typeof window.BookingPdfParser.parsePdfFile === 'function')
+              ? window.BookingPdfParser.parsePdfFile(file, {
+                bookingKey: keyVal,
+                stopId: rmForParse ? Number(rmForParse.StopID || 0) : null,
+                filename: file.name,
+                existingNotes: rmForParse ? (rmForParse.Notes || '') : '',
+              }).catch((parseErr) => ({ parsedOk: false, error: parseErr && parseErr.message ? parseErr.message : String(parseErr) }))
+              : Promise.resolve(null);
+
+            const b64Promise = C.fileToBase64(file);
+            const [parsed, b64] = await Promise.all([parsePromise, b64Promise]);
+
             const res = await C.apiPost(app.state.settings.apiUrl, {
               action: 'uploadAttachment',
               filename: file.name,
@@ -3144,17 +3165,73 @@
               if (rm && res.attachment) {
                 rm.AttachmentURL = res.attachment.fileUrl;
                 rm.AttachmentName = res.attachment.fileName;
-                if (modalPdfEl) {
-                  modalPdfEl.innerHTML = `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">✓ 📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`;
+                if (parsed && parsed.parsedOk) {
+                  if (parsed.bookingRef) rm.BookingRef = parsed.bookingRef;
+                  if (parsed.actualJpy && parsed.actualJpy > 0) rm.ActualJPY = Math.round(parsed.actualJpy);
+                  if (parsed.status) rm.Status = parsed.status;
+                  if (parsed.paymentTiming) rm.PaymentTiming = parsed.paymentTiming;
+                  if (parsed.channel) rm.Channel = parsed.channel;
+                  if (parsed.freeCancelCutoff) rm.FreeCancelCutoff = parsed.freeCancelCutoff;
+                  if (parsed.cleanNotes) {
+                    rm.Notes = parsed.cleanNotes;
+                    rm.SpecialRequests = parsed.cleanNotes;
+                  }
+
+                  const batchItems = [{ sheet: 'HotelBookings', keyCol: 'BookingKey', keyVal: rm.BookingKey, row: rm }];
+                  const plan = C.parsePrepayPlanConfig(app.state.settings);
+                  let planDirty = false;
+                  if (parsed.actualJpy > 0 && plan.roomJpyOverrides && plan.roomJpyOverrides[keyVal]) {
+                    delete plan.roomJpyOverrides[keyVal];
+                    planDirty = true;
+                  }
+                  if (parsed.status === 'PaidLocked' && plan.skippedRebookKeys && plan.skippedRebookKeys[keyVal]) {
+                    delete plan.skippedRebookKeys[keyVal];
+                    planDirty = true;
+                  }
+                  if (planDirty) {
+                    const planJson = JSON.stringify(plan);
+                    app.state.settings.prepayPlanJSON = planJson;
+                    batchItems.push({ sheet: 'Settings', keyCol: 'Key', keyVal: 'prepayPlanJSON', row: { Key: 'prepayPlanJSON', Value: planJson } });
+                  }
+
+                  await C.apiPost(app.state.settings.apiUrl, { action: 'batchUpsert', items: batchItems });
+
+                  // Live-sync open Ref / PDF modal inputs so clicking Save Room won't overwrite parsed fields
+                  const openForm = document.getElementById('hotel-edit-form');
+                  if (openForm && openForm.dataset.bookingKey === keyVal) {
+                    const setVal = (name, val) => {
+                      const inp = openForm.elements[name];
+                      if (inp && val !== undefined && val !== null && val !== '') inp.value = String(val);
+                    };
+                    setVal('BookingRef', rm.BookingRef);
+                    if (C.toNum(rm.ActualJPY, 0) > 0) setVal('ActualJPY', Math.round(C.toNum(rm.ActualJPY, 0)));
+                    setVal('Status', rm.Status);
+                    setVal('PaymentTiming', rm.PaymentTiming);
+                    setVal('Channel', rm.Channel);
+                    setVal('FreeCancelCutoff', rm.FreeCancelCutoff);
+                    setVal('Notes', rm.Notes);
+                  }
+
+                  if (modalPdfEl) {
+                    modalPdfEl.innerHTML = `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">✓ 📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`
+                      + `<div class="text-[10.5px] text-pine font-medium mt-0.5">Auto-parsed &amp; saved: ${C.escHtml(parsed.summary)}</div>`;
+                  }
+                  showToast(`Uploaded & parsed ${rm.HotelName}: Ref ${rm.BookingRef || '-'} · ${rm.ActualJPY ? C.formatJpy(rm.ActualJPY) : ''}`);
+                } else {
+                  if (modalPdfEl) {
+                    modalPdfEl.innerHTML = `<a href="${C.escHtml(rm.AttachmentURL)}" target="_blank" rel="noopener" class="text-pine font-semibold hover:underline">✓ 📄 ${C.escHtml(rm.AttachmentName || 'View uploaded PDF')} ↗</a>`
+                      + `<div class="text-[10.5px] text-inkMuted mt-0.5">Uploaded to Drive; could not auto-extract text - enter Ref/JPY manually.</div>`;
+                  }
+                  showToast('Uploaded privately to Hokkaido 2027 / Confirmations!');
                 }
               }
             } else {
               const tr = app.state.flightsTransport.find((r) => r.LegID === keyVal);
               if (tr && res.attachment) { tr.AttachmentURL = res.attachment.fileUrl; }
+              showToast('Uploaded privately to Hokkaido 2027 / Confirmations!');
             }
             C.saveLocalState(app.state);
             renderActiveTab();
-            showToast('Uploaded privately to Hokkaido 2027 / Confirmations!');
           } catch (err) {
             if (modalPdfEl && act === 'upload-hotel-file') {
               modalPdfEl.textContent = 'Upload failed: ' + err.message;
