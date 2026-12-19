@@ -1,8 +1,8 @@
 {
   "ok": true,
   "view": "parents",
-  "generated_at_jst": "2026-12-17 01:24 JST",
-  "serverTimeIso": "2026-12-16T16:24:29.012Z",
+  "generated_at_jst": "2026-12-20 01:24 JST",
+  "serverTimeIso": "2026-12-19T16:24:25.173Z",
   "settings": {
     "tripTitle": "Hokkaido + Tokyo 2027",
     "tripDates": "Oct 15 – 31, 2027",
@@ -287,7 +287,7 @@
       "RoomGroup": "Brothers",
       "RoomType": "",
       "MealPlan": "",
-      "Status": "Planned",
+      "Status": "Confirmed",
       "CheckIn": "",
       "CheckOut": "",
       "CheckInTime": "",
