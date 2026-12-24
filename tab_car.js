@@ -327,7 +327,7 @@
                 <input type="number" min="0" step="0.01" class="field-input w-full tabular-nums" value="${selCar.actualSgd ? selCar.actualSgd.toFixed(2) : ''}" placeholder="${selCar.costSgd > 0 ? selCar.costSgd.toFixed(2) : ''}" data-action="edit-car-sgd" />
               </label>
             </div>
-            <div class="text-xs text-inkMuted">Applies to Fixed Costs once Status is Booked or Paid. Otherwise uses your selected CDW-included variant below.</div>
+            <div class="text-xs text-inkMuted">Applies to Fixed Costs once Booked or Paid. Live CDW drop emails run only while Booked (Free Cancel).</div>
           </div>
         ` : ''}
       </div>

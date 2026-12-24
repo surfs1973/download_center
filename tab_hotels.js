@@ -58,6 +58,7 @@
     });
 
     const lockedCount = metricsList.filter((m) => m.locked).length;
+    const watchedCount = metricsList.filter((m) => m.locked && !m.paid).length;
     const drops = metricsList.filter((m) => m.dropJpy > 0);
     const totalDropJpy = drops.reduce((s, d) => s + d.dropJpy, 0);
     const totalJpy = metricsList.reduce((s, m) => s + m.effectiveJpy, 0);
@@ -106,7 +107,7 @@
         <button type="button" data-action="toggle-drops-panel" class="text-left card-surface p-5 ${drops.length ? 'bg-pine-light border-pine-border hover:bg-[#E3EFE8]' : ''} cursor-pointer transition-colors">
           <div class="text-xs font-semibold uppercase tracking-wider ${drops.length ? 'text-pine' : 'text-inkMuted'}">Price Drop Watch</div>
           <div class="mt-1 font-serif text-3xl ${drops.length ? 'text-pine' : 'text-ink'} tabular-nums">${drops.length ? '-' + C.formatJpy(totalDropJpy) : 'No Drops'}</div>
-          <div class="mt-1 text-xs ${drops.length ? 'text-pine-dark font-medium' : 'text-inkSoft'}">${drops.length ? `${drops.length} of ${lockedCount} locked ${drops.length === 1 ? 'room' : 'rooms'} lower · Click to ${ui.dropsPanelOpen ? 'hide' : 'view'}` : 'Monitoring all 14 rooms nightly (live only)'}</div>
+          <div class="mt-1 text-xs ${drops.length ? 'text-pine-dark font-medium' : 'text-inkSoft'}">${drops.length ? `${drops.length} of ${watchedCount} free-cancel ${watchedCount === 1 ? 'room' : 'rooms'} lower · Click to ${ui.dropsPanelOpen ? 'hide' : 'view'}` : `Monitoring ${watchedCount} free-cancel ${watchedCount === 1 ? 'room' : 'rooms'} nightly (prepaid excluded)`}</div>
         </button>
         <div class="card-surface p-5">
           <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Total Hotels (Posted Est.)</div>
@@ -139,7 +140,7 @@
         const optItems = m.options.slice();
         const currentLabel = m.selectedOptionName || m.roomTypeLabel;
         const hasMatch = optItems.some((o) => String(o.name || '').trim().toLowerCase() === currentLabel.trim().toLowerCase());
-        const roomSelectHtml = optItems.length > 0
+        const roomSelectHtml = (!m.paid && optItems.length > 0)
           ? `
             <select class="field-input w-full" data-action="change-room-type" data-key="${C.escHtml(m.bookingKey)}" aria-label="Room type for ${C.escHtml(m.bookingKey)}">
               ${!hasMatch ? `<option value="${C.escHtml(currentLabel)}" selected>${C.escHtml(currentLabel)}</option>` : ''}
@@ -159,7 +160,7 @@
           `<option value="${cid}" ${cid === m.cardId ? 'selected' : ''}>${K.CARDS[cid].name}${K.CARDS[cid].fcyPct ? ' (+' + K.CARDS[cid].fcyPct + '%)' : ' (0%)'}</option>`
         ).join('');
 
-        const chartOpen = ui.expandedChartKey === m.bookingKey;
+        const chartOpen = !m.paid && ui.expandedChartKey === m.bookingKey;
         const editOpen = ui.expandedEditKey === m.bookingKey;
         const canvasId = 'chart-' + m.bookingKey;
         let histSeries = null;
@@ -184,12 +185,14 @@
 
         const links = getRoomBookingLinks(probe, m.is3p, m.rm.OfficialURL, sid);
         const utilLinks = [];
-        if (links.officialUrl) {
+        if (!m.paid && links.officialUrl) {
           utilLinks.push(`<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">Official ${m.is3p ? '3p' : '2p'} ↗</a>`);
         }
-        links.otas.forEach((o) => {
-          utilLinks.push(`<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">${C.escHtml(o.label)} ↗</a>`);
-        });
+        if (!m.paid) {
+          links.otas.forEach((o) => {
+            utilLinks.push(`<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">${C.escHtml(o.label)} ↗</a>`);
+          });
+        }
         if (m.attachmentUrl && C.isSafeHttpUrl(m.attachmentUrl)) {
           utilLinks.push(`<a href="${C.escHtml(m.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">PDF ↗</a>`);
         }
@@ -213,10 +216,10 @@
 
               <div class="lg:col-span-2 flex lg:block items-baseline justify-between gap-2">
                 <div>
-                  <div class="text-xs text-inkMuted">${m.locked ? 'Locked' : 'Estimate'}</div>
+                  <div class="text-xs text-inkMuted">${m.paid ? 'Paid' : m.locked ? 'Locked' : 'Estimate'}</div>
                   <div class="text-base font-semibold text-ink tabular-nums">${C.formatJpy(m.effectiveJpy)}</div>
                 </div>
-                <div class="text-xs tabular-nums ${m.dropJpy > 0 ? 'text-pine font-semibold' : 'text-inkMuted'}">${liveLabel}</div>
+                <div class="text-xs tabular-nums ${m.paid ? 'text-inkMuted' : (m.dropJpy > 0 ? 'text-pine font-semibold' : 'text-inkMuted')}">${m.paid ? 'Price watch off' : liveLabel}</div>
               </div>
 
               <div class="lg:col-span-3 grid grid-cols-2 gap-2">
@@ -235,7 +238,7 @@
                   <div class="text-base font-semibold text-ink tabular-nums">${C.formatSgd(m.postedSgd)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${chartOpen ? 'bg-pine-light border-pine text-pine' : ''}" data-action="toggle-hotel-chart" data-key="${C.escHtml(m.bookingKey)}">Chart</button>
+                  ${!m.paid ? `<button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${chartOpen ? 'bg-pine-light border-pine text-pine' : ''}" data-action="toggle-hotel-chart" data-key="${C.escHtml(m.bookingKey)}">Chart</button>` : ''}
                   <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${editOpen ? 'bg-sand border-ink' : ''}" data-action="toggle-hotel-edit" data-key="${C.escHtml(m.bookingKey)}">Edit</button>
                 </div>
               </div>

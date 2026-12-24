@@ -199,7 +199,7 @@
 
     const locked = isLockedStatus(rm.Status);
     const paid = isPaidStatus(rm.Status);
-    const dropJpy = (locked && liveMode === 'live' && liveJpy > 0 && actualJpy > 0 && liveJpy < actualJpy)
+    const dropJpy = (locked && !paid && liveMode === 'live' && liveJpy > 0 && actualJpy > 0 && liveJpy < actualJpy)
       ? Math.round(actualJpy - liveJpy)
       : 0;
 
