@@ -183,11 +183,21 @@
           : 'No probe data';
 
         const links = getRoomBookingLinks(probe, m.is3p, m.rm.OfficialURL, sid);
+        const utilLinks = [];
+        if (links.officialUrl) {
+          utilLinks.push(`<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">Official ${m.is3p ? '3p' : '2p'} ↗</a>`);
+        }
+        links.otas.forEach((o) => {
+          utilLinks.push(`<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">${C.escHtml(o.label)} ↗</a>`);
+        });
+        if (m.attachmentUrl && C.isSafeHttpUrl(m.attachmentUrl)) {
+          utilLinks.push(`<a href="${C.escHtml(m.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">PDF ↗</a>`);
+        }
 
         return `
-          <div id="room-row-${C.escHtml(m.bookingKey)}" class="border-t border-stoneLine p-4 sm:px-5 space-y-3 transition-shadow">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-center">
-              <div class="lg:col-span-4 min-w-0 space-y-1.5">
+          <div id="room-row-${C.escHtml(m.bookingKey)}" class="border-t border-stoneLine px-4 py-4 sm:px-5 sm:py-5 space-y-3 transition-shadow">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:items-center">
+              <div class="lg:col-span-4 min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-semibold text-ink">${C.escHtml(m.groupLabel)}</span>
                   <span class="px-2 py-0.5 rounded-sm text-xs font-medium ${statusCls}">${statusText}</span>
@@ -196,11 +206,9 @@
                       ? `<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" title="Open room booking page to rebook" class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white hover:bg-pine-dark">Drop -${C.formatJpy(m.dropJpy)} ↗</a>`
                       : `<span class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white">Drop -${C.formatJpy(m.dropJpy)}</span>`)
                     : ''}
-                  ${links.officialUrl ? `<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-pine hover:underline">Book ${m.is3p ? '3p' : '2p'} ↗</a>` : ''}
-                  ${links.otas.map((o) => `<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amberWarm hover:underline">${C.escHtml(o.label)} ↗</a>`).join('')}
-                  ${m.attachmentUrl ? `<a href="${C.escHtml(m.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-pine hover:underline">PDF ↗</a>` : ''}
                 </div>
                 ${roomSelectHtml}
+                ${utilLinks.length > 0 ? `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-inkSoft">${utilLinks.join('<span class="text-stoneLine" aria-hidden="true">·</span>')}</div>` : ''}
               </div>
 
               <div class="lg:col-span-2 flex lg:block items-baseline justify-between gap-2">
