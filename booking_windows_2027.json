@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-12-24 01:24 JST",
+  "generated_at_jst": "2026-12-24 20:46 JST",
   "probe_date_jst": "2026-12-24",
-  "elapsed_sec": 169.6,
+  "elapsed_sec": 150.9,
   "hotels": [
     {
       "stop_id": 1,
@@ -60,53 +60,53 @@
             36813
           ],
           "matched_total_2p_jpy": 25542,
-          "matched_room_label_2p": "Standard Twin Room (23 m²) (RO · Member)",
+          "matched_room_label_2p": "Standard Twin Room (23 m²) (RO · Member · EB60)",
           "matched_total_3p_jpy": 27216,
-          "matched_room_label_3p": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+          "matched_room_label_3p": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member · EB60)",
           "room_options_2p": [
             {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
               "total_jpy": 24740,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Double (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Twin Room (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Double (29 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
-            },
-            {
-              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
-              "total_jpy": 30618,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Double (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Barrier-Free (38 m²)",
               "total_jpy": 32138,
+              "plan_note": "RO · Member"
+            },
+            {
+              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
+              "total_jpy": 32318,
               "plan_note": "RO · Member"
             },
             {
@@ -129,17 +129,17 @@
             {
               "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
               "total_jpy": 27216,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 34770,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 37179,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Triple Room (31 m²)",
@@ -181,57 +181,57 @@
             }
           ],
           "open_now_1p": true,
-          "matched_total_1p_jpy": 24494,
+          "matched_total_1p_jpy": 25855,
           "matched_room_label_1p": "Excel Single (19 m²) (RO · Member)",
           "room_options_1p": [
             {
-              "name": "Excel Single (19 m²)",
-              "total_jpy": 24494,
-              "plan_note": "RO · Member"
-            },
-            {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
               "total_jpy": 24740,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Double (23 m²)",
               "total_jpy": 25543,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Twin Room (23 m²)",
               "total_jpy": 25543,
+              "plan_note": "RO · Member · EB60"
+            },
+            {
+              "name": "Excel Single (19 m²)",
+              "total_jpy": 25855,
               "plan_note": "RO · Member"
             },
             {
               "name": "Excel Double (29 m²)",
               "total_jpy": 28756,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 28756,
-              "plan_note": "RO · Member"
-            },
-            {
-              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
-              "total_jpy": 30618,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Double (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Barrier-Free (38 m²)",
               "total_jpy": 32139,
+              "plan_note": "RO · Member"
+            },
+            {
+              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
+              "total_jpy": 32319,
               "plan_note": "RO · Member"
             },
             {
@@ -414,30 +414,30 @@
             17775,
             18450,
             18675,
-            20250,
-            20475
+            19350,
+            19575
           ],
           "target_prices_3p_jpy": [
+            20700,
             21060,
             21780,
+            23850,
             24930,
-            27180,
-            28710,
-            29610
+            26550
           ],
           "matched_total_2p_jpy": 79200,
           "matched_room_label_2p": "Hollywood Twin 18 m² (BF) · 2N Official total",
-          "matched_total_3p_jpy": 137970,
+          "matched_total_3p_jpy": 133650,
           "matched_room_label_3p": "Deluxe Twin 36 m² (BF) · 2N Official total",
           "room_options_2p": [
             {
               "name": "Non-Smoking queen room",
-              "total_jpy": 75600,
+              "total_jpy": 73800,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking universal room",
-              "total_jpy": 76500,
+              "total_jpy": 74700,
               "plan_note": "BF · 2N Official total"
             },
             {
@@ -452,24 +452,24 @@
             },
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 131670,
+              "total_jpy": 127350,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 163800,
+              "total_jpy": 156600,
               "plan_note": "BF · 2N Official total"
             }
           ],
           "room_options_3p": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 137970,
+              "total_jpy": 133650,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 170370,
+              "total_jpy": 163080,
               "plan_note": "BF · 2N Official total"
             }
           ],
@@ -520,20 +520,20 @@
             "earliest_open_sgt": "OPEN NOW"
           },
           "target_prices_2p_jpy": [
-            35280,
-            36000,
-            37044,
+            34300,
+            35000,
+            36015,
+            36750,
             37240,
-            37800,
             38000
           ],
           "target_prices_3p_jpy": [
-            66297,
-            67650,
-            69612,
-            71033,
-            75117,
-            76650
+            63945,
+            65250,
+            67142,
+            68512,
+            72765,
+            74250
           ],
           "matched_total_2p_jpy": null,
           "matched_room_label_2p": "",
@@ -556,11 +556,11 @@
               "open": true,
               "date_echo": true,
               "prices": [
-                35280,
-                36000,
-                37044
+                34300,
+                35000,
+                36015
               ],
-              "note": "prices=[35280, 36000, 37044, 37240]"
+              "note": "prices=[34300, 35000, 36015, 36750]"
             }
           ]
         },
@@ -654,30 +654,30 @@
             15075,
             15750,
             15975,
-            17550,
-            17775
+            16650,
+            16875
           ],
           "target_prices_3p_jpy": [
+            18000,
             18360,
             19080,
+            21150,
             22230,
-            24480,
-            26010,
-            26910
+            23850
           ],
           "matched_total_2p_jpy": 68400,
           "matched_room_label_2p": "Hollywood Twin 18 m² (RO) · 2N Official total",
-          "matched_total_3p_jpy": 121770,
+          "matched_total_3p_jpy": 117450,
           "matched_room_label_3p": "Deluxe Twin 36 m² (RO) · 2N Official total",
           "room_options_2p": [
             {
               "name": "Non-Smoking queen room",
-              "total_jpy": 64800,
+              "total_jpy": 63000,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking universal room",
-              "total_jpy": 65700,
+              "total_jpy": 63900,
               "plan_note": "RO · 2N Official total"
             },
             {
@@ -692,24 +692,24 @@
             },
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 120870,
+              "total_jpy": 116550,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 153000,
+              "total_jpy": 145800,
               "plan_note": "RO · 2N Official total"
             }
           ],
           "room_options_3p": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 121770,
+              "total_jpy": 117450,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 154170,
+              "total_jpy": 146880,
               "plan_note": "RO · 2N Official total"
             }
           ],
@@ -1334,56 +1334,65 @@
             111720
           ],
           "matched_total_2p_jpy": 54918,
-          "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10%)",
+          "matched_room_label_2p": "Standard Twin 19 m² (RO, Member -10% · 2+ Nights)",
           "matched_total_3p_jpy": 95256,
-          "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10%)",
+          "matched_room_label_3p": "Corner Twin 33 m² (RO, Member -10% · 2+ Nights)",
           "room_options_2p": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 67680
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 98100
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 126000
             }
           ],
           "room_options_3p": [
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 95256,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 105840
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 122310,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 135900
             }
           ],
           "matched_room_kw_2p": [
@@ -1412,42 +1421,49 @@
           ],
           "open_now_1p": true,
           "matched_total_1p_jpy": 48357,
-          "matched_room_label_1p": "Comfort Double 16 m² (RO, Member -10%)",
+          "matched_room_label_1p": "Comfort Double 16 m² (RO, Member -10% · 2+ Nights)",
           "room_options_1p": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 48357,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 60120
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54108,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 66600
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54108,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 96660
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 59940,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 60120
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 86994,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 111780
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 100602,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 111780
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 111780,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 124200
             }
           ],
           "booking_url_1p": "https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D1%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25"
@@ -2124,7 +2140,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2136,27 +2152,27 @@
         "3p": {
           "defaultJpy": 27216,
           "benchmarkJpy": 28641,
-          "defaultLabel": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
+          "defaultLabel": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member · EB60)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member",
+          "planTag": "Member · EB60",
           "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
               "total_jpy": 27216,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 34770,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 37179,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Triple Room (31 m²)",
@@ -2178,56 +2194,56 @@
         "2p": {
           "defaultJpy": 25542,
           "benchmarkJpy": 27150,
-          "defaultLabel": "Standard Twin Room (23 m²) (RO · Member)",
+          "defaultLabel": "Standard Twin Room (23 m²) (RO · Member · EB60)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member",
+          "planTag": "Member · EB60",
           "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
               "total_jpy": 24740,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Double (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Twin Room (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Double (29 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
-            },
-            {
-              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
-              "total_jpy": 30618,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Double (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Barrier-Free (38 m²)",
               "total_jpy": 32138,
+              "plan_note": "RO · Member"
+            },
+            {
+              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
+              "total_jpy": 32318,
               "plan_note": "RO · Member"
             },
             {
@@ -2261,68 +2277,68 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
         "2p": 766,
-        "1p": 735
+        "1p": 776
       },
       "rooms": {
         "2p": {
           "defaultJpy": 25542,
           "benchmarkJpy": 27150,
-          "defaultLabel": "Standard Twin Room (23 m²) (RO · Member)",
+          "defaultLabel": "Standard Twin Room (23 m²) (RO · Member · EB60)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member",
+          "planTag": "Member · EB60",
           "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
               "total_jpy": 24740,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Double (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Twin Room (23 m²)",
               "total_jpy": 25542,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Double (29 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 28754,
-              "plan_note": "RO · Member"
-            },
-            {
-              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
-              "total_jpy": 30618,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Double (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Barrier-Free (38 m²)",
               "total_jpy": 32138,
+              "plan_note": "RO · Member"
+            },
+            {
+              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
+              "total_jpy": 32318,
               "plan_note": "RO · Member"
             },
             {
@@ -2343,7 +2359,7 @@
           ]
         },
         "1p": {
-          "defaultJpy": 24494,
+          "defaultJpy": 25855,
           "benchmarkJpy": 26753,
           "defaultLabel": "Excel Single (19 m²) (RO · Member)",
           "status": "live",
@@ -2353,53 +2369,53 @@
           "regularJpy": 0,
           "options": [
             {
-              "name": "Excel Single (19 m²)",
-              "total_jpy": 24494,
-              "plan_note": "RO · Member"
-            },
-            {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
               "total_jpy": 24740,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Double (23 m²)",
               "total_jpy": 25543,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Standard Twin Room (23 m²)",
               "total_jpy": 25543,
+              "plan_note": "RO · Member · EB60"
+            },
+            {
+              "name": "Excel Single (19 m²)",
+              "total_jpy": 25855,
               "plan_note": "RO · Member"
             },
             {
               "name": "Excel Double (29 m²)",
               "total_jpy": 28756,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Excel Twin (28 m²)",
               "total_jpy": 28756,
-              "plan_note": "RO · Member"
-            },
-            {
-              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
-              "total_jpy": 30618,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Twin Room <4th & 5th Floor, Runway View, 28 sq m, Free Wi-Fi> (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Deluxe Double (28 m²)",
               "total_jpy": 31166,
-              "plan_note": "RO · Member"
+              "plan_note": "RO · Member · EB60"
             },
             {
               "name": "Superior Barrier-Free (38 m²)",
               "total_jpy": 32139,
+              "plan_note": "RO · Member"
+            },
+            {
+              "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
+              "total_jpy": 32319,
               "plan_note": "RO · Member"
             },
             {
@@ -2428,7 +2444,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2438,7 +2454,7 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 137970,
+          "defaultJpy": 133650,
           "benchmarkJpy": 122850,
           "defaultLabel": "Deluxe Twin 36 m² (BF) · 2N Official total",
           "status": "live",
@@ -2449,12 +2465,12 @@
           "options": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 137970,
+              "total_jpy": 133650,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 170370,
+              "total_jpy": 163080,
               "plan_note": "BF · 2N Official total"
             }
           ]
@@ -2471,12 +2487,12 @@
           "options": [
             {
               "name": "Non-Smoking queen room",
-              "total_jpy": 75600,
+              "total_jpy": 73800,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking universal room",
-              "total_jpy": 76500,
+              "total_jpy": 74700,
               "plan_note": "BF · 2N Official total"
             },
             {
@@ -2491,12 +2507,12 @@
             },
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 131670,
+              "total_jpy": 127350,
               "plan_note": "BF · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 163800,
+              "total_jpy": 156600,
               "plan_note": "BF · 2N Official total"
             }
           ]
@@ -2515,7 +2531,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2525,7 +2541,7 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 121770,
+          "defaultJpy": 117450,
           "benchmarkJpy": 106650,
           "defaultLabel": "Deluxe Twin 36 m² (RO) · 2N Official total",
           "status": "live",
@@ -2536,12 +2552,12 @@
           "options": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 121770,
+              "total_jpy": 117450,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 154170,
+              "total_jpy": 146880,
               "plan_note": "RO · 2N Official total"
             }
           ]
@@ -2558,12 +2574,12 @@
           "options": [
             {
               "name": "Non-Smoking queen room",
-              "total_jpy": 64800,
+              "total_jpy": 63000,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking universal room",
-              "total_jpy": 65700,
+              "total_jpy": 63900,
               "plan_note": "RO · 2N Official total"
             },
             {
@@ -2578,12 +2594,12 @@
             },
             {
               "name": "Non-Smoking Deluxe Twin Room",
-              "total_jpy": 120870,
+              "total_jpy": 116550,
               "plan_note": "RO · 2N Official total"
             },
             {
               "name": "Non-smoking quadruple room",
-              "total_jpy": 153000,
+              "total_jpy": 145800,
               "plan_note": "RO · 2N Official total"
             }
           ]
@@ -2761,7 +2777,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2833,7 +2849,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2905,7 +2921,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3032,7 +3048,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3159,7 +3175,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-22",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3172,116 +3188,132 @@
         "3p": {
           "defaultJpy": 95256,
           "benchmarkJpy": 140238,
-          "defaultLabel": "Corner Twin 33 m² (RO, Member -10%)",
+          "defaultLabel": "Corner Twin 33 m² (RO, Member -10% · 2+ Nights)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member -10%",
-          "regularJpy": 0,
+          "planTag": "Member -10% · 2+ Nights",
+          "regularJpy": 105840,
           "options": [
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 95256,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 105840
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 122310,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 135900
             }
           ]
         },
         "2p": {
           "defaultJpy": 54918,
           "benchmarkJpy": 56538,
-          "defaultLabel": "Standard Twin 19 m² (RO, Member -10%)",
+          "defaultLabel": "Standard Twin 19 m² (RO, Member -10% · 2+ Nights)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member -10%",
-          "regularJpy": 0,
+          "planTag": "Member -10% · 2+ Nights",
+          "regularJpy": 67680,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 67680
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 98100
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 126000
             }
           ]
         },
         "1p": {
           "defaultJpy": 48357,
           "benchmarkJpy": 49896,
-          "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
+          "defaultLabel": "Comfort Double 16 m² (RO, Member -10% · 2+ Nights)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
-          "planTag": "Member -10%",
-          "regularJpy": 0,
+          "planTag": "Member -10% · 2+ Nights",
+          "regularJpy": 60120,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 48357,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 60120
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54108,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 66600
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54108,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 96660
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 59940,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 60120
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 86994,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 111780
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 100602,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 111780
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 111780,
-              "plan_note": "RO · Member -10%"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 124200
             }
           ]
         }
@@ -3299,7 +3331,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-25",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3366,7 +3398,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3458,7 +3490,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3550,7 +3582,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3642,7 +3674,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 01:24 JST",
+      "probedAt": "2026-12-24 20:46 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
