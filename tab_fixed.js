@@ -1,0 +1,265 @@
+/**
+ * Hokkaido + Tokyo 2027 - Fixed Costs & Split Tab (Hybrid Divide-by-5)
+ * Tracks ONLY booked hotels, rental car (100% ZY), and ZY-booked fixed fees/tickets/taxes.
+ * Zero meal logging, zero upfront shared cash pot. Exposes window.TabFixed.
+ */
+(function (root) {
+  'use strict';
+
+  const DEFAULT_FIXED_ITEMS = [
+    { id: 'fx_jr_hokuto', name: 'JR Hokuto Reserved (Hakodate to Sapporo, 5 pax)', category: 'Train', currency: 'JPY', amount: 48850, fxPct: 0, postedSgd: null, split: 'equal5', paid: false },
+    { id: 'fx_hotel_taxes', name: 'Onsite Hotel & Bathing Taxes (7 stops, 5 pax)', category: 'Tax', currency: 'JPY', amount: 35139, fxPct: 0, postedSgd: null, split: 'equal5', paid: false },
+    { id: 'fx_disneysea', name: 'Tokyo DisneySea 1-Day Passports (5 pax)', category: 'Attraction', currency: 'JPY', amount: 54500, fxPct: 3.25, postedSgd: null, split: 'equal5', paid: false },
+    { id: 'fx_teamlab', name: 'teamLab Planets / Borderless (5 pax)', category: 'Attraction', currency: 'JPY', amount: 24000, fxPct: 3.25, postedSgd: null, split: 'equal5', paid: false },
+  ];
+
+  function parseFixedItems(settings) {
+    try {
+      const raw = settings && settings.fixedCostsJSON ? JSON.parse(settings.fixedCostsJSON) : null;
+      if (Array.isArray(raw)) return raw;
+    } catch (_) {}
+    return DEFAULT_FIXED_ITEMS.map((x) => Object.assign({}, x));
+  }
+
+  function render(container, app) {
+    const C = root.TripDashboardCore;
+    const K = root.DashboardCards;
+    if (!container || !C || !K) return;
+
+    const st = app.state;
+    const fx = C.toNum(st.settings && st.settings.fxRate, 124.25) || 124.25;
+    const plan = K.parsePlan(st.settings);
+    const hotels = Array.isArray(st.hotelBookings) ? st.hotelBookings : [];
+    const metricsList = hotels.map((rm) => K.getRoomMetrics(rm, st.bookingWindows, st.settings, plan, fx));
+
+    // Group hotel stops for occupancy split (ZY 2/3 of 3p + 1/2 of 2p, CY 1/2 of 2p, QY 1/3 of 3p, Parents S$0)
+    const byStop = {};
+    metricsList.forEach((m) => {
+      if (!byStop[m.stopId]) byStop[m.stopId] = { stopId: m.stopId, name: m.rm.HotelName, s3: 0, s2: 0 };
+      if (m.is3p) byStop[m.stopId].s3 = C.round2(byStop[m.stopId].s3 + m.postedSgd);
+      else byStop[m.stopId].s2 = C.round2(byStop[m.stopId].s2 + m.postedSgd);
+    });
+
+    const hotelRows = Object.values(byStop)
+      .sort((a, b) => a.stopId - b.stopId)
+      .map((s) => {
+        const qy = C.round2(s.s3 / 3);
+        const cy = C.round2(s.s2 / 2);
+        const zy = C.round2((s.s3 - qy) + (s.s2 - cy));
+        return Object.assign({}, s, { qy, cy, zy });
+      });
+
+    const hZy = C.round2(hotelRows.reduce((s, r) => s + r.zy, 0));
+    const hCy = C.round2(hotelRows.reduce((s, r) => s + r.cy, 0));
+    const hQy = C.round2(hotelRows.reduce((s, r) => s + r.qy, 0));
+    const h3Total = C.round2(hotelRows.reduce((s, r) => s + r.s3, 0));
+    const h2Total = C.round2(hotelRows.reduce((s, r) => s + r.s2, 0));
+
+    // Addable Fixed Fees / Tickets / JR / Taxes (Settings.fixedCostsJSON)
+    const fixedItems = parseFixedItems(st.settings);
+    let fZy = 0;
+    let fEachOther = 0;
+    const itemPostedSgd = (it) => {
+      const manual = C.toNum(it.postedSgd, 0);
+      if (manual > 0) return C.round2(manual);
+      if (it.currency === 'SGD') return C.round2(C.toNum(it.amount, 0));
+      return C.round2((C.toNum(it.amount, 0) / fx) * (1 + C.toNum(it.fxPct, 0) / 100));
+    };
+
+    const fixedRowsHtml = fixedItems.map((it) => {
+      const posted = itemPostedSgd(it);
+      const isZyOnly = it.split === 'zy';
+      const perPax = isZyOnly ? 0 : C.round2(posted / 5);
+      if (isZyOnly) {
+        fZy = C.round2(fZy + posted);
+      } else {
+        fZy = C.round2(fZy + perPax);
+        fEachOther = C.round2(fEachOther + perPax);
+      }
+      const origStr = it.currency === 'SGD'
+        ? C.formatSgd(it.amount)
+        : C.formatJpy(it.amount) + (C.toNum(it.fxPct, 0) > 0 ? ` (+${it.fxPct}%)` : '');
+      const hasManual = C.toNum(it.postedSgd, 0) > 0;
+
+      return `
+        <tr class="border-t border-stoneLine ${it.paid ? 'opacity-65' : ''}">
+          <td class="py-3 px-4">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" data-action="toggle-fixed-paid" data-id="${C.escHtml(it.id)}" ${it.paid ? 'checked' : ''} class="w-4 h-4 accent-[#2E5A47]" />
+              <div>
+                <div class="text-sm font-medium text-ink ${it.paid ? 'line-through' : ''}">${C.escHtml(it.name)}</div>
+                <div class="text-xs text-inkMuted">${C.escHtml(it.category)} · ${C.escHtml(origStr)}</div>
+              </div>
+            </label>
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <input type="number" step="0.01" min="0" data-action="edit-fixed-sgd" data-id="${C.escHtml(it.id)}" value="${hasManual ? C.toNum(it.postedSgd, 0).toFixed(2) : ''}" placeholder="${posted.toFixed(2)}" title="Optional actual posted S$ override" class="w-24 px-2 py-1 rounded-md border border-stoneLine bg-white text-right text-sm font-semibold text-ink tabular-nums outline-none focus:border-pine" />
+          </td>
+          <td class="py-3 px-3 text-right text-sm tabular-nums whitespace-nowrap ${isZyOnly ? 'text-inkMuted' : 'text-pine font-semibold'}">${isZyOnly ? 'ZY Only' : C.formatSgd(perPax) + ' / pax'}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button type="button" data-action="delete-fixed-item" data-id="${C.escHtml(it.id)}" class="px-2 py-1 rounded-md text-xs text-inkMuted hover:text-maple hover:bg-[#FAF0ED] cursor-pointer">Remove</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Selected Rental Car (100% ZY)
+    const carPickId = root.TabCar ? root.TabCar.getSelectedProviderId(st.settings) : 'toyota';
+    const carRaw = st.carRentalWindows && st.carRentalWindows.providers && st.carRentalWindows.providers[carPickId];
+    const carNames = { toyota: 'Toyota Rent a Car', orix: 'ORIX Rent-A-Car', jr: 'JR Ekiren Hokkaido', nissan: 'Nissan Rent a Car', nippon: 'Nippon Rent-A-Car' };
+    const carName = (carRaw && carRaw.name) || carNames[carPickId] || 'Rental Car';
+    const carJpVars = (carRaw && carRaw.jp && Array.isArray(carRaw.jp.variants)) ? carRaw.jp.variants : [];
+    const carJpy = (carRaw && carRaw.jp && C.toNum(carRaw.jp.cheapestTotalJpy, 0))
+      || (carJpVars.length ? Math.min(...carJpVars.map((v) => C.toNum(v.totalJpy, Infinity))) : 0);
+    const carSgd = (Number.isFinite(carJpy) && carJpy > 0) ? C.round2(carJpy / fx) : 0;
+
+    // Confirmed PNR read dynamically from private Google Sheet (never hardcoded in public git)
+    const flights = Array.isArray(st.flightsTransport) ? st.flightsTransport : [];
+    const flt1 = flights.find((f) => f && f.LegID === 'FLT_1');
+    const pnr = (flt1 && flt1.PNR) ? String(flt1.PNR).trim() : '';
+
+    container.innerHTML = `
+      <!-- Top 3 Reimbursement Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-surface p-5 border-pine-border bg-pine-light">
+          <div class="text-xs font-semibold uppercase tracking-wider text-pine">CY Reimburses ZY</div>
+          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hCy + fEachOther)}</div>
+          <div class="mt-2 text-xs text-pine-dark space-y-0.5 tabular-nums">
+            <div>Hotels (1/2 of 2p): ${C.formatSgd(hCy)}</div>
+            <div>Fixed Fees (1/5): ${C.formatSgd(fEachOther)}</div>
+          </div>
+        </div>
+        <div class="card-surface p-5 border-pine-border bg-pine-light">
+          <div class="text-xs font-semibold uppercase tracking-wider text-pine">QY Reimburses ZY</div>
+          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hQy + fEachOther)}</div>
+          <div class="mt-2 text-xs text-pine-dark space-y-0.5 tabular-nums">
+            <div>Hotels (1/3 of 3p): ${C.formatSgd(hQy)}</div>
+            <div>Fixed Fees (1/5): ${C.formatSgd(fEachOther)}</div>
+          </div>
+        </div>
+        <div class="card-surface p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">ZY Own Share (Hotels + Car + Fees)</div>
+          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hZy + carSgd + fZy)}</div>
+          <div class="mt-2 text-xs text-inkSoft space-y-0.5 tabular-nums">
+            <div>Hotels (2/3 of 3p + 1/2 of 2p): ${C.formatSgd(hZy)}</div>
+            <div>Car (100% ZY): ${C.formatSgd(carSgd)} · Fees: ${C.formatSgd(fZy)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-inkSoft bg-sand border border-stoneLine rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span><strong>Flights:</strong> S$1,399.50/adult (all 5 self-paid${pnr ? ' · PNR ' + C.escHtml(pnr) : ''}). <strong>Parents:</strong> S$0 hotels &amp; car, 1/5 fixed fees = <strong>${C.formatSgd(fEachOther)}</strong> each.</span>
+        <span>On-the-ground meals tracked separately in Tricount / Sheet (posted / 5).</span>
+      </div>
+
+      <!-- Section A: Addable Fixed Fees / Tickets / JR / Taxes -->
+      <div class="card-surface overflow-hidden">
+        <div class="p-4 sm:px-5 bg-paper space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-serif text-xl font-medium text-ink">ZY-Booked Fixed Fees, Tickets &amp; Taxes</h2>
+            <span class="text-xs text-inkSoft">Enter actual Posted S$ once billed, or auto-convert from JPY</span>
+          </div>
+
+          <form id="add-fixed-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input name="name" type="text" required placeholder="Item name (e.g. Mt. Hakodate Ropeway x5)" class="field-input sm:col-span-4" />
+            <select name="category" class="field-input sm:col-span-2">
+              <option value="Attraction">Attraction</option>
+              <option value="Train">Train</option>
+              <option value="Tax">Tax</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="sm:col-span-2 flex gap-1">
+              <select name="currency" class="field-input w-20 px-2">
+                <option value="JPY">JPY</option>
+                <option value="SGD">SGD</option>
+              </select>
+              <input name="amount" type="number" step="any" min="0" required placeholder="Amt" class="field-input flex-1 min-w-0 tabular-nums" />
+            </div>
+            <select name="fxPct" class="field-input sm:col-span-1 px-2" title="Card FX Fee">
+              <option value="0">0% FX</option>
+              <option value="3.25">3.25%</option>
+            </select>
+            <select name="split" class="field-input sm:col-span-2">
+              <option value="equal5">Equal / 5</option>
+              <option value="zy">ZY Only</option>
+            </select>
+            <button type="submit" class="btn-primary px-3 py-2 rounded-md text-sm font-semibold sm:col-span-1 cursor-pointer">+ Add</button>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs uppercase tracking-wider text-inkMuted border-t border-stoneLine bg-white">
+                <th class="py-2.5 px-4 font-semibold">Item</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Posted S$</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Split</th>
+                <th class="py-2.5 px-3 font-semibold text-right"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${fixedRowsHtml || '<tr><td colspan="4" class="py-6 text-center text-sm text-inkMuted">No items yet. Add one above.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section B: Hotel Occupancy Split (Auto-synced from Hotels tab) -->
+      <div class="card-surface overflow-hidden">
+        <div class="p-4 sm:px-5 bg-paper flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-serif text-xl font-medium text-ink">Hotels Occupancy Split (Auto-Synced)</h2>
+          <span class="text-xs text-inkSoft">Parents pay S$0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="text-xs uppercase tracking-wider text-inkMuted border-t border-stoneLine">
+                <th class="py-2.5 px-4 font-semibold">Stop</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Room A (3p)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Room B (2p)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">ZY</th>
+                <th class="py-2.5 px-3 font-semibold text-right">CY</th>
+                <th class="py-2.5 px-4 font-semibold text-right">QY</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${hotelRows.map((r) => `
+                <tr class="border-t border-stoneLine text-sm">
+                  <td class="py-2.5 px-4 font-medium text-ink whitespace-nowrap">S${r.stopId} ${C.escHtml(r.name)}</td>
+                  <td class="py-2.5 px-3 text-right text-inkSoft">${C.formatSgd(r.s3)}</td>
+                  <td class="py-2.5 px-3 text-right text-inkSoft">${C.formatSgd(r.s2)}</td>
+                  <td class="py-2.5 px-3 text-right font-medium text-ink">${C.formatSgd(r.zy)}</td>
+                  <td class="py-2.5 px-3 text-right font-medium text-pine">${C.formatSgd(r.cy)}</td>
+                  <td class="py-2.5 px-4 text-right font-medium text-pine">${C.formatSgd(r.qy)}</td>
+                </tr>
+              `).join('')}
+              <tr class="border-t-2 border-stoneLine bg-paper text-sm font-semibold">
+                <td class="py-3 px-4 text-ink">Total (16N)</td>
+                <td class="py-3 px-3 text-right">${C.formatSgd(h3Total)}</td>
+                <td class="py-3 px-3 text-right">${C.formatSgd(h2Total)}</td>
+                <td class="py-3 px-3 text-right text-ink">${C.formatSgd(hZy)}</td>
+                <td class="py-3 px-3 text-right text-pine">${C.formatSgd(hCy)}</td>
+                <td class="py-3 px-4 text-right text-pine">${C.formatSgd(hQy)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section C: Selected Rental Car (100% ZY) -->
+      <div class="card-surface p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">7-Day Rental Car (Oct 16-22, 100% ZY)</div>
+          <div class="text-base font-semibold text-ink">${C.escHtml(carName)} (JP Portal)</div>
+          <div class="text-xs text-inkSoft">CY, QY &amp; Parents pay S$0 (fuel, tolls &amp; parking also 100% ZY).</div>
+        </div>
+        <div class="text-right tabular-nums">
+          <div class="font-serif text-2xl text-ink">${carSgd > 0 ? C.formatSgd(carSgd) : '-'}</div>
+          <div class="text-xs text-inkMuted">${carJpy > 0 ? C.formatJpy(carJpy) : 'No JP quote'}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  root.TabFixed = { DEFAULT_FIXED_ITEMS, parseFixedItems, render };
+})(typeof window !== 'undefined' ? window : globalThis);
