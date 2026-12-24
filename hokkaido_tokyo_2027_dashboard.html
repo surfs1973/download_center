@@ -79,16 +79,11 @@
     }
     .btn-primary:hover { background: #234738; }
     .tab-btn {
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 500;
+      background: transparent;
       color: #575B57;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 140ms ease;
+      font-weight: 500;
     }
-    .tab-btn:hover { color: #1E211F; background: rgba(255, 255, 255, 0.7); }
+    .tab-btn:hover { color: #1E211F; background: #F2EFE9; }
     .tab-btn.active { background: #1E211F; color: #FAF8F4; font-weight: 600; }
     .field-input {
       background: #FFFFFF;
@@ -112,7 +107,7 @@
 
   <!-- STICKY HEADER -->
   <header class="sticky top-0 z-40 border-b border-stoneLine bg-paper/95 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold uppercase tracking-wider text-maple">
           <span>Hokkaido + Tokyo 2027</span>
@@ -122,15 +117,8 @@
         <h1 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight">Trip Dashboard</h1>
       </div>
 
-      <!-- 3 Core Tabs -->
-      <nav aria-label="Dashboard tabs" class="order-3 w-full sm:order-2 sm:w-auto flex items-center gap-1 p-1 rounded-lg bg-sand border border-stoneLine overflow-x-auto no-scrollbar">
-        <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="hotels">Hotels</button>
-        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="car">Rental Car</button>
-        <button type="button" class="tab-btn" data-action="switch-tab" data-tab="fixed">Fixed Costs</button>
-      </nav>
-
       <!-- Minimal Controls -->
-      <div class="order-2 sm:order-3 flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="hdr-sync-btn" data-action="sync-cloud" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-stoneLine hover:bg-sand text-xs font-medium text-inkSoft cursor-pointer" title="Click to pull latest from Google Sheet">
           <span id="hdr-sync-dot" class="w-2 h-2 rounded-sm bg-amberWarm shrink-0"></span>
           <span id="hdr-sync-txt">Local Mode</span>
@@ -144,6 +132,16 @@
         <button type="button" data-action="open-settings" class="px-3 py-1.5 rounded-md bg-ink text-paper hover:opacity-90 text-xs font-semibold cursor-pointer">
           Settings
         </button>
+      </div>
+    </div>
+
+    <div class="border-t border-stoneLine/70 bg-paper">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6">
+        <nav aria-label="Dashboard tabs" class="grid grid-cols-3 gap-1 sm:flex sm:items-center sm:gap-1.5 py-2">
+          <button type="button" class="tab-btn active text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="hotels">Hotels</button>
+          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="car">Rental Car</button>
+          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="fixed">Fixed Costs</button>
+        </nav>
       </div>
     </div>
   </header>
@@ -376,18 +374,11 @@
         }, delayMs || 600);
       }
 
-      function flushDebounce(timerId, payloadBuilder) {
-        if (debounceTimers[timerId]) {
-          clearTimeout(debounceTimers[timerId]);
-          delete debounceTimers[timerId];
-          pushPayloadNow(payloadBuilder()).catch(() => {});
-        }
-      }
-
       function upsertHotelPatch(bookingKey, patch, immediate) {
         const rm = app.state.hotelBookings.find((r) => r.BookingKey === bookingKey);
         if (!rm) return;
         Object.assign(rm, patch);
+        const timerId = 'hotel:' + bookingKey;
         const builder = () => ({
           action: 'upsertRow',
           sheet: 'HotelBookings',
@@ -395,12 +386,20 @@
           keyVal: bookingKey,
           row: Object.assign({ BookingKey: bookingKey }, patch),
         });
-        if (immediate) pushPayloadNow(builder()).catch(() => {});
-        else scheduleDebouncedSave('hotel:' + bookingKey, builder, 600);
+        if (immediate) {
+          if (debounceTimers[timerId]) {
+            clearTimeout(debounceTimers[timerId]);
+            delete debounceTimers[timerId];
+          }
+          pushPayloadNow(builder()).catch(() => {});
+        } else {
+          scheduleDebouncedSave(timerId, builder, 600);
+        }
       }
 
       function saveSettingKey(key, valueStr, immediate) {
         app.state.settings[key] = valueStr;
+        const timerId = 'setting:' + key;
         const builder = () => ({
           action: 'upsertRow',
           sheet: 'Settings',
@@ -408,8 +407,15 @@
           keyVal: key,
           row: { Key: key, Value: valueStr },
         });
-        if (immediate) pushPayloadNow(builder()).catch(() => {});
-        else scheduleDebouncedSave('setting:' + key, builder, 600);
+        if (immediate) {
+          if (debounceTimers[timerId]) {
+            clearTimeout(debounceTimers[timerId]);
+            delete debounceTimers[timerId];
+          }
+          pushPayloadNow(builder()).catch(() => {});
+        } else {
+          scheduleDebouncedSave(timerId, builder, 600);
+        }
       }
 
       function renderActiveTab() {
@@ -754,25 +760,6 @@
           upsertHotelPatch(key, { ActualSGD: v > 0 ? ('S$' + v.toFixed(2)) : '' }, false);
         }
       });
-
-      document.addEventListener('blur', (e) => {
-        const el = e.target;
-        const act = el.dataset && el.dataset.action;
-        if (!act || !el.dataset.key) return;
-        if (act === 'edit-hotel-ref' || act === 'edit-hotel-jpy' || act === 'edit-hotel-sgd') {
-          const key = el.dataset.key;
-          const rm = app.state.hotelBookings.find((r) => r.BookingKey === key);
-          if (rm) {
-            flushDebounce('hotel:' + key, () => ({
-              action: 'upsertRow',
-              sheet: 'HotelBookings',
-              keyCol: 'BookingKey',
-              keyVal: key,
-              row: { BookingKey: key, BookingRef: rm.BookingRef || '', ActualJPY: rm.ActualJPY || '', ActualSGD: rm.ActualSGD || '' },
-            }));
-          }
-        }
-      }, true);
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') document.getElementById('settings-modal').classList.add('hidden');
