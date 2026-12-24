@@ -445,17 +445,17 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-surface p-5">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Cheapest JP Quote</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${cheapest ? C.formatJpy(cheapest.bestJp) : '-'}</div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${cheapest ? C.formatJpy(cheapest.bestJp) : '-'}</div>
           <div class="mt-1.5 text-sm text-inkSoft">${cheapest ? `${C.escHtml(cheapest.name)} · ${C.formatSgd(cheapest.bestJp / fx)}` : 'Waiting for car probe'}</div>
         </div>
         <div class="card-surface p-5 bg-pine-light border-pine-border">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">Toyota EN Tax Saved</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-pine tabular-nums">${toyotaGap > 0 ? C.formatJpy(toyotaGap) : '-'}</div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl text-pine tabular-nums whitespace-nowrap">${toyotaGap > 0 ? C.formatJpy(toyotaGap) : '-'}</div>
           <div class="mt-1.5 text-sm text-pine-dark">${toyotaGap > 0 ? `Book JP (${C.formatSgd(toyotaGap / fx)} saved)` : 'No EN vs JP gap'}</div>
         </div>
         <div class="card-surface p-5">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Key Window</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink">${toyota && toyota.openSgt ? C.escHtml(toyota.openSgt.split(' ')[0]) : 'Apr 2027'}</div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${toyota && toyota.openSgt ? C.escHtml(toyota.openSgt.split(' ')[0]) : 'Apr 2027'}</div>
           <div class="mt-1.5 text-sm text-inkSoft">ORIX open · ${C.escHtml(probedAt)}</div>
         </div>
       </div>

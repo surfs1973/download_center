@@ -198,17 +198,17 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-surface p-5">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Rooms Booked</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${lockedCount} <span class="text-xl text-inkMuted">/ ${metricsList.length}</span></div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl text-ink tabular-nums">${lockedCount} <span class="text-xl text-inkMuted">/ ${metricsList.length}</span></div>
           <div class="mt-1.5 text-sm text-inkSoft">Next: Toya Feb 1 · Tamanoyu May 1</div>
         </div>
         <button type="button" data-action="toggle-drops-panel" class="text-left card-surface p-5 ${rebookHighlight ? 'bg-pine-light border-pine-border hover:bg-[#E3EFE8]' : ''} cursor-pointer transition-colors">
           <div class="text-[13px] font-semibold uppercase tracking-wider ${rebookHighlight ? 'text-pine' : 'text-inkMuted'}">Rebook &amp; Drops</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl ${rebookHighlight ? 'text-pine' : 'text-ink'} tabular-nums">${rebookHero}</div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl ${rebookHighlight ? 'text-pine' : 'text-ink'} tabular-nums whitespace-nowrap">${rebookHero}</div>
           <div class="mt-1.5 text-sm ${rebookHighlight ? 'text-pine-dark font-medium' : 'text-inkSoft'}">${rebookSub}</div>
         </button>
         <div class="card-surface p-5">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Hotels Total (Est.)</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(totalPosted)}</div>
+          <div class="mt-1 font-serif text-3xl sm:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${C.formatSgd(totalPosted)}</div>
           <div class="mt-1.5 text-sm text-inkSoft tabular-nums">${C.formatJpy(totalJpy)} + ${C.formatSgd(totalFxFee)} FX</div>
         </div>
       </div>
@@ -355,14 +355,14 @@
                 <div class="text-sm tabular-nums ${liveCls}"${liveTitle ? ` title="${C.escHtml(liveTitle)}"` : ''}>${liveLabel}</div>
               </div>
 
-              <div class="lg:col-span-3 grid grid-cols-2 gap-2">
+              <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                 <select class="field-input w-full" data-action="change-room-month" data-key="${C.escHtml(m.bookingKey)}" aria-label="Charge month">
                   ${monthOpts}
                 </select>
                 <select class="field-input w-full ${ppvOnlineWarn ? 'border-amberWarm bg-amberWarm-light' : ''}" data-action="change-room-card" data-key="${C.escHtml(m.bookingKey)}" aria-label="Assigned card">
                   ${cardOpts}
                 </select>
-                ${ppvOnlineWarn ? `<div class="col-span-2 text-sm text-amberWarm">PPV online = 0.4 mpd. Use Oct tap or switch card.</div>` : ''}
+                ${ppvOnlineWarn ? `<div class="sm:col-span-2 lg:col-span-1 text-sm text-amberWarm">PPV online = 0.4 mpd. Use Oct tap or switch card.</div>` : ''}
               </div>
 
               <div class="lg:col-span-3 flex items-center justify-between lg:justify-end gap-3">

@@ -120,7 +120,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="card-surface p-5 border-pine-border bg-pine-light">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">CY Reimburses ZY</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hCy + fEachOther)}</div>
+          <div class="mt-1 font-serif text-3xl md:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${C.formatSgd(hCy + fEachOther)}</div>
           <div class="mt-2 text-sm text-pine-dark space-y-0.5 tabular-nums">
             <div>Hotels (1/2 of 2p): ${C.formatSgd(hCy)}</div>
             <div>Fees (1/5): ${C.formatSgd(fEachOther)}</div>
@@ -128,7 +128,7 @@
         </div>
         <div class="card-surface p-5 border-pine-border bg-pine-light">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">QY Reimburses ZY</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hQy + fEachOther)}</div>
+          <div class="mt-1 font-serif text-3xl md:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${C.formatSgd(hQy + fEachOther)}</div>
           <div class="mt-2 text-sm text-pine-dark space-y-0.5 tabular-nums">
             <div>Hotels (1/3 of 3p): ${C.formatSgd(hQy)}</div>
             <div>Fees (1/5): ${C.formatSgd(fEachOther)}</div>
@@ -136,7 +136,7 @@
         </div>
         <div class="card-surface p-5">
           <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">ZY Own Share</div>
-          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hZy + carSgd + fZy)}</div>
+          <div class="mt-1 font-serif text-3xl md:text-2xl lg:text-4xl text-ink tabular-nums whitespace-nowrap">${C.formatSgd(hZy + carSgd + fZy)}</div>
           <div class="mt-2 text-sm text-inkSoft space-y-0.5 tabular-nums">
             <div>Hotels: ${C.formatSgd(hZy)}</div>
             <div>Car: ${C.formatSgd(carSgd)} · Fees: ${C.formatSgd(fZy)}</div>
@@ -157,30 +157,30 @@
             <span class="text-sm text-inkSoft">Enter Posted S$ when billed</span>
           </div>
 
-          <form id="add-fixed-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input name="name" type="text" required placeholder="Item name" class="field-input sm:col-span-4" />
-            <select name="category" class="field-input sm:col-span-2">
+          <form id="add-fixed-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+            <input name="name" type="text" required placeholder="Item name" class="field-input sm:col-span-2 lg:col-span-4" />
+            <select name="category" class="field-input lg:col-span-2">
               <option value="Attraction">Attraction</option>
               <option value="Train">Train</option>
               <option value="Tax">Tax</option>
               <option value="Other">Other</option>
             </select>
-            <div class="sm:col-span-2 flex gap-1">
+            <div class="lg:col-span-2 flex gap-1.5">
               <select name="currency" class="field-input w-20 px-2">
                 <option value="JPY">JPY</option>
                 <option value="SGD">SGD</option>
               </select>
               <input name="amount" type="number" step="any" min="0" required placeholder="Amt" class="field-input flex-1 min-w-0 tabular-nums" />
             </div>
-            <select name="fxPct" class="field-input sm:col-span-1 px-2" title="Card FX Fee">
+            <select name="fxPct" class="field-input lg:col-span-1 px-2" title="Card FX Fee">
               <option value="0">0% FX</option>
               <option value="3.25">3.25%</option>
             </select>
-            <select name="split" class="field-input sm:col-span-2">
+            <select name="split" class="field-input lg:col-span-2">
               <option value="equal5">Equal / 5</option>
               <option value="zy">ZY Only</option>
             </select>
-            <button type="submit" class="btn-primary px-3 py-2 rounded-md text-sm font-semibold sm:col-span-1 cursor-pointer">+ Add</button>
+            <button type="submit" class="btn-primary px-3 py-2 rounded-md text-sm font-semibold sm:col-span-2 lg:col-span-1 whitespace-nowrap cursor-pointer">+ Add</button>
           </form>
         </div>
 
