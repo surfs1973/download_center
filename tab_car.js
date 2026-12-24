@@ -271,25 +271,25 @@
 
     const bookedCardHtml = `
       <div class="card-surface overflow-hidden">
-        <div class="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 space-y-1">
+        <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex-1 min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Selected Car (CAR_1)</span>
               <span class="px-2 py-0.5 rounded-sm text-sm font-medium ${statusBadgeCls}">${statusBadgeText}</span>
               ${selCar.ref ? `<span class="text-sm font-medium text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
               ${safeCarPdfUrl ? `<a href="${C.escHtml(safeCarPdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-pine hover:underline">PDF ↗</a>` : ''}
             </div>
-            <div class="text-base font-semibold text-ink">
-              ${C.escHtml(selCar.providerName)}${selCar.variantName ? ` · ${C.escHtml(selCar.variantName)}` : ''}
-              <span class="text-sm font-medium text-inkSoft">(${selCar.portal.toUpperCase()})</span>
+            <div class="text-base font-semibold text-ink leading-snug break-words">
+              ${C.escHtml(selCar.providerName)} <span class="text-sm font-medium text-inkSoft">(${selCar.portal.toUpperCase()})</span>
             </div>
+            ${selCar.variantName ? `<div class="text-sm text-inkSoft leading-snug break-words">${C.escHtml(selCar.variantName)}</div>` : ''}
           </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="text-right tabular-nums">
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+            <div class="sm:text-right tabular-nums">
               <div class="text-lg font-semibold text-ink">${selCar.costSgd > 0 ? C.formatSgd(selCar.costSgd) : '-'}</div>
               <div class="text-sm text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${selCar.costJpy > 0 ? ' · ' + C.formatJpy(selCar.costJpy) : ''}</div>
             </div>
-            <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer ${ui.carEditOpen ? 'bg-sand border-ink' : ''}" data-action="toggle-car-edit">${ui.carEditOpen ? 'Close' : 'Edit Booking'}</button>
+            <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold whitespace-nowrap cursor-pointer ${ui.carEditOpen ? 'bg-sand border-ink' : ''}" data-action="toggle-car-edit">${ui.carEditOpen ? 'Close' : 'Edit Booking'}</button>
           </div>
         </div>
         ${ui.carEditOpen ? `
@@ -355,10 +355,10 @@
         return vars.map((v) => {
           const isActive = selected && selCar.variantKey === v.key && selCar.portal === portal;
           return `
-            <button type="button" data-action="select-car-variant" data-provider="${C.escHtml(providerId)}" data-key="${C.escHtml(v.key || '')}" data-portal="${portal}" class="w-full text-left border rounded-md p-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${isActive ? 'bg-pine-light border-pine' : 'bg-white border-stoneLine hover:bg-sand'}">
-              <div class="min-w-0">
+            <button type="button" data-action="select-car-variant" data-provider="${C.escHtml(providerId)}" data-key="${C.escHtml(v.key || '')}" data-portal="${portal}" class="w-full text-left border rounded-md p-3 flex items-start justify-between gap-3 cursor-pointer transition-colors ${isActive ? 'bg-pine-light border-pine' : 'bg-white border-stoneLine hover:bg-sand'}">
+              <div class="flex-1 min-w-0 space-y-0.5">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-sm font-medium text-ink truncate" title="${C.escHtml(v.name || '')}">${C.escHtml(v.name || v.carClass || 'MPV Variant')}</span>
+                  <span class="text-sm font-medium text-ink leading-snug break-words" title="${C.escHtml(v.name || '')}">${C.escHtml(v.name || v.carClass || 'MPV Variant')}</span>
                   ${isActive ? '<span class="px-2 py-0.5 rounded-sm text-sm font-semibold bg-pine text-white shrink-0">Selected</span>' : ''}
                 </div>
                 <div class="text-sm text-inkMuted tabular-nums">Base ${C.formatJpy(v.baseJpy)} · 1-way ${C.formatJpy(v.oneWayFeeJpy)} · ${C.escHtml(formatCdwLabel(v, C))} · ETC ${C.formatJpy(v.etcCardJpy)}</div>
@@ -375,15 +375,15 @@
       return `
         <div class="card-surface overflow-hidden ${selected ? 'border-pine' : ''}">
           <div class="p-4 sm:px-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:items-center">
-            <div class="md:col-span-4 flex items-center gap-3 min-w-0">
-              <input type="radio" name="car-provider-pick" value="${C.escHtml(r.id)}" ${selected ? 'checked' : ''} ${r.bestJp == null && r.bestEn == null ? 'disabled' : ''} data-action="select-car-provider" class="w-4 h-4 accent-[#2E5A47] shrink-0 cursor-pointer" />
-              <div class="min-w-0">
-                <div class="text-base font-semibold text-ink truncate">${C.escHtml(r.name)}</div>
+            <div class="md:col-span-4 flex items-start gap-3 min-w-0">
+              <input type="radio" name="car-provider-pick" value="${C.escHtml(r.id)}" ${selected ? 'checked' : ''} ${r.bestJp == null && r.bestEn == null ? 'disabled' : ''} data-action="select-car-provider" class="w-4 h-4 mt-1 accent-[#2E5A47] shrink-0 cursor-pointer" />
+              <div class="flex-1 min-w-0">
+                <div class="text-base font-semibold text-ink leading-snug break-words">${C.escHtml(r.name)}</div>
                 <div class="mt-0.5 flex flex-wrap items-center gap-2 text-sm">
                   <span class="px-2 py-0.5 rounded-sm font-medium ${badgeCls}">${C.escHtml(r.statusText)}</span>
                   <span class="text-inkMuted">${C.escHtml(r.openSgt)}</span>
                 </div>
-                ${selected && selCar.variantName ? `<div class="mt-1 text-sm font-medium text-pine truncate" title="${C.escHtml(selCar.variantName)}">${selCar.portal.toUpperCase()}: ${C.escHtml(selCar.variantName)}</div>` : ''}
+                ${selected && selCar.variantName ? `<div class="mt-1 text-sm font-medium text-pine leading-snug break-words" title="${C.escHtml(selCar.variantName)}">${selCar.portal.toUpperCase()}: ${C.escHtml(selCar.variantName)}</div>` : ''}
               </div>
             </div>
 
@@ -405,7 +405,7 @@
             </div>
 
             <div class="md:col-span-2 flex md:justify-end">
-              <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer" data-action="toggle-car-expand" data-id="${C.escHtml(r.id)}">${expanded ? 'Hide Details' : 'Variants & Chart'}</button>
+              <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold whitespace-nowrap cursor-pointer" data-action="toggle-car-expand" data-id="${C.escHtml(r.id)}">${expanded ? 'Hide Details' : 'Variants & Chart'}</button>
             </div>
           </div>
 

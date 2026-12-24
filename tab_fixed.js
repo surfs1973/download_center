@@ -244,17 +244,18 @@
       </div>
 
       <!-- Section C: Selected Rental Car (100% ZY) -->
-      <div class="card-surface p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
+      <div class="card-surface p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex-1 min-w-0 space-y-0.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Rental Car (Oct 16-22, 100% ZY)</span>
             ${selCar.isBooked ? `<span class="px-2 py-0.5 rounded-sm text-sm font-medium ${selCar.isPaid ? 'bg-pine text-white border border-pine' : 'bg-pine-light text-pine border border-pine-border'}">${selCar.isPaid ? 'Paid' : 'Booked'}</span>` : ''}
             ${selCar.ref ? `<span class="text-sm text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
           </div>
-          <div class="text-base font-semibold text-ink">${C.escHtml(selCar.providerName)}${selCar.variantName ? ' · ' + C.escHtml(selCar.variantName) : ''} (${selCar.portal.toUpperCase()})</div>
+          <div class="text-base font-semibold text-ink leading-snug break-words">${C.escHtml(selCar.providerName)} <span class="text-sm font-medium text-inkSoft">(${selCar.portal.toUpperCase()})</span></div>
+          ${selCar.variantName ? `<div class="text-sm text-inkSoft leading-snug break-words">${C.escHtml(selCar.variantName)}</div>` : ''}
           <div class="text-sm text-inkSoft">CY, QY &amp; Parents pay S$0 (fuel, tolls &amp; parking also ZY).</div>
         </div>
-        <div class="text-right tabular-nums shrink-0">
+        <div class="sm:text-right tabular-nums shrink-0">
           <div class="font-serif text-2xl sm:text-3xl text-ink">${carSgd > 0 ? C.formatSgd(carSgd) : '-'}</div>
           <div class="text-sm text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${carJpy > 0 ? ' · ' + C.formatJpy(carJpy) : ''}</div>
         </div>
