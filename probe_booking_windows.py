@@ -671,13 +671,18 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
                     reg_p = None
                     for j in range(i + 1, min(len(lines), i + 18)):
                         lj = lines[j].lower()
-                        if "membership price" in lj:
+                        if j > i + 1 and (
+                            ("room【" in lj or "room[" in lj or ("㎡" in lines[j] and "room" in lj))
+                            or (lines[j].startswith("[") and len(lines[j]) > 18 and any(w in lj for w in ["plan", "stay", "night", "early", "rate"]))
+                        ):
+                            break
+                        if "membership price" in lj and mem_p is None:
                             for k in range(j, min(len(lines), j + 4)):
                                 v = _parse_int_yen(lines[k])
                                 if v and 12000 <= v <= 400000:
                                     mem_p = v
                                     break
-                        elif "regular price" in lj:
+                        elif "regular price" in lj and reg_p is None:
                             for k in range(j, min(len(lines), j + 4)):
                                 v = _parse_int_yen(lines[k])
                                 if v and 12000 <= v <= 400000:
@@ -957,13 +962,18 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax, me
                 reg_p = None
                 for j in range(i + 1, min(len(lines), i + 18)):
                     lj = lines[j].lower()
-                    if "membership price" in lj:
+                    if j > i + 1 and (
+                        ("room【" in lj or "room[" in lj or ("㎡" in lines[j] and "room" in lj))
+                        or (lines[j].startswith("[") and len(lines[j]) > 18 and any(w in lj for w in ["plan", "stay", "night", "early", "rate"]))
+                    ):
+                        break
+                    if "membership price" in lj and mem_p is None:
                         for k in range(j, min(len(lines), j + 4)):
                             v = _parse_int_yen(lines[k])
                             if v and 12000 <= v <= 400000:
                                 mem_p = v
                                 break
-                    elif "regular price" in lj:
+                    elif "regular price" in lj and reg_p is None:
                         for k in range(j, min(len(lines), j + 4)):
                             v = _parse_int_yen(lines[k])
                             if v and 12000 <= v <= 400000:

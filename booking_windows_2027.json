@@ -1341,44 +1341,37 @@
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 61020
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 67680
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 98100
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 61020
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 113400
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 113400
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10% · Simple",
-              "regular_jpy": 126000
+              "plan_note": "RO · Member -10% · Simple"
             }
           ],
           "room_options_3p": [
@@ -3217,49 +3210,42 @@
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
           "planTag": "Member -10% · 2+ Nights",
-          "regularJpy": 67680,
+          "regularJpy": 0,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 61020
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 67680
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 98100
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 61020
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 113400
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 113400
+              "plan_note": "RO · Member -10% · 2+ Nights"
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10% · Simple",
-              "regular_jpy": 126000
+              "plan_note": "RO · Member -10% · Simple"
             }
           ]
         },
