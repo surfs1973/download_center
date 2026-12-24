@@ -288,6 +288,8 @@
           expandedChartKey: null,
           expandedEditKey: null,
           expandedCarId: 'toyota',
+          carEditOpen: false,
+          carPdfStatus: '',
           pdfStatus: {},
         },
       };
@@ -416,6 +418,47 @@
         } else {
           scheduleDebouncedSave(timerId, builder, 600);
         }
+      }
+
+      function ensureCarRow() {
+        if (!Array.isArray(app.state.flightsTransport)) app.state.flightsTransport = [];
+        let carRow = app.state.flightsTransport.find((r) => r && r.LegID === 'CAR_1');
+        if (!carRow) {
+          carRow = { LegID: 'CAR_1', Type: 'RentalCar', Status: 'Waiting', PNR: '', CostSGD: '', AttachmentURL: '' };
+          app.state.flightsTransport.push(carRow);
+        }
+        return carRow;
+      }
+
+      function upsertCarPatch(patch, immediate) {
+        const carRow = ensureCarRow();
+        Object.assign(carRow, patch);
+        const timerId = 'car:CAR_1';
+        const builder = () => ({
+          action: 'upsertRow',
+          sheet: 'FlightsTransport',
+          keyCol: 'LegID',
+          keyVal: 'CAR_1',
+          row: Object.assign({ LegID: 'CAR_1' }, patch),
+        });
+        if (immediate) {
+          if (debounceTimers[timerId]) {
+            clearTimeout(debounceTimers[timerId]);
+            delete debounceTimers[timerId];
+          }
+          pushPayloadNow(builder()).catch(() => {});
+        } else {
+          scheduleDebouncedSave(timerId, builder, 600);
+        }
+      }
+
+      function saveCarPick(mutator, immediate) {
+        const pick = window.TabCar && typeof window.TabCar.parseCarPick === 'function'
+          ? window.TabCar.parseCarPick(app.state.settings)
+          : { mode: 'variant', providerId: 'toyota', variantKey: '', portal: 'jp', lockedJpy: 0, actualSgd: undefined };
+        mutator(pick);
+        saveSettingKey('carRentalPickJSON', JSON.stringify(pick), immediate);
+        return pick;
       }
 
       function renderActiveTab() {
@@ -569,6 +612,22 @@
           renderActiveTab();
           return;
         }
+        if (act === 'toggle-car-edit') {
+          app.ui.carEditOpen = !app.ui.carEditOpen;
+          renderActiveTab();
+          return;
+        }
+        if (act === 'select-car-variant') {
+          saveCarPick((pick) => {
+            pick.mode = 'variant';
+            pick.providerId = actEl.dataset.provider || pick.providerId;
+            pick.variantKey = actEl.dataset.key || '';
+            pick.portal = actEl.dataset.portal === 'en' ? 'en' : 'jp';
+          }, true);
+          renderActiveTab();
+          toast('Selected variant synced to Fixed Costs');
+          return;
+        }
         if (act === 'delete-fixed-item') {
           const id = actEl.dataset.id;
           const items = window.TabFixed.parseFixedItems(app.state.settings).filter((x) => x.id !== id);
@@ -636,9 +695,105 @@
           return;
         }
         if (act === 'select-car-provider') {
-          saveSettingKey('carRentalPickJSON', JSON.stringify({ mode: 'variant', providerId: el.value, variantKey: '' }), true);
+          saveCarPick((pick) => {
+            pick.mode = 'variant';
+            pick.providerId = el.value;
+            pick.variantKey = '';
+            pick.portal = 'jp';
+          }, true);
           renderActiveTab();
           toast('Selected car synced to Fixed Costs');
+          return;
+        }
+        if (act === 'edit-car-status') {
+          const carRow = ensureCarRow();
+          const nextStatus = el.value;
+          const fx = C.toNum(app.state.settings.fxRate, 124.25) || 124.25;
+          const pick = window.TabCar.parseCarPick(app.state.settings);
+          if (pick.actualSgd === undefined) pick.actualSgd = null;
+          const nextPickStr = JSON.stringify(pick);
+          const isBooked = window.TabCar.isCarBookedStatus(nextStatus);
+          const syncedCostSgd = isBooked
+            ? (pick.actualSgd ? ('S$' + pick.actualSgd.toFixed(2)) : (pick.lockedJpy > 0 ? ('S$' + C.round2(pick.lockedJpy / fx).toFixed(2)) : ''))
+            : '';
+          carRow.Status = nextStatus;
+          carRow.CostSGD = syncedCostSgd;
+          app.state.settings.carRentalPickJSON = nextPickStr;
+          if (debounceTimers['car:CAR_1']) { clearTimeout(debounceTimers['car:CAR_1']); delete debounceTimers['car:CAR_1']; }
+          if (debounceTimers['setting:carRentalPickJSON']) { clearTimeout(debounceTimers['setting:carRentalPickJSON']); delete debounceTimers['setting:carRentalPickJSON']; }
+          pushPayloadNow({
+            action: 'batchUpsert',
+            items: [
+              { sheet: 'FlightsTransport', keyCol: 'LegID', keyVal: 'CAR_1', row: { LegID: 'CAR_1', Status: nextStatus, CostSGD: syncedCostSgd } },
+              { sheet: 'Settings', keyCol: 'Key', keyVal: 'carRentalPickJSON', row: { Key: 'carRentalPickJSON', Value: nextPickStr } },
+            ],
+          }).catch(() => {});
+          renderActiveTab();
+          return;
+        }
+        if (act === 'edit-car-ref') {
+          upsertCarPatch({ PNR: el.value.trim() }, true);
+          return;
+        }
+        if (act === 'edit-car-jpy') {
+          const v = Math.round(C.toNum(el.value, 0));
+          const fx = C.toNum(app.state.settings.fxRate, 124.25) || 124.25;
+          const pick = saveCarPick((p) => { p.lockedJpy = v > 0 ? v : 0; }, true);
+          const carRow = ensureCarRow();
+          if (window.TabCar.isCarBookedStatus(carRow.Status) && !pick.actualSgd) {
+            upsertCarPatch({ CostSGD: v > 0 ? ('S$' + C.round2(v / fx).toFixed(2)) : '' }, true);
+          }
+          renderActiveTab();
+          return;
+        }
+        if (act === 'edit-car-sgd') {
+          const raw = el.value.trim();
+          const v = raw === '' ? 0 : C.round2(C.toNum(raw, 0));
+          const nextCostSgd = v > 0 ? ('S$' + v.toFixed(2)) : '';
+          saveCarPick((p) => { p.actualSgd = v > 0 ? v : null; }, true);
+          upsertCarPatch({ CostSGD: nextCostSgd }, true);
+          renderActiveTab();
+          return;
+        }
+        if (act === 'upload-car-pdf') {
+          const file = el.files && el.files[0];
+          if (!file) return;
+          const carRow = ensureCarRow();
+          if (!app.state.settings.apiUrl) {
+            app.ui.carPdfStatus = 'Connect your Apps Script URL in Settings to upload PDFs to Drive.';
+            el.value = '';
+            renderActiveTab();
+            return;
+          }
+          app.ui.carPdfStatus = 'Uploading car PDF to Drive...';
+          renderActiveTab();
+          try {
+            const b64 = await C.fileToBase64(file);
+            const uploadRes = await C.apiPost(app.state.settings.apiUrl, {
+              action: 'uploadAttachment',
+              filename: file.name,
+              mimeType: file.type || 'application/pdf',
+              prefix: 'CAR_1',
+              base64Data: b64,
+              targetSheet: 'FlightsTransport',
+              keyCol: 'LegID',
+              keyVal: 'CAR_1',
+            });
+            if (uploadRes && uploadRes.attachment && uploadRes.attachment.fileUrl) {
+              carRow.AttachmentURL = uploadRes.attachment.fileUrl;
+              C.saveLocalState(app.state);
+              app.ui.carPdfStatus = 'Uploaded PDF to Drive and linked to CAR_1.';
+              toast('Uploaded car PDF');
+            } else {
+              app.ui.carPdfStatus = 'Upload finished, but no Drive URL was returned.';
+            }
+          } catch (err) {
+            app.ui.carPdfStatus = 'Upload failed: ' + err.message;
+            toast('Car PDF error: ' + err.message);
+          } finally {
+            el.value = '';
+            renderActiveTab();
+          }
           return;
         }
         if (act === 'toggle-fixed-paid') {
@@ -758,6 +913,16 @@
           const raw = el.value.trim();
           const v = raw === '' ? 0 : C.round2(C.toNum(raw, 0));
           upsertHotelPatch(key, { ActualSGD: v > 0 ? ('S$' + v.toFixed(2)) : '' }, false);
+        } else if (act === 'edit-car-ref') {
+          upsertCarPatch({ PNR: el.value.trim() }, false);
+        } else if (act === 'edit-car-jpy') {
+          const v = Math.round(C.toNum(el.value, 0));
+          saveCarPick((p) => { p.lockedJpy = v > 0 ? v : 0; }, false);
+        } else if (act === 'edit-car-sgd') {
+          const raw = el.value.trim();
+          const v = raw === '' ? 0 : C.round2(C.toNum(raw, 0));
+          saveCarPick((p) => { p.actualSgd = v > 0 ? v : null; }, false);
+          upsertCarPatch({ CostSGD: v > 0 ? ('S$' + v.toFixed(2)) : '' }, false);
         }
       });
 

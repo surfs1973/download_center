@@ -12,6 +12,26 @@
     return s.split('(')[0].trim().slice(0, 14) || 'OTA';
   }
 
+  function isSafeUrl(url) {
+    const C = root.TripDashboardCore;
+    if (C && typeof C.isSafeHttpUrl === 'function') return C.isSafeHttpUrl(url);
+    return /^https?:\/\//i.test(String(url || '').trim());
+  }
+
+  function getRoomBookingLinks(probe, is3p, fallbackOfficialUrl, sid) {
+    const off = probe && probe.official;
+    const officialUrl = (off ? (is3p ? (off.url3p || off.url2p) : (off.url2p || off.url3p)) : '') || fallbackOfficialUrl || '';
+    const otas = (Number(sid) === 3 && probe && Array.isArray(probe.otas))
+      ? probe.otas
+          .map((o) => ({
+            label: shortOtaLabel(o.channelLabel),
+            url: (is3p ? (o.url3p || o.url2p) : (o.url2p || o.url3p)) || '',
+          }))
+          .filter((o) => isSafeUrl(o.url))
+      : [];
+    return { officialUrl: isSafeUrl(officialUrl) ? officialUrl : '', otas };
+  }
+
   function render(container, app) {
     const C = root.TripDashboardCore;
     const K = root.DashboardCards;
@@ -30,6 +50,13 @@
       byStop[m.stopId].push(m);
     });
 
+    const stopIds = Object.keys(byStop).map(Number).sort((a, b) => a - b);
+    const stop7Code = (st.settings && st.settings.stop7ActiveCode) || '7A';
+    const probeByStop = {};
+    stopIds.forEach((sid) => {
+      probeByStop[sid] = st.bookingWindows ? C.getStopProbeData(st.bookingWindows, sid, stop7Code) : null;
+    });
+
     const lockedCount = metricsList.filter((m) => m.locked).length;
     const drops = metricsList.filter((m) => m.dropJpy > 0);
     const totalDropJpy = drops.reduce((s, d) => s + d.dropJpy, 0);
@@ -46,20 +73,24 @@
           <span class="tabular-nums">Total potential savings: -${C.formatJpy(totalDropJpy)} (${C.formatSgd(totalDropJpy / fx)})</span>
         </div>
         <div class="divide-y divide-pine-border">
-          ${drops.map((d) => `
+          ${drops.map((d) => {
+            const dLinks = getRoomBookingLinks(probeByStop[d.stopId], d.is3p, d.rm.OfficialURL, d.stopId);
+            return `
             <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-white/80">
               <div class="min-w-0">
                 <strong class="text-ink">S${d.stopId} ${C.escHtml(d.rm.HotelName)}</strong>
                 <span class="text-inkSoft"> · ${C.escHtml(d.groupLabel)}</span>
                 <div class="text-xs text-inkMuted truncate">${C.escHtml(d.roomTypeLabel)}</div>
               </div>
-              <div class="flex items-center gap-3 tabular-nums shrink-0">
+              <div class="flex items-center gap-2 tabular-nums shrink-0">
                 <span class="text-xs text-inkSoft">${C.formatJpy(d.actualJpy)} &rarr; <strong class="text-pine">${C.formatJpy(d.liveJpy)}</strong></span>
                 <span class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white">-${C.formatJpy(d.dropJpy)}</span>
+                ${dLinks.officialUrl ? `<a href="${C.escHtml(dLinks.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-2.5 py-1 rounded-md text-xs font-semibold">Rebook ↗</a>` : ''}
                 <button type="button" class="btn-ghost px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer" data-action="jump-drop-room" data-key="${C.escHtml(d.bookingKey)}">Jump</button>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
     ` : '';
@@ -87,20 +118,13 @@
     `;
 
     // 7 Stop Cards
-    const stopIds = Object.keys(byStop).map(Number).sort((a, b) => a - b);
     const pendingCharts = [];
 
     const stopsHtml = stopIds.map((sid) => {
       const stopRooms = byStop[sid].slice().sort((a, b) => (a.is3p === b.is3p ? 0 : (a.is3p ? -1 : 1)));
       const head = stopRooms[0].rm;
       const meta = K.DEFAULT_STOP_META[sid] || { dates: '', meal: '', windowNote: '' };
-      const probe = st.bookingWindows ? C.getStopProbeData(st.bookingWindows, sid, (st.settings && st.settings.stop7ActiveCode) || '7A') : null;
-      const officialUrl = (probe && probe.official && (probe.official.url3p || probe.official.url2p)) || head.OfficialURL || '';
-
-      // Stop 3 ONLY gets OTA backup links (minute-1 en-suite scarcity)
-      const otaLinks = (sid === 3 && probe && Array.isArray(probe.otas))
-        ? probe.otas.map((o) => ({ label: shortOtaLabel(o.channelLabel), url: o.url3p || o.url2p || '' })).filter((o) => C.isSafeHttpUrl(o.url))
-        : [];
+      const probe = probeByStop[sid];
 
       const rowsHtml = stopRooms.map((m) => {
         const statusCls = m.paid
@@ -158,6 +182,8 @@
           ? (m.liveMode === 'live' ? 'Live: ' + C.formatJpy(m.liveJpy) : m.liveMode === 'partial' ? 'Probe partial' : 'Proxy: ' + C.formatJpy(m.liveJpy))
           : 'No probe data';
 
+        const links = getRoomBookingLinks(probe, m.is3p, m.rm.OfficialURL, sid);
+
         return `
           <div id="room-row-${C.escHtml(m.bookingKey)}" class="border-t border-stoneLine p-4 sm:px-5 space-y-3 transition-shadow">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-center">
@@ -165,7 +191,13 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-semibold text-ink">${C.escHtml(m.groupLabel)}</span>
                   <span class="px-2 py-0.5 rounded-sm text-xs font-medium ${statusCls}">${statusText}</span>
-                  ${m.dropJpy > 0 ? `<span class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white">Drop -${C.formatJpy(m.dropJpy)}</span>` : ''}
+                  ${m.dropJpy > 0
+                    ? (links.officialUrl
+                      ? `<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" title="Open room booking page to rebook" class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white hover:bg-pine-dark">Drop -${C.formatJpy(m.dropJpy)} ↗</a>`
+                      : `<span class="px-2 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white">Drop -${C.formatJpy(m.dropJpy)}</span>`)
+                    : ''}
+                  ${links.officialUrl ? `<a href="${C.escHtml(links.officialUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-pine hover:underline">Book ${m.is3p ? '3p' : '2p'} ↗</a>` : ''}
+                  ${links.otas.map((o) => `<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amberWarm hover:underline">${C.escHtml(o.label)} ↗</a>`).join('')}
                   ${m.attachmentUrl ? `<a href="${C.escHtml(m.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-pine hover:underline">PDF ↗</a>` : ''}
                 </div>
                 ${roomSelectHtml}
@@ -273,8 +305,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-3 text-xs">
               <span class="text-inkSoft font-medium">${C.escHtml(statusLabel)}</span>
-              ${C.isSafeHttpUrl(officialUrl) ? `<a href="${C.escHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-pine hover:underline">Official ↗</a>` : ''}
-              ${otaLinks.map((o) => `<a href="${C.escHtml(o.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-amberWarm hover:underline">${C.escHtml(o.label)} ↗</a>`).join('')}
             </div>
           </div>
           ${rowsHtml}
@@ -353,5 +383,5 @@
     });
   }
 
-  root.TabHotels = { render };
+  root.TabHotels = { render, getRoomBookingLinks };
 })(typeof window !== 'undefined' ? window : globalThis);

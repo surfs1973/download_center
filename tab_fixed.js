@@ -103,15 +103,12 @@
       `;
     }).join('');
 
-    // Selected Rental Car (100% ZY)
-    const carPickId = root.TabCar ? root.TabCar.getSelectedProviderId(st.settings) : 'toyota';
-    const carRaw = st.carRentalWindows && st.carRentalWindows.providers && st.carRentalWindows.providers[carPickId];
-    const carNames = { toyota: 'Toyota Rent a Car', orix: 'ORIX Rent-A-Car', jr: 'JR Ekiren Hokkaido', nissan: 'Nissan Rent a Car', nippon: 'Nippon Rent-A-Car' };
-    const carName = (carRaw && carRaw.name) || carNames[carPickId] || 'Rental Car';
-    const carJpVars = (carRaw && carRaw.jp && Array.isArray(carRaw.jp.variants)) ? carRaw.jp.variants : [];
-    const carJpy = (carRaw && carRaw.jp && C.toNum(carRaw.jp.cheapestTotalJpy, 0))
-      || (carJpVars.length ? Math.min(...carJpVars.map((v) => C.toNum(v.totalJpy, Infinity))) : 0);
-    const carSgd = (Number.isFinite(carJpy) && carJpy > 0) ? C.round2(carJpy / fx) : 0;
+    // Selected Rental Car (100% ZY, shared SSOT with Rental Car tab)
+    const selCar = root.TabCar && typeof root.TabCar.resolveSelectedCar === 'function'
+      ? root.TabCar.resolveSelectedCar(st, fx)
+      : { providerName: 'Rental Car', variantName: '', portal: 'jp', status: 'Waiting', isBooked: false, isPaid: false, ref: '', costJpy: 0, costSgd: 0, costSourceLabel: 'No quote' };
+    const carSgd = selCar.costSgd;
+    const carJpy = selCar.costJpy;
 
     // Confirmed PNR read dynamically from private Google Sheet (never hardcoded in public git)
     const flights = Array.isArray(st.flightsTransport) ? st.flightsTransport : [];
@@ -248,14 +245,18 @@
 
       <!-- Section C: Selected Rental Car (100% ZY) -->
       <div class="card-surface p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">7-Day Rental Car (Oct 16-22, 100% ZY)</div>
-          <div class="text-base font-semibold text-ink">${C.escHtml(carName)} (JP Portal)</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">7-Day Rental Car (Oct 16-22, 100% ZY)</span>
+            ${selCar.isBooked ? `<span class="px-2 py-0.5 rounded-sm text-xs font-medium ${selCar.isPaid ? 'bg-pine text-white border border-pine' : 'bg-pine-light text-pine border border-pine-border'}">${selCar.isPaid ? 'Paid' : 'Booked'}</span>` : ''}
+            ${selCar.ref ? `<span class="text-xs text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
+          </div>
+          <div class="text-base font-semibold text-ink">${C.escHtml(selCar.providerName)}${selCar.variantName ? ' · ' + C.escHtml(selCar.variantName) : ''} (${selCar.portal.toUpperCase()})</div>
           <div class="text-xs text-inkSoft">CY, QY &amp; Parents pay S$0 (fuel, tolls &amp; parking also 100% ZY).</div>
         </div>
-        <div class="text-right tabular-nums">
+        <div class="text-right tabular-nums shrink-0">
           <div class="font-serif text-2xl text-ink">${carSgd > 0 ? C.formatSgd(carSgd) : '-'}</div>
-          <div class="text-xs text-inkMuted">${carJpy > 0 ? C.formatJpy(carJpy) : 'No JP quote'}</div>
+          <div class="text-xs text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${carJpy > 0 ? ' · ' + C.formatJpy(carJpy) : ''}</div>
         </div>
       </div>
     `;
