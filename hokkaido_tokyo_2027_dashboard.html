@@ -46,7 +46,7 @@
     };
   </script>
   <style>
-    body { background-color: #FAF8F4; color: #1E211F; font-size: 14px; line-height: 1.45; }
+    body { background-color: #FAF8F4; color: #1E211F; font-size: 15px; line-height: 1.5; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -89,8 +89,8 @@
       background: #FFFFFF;
       border: 1px solid #E4DFD5;
       border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 13px;
+      padding: 8px 11px;
+      font-size: 14px;
       color: #1E211F;
       outline: none;
     }
@@ -107,9 +107,9 @@
 
   <!-- STICKY HEADER -->
   <header class="sticky top-0 z-40 border-b border-stoneLine bg-paper/95 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold uppercase tracking-wider text-maple">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-semibold uppercase tracking-wider text-maple">
           <span>Hokkaido + Tokyo 2027</span>
           <span class="text-stoneLine">|</span>
           <span id="hdr-countdown" class="tabular-nums">- days</span>
@@ -119,17 +119,17 @@
 
       <!-- Minimal Controls -->
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="hdr-sync-btn" data-action="sync-cloud" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-stoneLine hover:bg-sand text-xs font-medium text-inkSoft cursor-pointer" title="Click to pull latest from Google Sheet">
+        <button type="button" id="hdr-sync-btn" data-action="sync-cloud" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-stoneLine hover:bg-sand text-sm font-medium text-inkSoft cursor-pointer" title="Pull latest from Google Sheet">
           <span id="hdr-sync-dot" class="w-2 h-2 rounded-sm bg-amberWarm shrink-0"></span>
-          <span id="hdr-sync-txt">Local Mode</span>
+          <span id="hdr-sync-txt">Local</span>
         </button>
-        <div id="hdr-fx-display" class="px-2.5 py-1.5 rounded-md bg-white border border-stoneLine text-xs font-semibold text-ink tabular-nums" title="Live JPY/SGD rate (used for unposted estimates only)">
+        <div id="hdr-fx-display" class="px-2.5 py-1.5 rounded-md bg-white border border-stoneLine text-sm font-semibold text-ink tabular-nums" title="Live JPY/SGD rate">
           ¥124.25
         </div>
-        <a href="hokkaido_tokyo_2027_parents.html" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-md bg-white border border-stoneLine hover:bg-sand text-xs font-semibold text-ink" title="Itinerary, maps and hotel videos">
+        <a href="hokkaido_tokyo_2027_parents.html" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-md bg-white border border-stoneLine hover:bg-sand text-sm font-semibold text-ink" title="Itinerary, maps and hotel videos">
           Parents ↗
         </a>
-        <button type="button" data-action="open-settings" class="px-3 py-1.5 rounded-md bg-ink text-paper hover:opacity-90 text-xs font-semibold cursor-pointer">
+        <button type="button" data-action="open-settings" class="px-3 py-1.5 rounded-md bg-ink text-paper hover:opacity-90 text-sm font-semibold cursor-pointer">
           Settings
         </button>
       </div>
@@ -138,9 +138,9 @@
     <div class="border-t border-stoneLine/70 bg-paper">
       <div class="max-w-6xl mx-auto px-3 sm:px-6">
         <nav aria-label="Dashboard tabs" class="grid grid-cols-3 gap-1 sm:flex sm:items-center sm:gap-1.5 py-2">
-          <button type="button" class="tab-btn active text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="hotels">Hotels</button>
-          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="car">Rental Car</button>
-          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="fixed">Fixed Costs</button>
+          <button type="button" class="tab-btn active text-center px-3 sm:px-4 py-2 rounded-md text-sm sm:text-[15px] whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="hotels">Hotels</button>
+          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-sm sm:text-[15px] whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="car">Rental Car</button>
+          <button type="button" class="tab-btn text-center px-3 sm:px-4 py-2 rounded-md text-sm sm:text-[15px] whitespace-nowrap cursor-pointer transition-colors" data-action="switch-tab" data-tab="fixed">Fixed Costs</button>
         </nav>
       </div>
     </div>
@@ -155,8 +155,8 @@
   </main>
 
   <!-- QUIET FOOTER WITH ARCHIVES -->
-  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 pt-4 border-t border-stoneLine flex flex-wrap items-center justify-between gap-3 text-xs text-inkMuted">
-    <span>Edits auto-save locally and to your connected Google Sheet.</span>
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 pt-4 border-t border-stoneLine flex flex-wrap items-center justify-between gap-3 text-sm text-inkMuted">
+    <span>Auto-saves to Google Sheet.</span>
     <div class="flex flex-wrap items-center gap-4">
       <a href="hokkaido_tokyo_2027_parents.html" target="_blank" rel="noopener noreferrer" class="hover:text-ink underline underline-offset-2">Parents View</a>
       <a href="hokkaido_tokyo_2027_hotel_picker.html" target="_blank" rel="noopener noreferrer" class="hover:text-ink underline underline-offset-2">Archive: Hotel Picker</a>
@@ -168,48 +168,48 @@
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="card-surface w-full max-w-lg p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-stoneLine pb-3">
-        <h2 class="font-serif text-xl font-medium text-ink">Settings &amp; Sync Controls</h2>
-        <button type="button" data-action="close-settings" class="btn-ghost px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer">Close</button>
+        <h2 class="font-serif text-xl font-medium text-ink">Settings &amp; Sync</h2>
+        <button type="button" data-action="close-settings" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer">Close</button>
       </div>
 
       <form id="settings-form" class="space-y-4">
         <label class="block space-y-1">
-          <span class="text-xs font-semibold text-ink">Google Apps Script Web App URL (/exec)</span>
-          <input name="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input w-full font-mono text-xs" />
-          <span class="text-xs text-inkMuted">Stored only in this browser. Or open dashboard with #api=your_url.</span>
+          <span class="text-sm font-semibold text-ink">Google Apps Script URL (/exec)</span>
+          <input name="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input w-full font-mono text-sm" />
+          <span class="text-sm text-inkMuted">Saved locally in this browser.</span>
         </label>
 
         <label class="block space-y-1">
-          <span class="text-xs font-semibold text-ink">Optional GitHub PAT (for live Actions run status)</span>
-          <input name="ghPat" type="password" autocomplete="off" placeholder="github_pat_... (scope: surfs1973/download_center, Actions)" class="field-input w-full font-mono text-xs" />
-          <span class="text-xs text-inkMuted">Never uploaded to Google Sheet or git.</span>
+          <span class="text-sm font-semibold text-ink">GitHub PAT (optional, Actions status)</span>
+          <input name="ghPat" type="password" autocomplete="off" placeholder="github_pat_..." class="field-input w-full font-mono text-sm" />
+          <span class="text-sm text-inkMuted">Never sent to Sheet or git.</span>
         </label>
 
         <div class="flex items-center justify-end gap-2">
-          <button type="submit" class="btn-primary px-4 py-2 rounded-md text-xs font-semibold cursor-pointer">Save Connection</button>
+          <button type="submit" class="btn-primary px-4 py-2 rounded-md text-sm font-semibold cursor-pointer">Save Connection</button>
         </div>
       </form>
 
       <div class="border-t border-stoneLine pt-4 space-y-3">
-        <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Data Refresh &amp; Remote Actions</div>
+        <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Data Refresh &amp; Remote Actions</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" data-action="sync-cloud" class="btn-ghost px-3 py-2 rounded-md text-xs font-semibold cursor-pointer text-left">Pull Latest from Sheet</button>
-          <button type="button" data-action="trigger-workflow" data-workflow="wanderlog" class="btn-ghost px-3 py-2 rounded-md text-xs font-semibold cursor-pointer text-left">Sync Parents View</button>
-          <button type="button" data-action="trigger-workflow" data-workflow="hotels" class="btn-ghost px-3 py-2 rounded-md text-xs font-semibold cursor-pointer text-left">Refresh Hotels Probe</button>
-          <button type="button" data-action="trigger-workflow" data-workflow="cars" class="btn-ghost px-3 py-2 rounded-md text-xs font-semibold cursor-pointer text-left">Refresh Cars Probe</button>
+          <button type="button" data-action="sync-cloud" class="btn-ghost px-3 py-2 rounded-md text-sm font-semibold cursor-pointer text-left">Pull Latest from Sheet</button>
+          <button type="button" data-action="trigger-workflow" data-workflow="wanderlog" class="btn-ghost px-3 py-2 rounded-md text-sm font-semibold cursor-pointer text-left">Sync Parents View</button>
+          <button type="button" data-action="trigger-workflow" data-workflow="hotels" class="btn-ghost px-3 py-2 rounded-md text-sm font-semibold cursor-pointer text-left">Refresh Hotels Probe</button>
+          <button type="button" data-action="trigger-workflow" data-workflow="cars" class="btn-ghost px-3 py-2 rounded-md text-sm font-semibold cursor-pointer text-left">Refresh Cars Probe</button>
         </div>
-        <div id="settings-probe-status" class="text-xs text-inkSoft"></div>
+        <div id="settings-probe-status" class="text-sm text-inkSoft"></div>
       </div>
 
-      <div class="border-t border-stoneLine pt-3 text-xs text-inkMuted flex flex-wrap justify-between gap-2">
-        <span id="settings-fx-info">FX auto-loads live. Entering Actual Posted S$ fixes a charge permanently.</span>
+      <div class="border-t border-stoneLine pt-3 text-sm text-inkMuted flex flex-wrap justify-between gap-2">
+        <span id="settings-fx-info">Live FX auto-loads for unposted estimates.</span>
         <span id="settings-last-sync"></span>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-md bg-ink text-paper text-xs font-medium shadow-lg whitespace-nowrap"></div>
+  <div id="toast-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-md bg-ink text-paper text-sm font-medium shadow-lg whitespace-nowrap"></div>
 
   <script>
     (async function () {

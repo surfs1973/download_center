@@ -203,6 +203,61 @@ def _parse_int_yen(s):
         return None
 
 
+def _is_excluded_trap_plan(text):
+    """Returns True for short-stay, day-use, or non-refundable trap plans."""
+    low = str(text or "").lower()
+    trap_markers = (
+        "short-stay",
+        "short stay",
+        "day use",
+        "day-use",
+        "7:00 pm to 9:00 am",
+        "non-refundable",
+        "non refundable",
+        "no refund",
+        "no cancellation",
+    )
+    return any(m in low for m in trap_markers)
+
+
+def _short_plan_tag(raw_title, is_member, fallback_tag=""):
+    """Produces a compact plan tag (<= 26 chars) for dashboard display."""
+    low = str(raw_title or "").lower()
+    tier = "Member" if is_member else "Regular"
+    if "member -10%" in str(fallback_tag).lower() and is_member:
+        tier = "Member -10%"
+
+    plan_part = ""
+    if "early bird 90" in low or "90-day early" in low or "90d eb" in low:
+        plan_part = "90d EB"
+    elif "early bird 60" in low or "60-day early" in low or "60d eb" in low:
+        plan_part = "EB60"
+    elif "early bird 30" in low or "30-day early" in low or "30d eb" in low:
+        plan_part = "EB30"
+    elif "early bird 28" in low or "28 days in advance" in low:
+        plan_part = "EB28"
+    elif "early bird 14" in low or "14 days in advance" in low:
+        plan_part = "EB14"
+    elif "great deal" in low or "2 nights or more" in low or "2 or more nights" in low:
+        plan_part = "2+ Nights"
+    elif "simple stay" in low:
+        plan_part = "Simple"
+    elif "dormy inn standard" in low or "dormy std" in low:
+        plan_part = "Dormy Std"
+    elif "regular rate" in low:
+        plan_part = "Regular Rate"
+
+    if plan_part:
+        if plan_part == "Dormy Std":
+            return f"Dormy Std · {fallback_tag}".strip(" ·")[:26] if fallback_tag else "Dormy Std"
+        if fallback_tag and fallback_tag.upper() in ("RO", "BF", "HB"):
+            return f"{tier} · {plan_part}"[:26]
+        return f"{tier} · {plan_part}"[:26]
+    if fallback_tag:
+        return str(fallback_tag)[:26]
+    return tier[:26]
+
+
 def _directin_s4_room_blocks(hotel_code, lines):
     """Splits a DirectIn S4 page into [(clean_room_name, raw_heading, block_lines), ...]."""
     heading_idxs = []
@@ -247,6 +302,9 @@ def _extract_directin_ro_price(block_lines):
     for bi, bl in enumerate(block_lines):
         low = bl.lower()
         if "meals excluded" in low or ("room only" in low and "breakfast" not in low) or "plan(room only)" in low:
+            ctx = " ".join(block_lines[max(0, bi - 5):min(len(block_lines), bi + 5)])
+            if _is_excluded_trap_plan(ctx):
+                continue
             for off in range(1, 14):
                 idx = bi - off
                 if idx < 0:
@@ -276,6 +334,8 @@ def _extract_directin_bf_price(block_lines):
             continue
         ctx = " ".join(block_lines[max(0, bi - 4):min(len(block_lines), bi + 4)]).lower()
         if any(bad in ctx for bad in ["gourmet", "drink", "voucher", "with dinner", "half board", "beer"]):
+            continue
+        if _is_excluded_trap_plan(ctx):
             continue
         # Look backward for Membership price first, then Total
         mem_v = None
@@ -475,28 +535,32 @@ def _extract_tripla_room_price(plan_lines, hotel_code, meal="RO"):
         chosen = mem_p or reg_p
         if not chosen:
             continue
-        tier = "Member" if mem_p else "Regular"
+        if _is_excluded_trap_plan(title + "\n" + "\n".join(chunk)):
+            continue
+        is_mem = mem_p is not None
+        tier = "Member" if is_mem else "Regular"
+        ptag = _short_plan_tag(title, is_mem, tier)
 
         if want_hb:
             is_buffet = ("buffet" in chunk_low or "le vent" in chunk_low) and ("breakfast" in chunk_low and "dinner" in chunk_low)
             is_any_hb = ("meals: breakfast, dinner" in chunk_low) or ("breakfast" in chunk_low and "dinner" in chunk_low)
             if is_buffet:
-                preferred.append((chosen, f"HB Buffet · {tier}"))
+                preferred.append((chosen, f"HB Buffet · {ptag}"))
             elif is_any_hb:
-                secondary.append((chosen, f"HB · {tier}"))
+                secondary.append((chosen, f"HB · {ptag}"))
             else:
-                secondary.append((chosen, tier))
+                secondary.append((chosen, ptag))
         elif want_bf:
             is_bf = ("breakfast" in chunk_low) and ("dinner" not in chunk_low)
             if is_bf:
-                preferred.append((chosen, f"BF · {tier}"))
+                preferred.append((chosen, f"BF · {ptag}"))
         else:
             # Room Only (e.g. 1A Haneda Excel)
             is_ro = ("meals not included" in chunk_low or "room only" in chunk_low) or ("meals: breakfast" not in chunk_low and "breakfast included" not in chunk_low and "dinner" not in chunk_low)
             if is_ro:
-                preferred.append((chosen, f"RO · {tier}"))
+                preferred.append((chosen, f"RO · {ptag}"))
             else:
-                secondary.append((chosen, tier))
+                secondary.append((chosen, ptag))
 
     pool = preferred if preferred else secondary
     if not pool:
@@ -591,14 +655,18 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
             room_kws = [("standard twin", "Standard Twin 19 m²")]
         for room_kw, rname in room_kws:
             cur_is_bf = False
+            cur_plan_title = ""
             best_price = None
             best_label = ""
             for i, ln in enumerate(lines):
                 low = ln.lower()
                 if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
                     cur_is_bf = ("breakfast" in low or "朝食" in ln)
+                    cur_plan_title = ln
                     continue
                 if room_kw in low and (cur_is_bf == want_bf):
+                    if _is_excluded_trap_plan(cur_plan_title):
+                        continue
                     mem_p = None
                     reg_p = None
                     for j in range(i + 1, min(len(lines), i + 18)):
@@ -620,7 +688,8 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
                         best_price = chosen
                         tier = "Member -10%" if mem_p else "Regular"
                         mtag = "BF" if want_bf else "RO"
-                        best_label = f"{rname} ({mtag}, {tier})"
+                        ptag = _short_plan_tag(cur_plan_title, bool(mem_p), tier)
+                        best_label = f"{rname} ({mtag}, {ptag})"
             if best_price:
                 return best_price, best_label
         return None, ""
@@ -788,12 +857,15 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax, me
     best_by_name = {}
     want_bf = str(meal).upper() == "BF"
 
-    def _record(name, total_jpy, plan_note=""):
+    def _record(name, total_jpy, plan_note="", regular_jpy=None):
         clean = re.sub(r"\s+", " ", str(name or "")).strip()
         if not clean or not total_jpy or total_jpy < 8000 or total_jpy > 700000:
             return
         if clean not in best_by_name or total_jpy < best_by_name[clean]["total_jpy"]:
-            best_by_name[clean] = {"name": clean, "total_jpy": int(total_jpy), "plan_note": plan_note}
+            rec = {"name": clean, "total_jpy": int(total_jpy), "plan_note": plan_note}
+            if regular_jpy and int(regular_jpy) > int(total_jpy):
+                rec["regular_jpy"] = int(regular_jpy)
+            best_by_name[clean] = rec
 
     # 1. Dormy Hotels (Stop 2A_BF & 2A_RO): per-person calendar per room card -> compute full stay total (sum * pax)
     if engine == "dormy":
@@ -870,13 +942,17 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax, me
     # 3. Tokyu Stay (Stop 5): Room-Only (or BF) plans across all expanded rooms
     elif engine == "tokyustay":
         cur_is_bf = False
+        cur_plan_title = ""
         mtag = "BF" if want_bf else "RO"
         for i, ln in enumerate(lines):
             low = ln.lower()
             if ln.startswith("[") and len(ln) > 18 and any(w in low for w in ["plan", "stay", "night", "early", "rate"]):
                 cur_is_bf = ("breakfast" in low or "朝食" in ln)
+                cur_plan_title = ln
                 continue
             if ("room【" in low or "room[" in low or ("㎡" in ln and "room" in low)) and (cur_is_bf == want_bf):
+                if _is_excluded_trap_plan(cur_plan_title):
+                    continue
                 mem_p = None
                 reg_p = None
                 for j in range(i + 1, min(len(lines), i + 18)):
@@ -899,7 +975,9 @@ def extract_all_room_options(engine, hotel_code, txt, target_ci, nights, pax, me
                     sz_m = re.search(r"(\d+)\s*㎡", ln)
                     if sz_m and f"{sz_m.group(1)}" not in short_name:
                         short_name = f"{short_name} ({sz_m.group(1)} m²)"
-                    _record(short_name, chosen, f"{mtag} · Member -10%" if mem_p else f"{mtag} · Regular")
+                    tier = "Member -10%" if mem_p else "Regular"
+                    ptag = _short_plan_tag(cur_plan_title, bool(mem_p), tier)
+                    _record(short_name, chosen, f"{mtag} · {ptag}", regular_jpy=reg_p if (mem_p and reg_p and reg_p > chosen) else None)
 
     # 4. DirectIn S4 (Stop 6 THE GATE, Stop 7A Gracery, Stop 7D remm Kyobashi, Stop 7E remm Hibiya)
     elif engine == "directin_s4":
@@ -2447,6 +2525,7 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
 
         rooms_out = {}
         live_pax_count = 0
+        sold_out_pax_count = 0
         proxy_live_pax_count = 0
         total_pax_count = len(fb["rooms"])
 
@@ -2464,15 +2543,16 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
 
             if allow_overlay:
                 raw_opts = primary_ch.get(f"room_options_{suffix}") or []
-                scraped_options = [
-                    {
-                        "name": str(o.get("name") or "").strip(),
-                        "total_jpy": int(o["total_jpy"]),
-                        "plan_note": str(o.get("plan_note") or "").strip(),
-                    }
-                    for o in raw_opts
-                    if o.get("total_jpy") and int(o["total_jpy"]) > 0
-                ]
+                for o in raw_opts:
+                    if o.get("total_jpy") and int(o["total_jpy"]) > 0:
+                        opt_rec = {
+                            "name": str(o.get("name") or "").strip(),
+                            "total_jpy": int(o["total_jpy"]),
+                            "plan_note": str(o.get("plan_note") or "").strip(),
+                        }
+                        if o.get("regular_jpy") and int(o["regular_jpy"]) > int(o["total_jpy"]):
+                            opt_rec["regular_jpy"] = int(o["regular_jpy"])
+                        scraped_options.append(opt_rec)
                 if rate_key == "4B" and pax_key == "2p":
                     spa = _pick_spa_resort_option(scraped_options)
                     if spa:
@@ -2489,15 +2569,52 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
                         scraped_total = int(matched_val)
                         scraped_label = str(primary_ch.get(f"matched_room_label_{suffix}") or "").strip() or fb_room["defaultLabel"]
 
+            matched_opt = None
+            if scraped_total and scraped_options:
+                matched_opt = next((o for o in scraped_options if o["total_jpy"] == scraped_total), None)
+            plan_note_raw = (matched_opt or {}).get("plan_note", "")
+            regular_jpy = int((matched_opt or {}).get("regular_jpy") or 0)
+            if scraped_total and is_verified_open:
+                if plan_note_raw:
+                    # Prefer explicit concise plan tag; strip leading RO/BF meal token for compact display
+                    cleaned_note = re.sub(r"^(?:RO|BF|HB(?:\s+Buffet)?)\s*·\s*", "", plan_note_raw, flags=re.I).strip()
+                    plan_tag = cleaned_note[:26]
+                elif h_code == "2A_BF":
+                    plan_tag = "Dormy Std · BF"
+                elif h_code == "6A":
+                    plan_tag = "Member · 90d EB"
+                elif h_code == "7A":
+                    plan_tag = "Member · 60d EB"
+                else:
+                    plan_tag = _short_plan_tag(scraped_label, "member" in scraped_label.lower(), "")
+            else:
+                plan_tag = ""
+
             if scraped_total and scraped_total > 0 and is_verified_open:
                 live_pax_count += 1
                 room_source = f"{ch_name} · Live Oct 2027 ({probe_date_jst})"
                 rooms_out[pax_key] = {
                     "defaultJpy": scraped_total,
+                    "benchmarkJpy": int(fb_room["defaultJpy"]),
                     "defaultLabel": scraped_label or fb_room["defaultLabel"],
                     "status": "live",
                     "source": room_source,
                     "proxyDates": "",
+                    "planTag": plan_tag,
+                    "regularJpy": regular_jpy,
+                    "options": scraped_options,
+                }
+            elif is_verified_open and bool(primary_ch.get(f"open_now_{pax_key}")) and not scraped_total:
+                sold_out_pax_count += 1
+                rooms_out[pax_key] = {
+                    "defaultJpy": 0,
+                    "benchmarkJpy": int(fb_room["defaultJpy"]),
+                    "defaultLabel": fb_room["defaultLabel"],
+                    "status": "sold_out",
+                    "source": f"{ch_name} · Target room sold out ({probe_date_jst})",
+                    "proxyDates": "",
+                    "planTag": "",
+                    "regularJpy": 0,
                     "options": scraped_options,
                 }
             elif scraped_total and scraped_total > 0 and is_proxy_live:
@@ -2506,19 +2623,25 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
                 room_source = f"Estimate based on {proxy_dates_str} {ch_name}{max_bit}"
                 rooms_out[pax_key] = {
                     "defaultJpy": scraped_total,
+                    "benchmarkJpy": int(fb_room["defaultJpy"]),
                     "defaultLabel": scraped_label or fb_room["defaultLabel"],
                     "status": "estimate",
                     "source": room_source,
                     "proxyDates": proxy_dates_str,
+                    "planTag": "",
+                    "regularJpy": 0,
                     "options": scraped_options,
                 }
             else:
                 rooms_out[pax_key] = {
                     "defaultJpy": int(fb_room["defaultJpy"]),
+                    "benchmarkJpy": int(fb_room["defaultJpy"]),
                     "defaultLabel": fb_room["defaultLabel"],
                     "status": "estimate",
                     "source": fb["source"],
                     "proxyDates": "",
+                    "planTag": "",
+                    "regularJpy": 0,
                     "options": [],
                 }
 
@@ -2527,7 +2650,8 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
         onsite_tax = {}
         for pax_key, r_data in rooms_out.items():
             if tokyo_pct > 0:
-                onsite_tax[pax_key] = int(r_data["defaultJpy"] * tokyo_pct + 0.5)
+                base_tax_jpy = r_data["defaultJpy"] or r_data.get("benchmarkJpy", 0)
+                onsite_tax[pax_key] = int(base_tax_jpy * tokyo_pct + 0.5)
             else:
                 onsite_tax[pax_key] = int(fb.get("onsiteTaxJpy", {}).get(pax_key, 0))
 
@@ -2536,7 +2660,13 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
             overall_source = f"{ch_name} · Live Oct 2027 ({probe_date_jst})"
         elif live_pax_count > 0:
             overall_status = "partial"
-            overall_source = f"{ch_name} Live ({probe_date_jst}) + proxy fallback for closed/unlisted room"
+            if sold_out_pax_count > 0:
+                overall_source = f"{ch_name} · Live Oct 2027 ({probe_date_jst}, target room sold out)"
+            else:
+                overall_source = f"{ch_name} Live ({probe_date_jst}) + proxy fallback for closed/unlisted room"
+        elif sold_out_pax_count > 0:
+            overall_status = "sold_out"
+            overall_source = f"{ch_name} · Target room sold out ({probe_date_jst})"
         elif proxy_live_pax_count > 0:
             overall_status = "estimate"
             max_bit = f" · window max {max_short}" if max_short else ""
@@ -2557,7 +2687,7 @@ def build_canonical_rates_registry(hotel_results, generated_at_jst, probe_date_j
             "proxyCheckIn": proxy_ci if proxy_live_pax_count > 0 else "",
             "proxyCheckOut": proxy_co if proxy_live_pax_count > 0 else "",
             "lastBookableDate": last_bookable,
-            "probedAt": generated_at_jst if (live_pax_count > 0 or proxy_live_pax_count > 0) else "",
+            "probedAt": generated_at_jst if (live_pax_count > 0 or proxy_live_pax_count > 0 or sold_out_pax_count > 0) else "",
             "windowClosed": not is_verified_open,
             "earliestOpenSgt": earliest_open or "",
             "tokyoTaxPct": tokyo_pct,

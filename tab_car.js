@@ -274,40 +274,40 @@
         <div class="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Selected / Booked Car (CAR_1)</span>
-              <span class="px-2 py-0.5 rounded-sm text-xs font-medium ${statusBadgeCls}">${statusBadgeText}</span>
-              ${selCar.ref ? `<span class="text-xs font-medium text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
-              ${safeCarPdfUrl ? `<a href="${C.escHtml(safeCarPdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-pine hover:underline">PDF ↗</a>` : ''}
+              <span class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Selected Car (CAR_1)</span>
+              <span class="px-2 py-0.5 rounded-sm text-sm font-medium ${statusBadgeCls}">${statusBadgeText}</span>
+              ${selCar.ref ? `<span class="text-sm font-medium text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
+              ${safeCarPdfUrl ? `<a href="${C.escHtml(safeCarPdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-pine hover:underline">PDF ↗</a>` : ''}
             </div>
-            <div class="text-sm sm:text-base font-semibold text-ink">
+            <div class="text-base font-semibold text-ink">
               ${C.escHtml(selCar.providerName)}${selCar.variantName ? ` · ${C.escHtml(selCar.variantName)}` : ''}
-              <span class="text-xs font-medium text-inkSoft">(${selCar.portal.toUpperCase()})</span>
+              <span class="text-sm font-medium text-inkSoft">(${selCar.portal.toUpperCase()})</span>
             </div>
           </div>
           <div class="flex items-center gap-3 shrink-0">
             <div class="text-right tabular-nums">
               <div class="text-lg font-semibold text-ink">${selCar.costSgd > 0 ? C.formatSgd(selCar.costSgd) : '-'}</div>
-              <div class="text-xs text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${selCar.costJpy > 0 ? ' · ' + C.formatJpy(selCar.costJpy) : ''}</div>
+              <div class="text-sm text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${selCar.costJpy > 0 ? ' · ' + C.formatJpy(selCar.costJpy) : ''}</div>
             </div>
-            <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${ui.carEditOpen ? 'bg-sand border-ink' : ''}" data-action="toggle-car-edit">${ui.carEditOpen ? 'Close' : 'Edit Booking'}</button>
+            <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer ${ui.carEditOpen ? 'bg-sand border-ink' : ''}" data-action="toggle-car-edit">${ui.carEditOpen ? 'Close' : 'Edit Booking'}</button>
           </div>
         </div>
         ${ui.carEditOpen ? `
           <div class="border-t border-stoneLine bg-sand p-4 sm:px-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-inkSoft">Booked Rental Car (Auto-Saves)</span>
+              <span class="text-[13px] font-semibold uppercase tracking-wider text-inkSoft">Booked Rental Car (Auto-Saves)</span>
               <div class="flex flex-wrap items-center gap-2">
-                ${safeCarPdfUrl ? `<a href="${C.escHtml(safeCarPdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold text-pine">Open PDF ↗</a>` : ''}
-                <label class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                ${safeCarPdfUrl ? `<a href="${C.escHtml(safeCarPdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold text-pine">Open PDF ↗</a>` : ''}
+                <label class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5">
                   <span>Upload PDF</span>
                   <input type="file" accept=".pdf,.png,.jpg,.jpeg,.eml,.txt" data-action="upload-car-pdf" class="hidden" />
                 </label>
               </div>
             </div>
-            ${carPdfStatus ? `<div class="text-xs font-medium text-pine bg-pine-light border border-pine-border rounded-md px-3 py-2">${C.escHtml(carPdfStatus)}</div>` : ''}
+            ${carPdfStatus ? `<div class="text-sm font-medium text-pine bg-pine-light border border-pine-border rounded-md px-3 py-2">${C.escHtml(carPdfStatus)}</div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <label class="block space-y-1">
-                <span class="text-xs text-inkSoft">Status</span>
+                <span class="text-sm text-inkSoft">Status</span>
                 <select class="field-input w-full" data-action="edit-car-status">
                   <option value="Waiting" ${statusSelectVal === 'Waiting' ? 'selected' : ''}>Waiting</option>
                   <option value="Booked" ${statusSelectVal === 'Booked' ? 'selected' : ''}>Booked (Free Cancel)</option>
@@ -315,19 +315,19 @@
                 </select>
               </label>
               <label class="block space-y-1">
-                <span class="text-xs text-inkSoft">Booking Ref</span>
+                <span class="text-sm text-inkSoft">Booking Ref</span>
                 <input type="text" class="field-input w-full tabular-nums" value="${C.escHtml(selCar.ref)}" placeholder="e.g. CAR123456" data-action="edit-car-ref" />
               </label>
               <label class="block space-y-1">
-                <span class="text-xs text-inkSoft">Locked JPY</span>
+                <span class="text-sm text-inkSoft">Locked JPY</span>
                 <input type="number" min="0" step="1" class="field-input w-full tabular-nums" value="${selCar.lockedJpy > 0 ? selCar.lockedJpy : ''}" placeholder="${selCar.variant ? Math.round(C.toNum(selCar.variant.totalJpy, 0)) : ''}" data-action="edit-car-jpy" />
               </label>
               <label class="block space-y-1">
-                <span class="text-xs text-inkSoft">Actual Posted S$ (fixes SGD)</span>
+                <span class="text-sm text-inkSoft">Posted S$</span>
                 <input type="number" min="0" step="0.01" class="field-input w-full tabular-nums" value="${selCar.actualSgd ? selCar.actualSgd.toFixed(2) : ''}" placeholder="${selCar.costSgd > 0 ? selCar.costSgd.toFixed(2) : ''}" data-action="edit-car-sgd" />
               </label>
             </div>
-            <div class="text-xs text-inkMuted">Applies to Fixed Costs once Booked or Paid. Live CDW drop emails run only while Booked (Free Cancel).</div>
+            <div class="text-sm text-inkMuted">Live CDW drop alerts run while Booked (Free Cancel).</div>
           </div>
         ` : ''}
       </div>
@@ -351,7 +351,7 @@
       }
 
       const renderVarList = (providerId, portal, vars, emptyMsg) => {
-        if (!vars.length) return `<div class="text-xs text-inkMuted">${C.escHtml(emptyMsg)}</div>`;
+        if (!vars.length) return `<div class="text-sm text-inkMuted">${C.escHtml(emptyMsg)}</div>`;
         return vars.map((v) => {
           const isActive = selected && selCar.variantKey === v.key && selCar.portal === portal;
           return `
@@ -359,13 +359,13 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-sm font-medium text-ink truncate" title="${C.escHtml(v.name || '')}">${C.escHtml(v.name || v.carClass || 'MPV Variant')}</span>
-                  ${isActive ? '<span class="px-1.5 py-0.5 rounded-sm text-xs font-semibold bg-pine text-white shrink-0">Selected</span>' : ''}
+                  ${isActive ? '<span class="px-2 py-0.5 rounded-sm text-sm font-semibold bg-pine text-white shrink-0">Selected</span>' : ''}
                 </div>
-                <div class="text-xs text-inkMuted tabular-nums">Base ${C.formatJpy(v.baseJpy)} · 1-way ${C.formatJpy(v.oneWayFeeJpy)} · ${C.escHtml(formatCdwLabel(v, C))} · ETC ${C.formatJpy(v.etcCardJpy)}</div>
+                <div class="text-sm text-inkMuted tabular-nums">Base ${C.formatJpy(v.baseJpy)} · 1-way ${C.formatJpy(v.oneWayFeeJpy)} · ${C.escHtml(formatCdwLabel(v, C))} · ETC ${C.formatJpy(v.etcCardJpy)}</div>
               </div>
               <div class="text-right shrink-0 tabular-nums">
-                <div class="text-sm font-semibold text-ink">${C.formatJpy(v.totalJpy)}</div>
-                <div class="text-xs text-inkSoft">${C.formatSgd(v.totalJpy / fx)}</div>
+                <div class="text-base font-semibold text-ink">${C.formatJpy(v.totalJpy)}</div>
+                <div class="text-sm text-inkSoft">${C.formatSgd(v.totalJpy / fx)}</div>
               </div>
             </button>
           `;
@@ -379,33 +379,33 @@
               <input type="radio" name="car-provider-pick" value="${C.escHtml(r.id)}" ${selected ? 'checked' : ''} ${r.bestJp == null && r.bestEn == null ? 'disabled' : ''} data-action="select-car-provider" class="w-4 h-4 accent-[#2E5A47] shrink-0 cursor-pointer" />
               <div class="min-w-0">
                 <div class="text-base font-semibold text-ink truncate">${C.escHtml(r.name)}</div>
-                <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
+                <div class="mt-0.5 flex flex-wrap items-center gap-2 text-sm">
                   <span class="px-2 py-0.5 rounded-sm font-medium ${badgeCls}">${C.escHtml(r.statusText)}</span>
                   <span class="text-inkMuted">${C.escHtml(r.openSgt)}</span>
                 </div>
-                ${selected && selCar.variantName ? `<div class="mt-1 text-xs font-medium text-pine truncate" title="${C.escHtml(selCar.variantName)}">Selected (${selCar.portal.toUpperCase()}): ${C.escHtml(selCar.variantName)}</div>` : ''}
+                ${selected && selCar.variantName ? `<div class="mt-1 text-sm font-medium text-pine truncate" title="${C.escHtml(selCar.variantName)}">${selCar.portal.toUpperCase()}: ${C.escHtml(selCar.variantName)}</div>` : ''}
               </div>
             </div>
 
             <div class="md:col-span-2 tabular-nums">
-              <div class="text-xs text-inkMuted">Best JP</div>
-              <div class="text-base font-semibold text-ink">${r.bestJp ? C.formatJpy(r.bestJp) : '-'}</div>
-              <div class="text-xs text-inkSoft">${r.bestJp ? C.formatSgd(r.bestJp / fx) : '-'}</div>
+              <div class="text-[13px] text-inkMuted">Best JP</div>
+              <div class="text-lg font-semibold text-ink">${r.bestJp ? C.formatJpy(r.bestJp) : '-'}</div>
+              <div class="text-sm text-inkSoft">${r.bestJp ? C.formatSgd(r.bestJp / fx) : '-'}</div>
             </div>
 
             <div class="md:col-span-2 tabular-nums">
-              <div class="text-xs text-inkMuted">Best EN</div>
-              <div class="text-base font-medium text-inkSoft">${r.bestEn ? C.formatJpy(r.bestEn) : '-'}</div>
-              <div class="text-xs text-inkMuted">${r.bestEn ? C.formatSgd(r.bestEn / fx) : '-'}</div>
+              <div class="text-[13px] text-inkMuted">Best EN</div>
+              <div class="text-lg font-medium text-inkSoft">${r.bestEn ? C.formatJpy(r.bestEn) : '-'}</div>
+              <div class="text-sm text-inkMuted">${r.bestEn ? C.formatSgd(r.bestEn / fx) : '-'}</div>
             </div>
 
             <div class="md:col-span-2 tabular-nums">
-              <div class="text-xs text-inkMuted">EN Tax</div>
-              <div class="text-sm font-semibold ${enTax > 0 ? 'text-maple' : 'text-inkMuted'}">${enTax == null ? '-' : (enTax > 0 ? '+' + C.formatJpy(enTax) : 'None')}</div>
+              <div class="text-[13px] text-inkMuted">EN Tax</div>
+              <div class="text-base font-semibold ${enTax > 0 ? 'text-maple' : 'text-inkMuted'}">${enTax == null ? '-' : (enTax > 0 ? '+' + C.formatJpy(enTax) : 'None')}</div>
             </div>
 
             <div class="md:col-span-2 flex md:justify-end">
-              <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer" data-action="toggle-car-expand" data-id="${C.escHtml(r.id)}">${expanded ? 'Hide Details' : 'Variants & Chart'}</button>
+              <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer" data-action="toggle-car-expand" data-id="${C.escHtml(r.id)}">${expanded ? 'Hide Details' : 'Variants & Chart'}</button>
             </div>
           </div>
 
@@ -413,23 +413,23 @@
             <div class="border-t border-stoneLine bg-paper p-4 sm:px-5 space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-pine">
-                    <span>JP Portal Variants (${r.jpVars.length})</span>
+                  <div class="flex items-center justify-between text-[13px] font-semibold uppercase tracking-wider text-pine">
+                    <span>JP Variants (${r.jpVars.length})</span>
                     ${C.isSafeHttpUrl(r.jpUrl) ? `<a href="${C.escHtml(r.jpUrl)}" target="_blank" rel="noopener noreferrer" class="hover:underline">JP Site ↗</a>` : ''}
                   </div>
-                  ${renderVarList(r.id, 'jp', r.jpVars, 'No CDW-included JP variants returned on latest scrape.')}
+                  ${renderVarList(r.id, 'jp', r.jpVars, 'No CDW JP variants on latest scrape.')}
                 </div>
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-inkSoft">
-                    <span>EN Portal Variants (${r.enVars.length})</span>
+                  <div class="flex items-center justify-between text-[13px] font-semibold uppercase tracking-wider text-inkSoft">
+                    <span>EN Variants (${r.enVars.length})</span>
                     ${C.isSafeHttpUrl(r.enUrl) ? `<a href="${C.escHtml(r.enUrl)}" target="_blank" rel="noopener noreferrer" class="hover:underline">EN Site ↗</a>` : ''}
                   </div>
-                  ${renderVarList(r.id, 'en', r.enVars, 'No CDW-included EN variants returned on latest scrape.')}
+                  ${renderVarList(r.id, 'en', r.enVars, 'No CDW EN variants on latest scrape.')}
                 </div>
               </div>
               ${hist && hist.points && hist.points.length >= 2 ? `
                 <div class="bg-white border border-stoneLine rounded-md p-4 space-y-2">
-                  <div class="text-xs font-semibold text-ink">Best JP Price Trend</div>
+                  <div class="text-sm font-semibold text-ink">Best JP Price Trend</div>
                   <div class="h-44 w-full"><canvas id="${canvasId}"></canvas></div>
                 </div>
               ` : ''}
@@ -444,19 +444,19 @@
     container.innerHTML = `
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-surface p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Cheapest JP Quote</div>
-          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${cheapest ? C.formatJpy(cheapest.bestJp) : '-'}</div>
-          <div class="mt-1 text-xs text-inkSoft">${cheapest ? `${C.escHtml(cheapest.name)} · ${C.formatSgd(cheapest.bestJp / fx)} (${cheapest.isLive ? 'live' : 'proxy'})` : 'Waiting for car probe data'}</div>
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Cheapest JP Quote</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${cheapest ? C.formatJpy(cheapest.bestJp) : '-'}</div>
+          <div class="mt-1.5 text-sm text-inkSoft">${cheapest ? `${C.escHtml(cheapest.name)} · ${C.formatSgd(cheapest.bestJp / fx)}` : 'Waiting for car probe'}</div>
         </div>
         <div class="card-surface p-5 bg-pine-light border-pine-border">
-          <div class="text-xs font-semibold uppercase tracking-wider text-pine">Toyota EN Tax Saved</div>
-          <div class="mt-1 font-serif text-3xl text-pine tabular-nums">${toyotaGap > 0 ? C.formatJpy(toyotaGap) : '-'}</div>
-          <div class="mt-1 text-xs text-pine-dark">${toyotaGap > 0 ? `Book JP site (${C.formatSgd(toyotaGap / fx)} cheaper than EN)` : 'No EN vs JP gap recorded'}</div>
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">Toyota EN Tax Saved</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-pine tabular-nums">${toyotaGap > 0 ? C.formatJpy(toyotaGap) : '-'}</div>
+          <div class="mt-1.5 text-sm text-pine-dark">${toyotaGap > 0 ? `Book JP (${C.formatSgd(toyotaGap / fx)} saved)` : 'No EN vs JP gap'}</div>
         </div>
         <div class="card-surface p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Key Window</div>
-          <div class="mt-1 font-serif text-3xl text-ink">${toyota && toyota.openSgt ? C.escHtml(toyota.openSgt.split(' ')[0]) : 'Apr 2027'}</div>
-          <div class="mt-1 text-xs text-inkSoft">Toyota 6-month drop · ORIX open now · ${C.escHtml(probedAt)}</div>
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Key Window</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink">${toyota && toyota.openSgt ? C.escHtml(toyota.openSgt.split(' ')[0]) : 'Apr 2027'}</div>
+          <div class="mt-1.5 text-sm text-inkSoft">ORIX open · ${C.escHtml(probedAt)}</div>
         </div>
       </div>
 
@@ -464,8 +464,8 @@
 
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="font-serif text-2xl font-medium text-ink">7-Day One-Way MPV (CTS to Hakodate)</h2>
-          <span class="text-xs text-inkSoft">Oct 16 to Oct 22, 2027 · CDW required · 100% covered by ZY${excludedCount > 0 ? ` · ${excludedCount} non-CDW excluded` : ''}</span>
+          <h2 class="font-serif text-2xl font-medium text-ink">7-Day MPV (CTS to Hakodate)</h2>
+          <span class="text-sm text-inkSoft">Oct 16-22, 2027 · CDW req. · 100% ZY${excludedCount > 0 ? ` · ${excludedCount} non-CDW excluded` : ''}</span>
         </div>
         ${cardsHtml}
       </div>

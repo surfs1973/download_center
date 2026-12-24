@@ -161,6 +161,32 @@
     }
   }
 
+  function computeRebookSafety(info) {
+    if (!info || !info.locked || info.paid) return null;
+    const { liveMode, liveDiffJpy, dropJpy, cardId, month } = info;
+    if (liveMode === 'sold_out') {
+      return { code: 'sold_out', label: 'Do Not Cancel', tone: 'maple', hint: 'Booked room sold out live' };
+    }
+    if (dropJpy > 0) {
+      return { code: 'drop', label: 'Safe · Drop -¥' + Math.round(dropJpy).toLocaleString('en-US'), tone: 'pine-solid', hint: 'Lower live rate; safe to rebook or prepay' };
+    }
+    if (cardId === 'trust_freedom' || (cardId === 'uob_ppv' && month === '2027-10')) {
+      return {
+        code: 'pay_at_hotel',
+        label: 'Pay at Hotel',
+        tone: 'sand',
+        hint: cardId === 'trust_freedom' ? '0% FX uncapped; no need to prepay early' : 'Tap at check-in for 4 mpd',
+      };
+    }
+    if (liveMode === 'live' && liveDiffJpy === 0) {
+      return { code: 'safe_prepay', label: 'Safe to Prepay', tone: 'pine', hint: 'Same live rate; book prepaid first then cancel old' };
+    }
+    if (liveMode === 'live' && liveDiffJpy > 0) {
+      return { code: 'higher', label: 'Hold (+¥' + Math.round(liveDiffJpy).toLocaleString('en-US') + ')', tone: 'amber', hint: 'Live rate is higher than your locked booking' };
+    }
+    return { code: 'check_site', label: 'Check Site', tone: 'amber', hint: 'Verify live price and stock before cancelling' };
+  }
+
   function getRoomMetrics(rm, bwJson, settings, plan, fx) {
     const sid = Number(rm.StopID || String(rm.BookingKey || '').slice(1, 2));
     const is3p = String(rm.RoomGroup || '').toLowerCase().includes('parent') || String(rm.BookingKey || '').includes('PARENTS');
@@ -180,21 +206,74 @@
 
     const actualJpy = toNum(rm.ActualJPY, 0);
     const defaultProbeJpy = roomProbe ? toNum(roomProbe.defaultJpy, 0) : 0;
+    const benchmarkJpy = roomProbe ? toNum(roomProbe.benchmarkJpy, 0) : 0;
     const plannedJpy = toNum(rm.PlannedJPY, 0);
-    const effectiveJpy = actualJpy > 0 ? actualJpy : (matchedOpt ? toNum(matchedOpt.total_jpy, 0) : (defaultProbeJpy > 0 ? defaultProbeJpy : plannedJpy));
+    const effectiveJpy = actualJpy > 0
+      ? actualJpy
+      : (matchedOpt
+          ? toNum(matchedOpt.total_jpy, 0)
+          : (defaultProbeJpy > 0 ? defaultProbeJpy : (benchmarkJpy > 0 ? benchmarkJpy : plannedJpy)));
 
-    // Strict live-only check for Price Drop Watch
-    const isLiveRoom = Boolean(roomProbe && roomProbe.status === 'live');
+    // Strict live-only check for Price Drop Watch + sold_out protection
+    const roomStatus = String((roomProbe && roomProbe.status) || '').toLowerCase();
+    const isLiveRoom = roomStatus === 'live';
+    const isSoldOutRoom = roomStatus === 'sold_out';
     let liveJpy = 0;
-    let liveMode = 'proxy';
-    if (matchedOpt && toNum(matchedOpt.total_jpy, 0) > 0) {
-      liveJpy = toNum(matchedOpt.total_jpy, 0);
-      liveMode = isLiveRoom ? 'live' : (rateEntry && rateEntry.status === 'partial' ? 'partial' : 'proxy');
-    } else if (defaultProbeJpy > 0) {
-      liveJpy = defaultProbeJpy;
-      liveMode = isLiveRoom ? 'live' : (rateEntry && rateEntry.status === 'partial' ? 'partial' : 'proxy');
-    } else if (rateEntry && rateEntry.status === 'partial') {
-      liveMode = 'partial';
+    let liveMode = 'none';
+    let planTag = '';
+    let regularJpy = 0;
+
+    if (isSoldOutRoom) {
+      if (selectedOptionName && matchedOpt && toNum(matchedOpt.total_jpy, 0) > 0) {
+        liveJpy = toNum(matchedOpt.total_jpy, 0);
+        liveMode = 'live';
+        planTag = String(matchedOpt.plan_note || '');
+        regularJpy = toNum(matchedOpt.regular_jpy, 0);
+      } else {
+        liveJpy = 0;
+        liveMode = 'sold_out';
+        planTag = '';
+        regularJpy = 0;
+      }
+    } else if (isLiveRoom) {
+      if (selectedOptionName) {
+        if (matchedOpt && toNum(matchedOpt.total_jpy, 0) > 0) {
+          liveJpy = toNum(matchedOpt.total_jpy, 0);
+          liveMode = 'live';
+          planTag = String(matchedOpt.plan_note || (roomProbe && roomProbe.planTag) || '');
+          regularJpy = toNum(matchedOpt.regular_jpy, 0);
+        } else if (options.length > 0) {
+          // Pinned room disappeared from live open list: never fall back to another room's price
+          liveJpy = 0;
+          liveMode = 'sold_out';
+          planTag = '';
+          regularJpy = 0;
+        } else if (defaultProbeJpy > 0) {
+          liveJpy = defaultProbeJpy;
+          liveMode = 'live';
+          planTag = String((roomProbe && roomProbe.planTag) || '');
+          regularJpy = toNum(roomProbe && roomProbe.regularJpy, 0);
+        }
+      } else if (defaultProbeJpy > 0) {
+        liveJpy = defaultProbeJpy;
+        liveMode = 'live';
+        planTag = String((roomProbe && roomProbe.planTag) || '');
+        regularJpy = toNum(roomProbe && roomProbe.regularJpy, 0);
+      } else {
+        liveJpy = 0;
+        liveMode = 'sold_out';
+      }
+    } else {
+      if (matchedOpt && toNum(matchedOpt.total_jpy, 0) > 0) {
+        liveJpy = toNum(matchedOpt.total_jpy, 0);
+        liveMode = (rateEntry && rateEntry.status === 'partial') ? 'partial' : 'proxy';
+      } else if (defaultProbeJpy > 0) {
+        liveJpy = defaultProbeJpy;
+        liveMode = (rateEntry && rateEntry.status === 'partial') ? 'partial' : 'proxy';
+      } else {
+        liveJpy = 0;
+        liveMode = (rateEntry && rateEntry.status === 'partial') ? 'partial' : 'none';
+      }
     }
 
     const locked = isLockedStatus(rm.Status);
@@ -202,11 +281,23 @@
     const dropJpy = (locked && !paid && liveMode === 'live' && liveJpy > 0 && actualJpy > 0 && liveJpy < actualJpy)
       ? Math.round(actualJpy - liveJpy)
       : 0;
+    const liveDiffJpy = (locked && !paid && liveMode === 'live' && liveJpy > 0 && actualJpy > 0)
+      ? Math.round(liveJpy - actualJpy)
+      : null;
 
     const assign = (plan && plan.assignments && plan.assignments[rm.BookingKey])
       || DEFAULT_STOP_ASSIGNMENTS[rm.BookingKey]
       || { month: '2027-10', card: 'trust_freedom' };
     const card = CARDS[assign.card] || CARDS.trust_freedom;
+    const rebookSafety = computeRebookSafety({
+      locked,
+      paid,
+      liveMode,
+      liveDiffJpy,
+      dropJpy,
+      cardId: card.id,
+      month: assign.month,
+    });
 
     const safeFx = fx > 0 ? fx : 124.25;
     const baseSgd = r2(effectiveJpy / safeFx);
@@ -232,7 +323,11 @@
       actualJpy: Math.round(actualJpy),
       liveJpy: Math.round(liveJpy),
       liveMode,
+      liveDiffJpy,
+      planTag,
+      regularJpy: Math.round(regularJpy),
       dropJpy,
+      rebookSafety,
       month: assign.month,
       cardId: card.id,
       card,
@@ -433,7 +528,7 @@
         plugins: {
           legend: {
             display: datasets.length > 1,
-            labels: { color: '#575B57', font: { size: 12 }, boxWidth: 12 },
+            labels: { color: '#575B57', font: { size: 13 }, boxWidth: 12 },
           },
           tooltip: {
             backgroundColor: '#1E211F',
@@ -455,7 +550,7 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#838781', font: { size: 12 }, maxTicksLimit: 8 },
+            ticks: { color: '#838781', font: { size: 13 }, maxTicksLimit: 8 },
           },
           y: {
             min: Math.max(0, minV - pad),
@@ -463,7 +558,7 @@
             grid: { color: '#E4DFD5' },
             ticks: {
               color: '#838781',
-              font: { size: 12 },
+              font: { size: 13 },
               callback: (val) => '¥' + Math.round(Number(val)).toLocaleString('en-US'),
             },
           },
@@ -489,6 +584,7 @@
     isPaidStatus,
     parsePlan,
     getRoomOverrides,
+    computeRebookSafety,
     getRoomMetrics,
     computeBuckets,
     getMonthLabel,

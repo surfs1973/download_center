@@ -87,8 +87,8 @@
             <label class="flex items-center gap-2.5 cursor-pointer">
               <input type="checkbox" data-action="toggle-fixed-paid" data-id="${C.escHtml(it.id)}" ${it.paid ? 'checked' : ''} class="w-4 h-4 accent-[#2E5A47]" />
               <div>
-                <div class="text-sm font-medium text-ink ${it.paid ? 'line-through' : ''}">${C.escHtml(it.name)}</div>
-                <div class="text-xs text-inkMuted">${C.escHtml(it.category)} · ${C.escHtml(origStr)}</div>
+                <div class="text-sm sm:text-base font-medium text-ink ${it.paid ? 'line-through' : ''}">${C.escHtml(it.name)}</div>
+                <div class="text-sm text-inkMuted">${C.escHtml(it.category)} · ${C.escHtml(origStr)}</div>
               </div>
             </label>
           </td>
@@ -97,7 +97,7 @@
           </td>
           <td class="py-3 px-3 text-right text-sm tabular-nums whitespace-nowrap ${isZyOnly ? 'text-inkMuted' : 'text-pine font-semibold'}">${isZyOnly ? 'ZY Only' : C.formatSgd(perPax) + ' / pax'}</td>
           <td class="py-3 px-3 text-right whitespace-nowrap">
-            <button type="button" data-action="delete-fixed-item" data-id="${C.escHtml(it.id)}" class="px-2 py-1 rounded-md text-xs text-inkMuted hover:text-maple hover:bg-[#FAF0ED] cursor-pointer">Remove</button>
+            <button type="button" data-action="delete-fixed-item" data-id="${C.escHtml(it.id)}" class="px-2.5 py-1 rounded-md text-sm text-inkMuted hover:text-maple hover:bg-[#FAF0ED] cursor-pointer">Remove</button>
           </td>
         </tr>
       `;
@@ -119,46 +119,46 @@
       <!-- Top 3 Reimbursement Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="card-surface p-5 border-pine-border bg-pine-light">
-          <div class="text-xs font-semibold uppercase tracking-wider text-pine">CY Reimburses ZY</div>
-          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hCy + fEachOther)}</div>
-          <div class="mt-2 text-xs text-pine-dark space-y-0.5 tabular-nums">
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">CY Reimburses ZY</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hCy + fEachOther)}</div>
+          <div class="mt-2 text-sm text-pine-dark space-y-0.5 tabular-nums">
             <div>Hotels (1/2 of 2p): ${C.formatSgd(hCy)}</div>
-            <div>Fixed Fees (1/5): ${C.formatSgd(fEachOther)}</div>
+            <div>Fees (1/5): ${C.formatSgd(fEachOther)}</div>
           </div>
         </div>
         <div class="card-surface p-5 border-pine-border bg-pine-light">
-          <div class="text-xs font-semibold uppercase tracking-wider text-pine">QY Reimburses ZY</div>
-          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hQy + fEachOther)}</div>
-          <div class="mt-2 text-xs text-pine-dark space-y-0.5 tabular-nums">
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-pine">QY Reimburses ZY</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hQy + fEachOther)}</div>
+          <div class="mt-2 text-sm text-pine-dark space-y-0.5 tabular-nums">
             <div>Hotels (1/3 of 3p): ${C.formatSgd(hQy)}</div>
-            <div>Fixed Fees (1/5): ${C.formatSgd(fEachOther)}</div>
+            <div>Fees (1/5): ${C.formatSgd(fEachOther)}</div>
           </div>
         </div>
         <div class="card-surface p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-inkMuted">ZY Own Share (Hotels + Car + Fees)</div>
-          <div class="mt-1 font-serif text-3xl text-ink tabular-nums">${C.formatSgd(hZy + carSgd + fZy)}</div>
-          <div class="mt-2 text-xs text-inkSoft space-y-0.5 tabular-nums">
-            <div>Hotels (2/3 of 3p + 1/2 of 2p): ${C.formatSgd(hZy)}</div>
-            <div>Car (100% ZY): ${C.formatSgd(carSgd)} · Fees: ${C.formatSgd(fZy)}</div>
+          <div class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">ZY Own Share</div>
+          <div class="mt-1 font-serif text-3xl sm:text-4xl text-ink tabular-nums">${C.formatSgd(hZy + carSgd + fZy)}</div>
+          <div class="mt-2 text-sm text-inkSoft space-y-0.5 tabular-nums">
+            <div>Hotels: ${C.formatSgd(hZy)}</div>
+            <div>Car: ${C.formatSgd(carSgd)} · Fees: ${C.formatSgd(fZy)}</div>
           </div>
         </div>
       </div>
 
-      <div class="text-xs text-inkSoft bg-sand border border-stoneLine rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span><strong>Flights:</strong> S$1,399.50/adult (all 5 self-paid${pnr ? ' · PNR ' + C.escHtml(pnr) : ''}). <strong>Parents:</strong> S$0 hotels &amp; car, 1/5 fixed fees = <strong>${C.formatSgd(fEachOther)}</strong> each.</span>
-        <span>On-the-ground meals tracked separately in Tricount / Sheet (posted / 5).</span>
+      <div class="text-sm text-inkSoft bg-sand border border-stoneLine rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span><strong>Flights:</strong> S$1,399.50/pax${pnr ? ' · PNR ' + C.escHtml(pnr) : ''}. <strong>Parents:</strong> S$0 hotels/car, <strong>${C.formatSgd(fEachOther)}</strong> fees each.</span>
+        <span>Meals tracked separately in Tricount.</span>
       </div>
 
       <!-- Section A: Addable Fixed Fees / Tickets / JR / Taxes -->
       <div class="card-surface overflow-hidden">
         <div class="p-4 sm:px-5 bg-paper space-y-3">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="font-serif text-xl font-medium text-ink">ZY-Booked Fixed Fees, Tickets &amp; Taxes</h2>
-            <span class="text-xs text-inkSoft">Enter actual Posted S$ once billed, or auto-convert from JPY</span>
+            <h2 class="font-serif text-xl font-medium text-ink">Fixed Fees, Tickets &amp; Taxes</h2>
+            <span class="text-sm text-inkSoft">Enter Posted S$ when billed</span>
           </div>
 
           <form id="add-fixed-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input name="name" type="text" required placeholder="Item name (e.g. Mt. Hakodate Ropeway x5)" class="field-input sm:col-span-4" />
+            <input name="name" type="text" required placeholder="Item name" class="field-input sm:col-span-4" />
             <select name="category" class="field-input sm:col-span-2">
               <option value="Attraction">Attraction</option>
               <option value="Train">Train</option>
@@ -187,7 +187,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="text-xs uppercase tracking-wider text-inkMuted border-t border-stoneLine bg-white">
+              <tr class="text-[13px] uppercase tracking-wider text-inkMuted border-t border-stoneLine bg-white">
                 <th class="py-2.5 px-4 font-semibold">Item</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Posted S$</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Split</th>
@@ -204,13 +204,13 @@
       <!-- Section B: Hotel Occupancy Split (Auto-synced from Hotels tab) -->
       <div class="card-surface overflow-hidden">
         <div class="p-4 sm:px-5 bg-paper flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="font-serif text-xl font-medium text-ink">Hotels Occupancy Split (Auto-Synced)</h2>
-          <span class="text-xs text-inkSoft">Parents pay S$0</span>
+          <h2 class="font-serif text-xl font-medium text-ink">Hotels Split (Auto-Synced)</h2>
+          <span class="text-sm text-inkSoft">Parents pay S$0</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse tabular-nums">
             <thead>
-              <tr class="text-xs uppercase tracking-wider text-inkMuted border-t border-stoneLine">
+              <tr class="text-[13px] uppercase tracking-wider text-inkMuted border-t border-stoneLine">
                 <th class="py-2.5 px-4 font-semibold">Stop</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Room A (3p)</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Room B (2p)</th>
@@ -247,16 +247,16 @@
       <div class="card-surface p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">7-Day Rental Car (Oct 16-22, 100% ZY)</span>
-            ${selCar.isBooked ? `<span class="px-2 py-0.5 rounded-sm text-xs font-medium ${selCar.isPaid ? 'bg-pine text-white border border-pine' : 'bg-pine-light text-pine border border-pine-border'}">${selCar.isPaid ? 'Paid' : 'Booked'}</span>` : ''}
-            ${selCar.ref ? `<span class="text-xs text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
+            <span class="text-[13px] font-semibold uppercase tracking-wider text-inkMuted">Rental Car (Oct 16-22, 100% ZY)</span>
+            ${selCar.isBooked ? `<span class="px-2 py-0.5 rounded-sm text-sm font-medium ${selCar.isPaid ? 'bg-pine text-white border border-pine' : 'bg-pine-light text-pine border border-pine-border'}">${selCar.isPaid ? 'Paid' : 'Booked'}</span>` : ''}
+            ${selCar.ref ? `<span class="text-sm text-inkSoft tabular-nums">Ref ${C.escHtml(selCar.ref)}</span>` : ''}
           </div>
           <div class="text-base font-semibold text-ink">${C.escHtml(selCar.providerName)}${selCar.variantName ? ' · ' + C.escHtml(selCar.variantName) : ''} (${selCar.portal.toUpperCase()})</div>
-          <div class="text-xs text-inkSoft">CY, QY &amp; Parents pay S$0 (fuel, tolls &amp; parking also 100% ZY).</div>
+          <div class="text-sm text-inkSoft">CY, QY &amp; Parents pay S$0 (fuel, tolls &amp; parking also ZY).</div>
         </div>
         <div class="text-right tabular-nums shrink-0">
-          <div class="font-serif text-2xl text-ink">${carSgd > 0 ? C.formatSgd(carSgd) : '-'}</div>
-          <div class="text-xs text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${carJpy > 0 ? ' · ' + C.formatJpy(carJpy) : ''}</div>
+          <div class="font-serif text-2xl sm:text-3xl text-ink">${carSgd > 0 ? C.formatSgd(carSgd) : '-'}</div>
+          <div class="text-sm text-inkMuted">${C.escHtml(selCar.costSourceLabel)}${carJpy > 0 ? ' · ' + C.formatJpy(carJpy) : ''}</div>
         </div>
       </div>
     `;

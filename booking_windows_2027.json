@@ -2135,10 +2135,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 27216,
+          "benchmarkJpy": 28641,
           "defaultLabel": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²) (RO · Member)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Triple Room (Twin + Extra Bed) (29 m²)",
@@ -2174,10 +2177,13 @@
         },
         "2p": {
           "defaultJpy": 25542,
+          "benchmarkJpy": 27150,
           "defaultLabel": "Standard Twin Room (23 m²) (RO · Member)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
@@ -2266,10 +2272,13 @@
       "rooms": {
         "2p": {
           "defaultJpy": 25542,
+          "benchmarkJpy": 27150,
           "defaultLabel": "Standard Twin Room (23 m²) (RO · Member)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-smoking Standard Double (Economy) (21 m²)",
@@ -2335,10 +2344,13 @@
         },
         "1p": {
           "defaultJpy": 24494,
+          "benchmarkJpy": 26753,
           "defaultLabel": "Excel Single (19 m²) (RO · Member)",
           "status": "live",
           "source": "Official (Tokyu Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Excel Single (19 m²)",
@@ -2427,10 +2439,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 137970,
+          "benchmarkJpy": 122850,
           "defaultLabel": "Deluxe Twin 36 m² (BF) · 2N Official total",
           "status": "live",
           "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "2N Official total",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
@@ -2446,10 +2461,13 @@
         },
         "2p": {
           "defaultJpy": 79200,
+          "benchmarkJpy": 68400,
           "defaultLabel": "Hollywood Twin 18 m² (BF) · 2N Official total",
           "status": "live",
           "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "2N Official total",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-Smoking queen room",
@@ -2508,10 +2526,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 121770,
+          "benchmarkJpy": 106650,
           "defaultLabel": "Deluxe Twin 36 m² (RO) · 2N Official total",
           "status": "live",
           "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "2N Official total",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-Smoking Deluxe Twin Room",
@@ -2527,10 +2548,13 @@
         },
         "2p": {
           "defaultJpy": 68400,
+          "benchmarkJpy": 57600,
           "defaultLabel": "Hollywood Twin 18 m² (RO) · 2N Official total",
           "status": "live",
           "source": "Official (Dormy Hotels) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "2N Official total",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Non-Smoking queen room",
@@ -2590,26 +2614,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 69201,
+          "benchmarkJpy": 69201,
           "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · BF)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 38286,
+          "benchmarkJpy": 38286,
           "defaultLabel": "22 m² Standard Twin (2× 120 cm · BF)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 20853,
+          "benchmarkJpy": 20853,
           "defaultLabel": "16 m² Casual Double (BF)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -2638,26 +2671,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 57321,
+          "benchmarkJpy": 57321,
           "defaultLabel": "39 m² 7F Supreme Twin (1-of-1 · RO)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 30366,
+          "benchmarkJpy": 30366,
           "defaultLabel": "22 m² Standard Twin (2× 120 cm · RO)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 16893,
+          "benchmarkJpy": 16893,
           "defaultLabel": "16 m² Casual Double (RO)",
           "status": "estimate",
           "source": "Official DirectIn (Apr 10–12, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -2685,18 +2727,24 @@
       "rooms": {
         "3p": {
           "defaultJpy": 232848,
+          "benchmarkJpy": 232848,
           "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)",
           "status": "estimate",
           "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 159544,
+          "benchmarkJpy": 159544,
           "defaultLabel": "Type AW Japanese-Style Room (65 m² · HB Kaiseki)",
           "status": "estimate",
           "source": "JAPANiCAN (Apr 12–14, 2027 proxy · Type AW)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -2724,10 +2772,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 132000,
+          "benchmarkJpy": 129360,
           "defaultLabel": "Two-Room Jap-West 10+6 Tatami (En-suite Bath) (HB Std Kaiseki)",
           "status": "estimate",
           "source": "Estimate based on May 30–Jun 1, 2027 Official (Tamanoyu 489pro) · window max May 31, 2027",
           "proxyDates": "May 30–Jun 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Japanese-Style Room 10 Tatami (No Bath · Public Onsen)",
@@ -2743,10 +2794,13 @@
         },
         "2p": {
           "defaultJpy": 92400,
+          "benchmarkJpy": 90552,
           "defaultLabel": "Two-Room Jap-West 10+6 Tatami (En-suite Bath) (HB Std Kaiseki)",
           "status": "estimate",
           "source": "Estimate based on May 30–Jun 1, 2027 Official (Tamanoyu 489pro) · window max May 31, 2027",
           "proxyDates": "May 30–Jun 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Japanese-Style Room 10 Tatami (No Bath · Public Onsen)",
@@ -2790,10 +2844,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 148500,
+          "benchmarkJpy": 145530,
           "defaultLabel": "Two-Room Jap-West 10+6 Tatami (En-suite Bath) (HB Wagyu Kaiseki)",
           "status": "estimate",
           "source": "Estimate based on May 30–Jun 1, 2027 Official (Tamanoyu 489pro) · window max May 31, 2027",
           "proxyDates": "May 30–Jun 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Japanese-Style Room 10 Tatami (No Bath · Public Onsen)",
@@ -2809,10 +2866,13 @@
         },
         "2p": {
           "defaultJpy": 103400,
+          "benchmarkJpy": 101332,
           "defaultLabel": "Two-Room Jap-West 10+6 Tatami (En-suite Bath) (HB Wagyu Kaiseki)",
           "status": "estimate",
           "source": "Estimate based on May 30–Jun 1, 2027 Official (Tamanoyu 489pro) · window max May 31, 2027",
           "proxyDates": "May 30–Jun 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Japanese-Style Room 10 Tatami (No Bath · Public Onsen)",
@@ -2856,10 +2916,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 175560,
+          "benchmarkJpy": 169290,
           "defaultLabel": "[Nonokaze Club] Deluxe Japanese-Western room (56m²) (2-4 people) (HB Buffet · Member)",
           "status": "estimate",
           "source": "Estimate based on Aug 30–Sep 1, 2027 Official (Noguchi Kanko) · window max Aug 30, 2027",
           "proxyDates": "Aug 30–Sep 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "[Spa Resort Building] Japanese-Western room with large windows, 2-4 person capacity (36.8 m²)",
@@ -2895,10 +2958,13 @@
         },
         "2p": {
           "defaultJpy": 117040,
+          "benchmarkJpy": 112860,
           "defaultLabel": "[Nonokaze Club] Deluxe Twin (56m²) (1-2 people) (HB Buffet · Member)",
           "status": "estimate",
           "source": "Estimate based on Aug 30–Sep 1, 2027 Official (Noguchi Kanko) · window max Aug 30, 2027",
           "proxyDates": "Aug 30–Sep 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "[Spa Resort Building] Twin room with large windows (36.8 m²)",
@@ -2977,10 +3043,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 175560,
+          "benchmarkJpy": 169290,
           "defaultLabel": "[Nonokaze Club] Deluxe Japanese-Western room (56m²) (2-4 people) (HB Buffet · Member)",
           "status": "estimate",
           "source": "Estimate based on Aug 30–Sep 1, 2027 Official (Noguchi Kanko) · window max Aug 30, 2027",
           "proxyDates": "Aug 30–Sep 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "[Spa Resort Building] Japanese-Western room with large windows, 2-4 person capacity (36.8 m²)",
@@ -3016,10 +3085,13 @@
         },
         "2p": {
           "defaultJpy": 87780,
+          "benchmarkJpy": 96140,
           "defaultLabel": "[Spa Resort Building] Twin room with large windows (36.8 m²) (HB Buffet · Member)",
           "status": "estimate",
           "source": "Estimate based on Aug 30–Sep 1, 2027 Official (Noguchi Kanko) · window max Aug 30, 2027",
           "proxyDates": "Aug 30–Sep 1, 2027",
+          "planTag": "",
+          "regularJpy": 0,
           "options": [
             {
               "name": "[Spa Resort Building] Twin room with large windows (36.8 m²)",
@@ -3099,10 +3171,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 95256,
+          "benchmarkJpy": 140238,
           "defaultLabel": "Corner Twin 33 m² (RO, Member -10%)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member -10%",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Corner Twin Room 33㎡",
@@ -3118,10 +3193,13 @@
         },
         "2p": {
           "defaultJpy": 54918,
+          "benchmarkJpy": 56538,
           "defaultLabel": "Standard Twin 19 m² (RO, Member -10%)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member -10%",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
@@ -3162,10 +3240,13 @@
         },
         "1p": {
           "defaultJpy": 48357,
+          "benchmarkJpy": 49896,
           "defaultLabel": "Comfort Double 16 m² (RO, Member -10%)",
           "status": "live",
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Member -10%",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
@@ -3213,7 +3294,7 @@
       "nights": 3,
       "meal": "ro",
       "status": "partial",
-      "source": "Official (THE GATE HOTEL) Live (2026-12-24) + proxy fallback for closed/unlisted room",
+      "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-24, target room sold out)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
@@ -3228,19 +3309,31 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 81645,
+          "defaultJpy": 0,
+          "benchmarkJpy": 81645,
           "defaultLabel": "31 m² Scenic Hollywood Triple",
-          "status": "estimate",
-          "source": "Official Gate Hotel + JAPANiCAN (Apr 19–22, 2027 proxy)",
+          "status": "sold_out",
+          "source": "Official (THE GATE HOTEL) · Target room sold out (2026-12-24)",
           "proxyDates": "",
-          "options": []
+          "planTag": "",
+          "regularJpy": 0,
+          "options": [
+            {
+              "name": "Essential Force （2 bunk beds）",
+              "total_jpy": 101328,
+              "plan_note": "RO · Lowest Member rate"
+            }
+          ]
         },
         "2p": {
           "defaultJpy": 105982,
+          "benchmarkJpy": 67350,
           "defaultLabel": "Classy Twin Room (Essential Twin sold out · RO Member)",
           "status": "live",
           "source": "Official (THE GATE HOTEL) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Essential Double",
@@ -3284,10 +3377,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 152610,
+          "benchmarkJpy": 138540,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
@@ -3303,10 +3399,13 @@
         },
         "2p": {
           "defaultJpy": 132640,
+          "benchmarkJpy": 117540,
           "defaultLabel": "Standard Twin 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Double (15m²/bed width 140cm)",
@@ -3370,10 +3469,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 173250,
+          "benchmarkJpy": 159210,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
@@ -3389,10 +3491,13 @@
         },
         "2p": {
           "defaultJpy": 146440,
+          "benchmarkJpy": 131340,
           "defaultLabel": "Standard Twin 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Double (15m²/bed width 140cm)",
@@ -3456,10 +3561,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 152610,
+          "benchmarkJpy": 138540,
           "defaultLabel": "Standard Triple 23 m² (RO, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
@@ -3475,10 +3583,13 @@
         },
         "2p": {
           "defaultJpy": 95580,
+          "benchmarkJpy": 92760,
           "defaultLabel": "Double (15m²/bed width 140cm) (RO, Official)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Double (15m²/bed width 140cm)",
@@ -3542,10 +3653,13 @@
       "rooms": {
         "3p": {
           "defaultJpy": 173250,
+          "benchmarkJpy": 159210,
           "defaultLabel": "Standard Triple 23 m² (BF, Member 60d EB)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Standard Twin Room (23 sq m / 2 beds + sofa bed)",
@@ -3561,10 +3675,13 @@
         },
         "2p": {
           "defaultJpy": 109360,
+          "benchmarkJpy": 106500,
           "defaultLabel": "Double (15m²/bed width 140cm) (BF, Official)",
           "status": "live",
           "source": "Official (Fujita Kanko) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
+          "planTag": "Lowest Member rate",
+          "regularJpy": 0,
           "options": [
             {
               "name": "Double (15m²/bed width 140cm)",
@@ -3628,18 +3745,24 @@
       "rooms": {
         "3p": {
           "defaultJpy": 178200,
+          "benchmarkJpy": 178200,
           "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 104520,
+          "benchmarkJpy": 104520,
           "defaultLabel": "17 m² Deluxe Twin (2 separate beds · RO)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3667,18 +3790,24 @@
       "rooms": {
         "3p": {
           "defaultJpy": 191700,
+          "benchmarkJpy": 191700,
           "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 113520,
+          "benchmarkJpy": 113520,
           "defaultLabel": "17 m² Deluxe Twin (2 separate beds · BF)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3706,18 +3835,24 @@
       "rooms": {
         "3p": {
           "defaultJpy": 178200,
+          "benchmarkJpy": 178200,
           "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · RO)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 91020,
+          "benchmarkJpy": 91020,
           "defaultLabel": "12 m² Standard Double (150 cm bed · RO)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3745,18 +3880,24 @@
       "rooms": {
         "3p": {
           "defaultJpy": 191700,
+          "benchmarkJpy": 191700,
           "defaultLabel": "24 m² Connecting Standard Double (2× 12 m² w/ internal door · BF)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 100020,
+          "benchmarkJpy": 100020,
           "defaultLabel": "12 m² Standard Double (150 cm bed · BF)",
           "status": "estimate",
           "source": "Official Super Hotel (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3785,26 +3926,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 200448,
+          "benchmarkJpy": 200448,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 108496,
+          "benchmarkJpy": 108496,
           "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 66816,
+          "benchmarkJpy": 66816,
           "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3833,26 +3983,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 220248,
+          "benchmarkJpy": 220248,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 121696,
+          "benchmarkJpy": 121696,
           "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 73416,
+          "benchmarkJpy": 73416,
           "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3881,26 +4040,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 200448,
+          "benchmarkJpy": 200448,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 96256,
+          "benchmarkJpy": 96256,
           "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 66816,
+          "benchmarkJpy": 66816,
           "defaultLabel": "12 m² Standard Single (140 cm Serta bed · RO)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3929,26 +4097,35 @@
       "rooms": {
         "3p": {
           "defaultJpy": 220248,
+          "benchmarkJpy": 220248,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "2p": {
           "defaultJpy": 109456,
+          "benchmarkJpy": 109456,
           "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 73416,
+          "benchmarkJpy": 73416,
           "defaultLabel": "12 m² Standard Single (140 cm Serta bed · BF)",
           "status": "estimate",
           "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -3976,18 +4153,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 100118,
+          "benchmarkJpy": 100118,
           "defaultLabel": "18.4 m² Economy Twin (RO · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 93415,
+          "benchmarkJpy": 93415,
           "defaultLabel": "15 m² Inside Semi-Double (RO · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4015,18 +4198,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 112232,
+          "benchmarkJpy": 112232,
           "defaultLabel": "18.4 m² Economy Twin (BF · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 99484,
+          "benchmarkJpy": 99484,
           "defaultLabel": "15 m² Inside Semi-Double (BF · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4054,18 +4243,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 93414,
+          "benchmarkJpy": 93414,
           "defaultLabel": "15 m² Inside Semi-Double (RO · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 93415,
+          "benchmarkJpy": 93415,
           "defaultLabel": "15 m² Inside Semi-Double (RO · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4093,18 +4288,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 105524,
+          "benchmarkJpy": 105524,
           "defaultLabel": "15 m² Inside Semi-Double (BF · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 99484,
+          "benchmarkJpy": 99484,
           "defaultLabel": "15 m² Inside Semi-Double (BF · Member)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4132,18 +4333,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 200508,
+          "benchmarkJpy": 200508,
           "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · RO)",
           "status": "estimate",
           "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 119658,
+          "benchmarkJpy": 119658,
           "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · RO)",
           "status": "estimate",
           "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4171,18 +4378,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 215190,
+          "benchmarkJpy": 215190,
           "defaultLabel": "23 m² Twin (JAPANiCAN Live Oct 2027 · BF)",
           "status": "estimate",
           "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 126999,
+          "benchmarkJpy": 126999,
           "defaultLabel": "15 m² Semi-Double (JAPANiCAN Live Oct 2027 · BF)",
           "status": "estimate",
           "source": "JAPANiCAN OTA (Oct 28–31, 2027 snapshot)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4210,18 +4423,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 63374,
+          "benchmarkJpy": 63374,
           "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 63376,
+          "benchmarkJpy": 63376,
           "defaultLabel": "15.1 m² Economy Double (RO · Official proxy)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }
@@ -4249,18 +4468,24 @@
       "rooms": {
         "2p": {
           "defaultJpy": 75486,
+          "benchmarkJpy": 75486,
           "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         },
         "1p": {
           "defaultJpy": 69445,
+          "benchmarkJpy": 69445,
           "defaultLabel": "15.1 m² Economy Double (BF · Official proxy)",
           "status": "estimate",
           "source": "Official Hankyu-Hanshin (Apr 22–25, 2027 proxy)",
           "proxyDates": "",
+          "planTag": "",
+          "regularJpy": 0,
           "options": []
         }
       }

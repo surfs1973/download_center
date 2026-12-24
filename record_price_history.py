@@ -148,7 +148,7 @@ def ingest_hotels(history: Dict[str, Any], bw: Dict[str, Any], fallback_date: st
             pax_store = rooms_store.setdefault(pax_key, {})
 
             def_jpy = rm.get("defaultJpy")
-            if isinstance(def_jpy, (int, float)) and def_jpy > 0:
+            if rm_status != "sold_out" and isinstance(def_jpy, (int, float)) and def_jpy > 0:
                 def_series = pax_store.setdefault(
                     "__default__",
                     {"label": str(rm.get("defaultLabel") or "Auto Target")},
@@ -158,6 +158,8 @@ def ingest_hotels(history: Dict[str, Any], bw: Dict[str, Any], fallback_date: st
                 upsert_point(def_series, probe_date, float(def_jpy), rm_status, rm_proxy)
                 count += 1
 
+            opt_status = "live" if (rm_status == "sold_out" and r.get("windowClosed") is False) else rm_status
+            opt_proxy = "" if opt_status == "live" else rm_proxy
             opts = rm.get("options")
             if isinstance(opts, list):
                 for opt in opts:
@@ -176,7 +178,7 @@ def ingest_hotels(history: Dict[str, Any], bw: Dict[str, Any], fallback_date: st
                     )
                     if opt.get("plan_note"):
                         opt_series["plan"] = str(opt.get("plan_note")).strip()
-                    upsert_point(opt_series, probe_date, float(opt_total), rm_status, rm_proxy)
+                    upsert_point(opt_series, probe_date, float(opt_total), opt_status, opt_proxy)
                     count += 1
 
     history["updated_at_jst"] = str(bw.get("generated_at_jst") or now_jst_stamp())
