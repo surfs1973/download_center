@@ -1,7 +1,7 @@
 {
-  "generated_at_jst": "2026-12-24 20:46 JST",
+  "generated_at_jst": "2026-12-24 21:12 JST",
   "probe_date_jst": "2026-12-24",
-  "elapsed_sec": 150.9,
+  "elapsed_sec": 162.1,
   "hotels": [
     {
       "stop_id": 1,
@@ -1341,37 +1341,44 @@
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 54720
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 67680
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 98100
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10% · Simple"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 126000
             }
           ],
           "room_options_3p": [
@@ -1420,31 +1427,31 @@
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 48357,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 60120
+              "regular_jpy": 53730
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54108,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 66600
+              "regular_jpy": 60120
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54108,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 96660
+              "regular_jpy": 60120
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 59940,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 60120
+              "regular_jpy": 66600
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 86994,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 111780
+              "regular_jpy": 96660
             },
             {
               "name": "Luxury Twin Room 34㎡",
@@ -2133,7 +2140,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2270,7 +2277,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2437,7 +2444,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2524,7 +2531,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2770,7 +2777,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2842,7 +2849,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2914,7 +2921,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3041,7 +3048,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3168,7 +3175,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-22",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3210,42 +3217,49 @@
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
           "planTag": "Member -10% · 2+ Nights",
-          "regularJpy": 0,
+          "regularJpy": 61020,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 49248,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 54720
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54918,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 61020
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 60912,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 67680
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 88290,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 98100
             },
             {
               "name": "Luxury Twin Room 34㎡",
               "total_jpy": 102060,
-              "plan_note": "RO · Member -10% · 2+ Nights"
+              "plan_note": "RO · Member -10% · 2+ Nights",
+              "regular_jpy": 113400
             },
             {
               "name": "Universal Room 35㎡",
               "total_jpy": 113400,
-              "plan_note": "RO · Member -10% · Simple"
+              "plan_note": "RO · Member -10% · Simple",
+              "regular_jpy": 126000
             }
           ]
         },
@@ -3257,37 +3271,37 @@
           "source": "Official (Tokyu Stay) · Live Oct 2027 (2026-12-24)",
           "proxyDates": "",
           "planTag": "Member -10% · 2+ Nights",
-          "regularJpy": 60120,
+          "regularJpy": 53730,
           "options": [
             {
               "name": "Comfort Double Room 16㎡",
               "total_jpy": 48357,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 60120
+              "regular_jpy": 53730
             },
             {
               "name": "Standard Double Room 19㎡",
               "total_jpy": 54108,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 66600
+              "regular_jpy": 60120
             },
             {
               "name": "Standard Twin Room 19㎡",
               "total_jpy": 54108,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 96660
+              "regular_jpy": 60120
             },
             {
               "name": "Hollywood Twin Room 21㎡",
               "total_jpy": 59940,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 60120
+              "regular_jpy": 66600
             },
             {
               "name": "Corner Twin Room 33㎡",
               "total_jpy": 86994,
               "plan_note": "RO · Member -10% · 2+ Nights",
-              "regular_jpy": 111780
+              "regular_jpy": 96660
             },
             {
               "name": "Luxury Twin Room 34㎡",
@@ -3317,7 +3331,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-25",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3384,7 +3398,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3476,7 +3490,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3568,7 +3582,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3660,7 +3674,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-24 20:46 JST",
+      "probedAt": "2026-12-24 21:12 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
