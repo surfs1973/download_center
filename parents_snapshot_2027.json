@@ -1,8 +1,8 @@
 {
   "ok": true,
   "view": "parents",
-  "generated_at_jst": "2026-12-24 21:12 JST",
-  "serverTimeIso": "2026-12-24T12:12:19.063Z",
+  "generated_at_jst": "2026-12-25 01:24 JST",
+  "serverTimeIso": "2026-12-24T16:24:37.644Z",
   "settings": {
     "tripTitle": "Hokkaido + Tokyo 2027",
     "tripDates": "Oct 15 – 31, 2027",
@@ -368,8 +368,8 @@
       "Date": "2027-10-16",
       "DepTime": "",
       "ArrTime": "",
-      "CarrierOrVendor": "Toyota Rent a Car",
-      "FlightOrModel": "W2 Class · Noah / Voxy (Class Assigned) · 7–8 seats (5 adults + 6 suitcases · 2WD)",
+      "CarrierOrVendor": "JR Rent-A-Car Hokkaido (Ekiren)",
+      "FlightOrModel": "WA (8p Noah/Voxy/Serena) · Quick Check-In Prepaid (CDW+NOC Incl.) · 8 seats (5 adults + 6 suitcases · 2WD)",
       "TerminalOrPickup": "",
       "Dropoff": "",
       "Status": "Planned",
