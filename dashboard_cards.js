@@ -81,20 +81,20 @@
   ];
 
   const DEFAULT_STOP_ASSIGNMENTS = {
-    S1_PARENTS: { month: '2027-01', card: 'uob_vs' },
-    S1_BROTHERS: { month: '2027-01', card: 'uob_vs' },
-    S2_PARENTS: { month: '2027-02', card: 'uob_vs' },
-    S2_BROTHERS: { month: '2027-01', card: 'uob_vs' },
-    S3_PARENTS: { month: '2027-05', card: 'uob_vs' },
-    S3_BROTHERS: { month: '2027-05', card: 'uob_ladys' },
-    S4_PARENTS: { month: '2027-02', card: 'trust_freedom' },
-    S4_BROTHERS: { month: '2027-02', card: 'uob_ladys' },
-    S5_PARENTS: { month: '2027-03', card: 'uob_ladys' },
-    S5_BROTHERS: { month: '2027-01', card: 'uob_ladys' },
+    S1_PARENTS: { month: '2027-10', card: 'trust_freedom' },
+    S1_BROTHERS: { month: '2027-10', card: 'uob_ladys' },
+    S2_PARENTS: { month: '2027-10', card: 'trust_freedom' },
+    S2_BROTHERS: { month: '2027-10', card: 'uob_ladys' },
+    S3_PARENTS: { month: '2027-10', card: 'trust_freedom' },
+    S3_BROTHERS: { month: '2027-10', card: 'trust_freedom' },
+    S4_PARENTS: { month: '2027-10', card: 'trust_freedom' },
+    S4_BROTHERS: { month: '2027-10', card: 'trust_freedom' },
+    S5_PARENTS: { month: '2027-10', card: 'trust_freedom' },
+    S5_BROTHERS: { month: '2027-10', card: 'uob_vs' },
     S6_PARENTS: { month: '2027-10', card: 'trust_freedom' },
-    S6_BROTHERS: { month: '2027-10', card: 'trust_freedom' },
+    S6_BROTHERS: { month: '2027-10', card: 'uob_vs' },
     S7_PARENTS: { month: '2027-10', card: 'trust_freedom' },
-    S7_BROTHERS: { month: '2026-12', card: 'uob_vs' },
+    S7_BROTHERS: { month: '2027-10', card: 'trust_freedom' },
   };
 
   const DEFAULT_STOP_META = {
@@ -170,12 +170,16 @@
     if (dropJpy > 0) {
       return { code: 'drop', label: 'Safe · Drop -¥' + Math.round(dropJpy).toLocaleString('en-US'), tone: 'pine-solid', hint: 'Lower live rate; safe to rebook or prepay' };
     }
-    if (cardId === 'trust_freedom' || (cardId === 'uob_ppv' && month === '2027-10')) {
+    if (cardId === 'trust_freedom' || month === '2027-10') {
       return {
         code: 'pay_at_hotel',
         label: 'Pay at Hotel',
         tone: 'sand',
-        hint: cardId === 'trust_freedom' ? '0% FX uncapped; no need to prepay early' : 'Tap at check-in for 4 mpd',
+        hint: cardId === 'trust_freedom'
+          ? '0% FX uncapped; no need to prepay early'
+          : (cardId === 'uob_ppv'
+              ? 'Tap at check-in for 4 mpd'
+              : 'Pay at check-in in Oct 2027 for 4 mpd; no need to prepay early'),
       };
     }
     if (liveMode === 'live' && liveDiffJpy === 0) {
