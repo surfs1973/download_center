@@ -1,8 +1,8 @@
 {
   "ok": true,
   "view": "parents",
-  "generated_at_jst": "2026-12-25 01:24 JST",
-  "serverTimeIso": "2026-12-24T16:24:37.644Z",
+  "generated_at_jst": "2026-12-25 14:50 JST",
+  "serverTimeIso": "2026-12-25T05:50:04.013Z",
   "settings": {
     "tripTitle": "Hokkaido + Tokyo 2027",
     "tripDates": "Oct 15 – 31, 2027",
@@ -368,8 +368,8 @@
       "Date": "2027-10-16",
       "DepTime": "",
       "ArrTime": "",
-      "CarrierOrVendor": "JR Rent-A-Car Hokkaido (Ekiren)",
-      "FlightOrModel": "WA (8p Noah/Voxy/Serena) · Quick Check-In Prepaid (CDW+NOC Incl.) · 8 seats (5 adults + 6 suitcases · 2WD)",
+      "CarrierOrVendor": "Nissan Rent a Car",
+      "FlightOrModel": "W4 · Serena (8 seats) · 8 seats (5 adults + 6 suitcases · 2WD)",
       "TerminalOrPickup": "",
       "Dropoff": "",
       "Status": "Planned",
