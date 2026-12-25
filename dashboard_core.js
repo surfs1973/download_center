@@ -1,5 +1,5 @@
 /**
- * Hokkaido + Tokyo 2027 — Trip Master Dashboard Core Engine
+ * Hokkaido + Tokyo 2027 - Trip Master Dashboard Core Engine
  * Pure data, canonical Mode 2 + Tokyo Twin budget & dual-ledger settlement math,
  * Wanderlog Free parser & Google My Maps KML generator, Parents sanitizer,
  * Live FX loader, and standalone Google Apps Script + Drive attachment client.
@@ -134,7 +134,7 @@
   // PlannedJPY, OnsiteTaxEstJPY, and EstimateSource hydrate from booking_windows_2027.json.rates
   // =========================================================================
   const DEFAULT_HOTEL_BOOKINGS = [
-    // Stop 1 — Haneda Excel Hotel Tokyu (1N, Oct 15-16)
+    // Stop 1 - Haneda Excel Hotel Tokyu (1N, Oct 15-16)
     {
       BookingKey: 'S1_PARENTS', StopID: 1, RateKey: '1A', RatePax: '3p', City: 'Tokyo (Haneda T2)', HotelName: 'Haneda Excel Hotel Tokyu',
       HotelNameJP: '羽田エクセルホテル東急', AddressJP: '〒144-0041 東京都大田区羽田空港3-4-2 第2ターミナル2F',
@@ -163,7 +163,7 @@
       OfficialURL: 'https://book.tokyuhotels.co.jp/booking/result?code=0b6a556ae1463cddac3da4f466983148&checkin=2027%2F10%2F15&checkout=2027%2F10%2F16&adults=2&room_count=1&locale=en&currency=JPY',
       ParentNote: 'Inside Haneda Terminal 2.', Notes: '',
     },
-    // Stop 2 — La Vista Furano Hills (2N, Oct 16-18)
+    // Stop 2 - La Vista Furano Hills (2N, Oct 16-18)
     {
       BookingKey: 'S2_PARENTS', StopID: 2, RateKey: '2A_BF', RatePax: '3p', City: 'Furano / Biei', HotelName: 'La Vista Furano Hills',
       HotelNameJP: '天然温泉 紫雲の湯 ラビスタ富良野ヒルズ', AddressJP: '〒076-0026 北海道富良野市朝日町5-14',
@@ -192,7 +192,7 @@
       OfficialURL: 'https://dormy-hotels.com/reserve/search-plan-room?checkin=2027%2F10%2F16&number_of_nights=2&search_by_tag=plan&keyword=%E5%A4%A9%E7%84%B6%E6%B8%A9%E6%B3%89%20%E7%B4%AB%E9%9B%B2%E3%81%AE%E6%B9%AF%20%E3%83%A9%E3%83%93%E3%82%B9%E3%82%BF%E5%AF%8C%E8%89%AF%E9%87%8E%E3%83%92%E3%83%AB%E3%82%BA&number_of_rooms=1&tags=&brands=&order_by=&stock_check=false&hotelId=246&planId=1195&number_of_adults[]=2&number_of_children_need_futons[]=0&number_of_children_no_need_futons[]=0',
       ParentNote: 'Same hotel as Parents+Sister.', Notes: '',
     },
-    // Stop 3 — Takinoya Bekkan Tamanoyu (2N, Oct 18-20) — CRITICAL SCARCITY
+    // Stop 3 - Takinoya Bekkan Tamanoyu (2N, Oct 18-20) - CRITICAL SCARCITY
     {
       BookingKey: 'S3_PARENTS', StopID: 3, RateKey: '3B_STD', RatePax: '3p', City: 'Noboribetsu', HotelName: 'Takinoya Bekkan Tamanoyu',
       HotelNameJP: '滝乃家別館 玉乃湯', AddressJP: '〒059-0551 北海道登別市登別温泉町31番地',
@@ -221,7 +221,7 @@
       OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
       ParentNote: 'Same cozy 24-room ryokan.', Notes: 'Toggle FallbackUsed if booked regular room (using public bath).',
     },
-    // Stop 4 — The Lake View Toya Nonokaze Resort (2N, Oct 20-22)
+    // Stop 4 - The Lake View Toya Nonokaze Resort (2N, Oct 20-22)
     {
       BookingKey: 'S4_PARENTS', StopID: 4, RateKey: '4A', RatePax: '3p', City: 'Lake Toya', HotelName: 'The Lake View Toya Nonokaze Resort',
       HotelNameJP: 'ザ レイクビューTOYA 乃の風リゾート', AddressJP: '〒049-5721 北海道虻田郡洞爺湖町洞爺湖温泉29-1',
@@ -250,7 +250,7 @@
       OfficialURL: 'https://book.noguchi-g.com/booking/result?code=2e3b7560ba862e0c2aee8924912b97ae&checkin=2027%2F10%2F20&checkout=2027%2F10%2F22&adults=2&room_count=1&locale=en&currency=JPY',
       ParentNote: '56 m² Nonokaze Club Deluxe Twin.', Notes: '',
     },
-    // Stop 5 — TOKYU STAY Hakodate-Asaichi Akari no Yu (3N, Oct 22-25)
+    // Stop 5 - TOKYU STAY Hakodate-Asaichi Akari no Yu (3N, Oct 22-25)
     {
       BookingKey: 'S5_PARENTS', StopID: 5, RateKey: '5A', RatePax: '3p', City: 'Hakodate', HotelName: 'TOKYU STAY Hakodate-Asaichi Akari no Yu',
       HotelNameJP: '東急ステイ函館朝市 灯の湯', AddressJP: '〒040-0064 北海道函館市大手町22-1-1',
@@ -279,7 +279,7 @@
       OfficialURL: 'https://reservation.tokyustay.co.jp/en?areaId=241&hotelCode=96eddbf21f9513b9cd91ca04a60da74e&numberRoomGuest=0%255Bindex%255D%3D1%260%255BnumberOfAdult%255D%3D2%260%255BnumberOfChildren%255D%3D0&checkIn=2027-10-22&checkOut=2027-10-25',
       ParentNote: '19 m² Standard Twin with washer-dryer.', Notes: 'Book 2+ Nights Member Rate (-10%) on Official.',
     },
-    // Stop 6 — THE GATE HOTEL Sapporo by HULIC (3N, Oct 25-28)
+    // Stop 6 - THE GATE HOTEL Sapporo by HULIC (3N, Oct 25-28)
     {
       BookingKey: 'S6_PARENTS', StopID: 6, RateKey: '6A', RatePax: '3p', City: 'Sapporo', HotelName: 'THE GATE HOTEL Sapporo by HULIC',
       HotelNameJP: 'ザ・ゲートホテル札幌 by HULIC', AddressJP: '〒060-0003 北海道札幌市中央区北3条西3丁目1-44',
@@ -308,7 +308,7 @@
       OfficialURL: 'https://go-gate-hotel.reservation.jp/en/hotels/gate-sapporo/rooms?checkin_date=20271025&checkout_date=20271028&adults=2&children=0&rooms=1&currency=JPY',
       ParentNote: '26 m² Essential Twin.', Notes: '',
     },
-    // Stop 7 — Hotel Gracery Ginza (3N, Oct 28-31) [Locked In]
+    // Stop 7 - Hotel Gracery Ginza (3N, Oct 28-31) [Locked In]
     {
       BookingKey: 'S7_PARENTS', StopID: 7, RateKey: '7A_twin_ro', RatePax: '3p', City: 'Tokyo (Ginza)', HotelName: STOP7_PRESETS['7A'].hotelName,
       HotelNameJP: STOP7_PRESETS['7A'].hotelNameJP, AddressJP: STOP7_PRESETS['7A'].addressJP,
@@ -545,7 +545,7 @@
    *  - myTotalRoomJpy     = eachBrotherRoomJpy + parentsRoomJpy
    *  - siblingPoolRoomJpy = sisterRoomJpy + 2 * eachBrotherRoomJpy (=== D + T / 3)
    *
-   * Onsite tax formula (per room occupancy — pTaxJPY = 3 * t_T, bTaxJPY = 2 * t_D):
+   * Onsite tax formula (per room occupancy - pTaxJPY = 3 * t_T, bTaxJPY = 2 * t_D):
    *  - sisterTaxJpy       = pTaxJPY / 3 (= t_T)
    *  - eachBrotherTaxJpy  = bTaxJPY / 2 (= t_D)
    *  - parentsTaxJpy      = (2 * pTaxJPY) / 3 (= 2 * t_T)
@@ -2280,13 +2280,13 @@
 
       let time = '';
       let body = ln;
-      const mTime = ln.match(/^(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)\s*[-–—:]?\s*(.+)$/);
+      const mTime = ln.match(/^(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)\s*[-\u2013\u2014:]?\s*(.+)$/);
       if (mTime) {
         time = mTime[1].trim();
         body = mTime[2].trim();
       }
 
-      const parts = body.split(/\s+[—–|]\s+|\s+-\s+/);
+      const parts = body.split(/\s+[\u2014\u2013|]\s+|\s+-\s+/);
       const name = (parts[0] || '').replace(/^[•*\d.\s-]+/, '').trim();
       const note = parts.slice(1).join(' · ').trim();
       if (!name || name.length < 2) return;
@@ -2318,7 +2318,7 @@
       '<kml xmlns="http://www.opengis.net/kml/2.2">',
       '<Document>',
       `  <name>${escapeXml(tripTitle || 'Hokkaido + Tokyo 2027')}</name>`,
-      '  <description>Import into FREE Google My Maps (mymaps.google.com) — zero Wanderlog Pro needed</description>',
+      '  <description>Import into FREE Google My Maps (mymaps.google.com) - zero Wanderlog Pro needed</description>',
     ];
     colors.forEach((c, idx) => {
       lines.push(`  <Style id="s${idx}"><IconStyle><color>${c}</color><scale>1.1</scale></IconStyle></Style>`);
@@ -2358,7 +2358,7 @@
 
   function buildWanderlogEmailSummary(hotelBookings, flightsTransport) {
     const lines = [
-      'Subject: Hokkaido + Tokyo 2027 — Flights & Hotels (Forward to plans@wanderlog.com)',
+      'Subject: Hokkaido + Tokyo 2027 - Flights & Hotels (Forward to plans@wanderlog.com)',
       '',
       '=== FLIGHTS ===',
     ];
@@ -3042,7 +3042,7 @@
    * Respects:
    *   1. Booked rooms / ActualJPY (never overwritten)
    *   2. User-locked custom PlannedJPY overrides (mode: 'manual')
-   *   3. User-picked substitute Official rooms (mode: 'option') — tracks THAT room's live nightly price!
+   *   3. User-picked substitute Official rooms (mode: 'option') - tracks THAT room's live nightly price!
    */
   function applyLiveOfficialPricesToUnbooked(hotelBookings, bwJson, stop7ActiveCode, roomOverrides) {
     if (!Array.isArray(hotelBookings)) return hotelBookings;

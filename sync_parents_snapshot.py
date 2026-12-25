@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hokkaido + Tokyo 2027 — Zero-Cost Parents View Snapshot Publisher
+Hokkaido + Tokyo 2027 - Zero-Cost Parents View Snapshot Publisher
 
 Fetches the server-sanitized `?action=parents` JSON payload from the private
 Google Apps Script endpoint (supplied via env var DASHBOARD_APPS_SCRIPT_URL in
@@ -215,59 +215,6 @@ def _apply_hotel_room_overrides(safe_hotels: list, overrides_raw):
             h["RoomType"] = strip_currency(ov["optionName"])
 
 
-def _apply_flight_selection(safe_transport: list, flight_sel_raw, flight_win: dict):
-    if not isinstance(flight_win, dict) or not isinstance(flight_win.get("legs"), list):
-        return
-    sel = _safe_json_loads(flight_sel_raw, {})
-    if sel.get("mode") == "manual":
-        return
-    picked_legs = sel.get("legs") if isinstance(sel.get("legs"), dict) else {}
-
-    by_leg_id = {str(t.get("LegID") or ""): t for t in safe_transport}
-    for leg in flight_win.get("legs") or []:
-        leg_id = str(leg.get("leg_id") or "")
-        row = by_leg_id.get(leg_id)
-        if not row:
-            continue
-        if row.get("Status") == "Confirmed" and row.get("FlightOrModel"):
-            continue
-        opts = [o for o in (leg.get("options") or []) if isinstance(o, dict)]
-        if not opts:
-            continue
-        want_id = str(picked_legs.get(leg_id) or "")
-        opt = next((o for o in opts if str(o.get("option_id") or "") == want_id), None) if want_id else None
-        if not opt:
-            opt = next((o for o in opts if o.get("is_base")), None) or opts[0]
-
-        dep_code = str(opt.get("dep_airport") or leg.get("origin") or "").upper()
-        arr_code = str(opt.get("arr_airport") or leg.get("destination") or "").upper()
-        dep_city = AIRPORT_CITY_MAP.get(dep_code, dep_code)
-        arr_city = AIRPORT_CITY_MAP.get(arr_code, arr_code)
-        if dep_city and arr_city:
-            row["Route"] = f"{dep_city} → {arr_city}"
-
-        dep_tz = f" {opt['dep_tz']}" if opt.get("dep_tz") else ""
-        arr_tz = f" {opt['arr_tz']}" if opt.get("arr_tz") else ""
-        next_day = " (+1d)" if opt.get("next_day") else ""
-        if opt.get("dep_time"):
-            row["DepTime"] = strip_currency(f"{opt['dep_time']}{dep_tz}")
-        if opt.get("arr_time"):
-            row["ArrTime"] = strip_currency(f"{opt['arr_time']}{arr_tz}{next_day}")
-
-        parts = [str(opt.get("flight_number") or opt.get("option_id") or "").strip()]
-        if opt.get("aircraft"):
-            parts.append(str(opt["aircraft"]).strip())
-        dur = f" ({opt['duration']})" if opt.get("duration") else ""
-        row["FlightOrModel"] = strip_currency(f"{' · '.join(p for p in parts if p)}{dur}")
-
-        if opt.get("carrier"):
-            row["CarrierOrVendor"] = clean_carrier(opt["carrier"])
-        if opt.get("dep_terminal"):
-            row["TerminalOrPickup"] = strip_currency(opt["dep_terminal"])
-        if opt.get("arr_terminal"):
-            row["Dropoff"] = strip_currency(opt["arr_terminal"])
-
-
 def _apply_car_selection(safe_transport: list, car_pick_raw, car_win: dict):
     if not isinstance(car_win, dict) or not isinstance(car_win.get("providers"), dict):
         return
@@ -307,14 +254,14 @@ def _apply_car_selection(safe_transport: list, car_pick_raw, car_win: dict):
 
     prov_name = clean_carrier(prov.get("name") or pid)
     var_name = clean_carrier(chosen.get("name") or "")
-    seats = strip_currency(chosen.get("seats") or "7–8 seats")
+    seats = strip_currency(chosen.get("seats") or "7-8 seats")
     if prov_name:
         car_row["CarrierOrVendor"] = prov_name
     if var_name:
         car_row["FlightOrModel"] = strip_currency(f"{var_name} · {seats} (5 adults + 6 suitcases · 2WD)")
 
 
-def sanitize_payload(raw: dict, selection_settings: dict = None, flight_win: dict = None, car_win: dict = None) -> dict:
+def sanitize_payload(raw: dict, selection_settings: dict = None, car_win: dict = None) -> dict:
     if not isinstance(raw, dict) or not raw.get("ok") or raw.get("view") != "parents":
         raise ValueError("Apps Script did not return a valid { ok: true, view: 'parents' } payload")
 

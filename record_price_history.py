@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Hokkaido + Tokyo 2027 — Price History Recorder & Git Backfill Utility
+Hokkaido + Tokyo 2027 - Price History Recorder & Git Backfill Utility
 =====================================================================
 Maintains `price_history_2027.json` as an append-only, JST-date-deduplicated
 time-series registry for:
-  1. All locked hotel rate keys & EVERY individual Official room option (`3p` & `2p`)
+  1. All locked/candidate hotel rate keys & EVERY individual Official room option (`3p` & `2p`)
      from `booking_windows_2027.json`
   2. All 5 car rental providers (`best_jp`, `best_en`) & EVERY scraped vehicle variant
      from `car_rental_windows_2027.json`
-  3. SIA Multi-City Economy Value 5-adult base fare from `flight_windows_2027.json`
 
 Every data point stores `{ "d": "YYYY-MM-DD", "v": <number>, "s": "live"|"estimate", "p": "<proxyDates>" }`
 so the Dashboard can strictly separate LIVE Oct 2027 ATH/ATL baselines from sliding
@@ -260,36 +259,12 @@ def ingest_cars(history: Dict[str, Any], cw: Dict[str, Any], fallback_date: str 
     return count
 
 
-def ingest_flights(history: Dict[str, Any], fw: Dict[str, Any], fallback_date: str = "") -> int:
-    """Ingest SIA Multi-City Economy Value 5-adult base fare from `flight_windows_2027.json`."""
-    base_sgd = fw.get("base_total_sgd")
-    if not isinstance(base_sgd, (int, float)) or base_sgd <= 0:
-        return 0
-    probe_date = str(fw.get("probe_date_sgt") or fallback_date or today_jst_date()).strip()[:10]
-    src_mode = str(fw.get("source_mode") or "").lower()
-    st = "live" if src_mode == "live_probe" else "estimate"
-
-    flights_store = history.setdefault("flights", {})
-    base_series = flights_store.setdefault(
-        "base_5pax",
-        {
-            "label": "SIA Multi-City Economy Value (5 Adults · Base)",
-            "currency": str(fw.get("currency") or "SGD"),
-            "points": [],
-        },
-    )
-    upsert_point(base_series, probe_date, float(base_sgd), st, "")
-    history["updated_at_jst"] = str(fw.get("generated_at_jst") or now_jst_stamp())
-    return 1
-
-
 def backfill_from_git(history: Dict[str, Any], repo_dir: Path) -> Dict[str, int]:
-    """Replay historical git commits of the 3 SSOT JSONs in chronological order."""
-    totals = {"hotels": 0, "cars": 0, "flights": 0}
+    """Replay historical git commits of the active SSOT JSONs in chronological order."""
+    totals = {"hotels": 0, "cars": 0}
     specs = [
         ("booking_windows_2027.json", ingest_hotels, "hotels"),
         ("car_rental_windows_2027.json", ingest_cars, "cars"),
-        ("flight_windows_2027.json", ingest_flights, "flights"),
     ]
     for fname, fn, key in specs:
         try:
@@ -321,11 +296,10 @@ def backfill_from_git(history: Dict[str, Any], repo_dir: Path) -> Dict[str, int]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Record daily hotel, car, and flight prices into price_history_2027.json")
+    parser = argparse.ArgumentParser(description="Record daily hotel and car rental prices into price_history_2027.json")
     parser.add_argument("--out", default=str(DEFAULT_HISTORY_PATH), help="Output price history JSON path")
     parser.add_argument("--hotels", help="Path to booking_windows_2027.json to ingest")
     parser.add_argument("--cars", help="Path to car_rental_windows_2027.json to ingest")
-    parser.add_argument("--flights", help="Path to flight_windows_2027.json to ingest")
     parser.add_argument("--backfill-git", action="store_true", help="Backfill history from existing git commits in repo")
     args = parser.parse_args()
 
@@ -335,7 +309,7 @@ def main() -> int:
 
     if args.backfill_git:
         bf = backfill_from_git(history, SCRIPT_DIR)
-        print(f"[BACKFILL] Replayed git commits: hotels={bf['hotels']} pts, cars={bf['cars']} pts, flights={bf['flights']} pts")
+        print(f"[BACKFILL] Replayed git commits: hotels={bf['hotels']} pts, cars={bf['cars']} pts")
         total_ingested += sum(bf.values())
 
     if args.hotels:
@@ -350,13 +324,6 @@ def main() -> int:
         if p.exists():
             n = ingest_cars(history, json.loads(p.read_text(encoding="utf-8")))
             print(f"[OK] Recorded {n} car variant price point(s) from {p.name}")
-            total_ingested += n
-
-    if args.flights:
-        p = Path(args.flights)
-        if p.exists():
-            n = ingest_flights(history, json.loads(p.read_text(encoding="utf-8")))
-            print(f"[OK] Recorded {n} flight price point(s) from {p.name}")
             total_ingested += n
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

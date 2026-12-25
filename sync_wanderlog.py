@@ -211,15 +211,15 @@ def parse_wanderlog_text(raw_text):
             continue
 
         # Extract optional time prefix like "09:30" or "9:30 AM"
-        m_time = re.match(r"^(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)\s*[-–—:]?\s*(.+)$", ln)
+        m_time = re.match(r"^(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)\s*[-\u2013\u2014:]?\s*(.+)$", ln)
         time_str = ""
         body = ln
         if m_time:
             time_str = m_time.group(1).strip()
             body = m_time.group(2).strip()
 
-        # Heuristic: split "Place Name — note" or "Place Name: note"
-        parts = re.split(r"\s+[—–|]\s+|\s+-\s+", body, maxsplit=1)
+        # Heuristic: split "Place Name - note" or "Place Name | note"
+        parts = re.split(r"\s+[\u2014\u2013|]\s+|\s+-\s+", body, maxsplit=1)
         name = parts[0].strip("•*-0123456789. \t")
         note = parts[1].strip() if len(parts) > 1 else ""
         if not name or len(name) < 2:

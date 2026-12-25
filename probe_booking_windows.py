@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hokkaido + Tokyo 2027 — Nightly Official & OTA Rolling Booking-Window & Room-Rate Scraper
+Hokkaido + Tokyo 2027 - Nightly Official & OTA Rolling Booking-Window & Room-Rate Scraper
 Designed to run both locally and nightly via GitHub Actions (.github/workflows/weekly_trip_sync.yml).
 
 Probes ONLY our 7 locked-in hotels (+ La Vista RO plan on the same Stop 2 hotel):
@@ -623,7 +623,7 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
     lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
     want_bf = str(meal).upper() == "BF"
 
-    # 1. Dormy Hotels (Stop 2 La Vista Furano — 2A_BF & 2A_RO): calendar displays per-person per-night rates
+    # 1. Dormy Hotels (Stop 2 La Vista Furano - 2A_BF & 2A_RO): calendar displays per-person per-night rates
     if engine == "dormy":
         is_ro = (hotel_code == "2A_RO") or (not want_bf and hotel_code != "2A_BF")
         meal_tag = "RO" if is_ro else "BF"
@@ -663,7 +663,7 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
             return total, f"{room_lbl} · {nights}N Official total"
         return None, ""
 
-    # 2. DirectIn Classic / d-reserve.jp (Stop 2B Furano Natulux — both RO & BF on same page!)
+    # 2. DirectIn Classic / d-reserve.jp (Stop 2B Furano Natulux - both RO & BF on same page!)
     if engine == "d_reserve":
         blocks = _d_reserve_room_blocks(lines)
         meal_tag = "BF" if want_bf else "RO"
@@ -1664,7 +1664,7 @@ def probe_tamanoyu_489pro_official(driver, target_ci, nights=2):
         "proxy_checkout": proxy_co.isoformat() if proxy_co else "",
         "verified_date_echo": bool(max_end),
         "partial_sold_out": False,
-        "ui_hint": "Japanese 489pro official engine — only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
+        "ui_hint": "Japanese 489pro official engine - only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
         "open_now_2p": open_now,
         "open_now_3p": open_now,
         "last_bookable_date": max_end.isoformat() if max_end else None,
@@ -1858,15 +1858,15 @@ def _channel_meta(ch_name, engine, open_now, last_bookable, partial_sold_out):
     label = re.sub(r"^Official\s*\(([^)]+)\)$", r"\1 Official", ch_name).strip()
     if engine == "ikyu":
         state = "CHECK_MANUALLY"
-        hint = "Cloud IP blocked by Ikyu WAF — open directly in your browser"
+        hint = "Cloud IP blocked by Ikyu WAF - open directly in your browser"
     elif open_now:
         state = "VERIFIED_OPEN"
         if engine == "tokyustay":
-            hint = "Dates pre-filled — click the SEARCH button on Tokyu Stay's page to load rooms"
+            hint = "Dates pre-filled - click the SEARCH button on Tokyu Stay's page to load rooms"
         elif engine == "japanican" and partial_sold_out:
-            hint = "Partial availability — some room types show sold out; verify exact room type before booking"
+            hint = "Partial availability - some room types show sold out; verify exact room type before booking"
         elif engine == "dormy":
-            hint = "Official Dormy Hotels search — verify exact room & meal plan on page"
+            hint = "Official Dormy Hotels search - verify exact room & meal plan on page"
         else:
             hint = ""
     elif last_bookable:
@@ -1874,7 +1874,7 @@ def _channel_meta(ch_name, engine, open_now, last_bookable, partial_sold_out):
         hint = ""
     else:
         state = "CHECK_MANUALLY"
-        hint = "Could not verify horizon automatically — open link directly to check"
+        hint = "Could not verify horizon automatically - open link directly to check"
     return ch_type, label, state, hint
 
 
@@ -2211,7 +2211,7 @@ def push_radar_to_apps_script(api_url, payload):
                 "ItemID": f"RAD_H_{h['code']}",
                 "Category": "Hotel",
                 "StopID": str(h["stop_id"]),
-                "Title": f"{h['hotel']}{' (Stop 7 Candidate — 2 Baths)' if h.get('is_candidate') else ''}",
+                "Title": f"{h['hotel']}{' (Stop 7 Candidate - 2 Baths)' if h.get('is_candidate') else ''}",
                 "RoomTarget": f"Parents+Sis: {h['rooms_target']['parents_sister_3p']} · Bros: {h['rooms_target']['brothers_2p']}",
                 "Channel": f"{primary.get('channel', 'Official')} ({h.get('member_program', '')})",
                 "ChannelURL": primary.get("booking_url_3p") or primary.get("booking_url_2p") or "",
@@ -2898,7 +2898,7 @@ def main():
         "rental_car": toyota_res,
         "flights": {
             "status": "OPEN_NOW",
-            "summary": "Multi-city Economy Value (SQ 634 / NH 53 / NH 54 / SQ 633) — S$1,399.50/adult quoted 10 Nov 2026",
+            "summary": "Multi-city Economy Value (SQ 634 / NH 55 / NH 54 / SQ 633) - S$1,399.50/adult quoted 10 Nov 2026",
             "earliest_open_sgt": "OPEN NOW",
         },
         "rail": {

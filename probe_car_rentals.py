@@ -4,11 +4,11 @@ Hokkaido 2027 Dedicated Rental Car Booking-Window & EN-vs-JP Price Probe
 ======================================================================
 Probes the 5 official rental-car providers with drop-off branches right beside
 JR Hakodate Station (1–3 min walk to TOKYU STAY Hakodate-Asaichi):
-  1. Toyota Rent a Car  (EN + JP) — New Chitose Airport Poplar (61201/002) → Hakodate Station (61301/003)
-  2. ORIX Rent-A-Car    (EN + JP) — New Chitose Airport (shops_pk=1)       → Hakodate Ekimae (shops_pk=11)
-  3. JR Hokkaido Ekiren (EN + JP) — New Chitose Airport (122000)           → Hakodate Office (141000)
-  4. Nissan Rent a Car  (EN + JP) — New Chitose Airport                    → Hakodate Station (3B4C1)
-  5. Nippon Rent-A-Car  (EN + JP) — New Chitose Airport (810034)           → Hakodate Station (810551)
+  1. Toyota Rent a Car  (EN + JP) - New Chitose Airport Poplar (61201/002) → Hakodate Station (61301/003)
+  2. ORIX Rent-A-Car    (EN + JP) - New Chitose Airport (shops_pk=1)       → Hakodate Ekimae (shops_pk=11)
+  3. JR Hokkaido Ekiren (EN + JP) - New Chitose Airport (122000)           → Hakodate Office (141000)
+  4. Nissan Rent a Car  (EN + JP) - New Chitose Airport                    → Hakodate Station (3B4C1)
+  5. Nippon Rent-A-Car  (EN + JP) - New Chitose Airport (810034)           → Hakodate Station (810551)
 
 Target Stay:
   Pickup: 2027-10-16 10:30 JST (after ANA NH 53 lands 09:30 at CTS)
@@ -218,7 +218,7 @@ def probe_toyota_en():
         txt = d.execute_script("return document.body ? document.body.innerText : '';") or ""
         lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
 
-        # Parse W2, W3, W4 class-level cards (exclude W1 6-seat Sienta — too small for 5 adults + 6 suitcases)
+        # Parse W2, W3, W4 class-level cards (exclude W1 6-seat Sienta - too small for 5 adults + 6 suitcases)
         class_prices = {}
         for cls_code in ("W2", "W3", "W4"):
             idx = next((i for i, ln in enumerate(lines) if ln.startswith(f"{cls_code} Class")), None)
@@ -1793,7 +1793,7 @@ def _probe_nippon_portal(portal: str):
             end = dedup[idx + 1][0] if idx + 1 < len(dedup) else len(txt)
             seg = txt[pos:end]
             if code == "compact":
-                continue  # Exclude Compact Minivan (Sienta 7p) — too small for 5 adults + 6 suitcases
+                continue  # Exclude Compact Minivan (Sienta 7p) - too small for 5 adults + 6 suitcases
 
             def extract_pair(chunk):
                 nums = [int(x.replace(",", "")) for x in re.findall(r"(\d{2,3},\d{3})\s*(?:yen|円)", chunk, re.I)]

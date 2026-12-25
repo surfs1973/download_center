@@ -63,6 +63,93 @@
     return 'bg-sand text-inkSoft border border-stoneLine';
   }
 
+  function computeStop7AltWatch(stopRooms, bwJson, probe, fx) {
+    const rate7c = bwJson && bwJson.rates && bwJson.rates['7C_twin_ro'];
+    if (!rate7c || !rate7c.rooms || !Array.isArray(stopRooms)) return null;
+    const pRoom = stopRooms.find((r) => r.is3p);
+    const bRoom = stopRooms.find((r) => !r.is3p);
+    if (!pRoom || !bRoom) return null;
+
+    const g3 = Math.round(Number(pRoom.effectiveJpy) || 0);
+    const g2 = Math.round(Number(bRoom.effectiveJpy) || 0);
+    if (g3 <= 0 || g2 <= 0) return null;
+    const gTot = g3 + g2;
+
+    const r3 = rate7c.rooms['3p'];
+    const r2 = rate7c.rooms['2p'];
+    const s3 = (r3 && String(r3.status || '').toLowerCase() === 'live' && Number(r3.defaultJpy) > 0) ? Math.round(Number(r3.defaultJpy)) : 0;
+    const s2 = (r2 && String(r2.status || '').toLowerCase() === 'live' && Number(r2.defaultJpy) > 0) ? Math.round(Number(r2.defaultJpy)) : 0;
+    if (s3 === 0 && s2 === 0) return null;
+    const sTot = (s3 > 0 && s2 > 0) ? (s3 + s2) : 0;
+
+    // Dynamic thresholds anchored to current locked Gracery baseline (auto-rebalances on rebook)
+    const qySafe3pMax = Math.round(g3 * 1.015);
+    const hybridWatch2pMax = Math.round(g2 * 0.72);
+
+    const diff3pJpy = s3 > 0 ? (s3 - g3) : null;
+    const diff2pJpy = s2 > 0 ? (s2 - g2) : null;
+    const diffTotJpy = sTot > 0 ? (sTot - gTot) : null;
+    const qyDeltaJpy = s3 > 0 ? Math.round((s3 - g3) / 3) : null;
+    const qyDeltaSgd = qyDeltaJpy !== null ? Math.round((qyDeltaJpy / (fx || 124.25)) * 100) / 100 : null;
+
+    let tier = 'hold';
+    let badgeTone = 'sand';
+    let badgeLabel = 'Tracking Live';
+    if (sTot > 0 && sTot < gTot && s3 <= qySafe3pMax) {
+      tier = 'qy_safe';
+      badgeTone = 'pine-solid';
+      badgeLabel = 'QY-Safe Switch (-¥' + Math.round(gTot - sTot).toLocaleString('en-US') + ')';
+    } else if (sTot > 0 && sTot < gTot && s3 > qySafe3pMax) {
+      tier = 'qy_trap';
+      badgeTone = 'amber';
+      badgeLabel = 'QY Trap (+¥' + Math.round(s3 - g3).toLocaleString('en-US') + ' on 3p)';
+    } else if (s2 > 0 && s2 <= hybridWatch2pMax) {
+      tier = 'hybrid_watch';
+      badgeTone = 'amber';
+      badgeLabel = '2p Reset · Check Hybrid';
+    } else if (sTot > 0) {
+      badgeLabel = (sTot >= gTot ? '+' : '-') + '¥' + Math.round(Math.abs(sTot - gTot)).toLocaleString('en-US') + ' vs. Gracery';
+    }
+
+    const altOff = probe && probe.alternate && probe.alternate.official;
+    const url3p = altOff && isSafeUrl(altOff.url3p || altOff.url2p) ? (altOff.url3p || altOff.url2p) : '';
+    const url2p = altOff && isSafeUrl(altOff.url2p || altOff.url3p) ? (altOff.url2p || altOff.url3p) : '';
+
+    return {
+      rateKey: '7C_twin_ro',
+      g3, g2, gTot,
+      s3, s2, sTot,
+      qySafe3pMax, hybridWatch2pMax,
+      diff3pJpy, diff2pJpy, diffTotJpy,
+      qyDeltaJpy, qyDeltaSgd,
+      tier, badgeTone, badgeLabel,
+      url3p, url2p,
+    };
+  }
+
+  function buildCombinedHistorySeries(priceHistory, rateKey) {
+    const h = priceHistory && priceHistory.hotels && priceHistory.hotels[rateKey];
+    const p3 = (h && h.rooms && h.rooms['3p'] && h.rooms['3p'].__default__ && Array.isArray(h.rooms['3p'].__default__.points))
+      ? h.rooms['3p'].__default__.points : [];
+    const p2 = (h && h.rooms && h.rooms['2p'] && h.rooms['2p'].__default__ && Array.isArray(h.rooms['2p'].__default__.points))
+      ? h.rooms['2p'].__default__.points : [];
+    const map2 = {};
+    p2.forEach((pt) => { if (pt && pt.d && Number(pt.v) > 0) map2[pt.d] = pt; });
+    const joined = [];
+    p3.forEach((pt) => {
+      if (pt && pt.d && Number(pt.v) > 0 && map2[pt.d]) {
+        joined.push({
+          d: pt.d,
+          v: Math.round(Number(pt.v) + Number(map2[pt.d].v)),
+          s: (pt.s === 'live' && map2[pt.d].s === 'live') ? 'live' : 'estimate',
+          p: pt.p || map2[pt.d].p || '',
+        });
+      }
+    });
+    joined.sort((a, b) => String(a.d).localeCompare(String(b.d)));
+    return { label: 'Sotetsu Sanchome (3p + 2p Combined)', points: joined };
+  }
+
   function render(container, app) {
     const C = root.TripDashboardCore;
     const K = root.DashboardCards;
@@ -445,6 +532,77 @@
       const allLocked = stopRooms.every((r) => r.locked);
       const statusLabel = allLocked ? 'Locked' : meta.windowNote;
 
+      let altWatchHtml = '';
+      if (sid === 7 && stop7Code === '7A') {
+        const aw = computeStop7AltWatch(stopRooms, st.bookingWindows, probe, fx);
+        if (aw) {
+          const awChartOpen = ui.expandedChartKey === 'ALT_7C';
+          const awCanvasId = 'chart-ALT_7C';
+          let awHist = null;
+          if (awChartOpen && st.priceHistory) {
+            awHist = buildCombinedHistorySeries(st.priceHistory, aw.rateKey);
+            if (awHist.points.length >= 2) {
+              pendingCharts.push({
+                canvasId: awCanvasId,
+                points: awHist.points,
+                fx,
+                lockedValue: aw.gTot,
+                labelText: 'Sotetsu 3p+2p',
+              });
+            }
+          }
+          const qyStr = aw.qyDeltaSgd !== null
+            ? (aw.qyDeltaSgd <= 0
+              ? `QY -${C.formatSgd(Math.abs(aw.qyDeltaSgd))}`
+              : `QY +${C.formatSgd(aw.qyDeltaSgd)}`)
+            : '';
+          const qyCls = (aw.qyDeltaSgd !== null && aw.qyDeltaSgd <= 0) ? 'text-pine font-semibold' : (aw.qyDeltaSgd !== null && aw.tier === 'qy_trap' ? 'text-amberWarm font-semibold' : 'text-inkSoft');
+          const d2Str = aw.diff2pJpy !== null
+            ? `(${aw.diff2pJpy <= 0 ? '-' : '+'}${C.formatJpy(Math.abs(aw.diff2pJpy))})`
+            : '';
+          const dTotStr = aw.diffTotJpy !== null
+            ? `(${aw.diffTotJpy <= 0 ? '-' : '+'}${C.formatJpy(Math.abs(aw.diffTotJpy))} vs. Gracery)`
+            : '';
+          const awMetrics = [];
+          if (aw.s3 > 0) awMetrics.push(`3p ${C.formatJpy(aw.s3)} <span class="${qyCls}">(${C.escHtml(qyStr)})</span>`);
+          if (aw.s2 > 0) awMetrics.push(`2p ${C.formatJpy(aw.s2)} ${C.escHtml(d2Str)}`);
+          if (aw.sTot > 0) awMetrics.push(`Total <strong class="text-ink">${C.formatJpy(aw.sTot)}</strong> ${C.escHtml(dTotStr)}`);
+
+          const awLinks = [];
+          if (aw.url3p) awLinks.push(`<a href="${C.escHtml(aw.url3p)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">Official 3p ↗</a>`);
+          if (aw.url2p) awLinks.push(`<a href="${C.escHtml(aw.url2p)}" target="_blank" rel="noopener noreferrer" class="hover:text-pine hover:underline">Official 2p ↗</a>`);
+
+          altWatchHtml = `
+            <div class="border-t border-stoneLine bg-paper/70 px-4 py-3 sm:px-5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="text-sm font-semibold text-inkSoft">Alt Watch: Sotetsu Sanchome</span>
+                  <span class="px-2 py-0.5 rounded-sm text-sm font-semibold ${safetyBadgeCls(aw.badgeTone)}">${C.escHtml(aw.badgeLabel)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 text-sm text-inkSoft shrink-0">
+                  ${awLinks.join('<span class="text-stoneLine" aria-hidden="true">·</span>')}
+                  <button type="button" class="btn-ghost px-2.5 py-1 rounded-md text-sm font-semibold cursor-pointer ${awChartOpen ? 'bg-pine-light border-pine text-pine' : ''}" data-action="toggle-hotel-chart" data-key="ALT_7C">Chart</button>
+                </div>
+              </div>
+              <div class="text-sm text-inkSoft tabular-nums">${awMetrics.join(' · ')}</div>
+              ${awChartOpen ? `
+                <div class="soft-surface p-3.5 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span class="font-semibold text-ink">Price Trend · Sotetsu Sanchome (3p + 2p vs. Gracery)</span>
+                    ${awHist && awHist.points.length
+                      ? `<span class="text-inkSoft tabular-nums">Low: ${C.formatJpy(Math.min(...awHist.points.map((p) => p.v)))} · High: ${C.formatJpy(Math.max(...awHist.points.map((p) => p.v)))}</span>`
+                      : ''}
+                  </div>
+                  ${awHist && awHist.points.length >= 2
+                    ? `<div class="h-44 w-full"><canvas id="${awCanvasId}"></canvas></div>`
+                    : `<div class="py-5 text-center text-sm text-inkMuted">Not enough history points yet.</div>`}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+
       return `
         <div class="card-surface overflow-hidden">
           <div class="px-4 sm:px-5 py-3.5 bg-paper flex flex-wrap items-center justify-between gap-2">
@@ -456,6 +614,7 @@
             <div class="text-sm text-inkSoft font-medium">${C.escHtml(statusLabel)}</div>
           </div>
           ${rowsHtml}
+          ${altWatchHtml}
         </div>
       `;
     }).join('');
@@ -534,5 +693,5 @@
     });
   }
 
-  root.TabHotels = { render, getRoomBookingLinks, shortRoomName, formatProbedSgt };
+  root.TabHotels = { render, getRoomBookingLinks, shortRoomName, formatProbedSgt, computeStop7AltWatch, buildCombinedHistorySeries };
 })(typeof window !== 'undefined' ? window : globalThis);

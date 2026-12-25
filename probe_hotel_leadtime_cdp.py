@@ -4,8 +4,7 @@ Hokkaido + Tokyo 2027 - CDP Hotel Lead-Time & Prepayment Cost Analysis Scraper
 ==============================================================================
 Probes the 5 currently LIVE Oct 2027 hotels across their entire open booking
 horizon (Dec 2026 -> Oct 2027) on exact matching check-in day-of-week and
-length-of-stay using Chrome DevTools Protocol (`seleniumbase.sb_cdp.Chrome`),
-mirroring the isolated CDP architecture of `probe_sia_flights.py`.
+length-of-stay using Chrome DevTools Protocol (`seleniumbase.sb_cdp.Chrome`).
 
 Hotels covered (all 5 currently live Oct 2027 stops):
   - Stop 1 (1A): Haneda Excel Hotel Tokyu (1N, Fri->Sat, Official Tokyu Tripla)
