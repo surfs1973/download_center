@@ -1,5 +1,5 @@
 {
-  "generated_at_jst": "2026-12-25 14:49 JST",
+  "generated_at_jst": "2026-12-25 20:29 JST",
   "probe_date_jst": "2026-12-25",
   "elapsed_sec": 150.3,
   "hotels": [
@@ -2125,6 +2125,119 @@
           "room_options_3p_bf": []
         }
       ]
+    },
+    {
+      "stop_id": 7,
+      "code": "7C",
+      "is_candidate": true,
+      "picker_alternate": true,
+      "hotel": "Sotetsu Fresa Inn Ginza-Sanchome",
+      "city": "Tokyo (Ginza)",
+      "checkin": "2027-10-28",
+      "checkout": "2027-10-31",
+      "nights": 3,
+      "rooms_target": {
+        "parents_sister_3p": "Connecting Room (internal door & 2 bathrooms) · RO",
+        "brothers_2p": "18.6 m² Superior Twin · RO"
+      },
+      "member_program": "Sotetsu Hotels Club (Free, 20% OFF EB / 30d Advance)",
+      "channels": [
+        {
+          "channel": "Official (Sotetsu Hotels)",
+          "channel_type": "official",
+          "channel_label": "Sotetsu Hotels Official",
+          "engine": "tripla",
+          "probe_state": "VERIFIED_OPEN",
+          "price_mode": "live",
+          "proxy_checkin": "",
+          "proxy_checkout": "",
+          "verified_date_echo": true,
+          "partial_sold_out": false,
+          "ui_hint": "",
+          "open_now_2p": true,
+          "open_now_3p": true,
+          "last_bookable_date": "2027-10-28",
+          "inferred_window": {
+            "rule_type": "open_now",
+            "rule_label": "OPEN NOW for Oct 2027",
+            "lead_days": 307,
+            "earliest_open_date_jst": "2026-12-25",
+            "earliest_open_jst": "OPEN NOW",
+            "earliest_open_sgt": "OPEN NOW"
+          },
+          "target_prices_2p_jpy": [
+            91936,
+            97040,
+            98480,
+            103952
+          ],
+          "target_prices_3p_jpy": [
+            225504,
+            238032
+          ],
+          "matched_total_2p_jpy": 129584,
+          "matched_room_label_2p": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+          "matched_total_3p_jpy": 225504,
+          "matched_room_label_3p": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+          "room_options_2p": [
+            {
+              "name": "Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²)",
+              "total_jpy": 91936,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "【Corner Room】 Superior Corner Double Room 【Non-Smoking】 Bed Width 140cm<With Wi-Fi>2 Guests (12 m²)",
+              "total_jpy": 98480,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Comfort Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (15 m²)",
+              "total_jpy": 115184,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests",
+              "total_jpy": 129584,
+              "plan_note": "RO · Regular"
+            }
+          ],
+          "room_options_3p": [
+            {
+              "name": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²)",
+              "total_jpy": 225504,
+              "plan_note": "RO · Regular"
+            }
+          ],
+          "matched_room_kw_2p": [
+            "twin"
+          ],
+          "matched_room_kw_3p": [
+            "connecting"
+          ],
+          "booking_url_2p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
+          "booking_url_3p": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY",
+          "probe_count": 1,
+          "probes": [
+            {
+              "date": "2027-10-28",
+              "open": true,
+              "date_echo": true,
+              "prices": [
+                91936,
+                97040,
+                98480
+              ],
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]"
+            }
+          ],
+          "matched_total_2p_bf_jpy": null,
+          "matched_room_label_2p_bf": "",
+          "matched_total_3p_bf_jpy": null,
+          "matched_room_label_3p_bf": "",
+          "room_options_2p_bf": [],
+          "room_options_3p_bf": []
+        }
+      ]
     }
   ],
   "rates": {
@@ -2140,7 +2253,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2277,7 +2390,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-15",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -2444,7 +2557,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2531,7 +2644,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-16",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -2777,7 +2890,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2849,7 +2962,7 @@
       "proxyCheckIn": "2027-05-30",
       "proxyCheckOut": "2027-06-01",
       "lastBookableDate": "2027-05-31",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-04-30 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -2921,7 +3034,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3048,7 +3161,7 @@
       "proxyCheckIn": "2027-08-30",
       "proxyCheckOut": "2027-09-01",
       "lastBookableDate": "2027-08-30",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": true,
       "earliestOpenSgt": "2027-01-31 23:00 SGT",
       "tokyoTaxPct": 0.0,
@@ -3175,7 +3288,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-22",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3331,7 +3444,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-25",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.0,
@@ -3398,7 +3511,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3490,7 +3603,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3582,7 +3695,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3674,7 +3787,7 @@
       "proxyCheckIn": "",
       "proxyCheckOut": "",
       "lastBookableDate": "2027-10-28",
-      "probedAt": "2026-12-25 14:49 JST",
+      "probedAt": "2026-12-25 20:29 JST",
       "windowClosed": false,
       "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
@@ -3940,43 +4053,70 @@
       "stopId": 7,
       "nights": 3,
       "meal": "ro",
-      "status": "estimate",
-      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "status": "partial",
+      "source": "Official (Sotetsu Hotels) Live (2026-12-25) + proxy fallback for closed/unlisted room",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
-      "lastBookableDate": "",
-      "probedAt": "",
-      "windowClosed": true,
-      "earliestOpenSgt": "",
+      "lastBookableDate": "2027-10-28",
+      "probedAt": "2026-12-25 20:29 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 6013,
-        "2p": 3255,
+        "3p": 6765,
+        "2p": 3888,
         "1p": 2004
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 200448,
+          "defaultJpy": 225504,
           "benchmarkJpy": 200448,
-          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "defaultLabel": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+          "status": "live",
+          "source": "Official (Sotetsu Hotels) · Live Oct 2027 (2026-12-25)",
           "proxyDates": "",
-          "planTag": "",
+          "planTag": "Regular",
           "regularJpy": 0,
-          "options": []
+          "options": [
+            {
+              "name": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²)",
+              "total_jpy": 225504,
+              "plan_note": "RO · Regular"
+            }
+          ]
         },
         "2p": {
-          "defaultJpy": 108496,
+          "defaultJpy": 129584,
           "benchmarkJpy": 108496,
-          "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · RO)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "defaultLabel": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+          "status": "live",
+          "source": "Official (Sotetsu Hotels) · Live Oct 2027 (2026-12-25)",
           "proxyDates": "",
-          "planTag": "",
+          "planTag": "Regular",
           "regularJpy": 0,
-          "options": []
+          "options": [
+            {
+              "name": "Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²)",
+              "total_jpy": 91936,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "【Corner Room】 Superior Corner Double Room 【Non-Smoking】 Bed Width 140cm<With Wi-Fi>2 Guests (12 m²)",
+              "total_jpy": 98480,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Comfort Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (15 m²)",
+              "total_jpy": 115184,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests",
+              "total_jpy": 129584,
+              "plan_note": "RO · Regular"
+            }
+          ]
         },
         "1p": {
           "defaultJpy": 66816,
@@ -3997,15 +4137,15 @@
       "stopId": 7,
       "nights": 3,
       "meal": "bf",
-      "status": "estimate",
-      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "status": "sold_out",
+      "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
-      "lastBookableDate": "",
-      "probedAt": "",
-      "windowClosed": true,
-      "earliestOpenSgt": "",
+      "lastBookableDate": "2027-10-28",
+      "probedAt": "2026-12-25 20:29 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
         "3p": 6607,
@@ -4014,22 +4154,22 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 220248,
+          "defaultJpy": 0,
           "benchmarkJpy": 220248,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "status": "sold_out",
+          "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
           "proxyDates": "",
           "planTag": "",
           "regularJpy": 0,
           "options": []
         },
         "2p": {
-          "defaultJpy": 121696,
+          "defaultJpy": 0,
           "benchmarkJpy": 121696,
           "defaultLabel": "18.6 m² Superior Twin (2× 120 cm Serta beds · BF)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "status": "sold_out",
+          "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
           "proxyDates": "",
           "planTag": "",
           "regularJpy": 0,
@@ -4054,43 +4194,70 @@
       "stopId": 7,
       "nights": 3,
       "meal": "ro",
-      "status": "estimate",
-      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "status": "partial",
+      "source": "Official (Sotetsu Hotels) Live (2026-12-25) + proxy fallback for closed/unlisted room",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
-      "lastBookableDate": "",
-      "probedAt": "",
-      "windowClosed": true,
-      "earliestOpenSgt": "",
+      "lastBookableDate": "2027-10-28",
+      "probedAt": "2026-12-25 20:29 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
-        "3p": 6013,
-        "2p": 2888,
+        "3p": 6765,
+        "2p": 2758,
         "1p": 2004
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 200448,
+          "defaultJpy": 225504,
           "benchmarkJpy": 200448,
-          "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · RO)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "defaultLabel": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+          "status": "live",
+          "source": "Official (Sotetsu Hotels) · Live Oct 2027 (2026-12-25)",
           "proxyDates": "",
-          "planTag": "",
+          "planTag": "Regular",
           "regularJpy": 0,
-          "options": []
+          "options": [
+            {
+              "name": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²)",
+              "total_jpy": 225504,
+              "plan_note": "RO · Regular"
+            }
+          ]
         },
         "2p": {
-          "defaultJpy": 96256,
+          "defaultJpy": 91936,
           "benchmarkJpy": 96256,
-          "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · RO)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "defaultLabel": "Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) (RO, Official)",
+          "status": "live",
+          "source": "Official (Sotetsu Hotels) · Live Oct 2027 (2026-12-25)",
           "proxyDates": "",
-          "planTag": "",
+          "planTag": "Regular",
           "regularJpy": 0,
-          "options": []
+          "options": [
+            {
+              "name": "Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²)",
+              "total_jpy": 91936,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "【Corner Room】 Superior Corner Double Room 【Non-Smoking】 Bed Width 140cm<With Wi-Fi>2 Guests (12 m²)",
+              "total_jpy": 98480,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Comfort Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (15 m²)",
+              "total_jpy": 115184,
+              "plan_note": "RO · Regular"
+            },
+            {
+              "name": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests",
+              "total_jpy": 129584,
+              "plan_note": "RO · Regular"
+            }
+          ]
         },
         "1p": {
           "defaultJpy": 66816,
@@ -4111,15 +4278,15 @@
       "stopId": 7,
       "nights": 3,
       "meal": "bf",
-      "status": "estimate",
-      "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+      "status": "sold_out",
+      "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
       "proxyDates": "",
       "proxyCheckIn": "",
       "proxyCheckOut": "",
-      "lastBookableDate": "",
-      "probedAt": "",
-      "windowClosed": true,
-      "earliestOpenSgt": "",
+      "lastBookableDate": "2027-10-28",
+      "probedAt": "2026-12-25 20:29 JST",
+      "windowClosed": false,
+      "earliestOpenSgt": "OPEN NOW",
       "tokyoTaxPct": 0.03,
       "onsiteTaxJpy": {
         "3p": 6607,
@@ -4128,22 +4295,22 @@
       },
       "rooms": {
         "3p": {
-          "defaultJpy": 220248,
+          "defaultJpy": 0,
           "benchmarkJpy": 220248,
           "defaultLabel": "Connecting Rooms (18.6 m² + 15.3 m², internal door & 2 bathrooms · BF)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "status": "sold_out",
+          "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
           "proxyDates": "",
           "planTag": "",
           "regularJpy": 0,
           "options": []
         },
         "2p": {
-          "defaultJpy": 109456,
+          "defaultJpy": 0,
           "benchmarkJpy": 109456,
           "defaultLabel": "15.3 m² Comfort Double (140 cm Serta bed · BF)",
-          "status": "estimate",
-          "source": "Official Sotetsu Hotels (Apr 22–25, 2027 proxy)",
+          "status": "sold_out",
+          "source": "Official (Sotetsu Hotels) · Target room sold out (2026-12-25)",
           "proxyDates": "",
           "planTag": "",
           "regularJpy": 0,

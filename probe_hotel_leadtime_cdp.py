@@ -257,6 +257,35 @@ LIVE_STUDY_HOTELS: List[Dict[str, Any]] = [
             "?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&rooms=1"
         ),
     },
+    {
+        "code": "7C",
+        "stop_id": 7,
+        "hotel": "Sotetsu Fresa Inn Ginza-Sanchome",
+        "city": "Tokyo (Ginza)",
+        "live_checkin": "2027-10-28",
+        "live_checkout": "2027-10-31",
+        "nights": 3,
+        "dow_label": "Thu -> Sun",
+        "meal": "RO",
+        "engine": "tripla",
+        "wait_sec": 4.5,
+        "tokyo_tax_pct": 0.03,
+        "onsite_tax_jpy": {"2p": 3255, "3p": 6013},
+        "target_rooms": {
+            "2p": "Superior Twin (18.6 m2, RO)",
+            "3p": "Connecting Room (RO)",
+        },
+        "price_history_key": "7C_twin_ro",
+        "url_template": (
+            "https://booking.sotetsu-hotels.com/booking/result"
+            "?code=aee7177899af9f6a74435a25e749215a"
+            "&checkin={ci_slash_enc}&checkout={co_slash_enc}"
+            "&type=rooms&is_day_use=false&order=price_low_to_high"
+            "&is_including_occupied=false"
+            "&rooms=%5B%7B%22adults%22%3A{pax}%7D%5D"
+            "&locale=en&currency=JPY&mcp_currency=JPY"
+        ),
+    },
 ]
 
 
@@ -289,9 +318,9 @@ def generate_weekly_dates(live_ci: dt.date, today_jst: dt.date, smoke: bool = Fa
     """
     Generate exact DOW-matched check-in dates across the full open horizon:
       - Weekly for the critical 0-95d near-term window (where yield pricing moves fastest)
-      - Bi-weekly across 96-280d (plus any peak holiday weeks)
-      - Weekly across late Sep / Oct 2027 around the exact live trip date
-    Yields ~31-34 high-signal dates per hotel spanning 3d to ~320d lead time.
+      - Bi-weekly across 96-250d (plus any peak holiday weeks)
+      - Weekly across Sep, Oct, and Nov 2027 around and beyond the live trip date
+    Yields ~36-40 high-signal dates per hotel spanning 3d to ~340d lead time.
     """
     target_dow = live_ci.weekday()
     start = today_jst + dt.timedelta(days=3)
@@ -300,7 +329,7 @@ def generate_weekly_dates(live_ci: dt.date, today_jst: dt.date, smoke: bool = Fa
 
     all_weeks: List[dt.date] = []
     cur = start
-    end_limit = max(live_ci, dt.date(2027, 10, 31))
+    end_limit = max(live_ci, dt.date(2027, 11, 28))
     while cur <= end_limit:
         all_weeks.append(cur)
         cur += dt.timedelta(days=7)
@@ -316,7 +345,7 @@ def generate_weekly_dates(live_ci: dt.date, today_jst: dt.date, smoke: bool = Fa
     dates: List[dt.date] = []
     for idx, d in enumerate(all_weeks):
         ld = (d - today_jst).days
-        if ld <= 95 or d >= dt.date(2027, 9, 24) or d == live_ci:
+        if ld <= 95 or d >= dt.date(2027, 9, 2) or d == live_ci:
             dates.append(d)
         elif idx % 2 == 0:
             dates.append(d)
@@ -433,6 +462,16 @@ def extract_extra_rooms(hotel_code: str, engine: str, txt: str, ci_date: dt.date
                 extra["standard_double_23"] = o["total_jpy"]
             elif "excel twin" in nl:
                 extra["excel_twin_28"] = o["total_jpy"]
+    elif hotel_code == "7C":
+        low_txt = (txt or "").lower()
+        extra["has_member_20pct_off"] = 1 if ("20% off" in low_txt or "members-only 20%" in low_txt) else 0
+        if pax == 2:
+            for o in opts:
+                nl = o["name"].lower()
+                if "comfort double" in nl and "comfort_double" not in extra:
+                    extra["comfort_double"] = o["total_jpy"]
+                elif "double room" in nl and "comfort" not in nl and "corner" not in nl and "standard_double" not in extra:
+                    extra["standard_double"] = o["total_jpy"]
     return extra
 
 

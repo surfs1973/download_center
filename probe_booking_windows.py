@@ -494,7 +494,10 @@ def _extract_tripla_room_price(plan_lines, hotel_code, meal="RO"):
     want_hb = str(meal).upper() == "HB" or hotel_code == "4A"
 
     detail_idxs = [i for i, ln in enumerate(plan_lines) if ln.lower() == "show plan details"]
-    if not detail_idxs:
+    plan_info_idxs = [i for i, ln in enumerate(plan_lines) if ln.lower() == "plan information"]
+    use_plan_info = (hotel_code == "7C" and bool(plan_info_idxs)) or (len(plan_info_idxs) > len(detail_idxs))
+
+    if not detail_idxs and not use_plan_info:
         # Fallback: scan directly for Membership Rate / Regular Rate
         mem_p, reg_p = None, None
         for i, ln in enumerate(plan_lines):
@@ -515,10 +518,39 @@ def _extract_tripla_room_price(plan_lines, hotel_code, meal="RO"):
 
     preferred = []
     secondary = []
-    for pos, di in enumerate(detail_idxs):
-        title = plan_lines[di - 1] if di > 0 else ""
-        next_di = detail_idxs[pos + 1] - 1 if pos + 1 < len(detail_idxs) else len(plan_lines)
-        chunk = plan_lines[di:next_di]
+    skip_title_exact = {"show plan details", "recommended", "notification from the facility", "book", "room information:"}
+
+    if use_plan_info:
+        anchors = []
+        for pi in plan_info_idxs:
+            t_idx = pi
+            title = ""
+            for j in range(pi - 1, max(-1, pi - 5), -1):
+                cand = plan_lines[j].strip()
+                clow = cand.lower()
+                if not cand or clow in skip_title_exact or clow.startswith("save ¥") or clow.startswith("save ￥"):
+                    continue
+                if re.match(r"^(?:view all \d+ plans|price for |\(|¥|￥|regular rate|membership rate|free cancellation|online pre-payment|wifi:)", clow):
+                    break
+                title = cand
+                t_idx = j
+                break
+            anchors.append((pi, t_idx, title))
+
+        plan_slices = []
+        for pos, (pi, _t_idx, title) in enumerate(anchors):
+            next_start = anchors[pos + 1][1] if pos + 1 < len(anchors) else len(plan_lines)
+            if next_start <= pi:
+                next_start = anchors[pos + 1][0] if pos + 1 < len(anchors) else len(plan_lines)
+            plan_slices.append((title, plan_lines[pi:next_start]))
+    else:
+        plan_slices = []
+        for pos, di in enumerate(detail_idxs):
+            title = plan_lines[di - 1] if di > 0 else ""
+            next_di = detail_idxs[pos + 1] - 1 if pos + 1 < len(detail_idxs) else len(plan_lines)
+            plan_slices.append((title, plan_lines[di:next_di]))
+
+    for title, chunk in plan_slices:
         chunk_low = (title + "\n" + "\n".join(chunk)).lower()
 
         mem_p, reg_p = None, None
@@ -551,12 +583,23 @@ def _extract_tripla_room_price(plan_lines, hotel_code, meal="RO"):
             else:
                 secondary.append((chosen, ptag))
         elif want_bf:
-            is_bf = ("breakfast" in chunk_low) and ("dinner" not in chunk_low)
+            no_meal = ("without meals" in chunk_low) or ("meals not included" in chunk_low) or ("room only" in chunk_low)
+            is_bf = ("breakfast" in chunk_low) and not no_meal and ("dinner" not in chunk_low)
             if is_bf:
                 preferred.append((chosen, f"BF · {ptag}"))
         else:
-            # Room Only (e.g. 1A Haneda Excel)
-            is_ro = ("meals not included" in chunk_low or "room only" in chunk_low) or ("meals: breakfast" not in chunk_low and "breakfast included" not in chunk_low and "dinner" not in chunk_low)
+            # Room Only (e.g. 1A Haneda Excel, 7C Sotetsu Sanchome)
+            is_ro = (
+                "meals not included" in chunk_low
+                or "stay without meals" in chunk_low
+                or "without meals" in chunk_low
+                or "room only" in chunk_low
+            ) or (
+                "meals: breakfast" not in chunk_low
+                and "breakfast included" not in chunk_low
+                and "breakfast" not in chunk_low
+                and "dinner" not in chunk_low
+            )
             if is_ro:
                 preferred.append((chosen, f"RO · {ptag}"))
             else:
@@ -803,6 +846,22 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
                     (["nonokaze club", "56"], "56 m² Nonokaze Club (HB Buffet · N Point -5%)"),
                     (["nonokaze club"], "Nonokaze Club (HB Buffet · N Point -5%)"),
                 ]
+        elif hotel_code == "7C":
+            if pax >= 3:
+                prefs = [
+                    (["connecting"], "Connecting Room (RO · Sotetsu Official)"),
+                ]
+            elif pax == 1:
+                prefs = [
+                    (["comfort", "double"], "15.3 m² Comfort Double (RO · Sotetsu Official)"),
+                    (["double"], "Double Room (RO · Sotetsu Official)"),
+                    (["single"], "Single Room (RO · Sotetsu Official)"),
+                ]
+            else:
+                prefs = [
+                    (["twin", "superior"], "18.6 m² Superior Twin (RO · Sotetsu Official)"),
+                    (["twin"], "Twin Room (RO · Sotetsu Official)"),
+                ]
         else:
             prefs = []
 
@@ -819,6 +878,10 @@ def extract_matched_room_total(engine, hotel_code, txt, target_ci, nights, pax, 
             if matched_cands:
                 matched_cands.sort(key=lambda x: x[0])
                 return matched_cands[0]
+
+        # Strict sold-out guard for 7C: never fall back to a non-connecting room (3p) or Double room (2p)
+        if hotel_code == "7C" and pax >= 2:
+            return None, ""
 
         # Fallback: lowest available room on Tripla page
         all_cands = []
@@ -1735,6 +1798,35 @@ HOTEL_TARGETS = [
             {"name": "Official (Fujita Kanko)", "engine": "directin_s4", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://go-fujita-kanko.reservation.jp/en/hotels/fkg002/rooms?checkin_date={ci_ymd}&checkout_date={co_ymd}&adults={pax}&rooms=1"},
             {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/tokyo/hotel-gracery-ginza?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
             {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00080283/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+        ],
+    },
+    {
+        "stop_id": 7, "code": "7C", "is_candidate": True, "picker_alternate": True,
+        "hotel": "Sotetsu Fresa Inn Ginza-Sanchome", "city": "Tokyo (Ginza)",
+        "checkin": "2027-10-28", "checkout": "2027-10-31", "nights": 3,
+        "extract_bf": True,
+        "rooms_target": {
+            "parents_sister_3p": "Connecting Room (internal door & 2 bathrooms) · RO",
+            "brothers_2p": "18.6 m² Superior Twin · RO",
+        },
+        "room_keywords_3p": ["connecting"], "room_keywords_2p": ["twin"],
+        "member_program": "Sotetsu Hotels Club (Free, 20% OFF EB / 30d Advance)",
+        "channels": [
+            {
+                "name": "Official (Sotetsu Hotels)",
+                "engine": "tripla",
+                "wait_sec": 5.5,
+                "release_hour_jst": 0,
+                "url_template": (
+                    "https://booking.sotetsu-hotels.com/booking/result"
+                    "?code=aee7177899af9f6a74435a25e749215a"
+                    "&checkin={ci_slash_enc}&checkout={co_slash_enc}"
+                    "&type=rooms&is_day_use=false&order=price_low_to_high"
+                    "&is_including_occupied=false"
+                    "&rooms=%5B%7B%22adults%22%3A{pax}%7D%5D"
+                    "&locale=en&currency=JPY&mcp_currency=JPY"
+                ),
+            },
         ],
     },
 ]
@@ -2714,6 +2806,7 @@ def main():
     ap.add_argument("--workers", type=int, default=3, help="Parallel Chrome workers (use 2 on GitHub Actions)")
     ap.add_argument("--apps-script-url", default=os.environ.get("DASHBOARD_APPS_SCRIPT_URL", ""), help="Optional Apps Script /exec URL to push refreshed radar rows")
     ap.add_argument("--rebuild-rates-only", action="store_true", help="Rebuild the canonical SSOT `rates` registry inside --out without running Selenium")
+    ap.add_argument("--merge-codes", default="", help="Comma-separated hotel codes to probe and merge into existing --out (e.g. 7C)")
     args = ap.parse_args()
 
     if args.rebuild_rates_only:
@@ -2728,6 +2821,47 @@ def main():
         partial_cnt = sum(1 for r in payload["rates"].values() if r["status"] == "partial")
         est_cnt = sum(1 for r in payload["rates"].values() if r["status"] == "estimate")
         print(f"Rebuilt SSOT rates in {args.out}: {len(payload['rates'])} keys ({live_cnt} live, {partial_cnt} partial, {est_cnt} estimate)", flush=True)
+        return
+
+    merge_codes = {c.strip().upper() for c in str(args.merge_codes or "").split(",") if c.strip()}
+    if merge_codes:
+        targets_to_run = [t for t in HOTEL_TARGETS if str(t.get("code") or "").upper() in merge_codes]
+        if not targets_to_run:
+            print(f"ERROR: No HOTEL_TARGETS matched --merge-codes {args.merge_codes}", flush=True)
+            sys.exit(1)
+        t0 = time.time()
+        print(f"Starting targeted Selenium merge probe for {sorted(merge_codes)} (Today JST: {TODAY_JST}, workers={args.workers})...", flush=True)
+        fresh_results = []
+        with ThreadPoolExecutor(max_workers=max(1, min(args.workers, len(targets_to_run)))) as ex:
+            futs = {ex.submit(probe_hotel, t): t for t in targets_to_run}
+            for fut in as_completed(futs):
+                t = futs[fut]
+                try:
+                    fresh_results.append(fut.result())
+                except Exception as e:
+                    print(f"ERROR probing {t['hotel']}: {e}", flush=True)
+                    fresh_results.append({"stop_id": t["stop_id"], "code": t["code"], "hotel": t["hotel"], "error": str(e), "channels": []})
+
+        if os.path.exists(args.out):
+            with open(args.out, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+        else:
+            payload = {"hotels": []}
+
+        existing_hotels = [h for h in (payload.get("hotels") or []) if str(h.get("code") or "").upper() not in merge_codes]
+        merged_hotels = existing_hotels + fresh_results
+        merged_hotels.sort(key=lambda x: (x["stop_id"], x["code"]))
+
+        gen_at = dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+        probe_date = TODAY_JST.isoformat()
+        payload["generated_at_jst"] = gen_at
+        payload["probe_date_jst"] = probe_date
+        payload["hotels"] = merged_hotels
+        payload["rates"] = build_canonical_rates_registry(merged_hotels, gen_at, probe_date)
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print(f"\nMerged {sorted(merge_codes)} into {args.out} ({len(merged_hotels)} hotels) in {round(time.time() - t0, 1)}s", flush=True)
         return
 
     t0 = time.time()

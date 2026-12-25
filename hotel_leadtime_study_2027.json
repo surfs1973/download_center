@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "metadata": {
-    "generated_at_jst": "2026-12-15 19:01 JST",
-    "probe_date_jst": "2026-12-15",
+    "generated_at_jst": "2026-12-25 20:45 JST",
+    "probe_date_jst": "2026-12-25",
     "fx_jpy_per_sgd": 124.25,
-    "driver_used": "sb_cdp (cdp)",
-    "total_hotels": 5,
-    "total_room_probes": 330,
-    "elapsed_sec": 0.0
+    "driver_used": "sb_cdp (selenium)",
+    "total_hotels": 6,
+    "total_room_probes": 406,
+    "elapsed_sec": 296.1
   },
   "season_bands": [
     {
@@ -12618,6 +12618,2726 @@
         "rationale": "Both Standard Twin (2p) and Standard Triple (3p) were 100% SOLD OUT on every sampled Thu-Sun weekend inside 90 days, and 40%-60% sold out even at 91-180 days out. While the naive cross-sectional slope looks negative (-4.9%/mo), that is purely a Tokyo humid-summer trough (Jun-Aug at ¥76k/¥95k). Against actual October shoulder weekends (¥120k/¥140k median), your live Oct 28-31 quote (¥117,540 / ¥138,540) is slightly below the Oct median. Waiting risks losing both rooms entirely.",
         "card_fit": "Textbook 2-card split: 3p (¥138,540 ~S$1,151 billed) hits the exact UOB Visa Signature S$1,000-S$1,200 sweet spot; 2p (¥117,540 ~S$977 billed) fills UOB Lady's S$1,000 cap cleanly."
       }
+    },
+    {
+      "code": "7C",
+      "stop_id": 7,
+      "hotel": "Sotetsu Fresa Inn Ginza-Sanchome",
+      "city": "Tokyo (Ginza)",
+      "live_checkin": "2027-10-28",
+      "live_checkout": "2027-10-31",
+      "nights": 3,
+      "dow_label": "Thu -> Sun",
+      "meal": "RO",
+      "engine": "tripla",
+      "tokyo_tax_pct": 0.03,
+      "onsite_tax_jpy": {
+        "2p": 3255,
+        "3p": 6013
+      },
+      "target_rooms": {
+        "2p": "Superior Twin (18.6 m2, RO)",
+        "3p": "Connecting Room (RO)"
+      },
+      "elapsed_sec": 296.0,
+      "summary": {
+        "live_2p_jpy": 129584,
+        "live_3p_jpy": 225504,
+        "live_6a_essential_double_jpy": null,
+        "live_combined_jpy": 355088,
+        "live_combined_sgd": 2857.85,
+        "live_2p_sgd": 1042.93,
+        "live_3p_sgd": 1814.92,
+        "zy_mode32_share_jpy": 215128,
+        "zy_mode32_share_sgd": 1731.41,
+        "shoulder_median_2p_jpy": 102336,
+        "shoulder_median_3p_jpy": 187887,
+        "shoulder_median_combined_jpy": 295831,
+        "shoulder_min_combined_jpy": 202032,
+        "shoulder_max_combined_jpy": 355088,
+        "live_percentile_2p": 87.5,
+        "live_percentile_3p": 86.1,
+        "live_percentile_combined": 86.1,
+        "near_90d_sold_out_pct_2p": 61.5,
+        "near_90d_sold_out_pct_3p": 33.3,
+        "slope_shoulder_2p": {
+          "n_points": 20,
+          "jpy_change_per_30d_waiting": -3019,
+          "pct_change_per_30d_waiting": -2.91
+        },
+        "slope_shoulder_3p": {
+          "n_points": 18,
+          "jpy_change_per_30d_waiting": -7653,
+          "pct_change_per_30d_waiting": -4.23
+        },
+        "live_history_14d": {
+          "2p": {
+            "days_tracked": 1,
+            "first_date": "2026-12-25",
+            "last_date": "2026-12-25",
+            "first_jpy": 129584,
+            "last_jpy": 129584,
+            "delta_jpy": 0,
+            "delta_pct": 0.0,
+            "points": [
+              {
+                "d": "2026-12-25",
+                "v": 129584,
+                "s": "live",
+                "p": ""
+              }
+            ]
+          },
+          "3p": {
+            "days_tracked": 1,
+            "first_date": "2026-12-25",
+            "last_date": "2026-12-25",
+            "first_jpy": 225504,
+            "last_jpy": 225504,
+            "delta_jpy": 0,
+            "delta_pct": 0.0,
+            "points": [
+              {
+                "d": "2026-12-25",
+                "v": 225504,
+                "s": "live",
+                "p": ""
+              }
+            ]
+          }
+        },
+        "policy_observed": {
+          "early_bird_tags": [
+            "30 days advance"
+          ],
+          "free_cancel_seen": true,
+          "pay_at_hotel_seen": false,
+          "online_prepay_seen": false
+        },
+        "buckets_all": {
+          "2p": [
+            {
+              "bucket": "0-14d",
+              "min_days": 0,
+              "max_days": 14,
+              "sample_count": 2,
+              "available_count": 0,
+              "sold_out_count": 2,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "15-30d",
+              "min_days": 15,
+              "max_days": 30,
+              "sample_count": 2,
+              "available_count": 0,
+              "sold_out_count": 2,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "31-60d",
+              "min_days": 31,
+              "max_days": 60,
+              "sample_count": 4,
+              "available_count": 2,
+              "sold_out_count": 2,
+              "sold_out_pct": 50.0,
+              "median_jpy": 99672,
+              "min_jpy": 97760,
+              "max_jpy": 101584
+            },
+            {
+              "bucket": "61-90d",
+              "min_days": 61,
+              "max_days": 90,
+              "sample_count": 5,
+              "available_count": 3,
+              "sold_out_count": 2,
+              "sold_out_pct": 40.0,
+              "median_jpy": 103088,
+              "min_jpy": 101584,
+              "max_jpy": 113904
+            },
+            {
+              "bucket": "91-180d",
+              "min_days": 91,
+              "max_days": 180,
+              "sample_count": 7,
+              "available_count": 2,
+              "sold_out_count": 5,
+              "sold_out_pct": 71.4,
+              "median_jpy": 81824,
+              "min_jpy": 77616,
+              "max_jpy": 86032
+            },
+            {
+              "bucket": "181-270d",
+              "min_days": 181,
+              "max_days": 270,
+              "sample_count": 8,
+              "available_count": 8,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 81136,
+              "min_jpy": 65152,
+              "max_jpy": 98128
+            },
+            {
+              "bucket": "271-330d",
+              "min_days": 271,
+              "max_days": 330,
+              "sample_count": 9,
+              "available_count": 9,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 129584,
+              "min_jpy": 84736,
+              "max_jpy": 129584
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 122592,
+              "min_jpy": 122592,
+              "max_jpy": 122592
+            }
+          ],
+          "3p": [
+            {
+              "bucket": "0-14d",
+              "min_days": 0,
+              "max_days": 14,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "15-30d",
+              "min_days": 15,
+              "max_days": 30,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "31-60d",
+              "min_days": 31,
+              "max_days": 60,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "61-90d",
+              "min_days": 61,
+              "max_days": 90,
+              "sample_count": 3,
+              "available_count": 2,
+              "sold_out_count": 1,
+              "sold_out_pct": 33.3,
+              "median_jpy": 188802,
+              "min_jpy": 179430,
+              "max_jpy": 198174
+            },
+            {
+              "bucket": "91-180d",
+              "min_days": 91,
+              "max_days": 180,
+              "sample_count": 6,
+              "available_count": 3,
+              "sold_out_count": 3,
+              "sold_out_pct": 50.0,
+              "median_jpy": 149688,
+              "min_jpy": 134928,
+              "max_jpy": 149760
+            },
+            {
+              "bucket": "181-270d",
+              "min_days": 181,
+              "max_days": 270,
+              "sample_count": 8,
+              "available_count": 8,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 141156,
+              "min_jpy": 113328,
+              "max_jpy": 170712
+            },
+            {
+              "bucket": "271-330d",
+              "min_days": 271,
+              "max_days": 330,
+              "sample_count": 9,
+              "available_count": 9,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 225504,
+              "min_jpy": 147312,
+              "max_jpy": 225504
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 213336,
+              "min_jpy": 213336,
+              "max_jpy": 213336
+            }
+          ]
+        },
+        "buckets_shoulder": {
+          "2p": [
+            {
+              "bucket": "0-14d",
+              "min_days": 0,
+              "max_days": 14,
+              "sample_count": 1,
+              "available_count": 0,
+              "sold_out_count": 1,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "15-30d",
+              "min_days": 15,
+              "max_days": 30,
+              "sample_count": 2,
+              "available_count": 0,
+              "sold_out_count": 2,
+              "sold_out_pct": 100.0,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "31-60d",
+              "min_days": 31,
+              "max_days": 60,
+              "sample_count": 2,
+              "available_count": 1,
+              "sold_out_count": 1,
+              "sold_out_pct": 50.0,
+              "median_jpy": 101584,
+              "min_jpy": 101584,
+              "max_jpy": 101584
+            },
+            {
+              "bucket": "61-90d",
+              "min_days": 61,
+              "max_days": 90,
+              "sample_count": 4,
+              "available_count": 3,
+              "sold_out_count": 1,
+              "sold_out_pct": 25.0,
+              "median_jpy": 103088,
+              "min_jpy": 101584,
+              "max_jpy": 113904
+            },
+            {
+              "bucket": "91-180d",
+              "min_days": 91,
+              "max_days": 180,
+              "sample_count": 4,
+              "available_count": 2,
+              "sold_out_count": 2,
+              "sold_out_pct": 50.0,
+              "median_jpy": 81824,
+              "min_jpy": 77616,
+              "max_jpy": 86032
+            },
+            {
+              "bucket": "181-270d",
+              "min_days": 181,
+              "max_days": 270,
+              "sample_count": 6,
+              "available_count": 6,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 81136,
+              "min_jpy": 73728,
+              "max_jpy": 86032
+            },
+            {
+              "bucket": "271-330d",
+              "min_days": 271,
+              "max_days": 330,
+              "sample_count": 7,
+              "available_count": 7,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 129584,
+              "min_jpy": 112800,
+              "max_jpy": 129584
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 122592,
+              "min_jpy": 122592,
+              "max_jpy": 122592
+            }
+          ],
+          "3p": [
+            {
+              "bucket": "0-14d",
+              "min_days": 0,
+              "max_days": 14,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "15-30d",
+              "min_days": 15,
+              "max_days": 30,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "31-60d",
+              "min_days": 31,
+              "max_days": 60,
+              "sample_count": 0,
+              "available_count": 0,
+              "sold_out_count": 0,
+              "sold_out_pct": null,
+              "median_jpy": null,
+              "min_jpy": null,
+              "max_jpy": null
+            },
+            {
+              "bucket": "61-90d",
+              "min_days": 61,
+              "max_days": 90,
+              "sample_count": 2,
+              "available_count": 2,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 188802,
+              "min_jpy": 179430,
+              "max_jpy": 198174
+            },
+            {
+              "bucket": "91-180d",
+              "min_days": 91,
+              "max_days": 180,
+              "sample_count": 3,
+              "available_count": 2,
+              "sold_out_count": 1,
+              "sold_out_pct": 33.3,
+              "median_jpy": 142308,
+              "min_jpy": 134928,
+              "max_jpy": 149688
+            },
+            {
+              "bucket": "181-270d",
+              "min_days": 181,
+              "max_days": 270,
+              "sample_count": 6,
+              "available_count": 6,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 141156,
+              "min_jpy": 128304,
+              "max_jpy": 149688
+            },
+            {
+              "bucket": "271-330d",
+              "min_days": 271,
+              "max_days": 330,
+              "sample_count": 7,
+              "available_count": 7,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 225504,
+              "min_jpy": 196344,
+              "max_jpy": 225504
+            },
+            {
+              "bucket": "331-365d",
+              "min_days": 331,
+              "max_days": 365,
+              "sample_count": 1,
+              "available_count": 1,
+              "sold_out_count": 0,
+              "sold_out_pct": 0.0,
+              "median_jpy": 213336,
+              "min_jpy": 213336,
+              "max_jpy": 213336
+            }
+          ]
+        }
+      },
+      "samples": [
+        {
+          "checkin": "2026-12-31",
+          "checkout": "2027-01-03",
+          "lead_days": 6,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "New Year Peak",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 2,
+              "lowest_any_jpy": 101968,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥101,968)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 101968
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2026%2F12%2F31&checkout=2027%2F01%2F03&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2026%2F12%2F31&checkout=2027%2F01%2F03&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-01-07",
+          "checkout": "2027-01-10",
+          "lead_days": 13,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 3,
+              "lowest_any_jpy": 67632,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥67,632)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 67632,
+                "comfort_double": 84640
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F07&checkout=2027%2F01%2F10&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F07&checkout=2027%2F01%2F10&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-01-14",
+          "checkout": "2027-01-17",
+          "lead_days": 20,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 3,
+              "lowest_any_jpy": 76368,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥76,368)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 76368,
+                "comfort_double": 95664
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F14&checkout=2027%2F01%2F17&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F14&checkout=2027%2F01%2F17&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-01-21",
+          "checkout": "2027-01-24",
+          "lead_days": 27,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 3,
+              "lowest_any_jpy": 73632,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥73,632)",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 73632,
+                "comfort_double": 92240
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F21&checkout=2027%2F01%2F24&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F21&checkout=2027%2F01%2F24&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-01-28",
+          "checkout": "2027-01-31",
+          "lead_days": 34,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 3,
+              "lowest_any_jpy": 72208,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥72,208)",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 72208,
+                "comfort_double": 90576
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F28&checkout=2027%2F01%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F01%2F28&checkout=2027%2F01%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-02-04",
+          "checkout": "2027-02-07",
+          "lead_days": 41,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Sapporo Snow Festival & LNY",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 3,
+              "lowest_any_jpy": 68240,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥68,240)",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 68240,
+                "comfort_double": 85456
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F04&checkout=2027%2F02%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F04&checkout=2027%2F02%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-02-11",
+          "checkout": "2027-02-14",
+          "lead_days": 48,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Sapporo Snow Festival & LNY",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 97760,
+              "per_night_jpy": 32587,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 69312,
+              "date_echo": true,
+              "note": "rooms=4 prices=[69312, 73168, 74352, 86896]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 69312,
+                "comfort_double": 86896
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F11&checkout=2027%2F02%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F11&checkout=2027%2F02%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-02-18",
+          "checkout": "2027-02-21",
+          "lead_days": 55,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 101584,
+              "per_night_jpy": 33861,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 72048,
+              "date_echo": true,
+              "note": "rooms=4 prices=[72048, 76048, 77232, 90288]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 72048,
+                "comfort_double": 90288
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F18&checkout=2027%2F02%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F18&checkout=2027%2F02%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-02-25",
+          "checkout": "2027-02-28",
+          "lead_days": 62,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 101584,
+              "per_night_jpy": 33861,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 72048,
+              "date_echo": true,
+              "note": "rooms=2 prices=[72048, 76048, 101584]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 72048
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F25&checkout=2027%2F02%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F02%2F25&checkout=2027%2F02%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-03-04",
+          "checkout": "2027-03-07",
+          "lead_days": 69,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 113904,
+              "per_night_jpy": 37968,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 80768,
+              "date_echo": true,
+              "note": "rooms=4 prices=[80768, 85248, 86672, 101232]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 80768,
+                "comfort_double": 101232
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F04&checkout=2027%2F03%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 198174,
+              "per_night_jpy": 66058,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 198174,
+              "date_echo": true,
+              "note": "rooms=1 prices=[198174, 209184]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F04&checkout=2027%2F03%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-03-11",
+          "checkout": "2027-03-14",
+          "lead_days": 76,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 103088,
+              "per_night_jpy": 34363,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 73216,
+              "date_echo": true,
+              "note": "rooms=4 prices=[73216, 77280, 78400, 91728]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 73216,
+                "comfort_double": 91728
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F11&checkout=2027%2F03%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 179430,
+              "per_night_jpy": 59810,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 179430,
+              "date_echo": true,
+              "note": "rooms=1 prices=[179430, 189396]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F11&checkout=2027%2F03%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-03-18",
+          "checkout": "2027-03-21",
+          "lead_days": 83,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 2,
+              "lowest_any_jpy": 80768,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥80,768)",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 80768
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F18&checkout=2027%2F03%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F18&checkout=2027%2F03%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-03-25",
+          "checkout": "2027-03-28",
+          "lead_days": 90,
+          "season_regime": "high_season",
+          "is_peak_or_high": true,
+          "holiday_label": "Tokyo Cherry Blossom",
+          "rooms": {
+            "2p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F25&checkout=2027%2F03%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F03%2F25&checkout=2027%2F03%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-04-08",
+          "checkout": "2027-04-11",
+          "lead_days": 104,
+          "season_regime": "high_season",
+          "is_peak_or_high": true,
+          "holiday_label": "Tokyo Cherry Blossom",
+          "rooms": {
+            "2p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F08&checkout=2027%2F04%2F11&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F08&checkout=2027%2F04%2F11&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-04-22",
+          "checkout": "2027-04-25",
+          "lead_days": 118,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F22&checkout=2027%2F04%2F25&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F22&checkout=2027%2F04%2F25&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-04-29",
+          "checkout": "2027-05-02",
+          "lead_days": 125,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Golden Week",
+          "rooms": {
+            "2p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F29&checkout=2027%2F05%2F02&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F04%2F29&checkout=2027%2F05%2F02&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-05-06",
+          "checkout": "2027-05-09",
+          "lead_days": 132,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Golden Week",
+          "rooms": {
+            "2p": {
+              "status": "HOTEL_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "no_rooms_this_hotel",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F05%2F06&checkout=2027%2F05%2F09&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 149760,
+              "per_night_jpy": 49920,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 149760,
+              "date_echo": true,
+              "note": "rooms=1 prices=[149760, 158064]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F05%2F06&checkout=2027%2F05%2F09&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-05-20",
+          "checkout": "2027-05-23",
+          "lead_days": 146,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "TARGET_SOLD_OUT",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 1,
+              "lowest_any_jpy": 74864,
+              "date_echo": true,
+              "note": "target_sold_out (lowest_vacant=Double Room 【Non-Smoking】 Bed Width 140cm <With Wi-Fi> 2 Guests (12 m²) ¥74,864)",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 74864
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F05%2F20&checkout=2027%2F05%2F23&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "CLOSED_OR_ECHO_FAIL",
+              "total_jpy": null,
+              "per_night_jpy": null,
+              "room_label": "",
+              "options_count": 0,
+              "date_echo": true,
+              "note": "redirected_away",
+              "plan_signals": {
+                "early_bird_tags": [],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": false,
+                "has_member_rate": true,
+                "summary": "Member Rate"
+              },
+              "extra_rooms": {},
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F05%2F20&checkout=2027%2F05%2F23&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-06-03",
+          "checkout": "2027-06-06",
+          "lead_days": 160,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 86032,
+              "per_night_jpy": 28677,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 61056,
+              "date_echo": true,
+              "note": "rooms=2 prices=[61056, 64432, 86032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 61056
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F06%2F03&checkout=2027%2F06%2F06&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 149688,
+              "per_night_jpy": 49896,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 149688,
+              "date_echo": true,
+              "note": "rooms=1 prices=[149688, 157992]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F06%2F03&checkout=2027%2F06%2F06&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-06-17",
+          "checkout": "2027-06-20",
+          "lead_days": 174,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 77616,
+              "per_night_jpy": 25872,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 54992,
+              "date_echo": true,
+              "note": "rooms=2 prices=[54992, 58048, 77616]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 54992
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F06%2F17&checkout=2027%2F06%2F20&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 134928,
+              "per_night_jpy": 44976,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 134928,
+              "date_echo": true,
+              "note": "rooms=1 prices=[134928, 142416]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F06%2F17&checkout=2027%2F06%2F20&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-07-01",
+          "checkout": "2027-07-04",
+          "lead_days": 188,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 73728,
+              "per_night_jpy": 24576,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 3,
+              "lowest_any_jpy": 52336,
+              "date_echo": true,
+              "note": "rooms=3 prices=[52336, 55232, 65664, 73728]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 52336,
+                "comfort_double": 65664
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F01&checkout=2027%2F07%2F04&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 128304,
+              "per_night_jpy": 42768,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 128304,
+              "date_echo": true,
+              "note": "rooms=1 prices=[128304, 135432]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F01&checkout=2027%2F07%2F04&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-07-15",
+          "checkout": "2027-07-18",
+          "lead_days": 202,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 82704,
+              "per_night_jpy": 27568,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 3,
+              "lowest_any_jpy": 58592,
+              "date_echo": true,
+              "note": "rooms=3 prices=[58592, 61840, 73360, 82704]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 58592,
+                "comfort_double": 73360
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F15&checkout=2027%2F07%2F18&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 143856,
+              "per_night_jpy": 47952,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 143856,
+              "date_echo": true,
+              "note": "rooms=1 prices=[143856, 151824]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F15&checkout=2027%2F07%2F18&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-07-29",
+          "checkout": "2027-08-01",
+          "lead_days": 216,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 76384,
+              "per_night_jpy": 25461,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 3,
+              "lowest_any_jpy": 54144,
+              "date_echo": true,
+              "note": "rooms=3 prices=[54144, 57136, 67888, 76384]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 54144,
+                "comfort_double": 67888
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F29&checkout=2027%2F08%2F01&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 132912,
+              "per_night_jpy": 44304,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 132912,
+              "date_echo": true,
+              "note": "rooms=1 prices=[132912, 140280]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F07%2F29&checkout=2027%2F08%2F01&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-08-12",
+          "checkout": "2027-08-15",
+          "lead_days": 230,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Obon Holiday",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 65152,
+              "per_night_jpy": 21717,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 3,
+              "lowest_any_jpy": 46080,
+              "date_echo": true,
+              "note": "rooms=3 prices=[46080, 48624, 57872, 65152]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 46080,
+                "comfort_double": 57872
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F08%2F12&checkout=2027%2F08%2F15&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 113328,
+              "per_night_jpy": 37776,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 113328,
+              "date_echo": true,
+              "note": "rooms=1 prices=[113328, 119616]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F08%2F12&checkout=2027%2F08%2F15&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-08-26",
+          "checkout": "2027-08-29",
+          "lead_days": 244,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 80992,
+              "per_night_jpy": 26997,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 57440,
+              "date_echo": true,
+              "note": "rooms=2 prices=[57440, 60624, 80992]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 57440
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F08%2F26&checkout=2027%2F08%2F29&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 140904,
+              "per_night_jpy": 46968,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 140904,
+              "date_echo": true,
+              "note": "rooms=1 prices=[140904, 148704]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F08%2F26&checkout=2027%2F08%2F29&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-09-02",
+          "checkout": "2027-09-05",
+          "lead_days": 251,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 81280,
+              "per_night_jpy": 27093,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 57664,
+              "date_echo": true,
+              "note": "rooms=2 prices=[57664, 60864, 81280]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 57664
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F02&checkout=2027%2F09%2F05&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 141408,
+              "per_night_jpy": 47136,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 141408,
+              "date_echo": true,
+              "note": "rooms=1 prices=[141408, 149256]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F02&checkout=2027%2F09%2F05&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-09-09",
+          "checkout": "2027-09-12",
+          "lead_days": 258,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 86032,
+              "per_night_jpy": 28677,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 61056,
+              "date_echo": true,
+              "note": "rooms=2 prices=[61056, 64432, 86032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 61056
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F09&checkout=2027%2F09%2F12&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 149688,
+              "per_night_jpy": 49896,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 149688,
+              "date_echo": true,
+              "note": "rooms=1 prices=[149688, 157992]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F09&checkout=2027%2F09%2F12&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-09-16",
+          "checkout": "2027-09-19",
+          "lead_days": 265,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Silver Week",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 98128,
+              "per_night_jpy": 32709,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 69616,
+              "date_echo": true,
+              "note": "rooms=2 prices=[69616, 73472, 98128]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "standard_double": 69616
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F16&checkout=2027%2F09%2F19&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 170712,
+              "per_night_jpy": 56904,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 170712,
+              "date_echo": true,
+              "note": "rooms=1 prices=[170712, 180192]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F16&checkout=2027%2F09%2F19&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-09-26",
+          "lead_days": 272,
+          "season_regime": "peak_event",
+          "is_peak_or_high": true,
+          "holiday_label": "Silver Week",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 84736,
+              "per_night_jpy": 28245,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 2,
+              "lowest_any_jpy": 75088,
+              "date_echo": true,
+              "note": "rooms=2 prices=[75088, 84736]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1,
+                "comfort_double": 75088
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F23&checkout=2027%2F09%2F26&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 147312,
+              "per_night_jpy": 49104,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 147312,
+              "date_echo": true,
+              "note": "rooms=1 prices=[147312, 155472]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 1
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F23&checkout=2027%2F09%2F26&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-09-30",
+          "checkout": "2027-10-03",
+          "lead_days": 279,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 112800,
+              "per_night_jpy": 37600,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 112800,
+              "date_echo": true,
+              "note": "rooms=1 prices=[112800, 119072]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F30&checkout=2027%2F10%2F03&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 196344,
+              "per_night_jpy": 65448,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 196344,
+              "date_echo": true,
+              "note": "rooms=1 prices=[196344, 207240]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F09%2F30&checkout=2027%2F10%2F03&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-10-07",
+          "checkout": "2027-10-10",
+          "lead_days": 286,
+          "season_regime": "high_season",
+          "is_peak_or_high": true,
+          "holiday_label": "Sports Day 3-Day Weekend",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F07&checkout=2027%2F10%2F10&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F07&checkout=2027%2F10%2F10&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-10-14",
+          "checkout": "2027-10-17",
+          "lead_days": 293,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F14&checkout=2027%2F10%2F17&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F14&checkout=2027%2F10%2F17&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-10-21",
+          "checkout": "2027-10-24",
+          "lead_days": 300,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F21&checkout=2027%2F10%2F24&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F21&checkout=2027%2F10%2F24&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-10-28",
+          "checkout": "2027-10-31",
+          "lead_days": 307,
+          "season_regime": "live_target",
+          "is_peak_or_high": false,
+          "holiday_label": "Live Oct 2027 Trip Date",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F10%2F28&checkout=2027%2F10%2F31&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-04",
+          "checkout": "2027-11-07",
+          "lead_days": 314,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 124896,
+              "per_night_jpy": 41632,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 88624,
+              "date_echo": true,
+              "note": "rooms=4 prices=[88624, 93552, 94944, 100224]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 88624,
+                "comfort_double": 111008
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F04&checkout=2027%2F11%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 217368,
+              "per_night_jpy": 72456,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 217368,
+              "date_echo": true,
+              "note": "rooms=1 prices=[217368, 229440]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F04&checkout=2027%2F11%2F07&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-11",
+          "checkout": "2027-11-14",
+          "lead_days": 321,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F11&checkout=2027%2F11%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F11&checkout=2027%2F11%2F14&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-18",
+          "checkout": "2027-11-21",
+          "lead_days": 328,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 129584,
+              "per_night_jpy": 43195,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 91936,
+              "date_echo": true,
+              "note": "rooms=4 prices=[91936, 97040, 98480, 103952]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 91936,
+                "comfort_double": 115184
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F18&checkout=2027%2F11%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 225504,
+              "per_night_jpy": 75168,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 225504,
+              "date_echo": true,
+              "note": "rooms=1 prices=[225504, 238032]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F18&checkout=2027%2F11%2F21&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        },
+        {
+          "checkin": "2027-11-25",
+          "checkout": "2027-11-28",
+          "lead_days": 335,
+          "season_regime": "shoulder",
+          "is_peak_or_high": false,
+          "holiday_label": "Regular / Shoulder",
+          "rooms": {
+            "2p": {
+              "status": "AVAILABLE",
+              "total_jpy": 122592,
+              "per_night_jpy": 40864,
+              "room_label": "Twin Room 【Non-Smoking】 <Superior 18.6㎡><With Wi-Fi>2 Guests (RO · Regular)",
+              "options_count": 4,
+              "lowest_any_jpy": 86960,
+              "date_echo": true,
+              "note": "rooms=4 prices=[86960, 91792, 93216, 98400]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0,
+                "standard_double": 86960,
+                "comfort_double": 108928
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F25&checkout=2027%2F11%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            },
+            "3p": {
+              "status": "AVAILABLE",
+              "total_jpy": 213336,
+              "per_night_jpy": 71112,
+              "room_label": "Connecting Room 【Non-Smoking】 <With Wi-Fi> Max. 3~4 Guests (23 m²) (RO · Regular)",
+              "options_count": 1,
+              "lowest_any_jpy": 213336,
+              "date_echo": true,
+              "note": "rooms=1 prices=[213336, 225168]",
+              "plan_signals": {
+                "early_bird_tags": [
+                  "30 days advance"
+                ],
+                "has_prepay": false,
+                "has_pay_at_hotel": false,
+                "has_non_refundable": false,
+                "has_free_cancel": true,
+                "has_member_rate": true,
+                "summary": "EB: 30 days advance · Member Rate · Free Cancel Seen"
+              },
+              "extra_rooms": {
+                "has_member_20pct_off": 0
+              },
+              "url": "https://booking.sotetsu-hotels.com/booking/result?code=aee7177899af9f6a74435a25e749215a&checkin=2027%2F11%2F25&checkout=2027%2F11%2F28&type=rooms&is_day_use=false&order=price_low_to_high&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A3%7D%5D&locale=en&currency=JPY&mcp_currency=JPY"
+            }
+          }
+        }
+      ]
     }
   ]
 }
