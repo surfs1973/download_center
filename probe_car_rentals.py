@@ -122,10 +122,6 @@ def infer_open_sgt(max_return_date: dt.date, release_hour_jst: int = 0) -> str:
     return open_dt_sgt.strftime("%Y-%m-%d %H:%M SGT")
 
 
-def jst_midnight_ts(d: dt.date) -> int:
-    return int(dt.datetime(d.year, d.month, d.day, 0, 0, tzinfo=JST).timestamp())
-
-
 def build_variant(
     key,
     name,

@@ -1,5 +1,5 @@
 /**
- * Hokkaido + Tokyo 2027 — Rate Research & Audit Dashboard Module
+ * Hokkaido + Tokyo 2027 - Rate Research & Audit Dashboard Module
  * Self-contained View 2 renderer (KPIs, Furano Chart.js Seasonality,
  * Channel Savings Benchmarks, Searchable/Sortable Explorer & CSV Export).
  */
@@ -225,7 +225,7 @@
   }
 
   function formatAuditDateLabel(iso) {
-    if (!iso) return '—';
+    if (!iso) return '-';
     const parts = iso.split('-');
     if (parts.length !== 3) return iso;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -397,9 +397,9 @@
       <div class="space-y-2">
         <h4 class="font-serif text-base font-medium text-ink">Scarcity &amp; Booking-Window Flags</h4>
         <ul class="space-y-1.5">
-          <li class="flex items-start gap-2"><span class="text-amberWarm font-bold">•</span><span><strong class="text-ink font-medium">1-of-1 Room Alert (${oneOfOneCount} quotes):</strong> Furano Natulux’s 39 m² 7F Supreme Twin is the only room of its kind — requires day-one DirectIn booking (~Mar 2027) if using 3+2.</span></li>
+          <li class="flex items-start gap-2"><span class="text-amberWarm font-bold">•</span><span><strong class="text-ink font-medium">1-of-1 Room Alert (${oneOfOneCount} quotes):</strong> Furano Natulux’s 39 m² 7F Supreme Twin is the only room of its kind - requires day-one DirectIn booking (~Mar 2027) if using 3+2.</span></li>
           <li class="flex items-start gap-2"><span class="text-amberWarm font-bold">•</span><span><strong class="text-ink font-medium">Limited Inventory (${limitedLeftCount} scarce alerts):</strong> Tamanoyu has only 3 en-suite rooms total; Dormy Inn Asakusa has only 4 Jap-West rooms; Gate Hotel 26 m² Twin sold out on Official (use JAPANiCAN).</span></li>
-          <li class="flex items-start gap-2"><span class="text-maple font-bold">•</span><span><strong class="text-ink font-medium">Live Oct 2027 Checks (${liveOctCount} quotes):</strong> La Vista Furano &amp; select OTAs are already open for actual Oct 16–18 dates — confirming autumn pricing stays ~1.7×–1.9× above Natulux.</span></li>
+          <li class="flex items-start gap-2"><span class="text-maple font-bold">•</span><span><strong class="text-ink font-medium">Live Oct 2027 Checks (${liveOctCount} quotes):</strong> La Vista Furano &amp; select OTAs are already open for actual Oct 16–18 dates - confirming autumn pricing stays ~1.7×–1.9× above Natulux.</span></li>
         </ul>
       </div>
     `;
@@ -544,7 +544,7 @@
                 if (!pt) return `${ctx.dataset.label}: No valid quote`;
                 const r = pt.row;
                 const sgd = jpyToSgd(r.total_room_jpy);
-                const fb = pt.isFallback ? ' [JAPANiCAN fallback — Official not open]' : '';
+                const fb = pt.isFallback ? ' [JAPANiCAN fallback - Official not open]' : '';
                 return ` ${ctx.datasetIndex === 0 ? 'La Vista' : 'Natulux'}: ${formatSgd(sgd)} (${formatJpy(r.total_room_jpy)}) · ${r.channel}${fb}`;
               },
               afterLabel(ctx) {
@@ -581,8 +581,8 @@
 
     const paired = FURANO_AUDIT_DATES.map((d, i) => ({ date: d, lv: lvPoints[i], nt: ntPoints[i] })).filter((x) => x.lv && x.nt);
     const ratios = paired.map((x) => x.lv.row.total_room_jpy / x.nt.row.total_room_jpy);
-    const minRatio = ratios.length ? Math.min(...ratios).toFixed(2) : '—';
-    const maxRatio = ratios.length ? Math.max(...ratios).toFixed(2) : '—';
+    const minRatio = ratios.length ? Math.min(...ratios).toFixed(2) : '-';
+    const maxRatio = ratios.length ? Math.max(...ratios).toFixed(2) : '-';
     const octIdx = FURANO_AUDIT_DATES.indexOf('2027-10-16');
     const octLv = lvPoints[octIdx];
     const octNt = ntPoints[octIdx];
@@ -598,14 +598,14 @@
       <div class="p-3 rounded-xl bg-paper border border-stoneLine">
         <div class="text-[10.5px] uppercase tracking-[0.1em] font-semibold text-inkMuted">Apr 10 Proxy Snapshot</div>
         <div class="font-serif text-lg font-semibold text-ink mt-0.5 tabular-nums">
-          ${aprLv ? formatSgd(jpyToSgd(aprLv.row.total_room_jpy)) : '—'} <span class="text-xs font-sans font-normal text-inkMuted">vs.</span> ${aprNt ? formatSgd(jpyToSgd(aprNt.row.total_room_jpy)) : '—'}
+          ${aprLv ? formatSgd(jpyToSgd(aprLv.row.total_room_jpy)) : '-'} <span class="text-xs font-sans font-normal text-inkMuted">vs.</span> ${aprNt ? formatSgd(jpyToSgd(aprNt.row.total_room_jpy)) : '-'}
         </div>
         <div class="text-[11px] text-inkSoft">La Vista vs. Natulux (2-night room total)</div>
       </div>
       <div class="p-3 rounded-xl bg-paper border border-stoneLine">
         <div class="text-[10.5px] uppercase tracking-[0.1em] font-semibold text-maple">Actual Oct 16–18 Check</div>
         <div class="font-serif text-lg font-semibold text-ink mt-0.5 tabular-nums">
-          ${octLv ? formatSgd(jpyToSgd(octLv.row.total_room_jpy)) : '—'} <span class="text-xs font-sans font-normal text-inkMuted">vs.</span> ${octNt ? formatSgd(jpyToSgd(octNt.row.total_room_jpy)) : '—'}
+          ${octLv ? formatSgd(jpyToSgd(octLv.row.total_room_jpy)) : '-'} <span class="text-xs font-sans font-normal text-inkMuted">vs.</span> ${octNt ? formatSgd(jpyToSgd(octNt.row.total_room_jpy)) : '-'}
         </div>
         <div class="text-[11px] text-inkSoft">${octNt && octNt.isFallback ? 'Natulux uses JAPANiCAN fallback (▲)' : 'Direct official comparison'}</div>
       </div>
@@ -887,7 +887,7 @@
       pills.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${cls}">${escapeHtml(text)}</span>`);
     });
 
-    return pills.length > 0 ? `<div class="flex flex-wrap gap-1">${pills.join('')}</div>` : '<span class="text-[11px] text-inkMuted">—</span>';
+    return pills.length > 0 ? `<div class="flex flex-wrap gap-1">${pills.join('')}</div>` : '<span class="text-[11px] text-inkMuted">-</span>';
   }
 
   function renderTable() {
@@ -958,28 +958,28 @@
             <div class="text-[11px] text-inkMuted pl-6 mt-0.5">${escapeHtml(r.city || '')}</div>
           </td>
           <td class="px-3 py-3 max-w-[240px]">
-            <div class="font-medium text-ink leading-snug">${escapeHtml(r.room_name || '—')}${r.size_m2 ? ` <span class="text-inkMuted font-normal">(${escapeHtml(r.size_m2)} m²)</span>` : ''}</div>
+            <div class="font-medium text-ink leading-snug">${escapeHtml(r.room_name || '-')}${r.size_m2 ? ` <span class="text-inkMuted font-normal">(${escapeHtml(r.size_m2)} m²)</span>` : ''}</div>
             ${r.plan_name ? `<div class="text-[10.5px] text-inkMuted mt-0.5 line-clamp-2">${escapeHtml(r.plan_name)}</div>` : ''}
           </td>
           <td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-md bg-sand text-ink font-medium text-[11px] tabular-nums">${escapeHtml(r.occupancy_pax)}p</span></td>
           <td class="px-3 py-3 whitespace-nowrap">
-            <div class="font-medium text-ink tabular-nums">${escapeHtml(r.checkin || '—')}</div>
+            <div class="font-medium text-ink tabular-nums">${escapeHtml(r.checkin || '-')}</div>
             <div class="text-[10.5px] text-inkMuted mt-0.5">${escapeHtml(r.nights)}N${r.is_actual_trip_date ? ' · <span class="text-maple font-semibold">Trip dates</span>' : ''}</div>
           </td>
           <td class="px-3 py-3">
-            <div class="font-medium text-ink whitespace-nowrap">${escapeHtml(r.channel || '—')}</div>
+            <div class="font-medium text-ink whitespace-nowrap">${escapeHtml(r.channel || '-')}</div>
             ${r.rate_tier ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-paper text-inkSoft border border-stoneLine whitespace-nowrap">${escapeHtml(r.rate_tier)}</span>` : ''}
           </td>
-          <td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${mealBadgeClass}">${escapeHtml(r.meal_plan === 'HB_WAGYU' ? 'HB Wagyu' : (r.meal_plan || '—'))}</span></td>
+          <td class="px-3 py-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${mealBadgeClass}">${escapeHtml(r.meal_plan === 'HB_WAGYU' ? 'HB Wagyu' : (r.meal_plan || '-'))}</span></td>
           <td class="px-3 py-3 text-right whitespace-nowrap">
             ${soldOut ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sand text-inkMuted border border-stoneLine">Sold Out</span>' : `<div class="font-serif text-base font-semibold text-ink tabular-nums leading-none">${formatSgd(totalSgd)}</div><div class="text-[10.5px] text-inkMuted tabular-nums mt-1">${formatJpy(r.total_room_jpy)}</div>`}
           </td>
           <td class="px-3 py-3 text-right whitespace-nowrap tabular-nums">
-            ${perNightSgd !== null ? `<span class="font-medium text-ink">${formatSgd(perNightSgd)}</span><div class="text-[10px] text-inkMuted">/ night</div>` : '<span class="text-inkMuted">—</span>'}
+            ${perNightSgd !== null ? `<span class="font-medium text-ink">${formatSgd(perNightSgd)}</span><div class="text-[10px] text-inkMuted">/ night</div>` : '<span class="text-inkMuted">-</span>'}
           </td>
           <td class="px-3 py-3 max-w-[190px]">${renderFlagPillsHtml(r)}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap">
-            ${r.source_url ? `<a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium bg-paper hover:bg-pine-light text-pine border border-stoneLine transition-colors">Source ↗</a>` : '<span class="text-inkMuted">—</span>'}
+            ${r.source_url ? `<a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium bg-paper hover:bg-pine-light text-pine border border-stoneLine transition-colors">Source ↗</a>` : '<span class="text-inkMuted">-</span>'}
           </td>
         </tr>
       `;

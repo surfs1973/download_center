@@ -1,5 +1,5 @@
 /**
- * Hokkaido + Tokyo 2027 — Core Hotel Picker Module
+ * Hokkaido + Tokyo 2027 - Core Hotel Picker Module
  * Hosted on GitHub so hokkaido_tokyo_2027_hotel_picker.html stays a lightweight shell.
  * Loads trip_data_2027.json and audit_module.js, renders all 7 stops, Stop 7 Tokyo
  * configurator, Split-Screen Map Explorer (SVG + Google Maps), Bed & Room Size Guide
@@ -200,7 +200,7 @@
     { id: 'futon', label: 'Japanese Tatami Futon', cm: 100, note: 'Full-length floor futon in Japanese-Western ryokan rooms' },
     { id: 'twin_std', label: 'Standard JP Twin Bed', cm: 110, note: 'Typical single bed in a Japanese Twin (~SG Super Single)' },
     { id: 'semi_dbl', label: 'JP Semi-Double / Wide Twin', cm: 120, note: 'Very comfy solo; tight if 2 adults share' },
-    { id: 'jp_double', label: 'JP Double Bed', cm: 140, note: '12 cm narrower than SG Queen — cozy for 2, roomy solo' },
+    { id: 'jp_double', label: 'JP Double Bed', cm: 140, note: '12 cm narrower than SG Queen - cozy for 2, roomy solo' },
     { id: 'jp_wide_dbl', label: 'JP Wide Double', cm: 150, note: 'Virtually identical to a Singapore Queen (152 cm)' },
     { id: 'jp_queen', label: 'JP Queen Bed', cm: 160, note: '8 cm wider than a Singapore Queen' },
   ];
@@ -437,7 +437,7 @@
             { widthCm: 120, sleepers: 1, occupant: 'Bro 1', type: 'Low Twin' },
             { widthCm: 120, sleepers: 1, occupant: 'Bro 2', type: 'Low Twin' },
           ],
-          note: 'Massive 65 m² luxury ryokan suite — effortless luggage & lounge space.',
+          note: 'Massive 65 m² luxury ryokan suite - effortless luggage & lounge space.',
         },
         parentsSister: {
           label: 'Parents + Sister (83 m² Type D w/ Private Bath)',
@@ -581,7 +581,7 @@
                 { widthCm: broW, sleepers: 1, occupant: 'Bro 2', type: 'Twin Bed' },
               ],
           note: isDoubleBros
-            ? `${broW} cm bed is 12 cm narrower than an SG Queen — noticeable shoulder-to-shoulder fit for 2 adults in a ${broArea} m² room.`
+            ? `${broW} cm bed is 12 cm narrower than an SG Queen - noticeable shoulder-to-shoulder fit for 2 adults in a ${broArea} m² room.`
             : `Proper ${broW} cm twin beds (~SG Super Single each) with solid ${broArea} m² central-Ginza floor space.`,
         },
         parentsSister: {
@@ -700,7 +700,7 @@
               { widthCm: broW, sleepers: 1, occupant: 'Bro 2', type: 'Serta Wide Twin' },
             ],
         note: isDoubleBros
-          ? `Compact ${broArea} m² Tokyo room + ${broW} cm Serta double bed (12 cm < SG Queen) — open 1 suitcase at a time.`
+          ? `Compact ${broArea} m² Tokyo room + ${broW} cm Serta double bed (12 cm < SG Queen) - open 1 suitcase at a time.`
           : `Generous 2× ${broW} cm Serta twin beds (wider than SG Super Single each), though ${broArea} m² stays tidy for 2 large suitcases.`,
       };
 
@@ -737,7 +737,7 @@
           areaM2: sisArea,
           suitcases: 1,
           beds: [{ widthCm: sisW, sleepers: 1, occupant: 'Sister', type: 'Serta Double Bed (Solo)' }],
-          note: `Sister gets a full ${sisW} cm Serta double bed & private bathroom to herself (no extra bed!) — compact ${sisArea} m² floor is fine for 1 suitcase.`,
+          note: `Sister gets a full ${sisW} cm Serta double bed & private bathroom to herself (no extra bed!) - compact ${sisArea} m² floor is fine for 1 suitcase.`,
         },
       };
     }
@@ -769,7 +769,7 @@
                 { widthCm: broW, sleepers: 1, occupant: 'Bro 2', type: 'Twin Bed' },
               ],
           note: isDoubleBros
-            ? `${broArea} m² floor + ${broW} cm bed (12 cm narrower than SG Queen) — tight for 2 brothers + 2 suitcases; includes in-room massage chair.`
+            ? `${broArea} m² floor + ${broW} cm bed (12 cm narrower than SG Queen) - tight for 2 brothers + 2 suitcases; includes in-room massage chair.`
             : `${broArea} m² Tokyo twin room with two ${broW} cm Silky remm beds, bathtub, and an in-room massage chair.`,
         },
         sisterSolo: {
@@ -819,7 +819,7 @@
           areaM2: extractM2FromText(broPart, 20),
           suitcases: 2,
           beds: [{ widthCm: 160, sleepers: 2, occupant: '2 Brothers', type: 'Shared Queen' }],
-          note: '160 cm Queen bed is 8 cm wider than a Singapore Queen — much roomier than a 140 cm Japanese double.',
+          note: '160 cm Queen bed is 8 cm wider than a Singapore Queen - much roomier than a 140 cm Japanese double.',
         },
         parentsSister: {
           label: 'Parents + Sister (27 m² Jap-West River View)',
@@ -1033,7 +1033,7 @@
       `;
     }).join('');
 
-    // Open floor zone strictly BELOW both the bath and beds — guarantees zero overlap
+    // Open floor zone strictly BELOW both the bath and beds - guarantees zero overlap
     const numSuitcases = room.suitcases || 2;
     const floorTop = by + bedLenPx + innerPad;
     const floorBottom = oy + rh - innerPad;
@@ -1094,7 +1094,7 @@
   }
 
   // ===================================================================
-  // BED & ROOM SIZE GUIDE MODAL (DYNAMICALLY INJECTED — NO HTML EDITS)
+  // BED & ROOM SIZE GUIDE MODAL (DYNAMICALLY INJECTED - NO HTML EDITS)
   // ===================================================================
   function ensureBedGuideUI() {
     // 1. Inject Hero Quick Action button next to "Explore Google Maps" & "Load Shared Picks"
@@ -2525,7 +2525,7 @@
 
     const buildSelectOptions = (optsList, role, activePickName, defaultJpy, defaultLabel) => {
       const defShort = formatCompactRoomName(defaultLabel, 34);
-      const defOption = `<option value="__default__" ${!activePickName ? 'selected' : ''}>Default: ${escapeHtml(defShort)} — ${formatJpy(defaultJpy)}</option>`;
+      const defOption = `<option value="__default__" ${!activePickName ? 'selected' : ''}>Default: ${escapeHtml(defShort)} - ${formatJpy(defaultJpy)}</option>`;
       const divisor = role === 'secondary' ? 2 : (isSolo ? 1 : 3);
       const whoLabel = role === 'secondary' ? 'Each Bro' : 'Sister';
       const baseOccupantSgd = Math.round((defaultJpy / divisor) / fx);
@@ -2538,7 +2538,7 @@
             ? `${whoLabel} +${formatSgd(diffSgd)}`
             : `${whoLabel} −${formatSgd(Math.abs(diffSgd))}`;
         const isSel = activePickName === r.name;
-        return `<option value="${escapeHtml(r.name)}" ${isSel ? 'selected' : ''}>${escapeHtml(formatCompactRoomName(r.name, 42))} — ${formatJpy(r.total_jpy)} (${diffBit})</option>`;
+        return `<option value="${escapeHtml(r.name)}" ${isSel ? 'selected' : ''}>${escapeHtml(formatCompactRoomName(r.name, 42))} - ${formatJpy(r.total_jpy)} (${diffBit})</option>`;
       }).join('');
       return defOption + itemOptions;
     };
@@ -2688,7 +2688,7 @@
       banner.innerHTML = `
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-white text-inkSoft border border-stoneLine">Estimates Only</span>
-          <span class="text-inkSoft">Live probe file unavailable right now — showing proxy/snapshot estimates with their sources.</span>
+          <span class="text-inkSoft">Live probe file unavailable right now - showing proxy/snapshot estimates with their sources.</span>
         </div>
       `;
     }
@@ -2789,7 +2789,7 @@
       const titleEl = document.getElementById('trip-data-error-title');
       if (titleEl) titleEl.textContent = 'Could not fetch trip_data_2027.json';
       document.getElementById('trip-data-error-detail').textContent =
-        `${err && err.message ? err.message : 'Network error'} — verify that trip_data_2027.json is live on your main branch.`;
+        `${err && err.message ? err.message : 'Network error'} - verify that trip_data_2027.json is live on your main branch.`;
     }
   }
 
@@ -3442,7 +3442,7 @@
       : 139;
     const m1DescEl = document.getElementById('mode-M1-desc');
     if (m1DescEl) {
-      m1DescEl.innerHTML = `Sister shares the 3-pax room with Parents (<strong class="font-medium text-ink">3+2</strong>) on most stops, and gets her <strong class="font-medium text-ink">own solo room (2+2+1)</strong> where built-in: <strong class="font-medium text-ink">Natulux</strong>, <strong class="font-medium text-ink">Hakodate</strong>, and <strong class="font-medium text-ink">Tokyo solo hotels</strong> (Sotetsu Fresa &amp; remm in Ginza/Hibiya/Kyobashi) — plus an optional +${formatSgd(soloDeltaHaneda)} solo upgrade for Sister at Haneda.`;
+      m1DescEl.innerHTML = `Sister shares the 3-pax room with Parents (<strong class="font-medium text-ink">3+2</strong>) on most stops, and gets her <strong class="font-medium text-ink">own solo room (2+2+1)</strong> where built-in: <strong class="font-medium text-ink">Natulux</strong>, <strong class="font-medium text-ink">Hakodate</strong>, and <strong class="font-medium text-ink">Tokyo solo hotels</strong> (Sotetsu Fresa &amp; remm in Ginza/Hibiya/Kyobashi) - plus an optional +${formatSgd(soloDeltaHaneda)} solo upgrade for Sister at Haneda.`;
     }
 
     const basePreset = PRESETS[0];
@@ -3626,7 +3626,7 @@
           return `
             <div class="pb-2 last:pb-0 border-b last:border-b-0 border-stoneLine/70">
               <div class="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
-                <span>${opt.id} · ${opt.name} — ${headerPrice}</span>
+                <span>${opt.id} · ${opt.name} - ${headerPrice}</span>
                 ${renderPriceStatusBadgeHtml(priceMeta, state.fxRate, true)}
                 ${eff && eff.isCustom ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-light text-amberWarm border border-amberWarm-border">Custom Room</span>' : ''}
               </div>
@@ -4399,7 +4399,7 @@
 
     const liveCounts = getSelectedLiveCounts(state.picks, state.mode, state.stop7Beds, state.stop7Meal);
     const lines = [
-      'HOKKAIDO + TOKYO 2027 — HOTEL PICKS (Oct 15–31, 2027)',
+      'HOKKAIDO + TOKYO 2027 - HOTEL PICKS (Oct 15–31, 2027)',
       `Rooming Mode: ${modeTitle}`,
       'Cost Allocation: Room-based occupancy split (Each Brother = D/2; Sister = T/3 in 3+2 or S in Solo)',
       `Preset / Mix: ${activePreset ? activePreset.name : 'Custom Mix'}`,
@@ -4422,7 +4422,7 @@
         : priceMeta.status === 'partial'
           ? `Partial Live · ${priceMeta.source}`
           : `Estimate · ${priceMeta.source}`;
-      lines.push(`Stop ${stop.id} · ${stop.city} (${stop.dates}, ${stop.nights}N): [${opt.id}] ${opt.name} — ${priceText} [${opt.mealTag} · ${rateTag}]`);
+      lines.push(`Stop ${stop.id} · ${stop.city} (${stop.dates}, ${stop.nights}N): [${opt.id}] ${opt.name} - ${priceText} [${opt.mealTag} · ${rateTag}]`);
       lines.push(`   Rooms: ${breakdown}`);
       if (eff && eff.isCustom) {
         const primaryRole = priceMeta && priceMeta.isSoloPricing ? 'Sister Solo' : 'Parents+Sister';
@@ -4943,7 +4943,7 @@
       const compactCity = stop.id === 7
         ? String(stop.city || 'Tokyo').replace(/\s*\([^)]*\)/g, '').trim()
         : String(stop.city || '');
-      const compactDates = String(stop.dates || '').replace(/[–—]/g, '-');
+      const compactDates = String(stop.dates || '').replace(/[–-]/g, '-');
       const stopLabel = `${stop.id}. ${compactCity} (${compactDates}, ${Number(stop.nights)}nt)`;
 
       let selected = null;
@@ -5095,7 +5095,7 @@
     const text = buildExportText();
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Hokkaido + Tokyo 2027 — Hotel Picks', text });
+        await navigator.share({ title: 'Hokkaido + Tokyo 2027 - Hotel Picks', text });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -5103,7 +5103,7 @@
     }
     const copied = copyTextToClipboard(text);
     openExportModal();
-    showToast(copied ? 'Copied summary — ready to paste!' : 'Preview opened to copy or download');
+    showToast(copied ? 'Copied summary - ready to paste!' : 'Preview opened to copy or download');
   }
 
   function downloadSummaryTxt() {

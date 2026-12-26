@@ -150,6 +150,144 @@
     return { label: 'Sotetsu Sanchome (3p + 2p Combined)', points: joined };
   }
 
+  const DEFAULT_STOP6_TWIN_WATCH = {
+    enabled: true,
+    maxExtraJpy: 6500,
+    minBelowClassyJpy: 10000,
+    includeScenic: true,
+  };
+
+  function parseStop6TwinWatch(settings) {
+    let parsed = null;
+    try {
+      const raw = settings && settings.stop6TwinWatchJSON;
+      if (raw) parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch (_) {
+      parsed = null;
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return Object.assign({}, DEFAULT_STOP6_TWIN_WATCH);
+    }
+    const maxExtra = Number(parsed.maxExtraJpy);
+    const minBelow = Number(parsed.minBelowClassyJpy);
+    return {
+      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : true,
+      maxExtraJpy: Number.isFinite(maxExtra) && maxExtra >= 0 ? Math.round(maxExtra) : DEFAULT_STOP6_TWIN_WATCH.maxExtraJpy,
+      minBelowClassyJpy: Number.isFinite(minBelow) && minBelow >= 0 ? Math.round(minBelow) : DEFAULT_STOP6_TWIN_WATCH.minBelowClassyJpy,
+      includeScenic: typeof parsed.includeScenic === 'boolean' ? parsed.includeScenic : true,
+    };
+  }
+
+  function isQualifyingStop6TwinName(name, includeScenic) {
+    const low = String(name || '').trim().toLowerCase();
+    if (!low) return false;
+    if (/(classy|luxe|universal|suite|the gate|double)/.test(low)) return false;
+    if (low.includes('essential hollywood twin') || low.includes('essential twin')) return true;
+    if (includeScenic && (low.includes('scenic hollywood twin') || low.includes('scenic twin'))) return true;
+    return false;
+  }
+
+  function computeStop6TwinWatch(stopRooms, bwJson, probe, settings, fx, buckets) {
+    if (!Array.isArray(stopRooms)) return null;
+    const bRoom = stopRooms.find((r) => !r.is3p);
+    if (!bRoom || !bRoom.locked || bRoom.paid || bRoom.actualJpy <= 0) return null;
+    if (bRoom.selectedOptionName && isQualifyingStop6TwinName(bRoom.selectedOptionName, true)) return null;
+
+    const cfg = parseStop6TwinWatch(settings);
+    const officialUrl = getRoomBookingLinks(probe, false, bRoom.rm.OfficialURL, 6).officialUrl;
+    if (!cfg.enabled) {
+      return { enabled: false, state: 'paused', cfg, actualJpy: bRoom.actualJpy, officialUrl };
+    }
+
+    const roomProbe = bwJson && bwJson.rates && bwJson.rates['6A'] && bwJson.rates['6A'].rooms && bwJson.rates['6A'].rooms['2p'];
+    if (!roomProbe || String(roomProbe.status || '').toLowerCase() !== 'live') return null;
+
+    const options = Array.isArray(roomProbe.options) ? roomProbe.options : [];
+    let classyJpy = 0;
+    let bestOpt = null;
+
+    options.forEach((o) => {
+      if (!o || !(Number(o.total_jpy) > 0)) return;
+      const nm = String(o.name || '').trim();
+      const low = nm.toLowerCase();
+      const tot = Math.round(Number(o.total_jpy));
+      if (low.includes('classy') && low.includes('twin') && !low.includes('universal')) {
+        if (!classyJpy || tot < classyJpy) classyJpy = tot;
+      }
+      if (isQualifyingStop6TwinName(nm, cfg.includeScenic)) {
+        if (!bestOpt || tot < Math.round(Number(bestOpt.total_jpy))) bestOpt = o;
+      }
+    });
+
+    const lockedCapJpy = bRoom.actualJpy + cfg.maxExtraJpy;
+    const classyCapJpy = classyJpy > 0 ? Math.max(0, classyJpy - cfg.minBelowClassyJpy) : null;
+    const effectiveMaxJpy = classyCapJpy !== null ? Math.min(lockedCapJpy, classyCapJpy) : lockedCapJpy;
+
+    if (!bestOpt) {
+      return {
+        enabled: true,
+        state: 'sold_out',
+        cfg,
+        actualJpy: bRoom.actualJpy,
+        classyJpy,
+        effectiveMaxJpy,
+        badgeTone: 'sand',
+        badgeLabel: 'Sold out',
+        officialUrl,
+        bestOpt: null,
+        extraJpy: null,
+        extraPostedSgd: null,
+        belowClassyJpy: null,
+        overCardCap: false,
+      };
+    }
+
+    const liveJpy = Math.round(Number(bestOpt.total_jpy));
+    const extraJpy = liveJpy - bRoom.actualJpy;
+    const belowClassyJpy = classyJpy > 0 ? (classyJpy - liveJpy) : null;
+    const safeFx = fx > 0 ? fx : 124.25;
+    const fcyMult = 1 + ((bRoom.card && bRoom.card.fcyPct) || 0) / 100;
+    const extraPostedSgd = Math.round(((extraJpy / safeFx) * fcyMult) * 100) / 100;
+    const bkt = Array.isArray(buckets) ? buckets.find((b) => b.id === (bRoom.month + ':' + bRoom.cardId)) : null;
+    const overCardCap = Boolean(bkt && bkt.card && bkt.card.capSgd > 0 && (bkt.totalSgd + extraPostedSgd) > bkt.card.capSgd);
+    const qualifies = liveJpy <= effectiveMaxJpy;
+
+    let state = 'above_cap';
+    let badgeTone = 'sand';
+    let badgeLabel = 'Over Cap (+¥' + extraJpy.toLocaleString('en-US') + ')';
+    if (qualifies && extraJpy <= 3000) {
+      state = 'grab';
+      badgeTone = 'pine-solid';
+      badgeLabel = extraJpy < 0
+        ? ('In Stock · -¥' + Math.abs(extraJpy).toLocaleString('en-US'))
+        : (extraJpy === 0 ? 'In Stock · Same ¥' : 'In Stock · +¥' + extraJpy.toLocaleString('en-US'));
+    } else if (qualifies) {
+      state = 'in_stock';
+      badgeTone = 'amber';
+      badgeLabel = 'In Stock · +¥' + extraJpy.toLocaleString('en-US');
+    }
+
+    return {
+      enabled: true,
+      state,
+      qualifies,
+      cfg,
+      bookingKey: bRoom.bookingKey,
+      roomName: String(bestOpt.name || ''),
+      actualJpy: bRoom.actualJpy,
+      liveJpy,
+      extraJpy,
+      extraPostedSgd,
+      classyJpy,
+      belowClassyJpy,
+      effectiveMaxJpy,
+      overCardCap,
+      badgeTone,
+      badgeLabel,
+      officialUrl,
+    };
+  }
+
   function render(container, app) {
     const C = root.TripDashboardCore;
     const K = root.DashboardCards;
@@ -181,13 +319,14 @@
     const safePrepay = metricsList.filter((m) => m.rebookSafety && m.rebookSafety.code === 'safe_prepay');
     const soldOutRooms = metricsList.filter((m) => m.rebookSafety && m.rebookSafety.code === 'sold_out');
     const higherRooms = metricsList.filter((m) => m.rebookSafety && m.rebookSafety.code === 'higher');
-    const hasActionItems = drops.length > 0 || safePrepay.length > 0 || soldOutRooms.length > 0 || higherRooms.length > 0;
-
     const totalDropJpy = drops.reduce((s, d) => s + d.dropJpy, 0);
     const totalJpy = metricsList.reduce((s, m) => s + m.effectiveJpy, 0);
     const totalPosted = C.round2(metricsList.reduce((s, m) => s + m.postedSgd, 0));
     const totalFxFee = C.round2(metricsList.reduce((s, m) => s + m.fxFeeSgd, 0));
     const buckets = K.computeBuckets(metricsList, plan);
+    const stop6Watch = byStop[6] ? computeStop6TwinWatch(byStop[6], st.bookingWindows, probeByStop[6], st.settings, fx, buckets) : null;
+    const twinRestock = (stop6Watch && (stop6Watch.state === 'grab' || stop6Watch.state === 'in_stock')) ? stop6Watch : null;
+    const hasActionItems = drops.length > 0 || safePrepay.length > 0 || soldOutRooms.length > 0 || higherRooms.length > 0 || Boolean(twinRestock);
     const probedSgt = formatProbedSgt(st.bookingWindows && st.bookingWindows.generated_at_jst);
 
     // Rebook & Drops action drawer
@@ -216,6 +355,24 @@
                 </div>
               `;
             }).join('')}
+          </div>
+        ` : ''}
+
+        ${twinRestock ? `
+          <div class="px-4 py-2.5 ${twinRestock.state === 'grab' ? 'bg-pine-light border-pine-border text-pine-dark' : 'bg-amberWarm-light border-amberWarm-border text-amberWarm'} border-y flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold uppercase tracking-wider">
+            <span>Room Upgrade Restock (1)</span>
+            <span class="tabular-nums">${twinRestock.extraJpy === 0 ? 'Same as Double' : (twinRestock.extraJpy > 0 ? '+' : '-') + C.formatJpy(Math.abs(twinRestock.extraJpy))}</span>
+          </div>
+          <div class="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div class="min-w-0">
+              <div class="text-base font-semibold text-ink">S6 THE GATE HOTEL Sapporo <span class="font-normal text-inkSoft">· ZY + CY (2p)</span></div>
+              <div class="text-sm text-inkSoft truncate">${C.escHtml(shortRoomName(twinRestock.roomName))} · ${C.formatJpy(twinRestock.liveJpy)}${twinRestock.belowClassyJpy !== null ? ` · -${C.formatJpy(twinRestock.belowClassyJpy)} vs. Classy` : ''}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 tabular-nums shrink-0">
+              <span class="px-2 py-0.5 rounded-sm text-sm font-semibold ${safetyBadgeCls(twinRestock.badgeTone)}">${C.escHtml(twinRestock.badgeLabel)}</span>
+              ${twinRestock.officialUrl ? `<a href="${C.escHtml(twinRestock.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-3 py-1.5 rounded-md text-sm font-semibold">Book 2p ↗</a>` : ''}
+              <button type="button" class="btn-ghost px-3 py-1.5 rounded-md text-sm font-semibold cursor-pointer" data-action="jump-drop-room" data-key="S6_BROTHERS">Jump</button>
+            </div>
           </div>
         ` : ''}
 
@@ -265,21 +422,23 @@
         ` : ''}
 
         <div class="px-4 py-2.5 bg-paper border-t border-stoneLine text-sm text-inkSoft">
-          Book and confirm the prepaid room first, then cancel the old Pay-at-Hotel booking.
+          Book and confirm the replacement room first, then cancel the old Pay-at-Hotel booking.
         </div>
       </div>
     ` : '';
 
     // Top 3 KPI Strip
-    const rebookHighlight = drops.length > 0 || safePrepay.length > 0;
+    const rebookHighlight = drops.length > 0 || safePrepay.length > 0 || Boolean(twinRestock);
     const rebookHero = drops.length > 0
       ? '-' + C.formatJpy(totalDropJpy)
-      : (safePrepay.length > 0 ? `${safePrepay.length} Safe` : 'All Set');
+      : (twinRestock ? '1 Restock' : (safePrepay.length > 0 ? `${safePrepay.length} Safe` : 'All Set'));
     const rebookSub = drops.length > 0
-      ? `${drops.length} ${drops.length === 1 ? 'drop' : 'drops'} · ${safePrepay.length} safe · ${ui.dropsPanelOpen ? 'Hide' : 'View'}`
-      : (safePrepay.length > 0
-          ? `${safePrepay.length} safe to prepay${soldOutRooms.length ? ` · ${soldOutRooms.length} sold out` : ''} · ${ui.dropsPanelOpen ? 'Hide' : 'View'}`
-          : (watchedCount === 0 ? '0 free-cancel rooms watched' : `${watchedCount} watched · No drops`));
+      ? `${drops.length} ${drops.length === 1 ? 'drop' : 'drops'}${twinRestock ? ' · 1 restock' : ''} · ${safePrepay.length} safe · ${ui.dropsPanelOpen ? 'Hide' : 'View'}`
+      : (twinRestock
+          ? `S6 Hollywood Twin in stock · ${ui.dropsPanelOpen ? 'Hide' : 'View'}`
+          : (safePrepay.length > 0
+              ? `${safePrepay.length} safe to prepay${soldOutRooms.length ? ` · ${soldOutRooms.length} sold out` : ''} · ${ui.dropsPanelOpen ? 'Hide' : 'View'}`
+              : (watchedCount === 0 ? '0 free-cancel rooms watched' : `${watchedCount} watched · No drops`)));
 
     const kpiHtml = `
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -533,6 +692,51 @@
       const statusLabel = allLocked ? 'Locked' : meta.windowNote;
 
       let altWatchHtml = '';
+      if (sid === 6 && stop6Watch) {
+        if (stop6Watch.state === 'paused') {
+          altWatchHtml = `
+            <div class="border-t border-stoneLine bg-paper/70 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm text-inkMuted">Twin Watch: Paused</span>
+              <button type="button" class="btn-ghost px-2.5 py-1 rounded-md text-sm font-semibold cursor-pointer" data-action="toggle-s6-watch">Resume</button>
+            </div>
+          `;
+        } else {
+          const wTitle = stop6Watch.roomName ? shortRoomName(stop6Watch.roomName) : 'Hollywood Twin';
+          const canBook = (stop6Watch.state === 'grab' || stop6Watch.state === 'in_stock') && Boolean(stop6Watch.officialUrl);
+          let wDetail = '';
+          if (stop6Watch.state === 'sold_out') {
+            wDetail = `Essential / Scenic Twin · Target &lt;= ${C.formatJpy(stop6Watch.effectiveMaxJpy)}${stop6Watch.classyJpy > 0 ? ` · Classy ${C.formatJpy(stop6Watch.classyJpy)}` : ''}`;
+          } else {
+            const deltaStr = stop6Watch.extraJpy === 0
+              ? 'Same as Double'
+              : `${stop6Watch.extraJpy > 0 ? '+' : '-'}${C.formatJpy(Math.abs(stop6Watch.extraJpy))} / ${stop6Watch.extraPostedSgd >= 0 ? '+' : '-'}${C.formatSgd(Math.abs(stop6Watch.extraPostedSgd))}`;
+            const classyStr = stop6Watch.belowClassyJpy !== null
+              ? ` · ${stop6Watch.belowClassyJpy >= 0 ? '-' : '+'}${C.formatJpy(Math.abs(stop6Watch.belowClassyJpy))} vs. Classy`
+              : '';
+            const capWarn = stop6Watch.overCardCap ? ' · <span class="text-amberWarm font-semibold">Over VS cap</span>' : '';
+            wDetail = `${C.formatJpy(stop6Watch.liveJpy)} (${deltaStr})${classyStr}${capWarn}`;
+          }
+          altWatchHtml = `
+            <div class="border-t border-stoneLine bg-paper/70 px-4 py-3 sm:px-5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="text-sm font-semibold text-inkSoft">Twin Watch: ${C.escHtml(wTitle)}</span>
+                  <span class="px-2 py-0.5 rounded-sm text-sm font-semibold ${safetyBadgeCls(stop6Watch.badgeTone)}">${C.escHtml(stop6Watch.badgeLabel)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-sm shrink-0">
+                  ${canBook ? `<a href="${C.escHtml(stop6Watch.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-2.5 py-1 rounded-md text-sm font-semibold">Book 2p ↗</a>` : ''}
+                  <label class="inline-flex items-center gap-1.5 text-inkSoft">
+                    <span>Max +¥</span>
+                    <input type="number" step="500" min="0" value="${stop6Watch.cfg.maxExtraJpy}" data-action="edit-s6-watch-cap" aria-label="Max extra yen for Stop 6 Hollywood Twin" class="w-20 px-2 py-1 rounded-md border border-stoneLine bg-white text-right text-sm text-ink tabular-nums outline-none focus:border-pine" />
+                  </label>
+                  <button type="button" class="btn-ghost px-2.5 py-1 rounded-md text-sm font-semibold cursor-pointer" data-action="toggle-s6-watch">Pause</button>
+                </div>
+              </div>
+              <div class="text-sm text-inkSoft tabular-nums">${wDetail}</div>
+            </div>
+          `;
+        }
+      }
       if (sid === 7 && stop7Code === '7A') {
         const aw = computeStop7AltWatch(stopRooms, st.bookingWindows, probe, fx);
         if (aw) {
@@ -693,5 +897,15 @@
     });
   }
 
-  root.TabHotels = { render, getRoomBookingLinks, shortRoomName, formatProbedSgt, computeStop7AltWatch, buildCombinedHistorySeries };
+  root.TabHotels = {
+    render,
+    getRoomBookingLinks,
+    shortRoomName,
+    formatProbedSgt,
+    computeStop7AltWatch,
+    buildCombinedHistorySeries,
+    parseStop6TwinWatch,
+    isQualifyingStop6TwinName,
+    computeStop6TwinWatch,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

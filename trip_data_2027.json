@@ -46,13 +46,13 @@
         ],
         "verdict": {
           "M1": "Pick 1A Shared 3+2 if you treat Haneda as a quick sleep stop and want Sister’s lowest transit cost. Pick 1B Solo if Sister wants her own 19 m² room (140 cm bed) and private bathroom right off the SG flight (Brothers’ room cost stays identical).",
-          "M2": "In All 3+2 mode, Stop 1 stays locked to 1A — ideal for a quick 1-night transit sleep inside Terminal 2 before flying north."
+          "M2": "In All 3+2 mode, Stop 1 stays locked to 1A - ideal for a quick 1-night transit sleep inside Terminal 2 before flying north."
         }
       },
       "options": [
         {
           "id": "1A",
-          "name": "Haneda Excel — Shared 3+2 Setup",
+          "name": "Haneda Excel - Shared 3+2 Setup",
           "shortName": "Haneda Excel (3+2)",
           "mealTag": "Room Only",
           "breakfastMornings": 0,
@@ -64,7 +64,7 @@
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 29 m² Triple (2 beds + extra bed) · Brothers: 23 m² Standard Twin (2 proper beds)",
           "tradeOffs": [
-            "Inside Terminal 2 — walk straight downstairs to morning CTS check-in",
+            "Inside Terminal 2 - walk straight downstairs to morning CTS check-in",
             "Sister shares the 29 m² Triple (1/3 share) instead of paying for a solo room on a quick transit night",
             "Brothers get a proper 23 m² Twin with zero extra beds"
           ],
@@ -76,7 +76,7 @@
         },
         {
           "id": "1B",
-          "name": "Haneda Excel — Sister Solo Room",
+          "name": "Haneda Excel - Sister Solo Room",
           "shortName": "Haneda Excel (Solo)",
           "mealTag": "Room Only",
           "breakfastMornings": 0,
@@ -124,7 +124,7 @@
           },
           {
             "name": "Furano Natulux Hotel (Option 2B)",
-            "summary": "Minimalist boutique hotel 1 min from JR Furano Station — literally next door to La Vista — at roughly half the price.",
+            "summary": "Minimalist boutique hotel 1 min from JR Furano Station - literally next door to La Vista - at roughly half the price.",
             "location": "1-min walk from JR Furano Station (next door to La Vista); 30 free guest parking spaces.",
             "baths": "Modest 1F/2F indoor artificial mineral public bath + men’s sauna / women’s bedrock bath (¥1,050/60m). No rooftop or private onsen.",
             "meals": "Optional plated Japanese/Western set breakfast at Natural Dining (+S$32/sib for 2 mornings) or skip for town cafés.",
@@ -133,13 +133,13 @@
         ],
         "verdict": {
           "M1": "Pick La Vista (2A) for the 9F rooftop onsen, 3 free private baths, and famous seafood buffet. Pick Natulux RO (2B) for big savings for both Brothers and Sister (plus Sister’s own 16 m² solo room) before the Noboribetsu & Toya onsen resorts.",
-          "M2": "Pick La Vista (2A) for the 9F onsen, 3 private baths, seafood buffet & zero booking risk. Pick Natulux RO (2B) for major savings with larger 3+2 rooms (39 m² + 22 m²) — just note the 39 m² Supreme Twin is 1-of-1 and needs day-one booking."
+          "M2": "Pick La Vista (2A) for the 9F onsen, 3 private baths, seafood buffet & zero booking risk. Pick Natulux RO (2B) for major savings with larger 3+2 rooms (39 m² + 22 m²) - just note the 39 m² Supreme Twin is 1-of-1 and needs day-one booking."
         }
       },
       "options": [
         {
           "id": "2A_BF",
-          "name": "La Vista Furano Hills — Breakfast Incl.",
+          "name": "La Vista Furano Hills - Breakfast Incl.",
           "shortName": "La Vista (BF)",
           "mealTag": "Breakfast Incl.",
           "breakfastMornings": 2,
@@ -163,7 +163,7 @@
         },
         {
           "id": "2A_RO",
-          "name": "La Vista Furano Hills — Room Only",
+          "name": "La Vista Furano Hills - Room Only",
           "shortName": "La Vista (RO)",
           "mealTag": "Room Only",
           "breakfastMornings": 0,
@@ -187,7 +187,7 @@
         },
         {
           "id": "2B_BF",
-          "name": "Furano Natulux — Breakfast Incl.",
+          "name": "Furano Natulux - Breakfast Incl.",
           "shortName": "Natulux (BF)",
           "mealTag": "Set Breakfast",
           "breakfastMornings": 2,
@@ -227,7 +227,7 @@
         },
         {
           "id": "2B_RO",
-          "name": "Furano Natulux — Room Only",
+          "name": "Furano Natulux - Room Only",
           "shortName": "Natulux (RO)",
           "mealTag": "Room Only",
           "breakfastMornings": 0,
@@ -295,7 +295,7 @@
             "facilities": "Sunken irori hearth lobby, tatami hallways, yukata/samue, 10 AM checkout. Catch: only 3 en-suite rooms in the entire inn."
           }
         ],
-        "verdict": "Pick Takinoya (3A) to make our Oct 19 rest day a true 5-star ryokan splurge (4 springs, private dining, 65 m² suites, easy booking). Pick Tamanoyu (3B) for big savings with a cozy wooden inn and bookable private family bath — if we snag 2 of the 3 en-suite rooms day-one."
+        "verdict": "Pick Takinoya (3A) to make our Oct 19 rest day a true 5-star ryokan splurge (4 springs, private dining, 65 m² suites, easy booking). Pick Tamanoyu (3B) for big savings with a cozy wooden inn and bookable private family bath - if we snag 2 of the 3 en-suite rooms day-one."
       },
       "options": [
         {
@@ -310,7 +310,7 @@
             "M2": false
           },
           "roomBadge": "3+2 · Type AW 65 m² Suites",
-          "roomBreakdown": "Parents + Sister: Type AW 65 m² (3p Kaiseki) · Brothers: Type AW 65 m² (2p Kaiseki) — live JAPANiCAN proxy until Dec 4 window opens",
+          "roomBreakdown": "Parents + Sister: Type AW 65 m² (3p Kaiseki) · Brothers: Type AW 65 m² (2p Kaiseki) - live JAPANiCAN proxy until Dec 4 window opens",
           "tradeOffs": [
             "True 5-star ryokan splurge for our Oct 19 full rest day",
             "4 spring waters + forest rotenburo + sauna + private dining rooms",
@@ -324,7 +324,7 @@
         },
         {
           "id": "3B_STD",
-          "name": "Takinoya Bekkan Tamanoyu — Standard Kaiseki",
+          "name": "Takinoya Bekkan Tamanoyu - Standard Kaiseki",
           "shortName": "Tamanoyu (Std)",
           "mealTag": "Half Board · Std",
           "breakfastMornings": 2,
@@ -350,7 +350,7 @@
         },
         {
           "id": "3B_WAGYU",
-          "name": "Takinoya Bekkan Tamanoyu — Wagyu Upgrade",
+          "name": "Takinoya Bekkan Tamanoyu - Wagyu Upgrade",
           "shortName": "Tamanoyu (Wagyu)",
           "mealTag": "Half Board · Wagyu",
           "breakfastMornings": 2,
@@ -391,7 +391,7 @@
             "name": "The Lake View Toya Nonokaze Resort",
             "summary": "Lakefront resort on the shore of Lake Toya famous for its panoramic 9F infinity onsen and fireworks views straight from the room.",
             "location": "Directly on Toyako Onsen shore right in front of the sightseeing cruise pier; cafés & lakeside path steps away.",
-            "baths": "9F panoramic infinity lake-view onsen, sauna, and retro Showa no Yu public bath. (Rooms have shower booth only — no private bathtub.)",
+            "baths": "9F panoramic infinity lake-view onsen, sauna, and retro Showa no Yu public bath. (Rooms have shower booth only - no private bathtub.)",
             "meals": "Half Board included: Le Vent / Nami no Oto lake-view buffet dinner & breakfast daily (live seafood, steak, sashimi stations).",
             "facilities": "Club Lounge drinks/snacks (4A only), lakeside café, glass-art gallery, spa salon, karaoke, free parking.",
             "videoUrl": "https://www.youtube.com/watch?v=sm3Um8x3VuM",
@@ -403,7 +403,7 @@
       "options": [
         {
           "id": "4A",
-          "name": "Nonokaze Club Building — 56 m²",
+          "name": "Nonokaze Club Building - 56 m²",
           "shortName": "Nonokaze Club (56 m²)",
           "mealTag": "Half Board · Buffet",
           "breakfastMornings": 2,
@@ -427,7 +427,7 @@
         },
         {
           "id": "4B",
-          "name": "Spa Resort Building — Bros 36.8 m² Twin",
+          "name": "Spa Resort Building - Bros 36.8 m² Twin",
           "shortName": "Nonokaze Spa (36.8 m²)",
           "mealTag": "Half Board · Buffet",
           "breakfastMornings": 2,
@@ -467,11 +467,11 @@
             "summary": "Locked-in base right beside Hakodate Morning Market with top-floor bay-view open-air baths and in-room washer-dryers.",
             "location": "1-min walk to Hakodate Morning Market, 4 min to JR Hakodate Station, short walk to Kanemori Red Brick Warehouses.",
             "baths": "Top-floor open-air hot-spring baths overlooking Hakodate & the bay (3:00 pm–1:00 am & 5:00–11:00 am).",
-            "meals": "Room Only — Morning Market seafood breakfast spots are literally 1 minute outside.",
+            "meals": "Room Only - Morning Market seafood breakfast spots are literally 1 minute outside.",
             "facilities": "In-room washer-dryer in BOTH sibling rooms, 17F panoramic lounge w/ complimentary drinks overlooking Mt. Hakodate, 24-hr desk."
           }
         ],
-        "verdict": "Locked in for all combinations — unbeatable Morning Market location, mid-trip in-room laundry, and scenic top-floor rotenburo."
+        "verdict": "Locked in for all combinations - unbeatable Morning Market location, mid-trip in-room laundry, and scenic top-floor rotenburo."
       },
       "options": [
         {
@@ -528,7 +528,7 @@
             "facilities": "Guests-only fitness gym (6 am–11 pm), luggage storage, laundry/dry-cleaning service."
           }
         ],
-        "verdict": "Locked in for all combinations — brand-new Dec 2025 rooms, weather-proof underground walkway to JR Sapporo for Otaru, and full Japanese tubs."
+        "verdict": "Locked in for all combinations - brand-new Dec 2025 rooms, weather-proof underground walkway to JR Sapporo for Otaru, and full Japanese tubs."
       },
       "options": [
         {
@@ -545,7 +545,7 @@
           "roomBadge": "3+2 · Sister w/ Parents",
           "roomBreakdown": "Parents + Sister: 31 m² Scenic Hollywood Triple · Brothers: 26 m² Essential Twin (2 separate beds)",
           "highlight": "Brand-new (opened Dec 2025), 4 min to JR Sapporo & underground walkway, 11F guests-only public bath & full Japanese bathrooms.",
-          "proxyFootnote": "Live Oct 25–28, 2027 Official Gate Hotel rates loaded automatically — use the live room selector below to compare Essential Double vs. Classy Twin. Excludes onsite Hokkaido/Sapporo tax.",
+          "proxyFootnote": "Live Oct 25–28, 2027 Official Gate Hotel rates loaded automatically - use the live room selector below to compare Essential Double vs. Classy Twin. Excludes onsite Hokkaido/Sapporo tax.",
           "link": "https://www.gate-hotel.jp/en/sapporo/",
           "mapsQuery": "THE GATE HOTEL Sapporo by HULIC",
           "mapArea": "4 min to JR Sapporo · Underground Walkway",
@@ -559,7 +559,7 @@
       "dates": "Oct 28–31",
       "nights": 3,
       "transit": "Oct 28 · Fly Sapporo (CTS) → Haneda (3 final free days in Tokyo)",
-      "routeNote": "Final 3 nights in central Tokyo — walkable to Ginza shopping, Yurakucho/Hibiya dining, and Tokyo Station/Haneda transit. Use the toggles below to compare Twin vs. Shared Double beds and Room Only vs. Breakfast.",
+      "routeNote": "Final 3 nights in central Tokyo - walkable to Ginza shopping, Yurakucho/Hibiya dining, and Tokyo Station/Haneda transit. Use the toggles below to compare Twin vs. Shared Double beds and Room Only vs. Breakfast.",
       "baselineOptionId": "7A",
       "gridCols": "md:grid-cols-2",
       "hasStopConfigurator": true,
@@ -571,8 +571,8 @@
         "hotels": [
           {
             "name": "Hotel Gracery Ginza (Option 7A)",
-            "summary": "Full-service Ginza 6-chome hotel right behind GINZA SIX with spacious 23 m² Twin & true 3-bed Standard Triple rooms — live Oct 2027 official pricing.",
-            "location": "3-min walk to Ginza Stn (Exit A3 — Ginza/Marunouchi/Hibiya lines), 5 min to Higashi-Ginza Stn (Asakusa Line direct to Haneda), 7 min to JR Shimbashi.",
+            "summary": "Full-service Ginza 6-chome hotel right behind GINZA SIX with spacious 23 m² Twin & true 3-bed Standard Triple rooms - live Oct 2027 official pricing.",
+            "location": "3-min walk to Ginza Stn (Exit A3 - Ginza/Marunouchi/Hibiya lines), 5 min to Higashi-Ginza Stn (Asakusa Line direct to Haneda), 7 min to JR Shimbashi.",
             "baths": "Private en-suite bathrooms with full bathtub in every room (no public bath).",
             "meals": "Optional Japanese/Western breakfast buffet at 3F Bonsalute (+S$56/sib for 3 mornings), plus endless Ginza cafés and eateries outside.",
             "facilities": "3F guests-only lounge with complimentary coffee/tea, coin laundry, luggage storage, 24-hr front desk, 11 AM checkout."
@@ -580,9 +580,9 @@
           {
             "name": "Super Hotel Premier Ginza (Option 7B)",
             "summary": "Higashi-Ginza standout with a natural hot-spring public bath, organic buffet breakfast, evening welcome drink bar, and Sister’s own adjoining 12 m² bedroom via internal door.",
-            "location": "1-min walk to Higashi-Ginza Stn (Exit A7 — direct Toei Asakusa train to Haneda & Hibiya Line), 3 min to Ginza 4-chome & Kabukiza.",
+            "location": "1-min walk to Higashi-Ginza Stn (Exit A7 - direct Toei Asakusa train to Haneda & Hibiya Line), 3 min to Ginza 4-chome & Kabukiza.",
             "baths": "Natural alkaline hot-spring public bath (Okuyugawara mineral spring, separate men’s & women’s baths) plus private unit bath in each room.",
-            "meals": "Optional organic buffet breakfast (+S$36/sib for 3 mornings — freshly baked bread & organic salads) plus complimentary evening welcome drink bar.",
+            "meals": "Optional organic buffet breakfast (+S$36/sib for 3 mornings - freshly baked bread & organic salads) plus complimentary evening welcome drink bar.",
             "facilities": "Pillow bar, coin laundry, shared microwave/ice, luggage storage, opt-in daily cleaning via door magnet, 10 AM checkout."
           },
           {
@@ -595,7 +595,7 @@
           },
           {
             "name": "remm Tokyo Kyobashi (Option 7D)",
-            "summary": "Sleek sleep-focused hotel right beside Kyobashi Station and a 7-min flat walk to Tokyo Station — live Oct 2027 official pricing with 12 PM checkout.",
+            "summary": "Sleek sleep-focused hotel right beside Kyobashi Station and a 7-min flat walk to Tokyo Station - live Oct 2027 official pricing with 12 PM checkout.",
             "location": "1-min walk to Kyobashi Stn Exit 6 (Ginza Line), 2 min to Takaracho (Asakusa Line direct to Haneda), 7-min walk to JR Tokyo Station Yaesu Exit.",
             "baths": "Private en-suite bathrooms (rain shower booth in Semi-Double/Double; bathtub in Twin) plus an in-room massage chair in every room (no public bath).",
             "meals": "Optional Japanese/Western breakfast buffet at 7F Arch Cafe & Bar (+S$49/sib for 3 mornings) or Tokyo Station Yaesu eateries nearby.",
@@ -603,7 +603,7 @@
           },
           {
             "name": "remm Hibiya (Option 7E)",
-            "summary": "Prime Yurakucho/Hibiya theater-district location with an in-room massage chair and 12 PM checkout — unbeatable budget value in Shared Double mode (S$341/sib RO).",
+            "summary": "Prime Yurakucho/Hibiya theater-district location with an in-room massage chair and 12 PM checkout - unbeatable budget value in Shared Double mode (S$341/sib RO).",
             "location": "2-min walk to Hibiya Stn (Hibiya/Chiyoda/Mita lines), 4 min to JR Yurakucho (Yamanote Line), 5 min to Ginza & Imperial Palace, across from Tokyo Midtown Hibiya.",
             "baths": "Private en-suite bathrooms (rain shower booth in Solo Economy Double; bathtub in Twin) plus an in-room massage chair in every room (no public bath).",
             "meals": "Optional breakfast at 2F Café & Meal MUJI attached to the hotel lobby (+S$49–59/sib for 3 mornings), plus Yurakucho/Hibiya dining steps away.",
@@ -627,7 +627,7 @@
           "roomBadge": "3+2 · True 3-Bed Triple",
           "roomBreakdown": "Brothers: Standard Twin (23 m², 2 beds) · Parents + Sister: Standard Triple (23 m², 3 single beds)",
           "tradeOffs": [
-            "Live Oct 28–31, 2027 official pricing — zero proxy uncertainty",
+            "Live Oct 28–31, 2027 official pricing - zero proxy uncertainty",
             "Generous 23 m² rooms with 3 real 110 cm single beds in Parents+Sister Triple",
             "Prime Ginza 6-chome location (3 min Ginza Stn, 5 min direct Haneda line); no public bath"
           ],
@@ -880,7 +880,7 @@
           },
           "roomBadge": "Sister Solo Room (2+2+1)",
           "roomBreakdown": "Brothers: Twin (23 m², JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², JAPANiCAN)",
-          "warningBadge": "OTA Twin only — switch to Shared Double for S$341",
+          "warningBadge": "OTA Twin only - switch to Shared Double for S$341",
           "tradeOffs": [
             "Prime Hibiya / Yurakucho hub (2 min Hibiya, 4 min JR Yurakucho, 5 min Ginza) + 12 PM checkout",
             "In-room massage chair + Café & Meal MUJI in hotel lobby; lowest budget rate in Shared Double RO (S$341/sib)",
@@ -895,17 +895,17 @@
             "twin_ro": {
               "breakfastMornings": 0,
               "mealTag": "Room Only",
-              "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub — JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth — JAPANiCAN)",
+              "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub - JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth - JAPANiCAN)",
               "proxyFootnote": "Live Oct 28–31, 2027 JAPANiCAN OTA benchmark (Official Oct 2027 closed & Official Twin sold out). Free cancel before Oct 27, 2027; excludes Tokyo 3% accommodation tax onsite.",
-              "warningBadge": "OTA Twin only — switch to Shared Double for S$341",
+              "warningBadge": "OTA Twin only - switch to Shared Double for S$341",
               "rateKey": "7E_twin_ro"
             },
             "twin_bf": {
               "breakfastMornings": 3,
               "mealTag": "With Breakfast (3 mornings)",
-              "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub — JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth — JAPANiCAN) + daily breakfast",
+              "roomBreakdown": "Brothers: Twin (23 m², 2 beds, bathtub - JAPANiCAN Live Oct 2027) · Sister (Solo): Semi-Double (15 m², shower booth - JAPANiCAN) + daily breakfast",
               "proxyFootnote": "Live Oct 28–31, 2027 JAPANiCAN OTA benchmark w/ breakfast (Official Oct 2027 closed & Official Twin sold out). Free cancel before Oct 27, 2027; excludes Tokyo 3% accommodation tax onsite.",
-              "warningBadge": "OTA Twin only — switch to Shared Double for S$390",
+              "warningBadge": "OTA Twin only - switch to Shared Double for S$390",
               "rateKey": "7E_twin_bf"
             },
             "double_ro": {

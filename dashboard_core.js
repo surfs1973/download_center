@@ -495,149 +495,6 @@
     const n = Number(v);
     return Number.isFinite(n) ? n : (fallback || 0);
   }
-
-  // =========================================================================
-  // WANDERLOG FREE PARSER & GOOGLE MY MAPS KML EXPORTER (BROWSER + NODE)
-  // =========================================================================
-  function parseWanderlogPaste(rawText) {
-    const tripStart = new Date('2027-10-15T00:00:00Z');
-    const monthsShort = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-    const monthsLong = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-    const dateToDay = {};
-    for (let d = 1; d <= 17; d++) {
-      const dtObj = new Date(tripStart.getTime() + (d - 1) * 86400000);
-      const mIdx = dtObj.getUTCMonth();
-      const dom = dtObj.getUTCDate();
-      dateToDay[`${monthsShort[mIdx]} ${dom}`] = d;
-      dateToDay[`${monthsLong[mIdx]} ${dom}`] = d;
-      dateToDay[`${mIdx + 1}/${dom}`] = d;
-    }
-
-    const skip = new Set(['add a place', 'notes', 'directions', 'view on map', 'sign up', 'log in', 'wanderlog', 'itinerary', 'overview', 'explore', 'budget', 'checklist', 'show more', 'read more', 'open in google maps', 'book', 'save']);
-    const days = {};
-    for (let d = 1; d <= 17; d++) days[d] = [];
-    let currentDay = null;
-
-    String(rawText || '').split(/\r?\n/).forEach((rawLine) => {
-      const ln = rawLine.trim();
-      if (!ln || ln.length <= 1) return;
-      const low = ln.toLowerCase();
-      if (skip.has(low)) return;
-
-      const mDay = low.match(/^day\s*(\d{1,2})\b/);
-      if (mDay) {
-        const dn = parseInt(mDay[1], 10);
-        if (dn >= 1 && dn <= 17) { currentDay = dn; return; }
-      }
-
-      if (ln.length <= 45) {
-        for (const dk of Object.keys(dateToDay)) {
-          if (new RegExp(`\\b${dk.replace('/', '\\/')}\\b`, 'i').test(low)) {
-            currentDay = dateToDay[dk];
-            return;
-          }
-        }
-      }
-
-      if (!currentDay) return;
-
-      let time = '';
-      let body = ln;
-      const mTime = ln.match(/^(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?)\s*[-\u2013\u2014:]?\s*(.+)$/);
-      if (mTime) {
-        time = mTime[1].trim();
-        body = mTime[2].trim();
-      }
-
-      const parts = body.split(/\s+[\u2014\u2013|]\s+|\s+-\s+/);
-      const name = (parts[0] || '').replace(/^[•*\d.\s-]+/, '').trim();
-      const note = parts.slice(1).join(' · ').trim();
-      if (!name || name.length < 2) return;
-
-      let category = 'sight';
-      if (/ramen|sushi|izakaya|kaiseki|cafe|coffee|dinner|lunch|breakfast|market|curry|restaurant|letao|nijo|asaichi|gelato|bakery/i.test(low)) category = 'food';
-      else if (/hotel|ryokan|check-?in|la vista|tamanoyu|nonokaze|tokyu|gate hotel|gracery|sotetsu/i.test(low)) category = 'hotel';
-      else if (/flight|sq\s*63|nh\s*5|train|hokuto|drive|car|airport|cts|haneda|station/i.test(low)) category = 'transit';
-
-      days[currentDay].push({ name, time, note, category, mapsQuery: `${name}, Japan` });
-    });
-
-    return days;
-  }
-
-  function escapeXml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
-  }
-
-  function generateGoogleMyMapsKml(itineraryRows, tripTitle) {
-    const colors = ['ff354a9e', 'ff475a2e', 'ff714e6b', 'ff24639a', 'ff575b57'];
-    const lines = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<kml xmlns="http://www.opengis.net/kml/2.2">',
-      '<Document>',
-      `  <name>${escapeXml(tripTitle || 'Hokkaido + Tokyo 2027')}</name>`,
-      '  <description>Import into FREE Google My Maps (mymaps.google.com) - zero Wanderlog Pro needed</description>',
-    ];
-    colors.forEach((c, idx) => {
-      lines.push(`  <Style id="s${idx}"><IconStyle><color>${c}</color><scale>1.1</scale></IconStyle></Style>`);
-    });
-
-    // Group into 7 regional stop layers (stays strictly within Google My Maps 10-layer free limit!)
-    const regionGroups = [
-      { name: '1. Haneda & Furano / Biei (Days 1–3)', days: [1, 2, 3], style: 's0' },
-      { name: '2. Noboribetsu Onsen (Days 4–5)', days: [4, 5], style: 's1' },
-      { name: '3. Lake Toya (Days 6–7)', days: [6, 7], style: 's2' },
-      { name: '4. Hakodate & Onuma (Days 8–10)', days: [8, 9, 10], style: 's3' },
-      { name: '5. Sapporo & Otaru / Yoichi (Days 11–13)', days: [11, 12, 13], style: 's0' },
-      { name: '6. Tokyo & Ginza (Days 14–17)', days: [14, 15, 16, 17], style: 's1' },
-    ];
-
-    regionGroups.forEach((grp) => {
-      lines.push('  <Folder>');
-      lines.push(`    <name>${escapeXml(grp.name)}</name>`);
-      (itineraryRows || []).filter((r) => grp.days.includes(Number(r.Day))).forEach((dayRow) => {
-        let stops = [];
-        try { stops = JSON.parse(dayRow.StopsJSON || '[]'); } catch (_) {}
-        stops.forEach((st) => {
-          lines.push('    <Placemark>');
-          lines.push(`      <name>${escapeXml(`D${dayRow.Day}: ${st.name}`)}</name>`);
-          lines.push(`      <description>${escapeXml(`${dayRow.Date} ${st.time || ''} ${st.note || ''}`.trim())}</description>`);
-          lines.push(`      <styleUrl>#${grp.style}</styleUrl>`);
-          lines.push(`      <address>${escapeXml(st.mapsQuery || `${st.name}, Japan`)}</address>`);
-          lines.push('    </Placemark>');
-        });
-      });
-      lines.push('  </Folder>');
-    });
-
-    lines.push('</Document>', '</kml>');
-    return lines.join('\n');
-  }
-
-  function buildWanderlogEmailSummary(hotelBookings, flightsTransport) {
-    const lines = [
-      'Subject: Hokkaido + Tokyo 2027 - Flights & Hotels (Forward to plans@wanderlog.com)',
-      '',
-      '=== FLIGHTS ===',
-    ];
-    (flightsTransport || []).filter((t) => t.Type === 'IntlFlight' || t.Type === 'DomFlight').forEach((f) => {
-      lines.push(`${f.Date} | ${f.FlightOrModel} | ${f.Route} | Dep ${f.DepTime} -> Arr ${f.ArrTime} | ${f.TerminalOrPickup} -> ${f.Dropoff}${f.PNR ? ' | PNR: ' + f.PNR : ''}`);
-    });
-    lines.push('', '=== HOTELS (7 STOPS) ===');
-    const seen = new Set();
-    (hotelBookings || []).forEach((h) => {
-      if (seen.has(h.StopID)) return;
-      seen.add(h.StopID);
-      lines.push(`Stop ${h.StopID}: ${h.HotelName} (${h.HotelNameJP}) | Check-in ${h.CheckIn} ${h.CheckInTime} -> Check-out ${h.CheckOut} ${h.CheckOutTime} | ${h.AddressJP}${h.BookingRef ? ' | Conf: ' + h.BookingRef : ''}`);
-    });
-    return lines.join('\n');
-  }
-
   // =========================================================================
   // PARENTS ZERO-COST SANITIZER (Client-side mirror of Apps Script ?action=parents)
   // =========================================================================
@@ -760,9 +617,6 @@
       hotelBookings,
       flightsTransport,
       itinerary: JSON.parse(JSON.stringify(DEFAULT_ITINERARY)),
-      expenses: [],
-      settlements: [],
-      fxLockins: [],
       bookingWindows: NODE_SSOT_BW || null,
       bookingWindowsMeta: NODE_SSOT_BW ? { generated_at_jst: NODE_SSOT_BW.generated_at_jst, probe_date_jst: NODE_SSOT_BW.probe_date_jst } : null,
       carRentalWindows: NODE_SSOT_CAR || null,
@@ -2400,9 +2254,6 @@
     optimizePrepayAssignments,
     round2,
     toNum,
-    parseWanderlogPaste,
-    generateGoogleMyMapsKml,
-    buildWanderlogEmailSummary,
     sanitizeForParentsView,
     createDefaultState,
     loadLocalState,

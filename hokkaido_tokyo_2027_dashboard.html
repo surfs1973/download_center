@@ -606,6 +606,14 @@
           renderActiveTab();
           return;
         }
+        if (act === 'toggle-s6-watch') {
+          const cfg = window.TabHotels.parseStop6TwinWatch(app.state.settings);
+          cfg.enabled = !cfg.enabled;
+          saveSettingKey('stop6TwinWatchJSON', JSON.stringify(cfg), true);
+          renderActiveTab();
+          toast(cfg.enabled ? 'Stop 6 Twin Watch resumed' : 'Stop 6 Twin Watch paused');
+          return;
+        }
         if (act === 'toggle-car-expand') {
           const id = actEl.dataset.id;
           app.ui.expandedCarId = app.ui.expandedCarId === id ? null : id;
@@ -649,6 +657,14 @@
           ov[key] = { mode: 'option', optionName: el.value };
           saveSettingKey('hotelRoomOverridesJSON', JSON.stringify(ov), true);
           renderActiveTab();
+          return;
+        }
+        if (act === 'edit-s6-watch-cap') {
+          const cfg = window.TabHotels.parseStop6TwinWatch(app.state.settings);
+          cfg.maxExtraJpy = Math.max(0, Math.round(C.toNum(el.value, 0)));
+          saveSettingKey('stop6TwinWatchJSON', JSON.stringify(cfg), true);
+          renderActiveTab();
+          toast('Stop 6 max extra set to +¥' + cfg.maxExtraJpy.toLocaleString('en-US'));
           return;
         }
         if (act === 'change-room-month' || act === 'change-room-card') {
