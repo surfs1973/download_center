@@ -1,8 +1,8 @@
 {
   "ok": true,
   "view": "parents",
-  "generated_at_jst": "2026-12-26 15:28 JST",
-  "serverTimeIso": "2026-12-26T06:28:05.556Z",
+  "generated_at_jst": "2026-12-26 18:07 JST",
+  "serverTimeIso": "2026-12-26T09:07:32.555Z",
   "settings": {
     "tripTitle": "Hokkaido + Tokyo 2027",
     "tripDates": "Oct 15 – 31, 2027",
@@ -17,7 +17,7 @@
   "hotels": [
     {
       "BookingKey": "S1_PARENTS",
-      "StopID": "",
+      "StopID": 1,
       "City": "Tokyo (Haneda T2)",
       "HotelName": "Haneda Excel Hotel Tokyu",
       "HotelNameJP": "",
@@ -32,12 +32,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tokyuhotels.co.jp/en/haneda-e/stay/room/index.html",
       "Notes": ""
     },
     {
       "BookingKey": "S1_BROTHERS",
-      "StopID": "",
+      "StopID": 1,
       "City": "Tokyo (Haneda T2)",
       "HotelName": "Haneda Excel Hotel Tokyu",
       "HotelNameJP": "",
@@ -52,12 +52,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tokyuhotels.co.jp/en/haneda-e/stay/room/index.html",
       "Notes": ""
     },
     {
       "BookingKey": "S2_PARENTS",
-      "StopID": "",
+      "StopID": 2,
       "City": "Furano / Biei",
       "HotelName": "La Vista Furano Hills",
       "HotelNameJP": "",
@@ -72,12 +72,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://dormy-hotels.com/dormyinn/hotels/furano/",
       "Notes": ""
     },
     {
       "BookingKey": "S2_BROTHERS",
-      "StopID": "",
+      "StopID": 2,
       "City": "Furano / Biei",
       "HotelName": "La Vista Furano Hills",
       "HotelNameJP": "",
@@ -92,12 +92,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://dormy-hotels.com/dormyinn/hotels/furano/",
       "Notes": ""
     },
     {
       "BookingKey": "S3_PARENTS",
-      "StopID": "",
+      "StopID": 3,
       "City": "Noboribetsu",
       "HotelName": "Takinoya Bekkan Tamanoyu",
       "HotelNameJP": "",
@@ -112,12 +112,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tamanoyu.biz/rooms/",
       "Notes": ""
     },
     {
       "BookingKey": "S3_BROTHERS",
-      "StopID": "",
+      "StopID": 3,
       "City": "Noboribetsu",
       "HotelName": "Takinoya Bekkan Tamanoyu",
       "HotelNameJP": "",
@@ -132,12 +132,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tamanoyu.biz/rooms/",
       "Notes": ""
     },
     {
       "BookingKey": "S4_PARENTS",
-      "StopID": "",
+      "StopID": 4,
       "City": "Lake Toya",
       "HotelName": "The Lake View Toya Nonokaze Resort",
       "HotelNameJP": "",
@@ -152,12 +152,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://en.nonokaze-resort.com/room",
       "Notes": ""
     },
     {
       "BookingKey": "S4_BROTHERS",
-      "StopID": "",
+      "StopID": 4,
       "City": "Lake Toya",
       "HotelName": "The Lake View Toya Nonokaze Resort",
       "HotelNameJP": "",
@@ -172,12 +172,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://en.nonokaze-resort.com/room",
       "Notes": ""
     },
     {
       "BookingKey": "S5_PARENTS",
-      "StopID": "",
+      "StopID": 5,
       "City": "Hakodate",
       "HotelName": "TOKYU STAY Hakodate-Asaichi Akari no Yu",
       "HotelNameJP": "",
@@ -192,12 +192,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tokyustay.co.jp/en/hotel/hakodate-asaichi-hokkaido/room/",
       "Notes": ""
     },
     {
       "BookingKey": "S5_BROTHERS",
-      "StopID": "",
+      "StopID": 5,
       "City": "Hakodate",
       "HotelName": "TOKYU STAY Hakodate-Asaichi Akari no Yu",
       "HotelNameJP": "",
@@ -212,12 +212,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.tokyustay.co.jp/en/hotel/hakodate-asaichi-hokkaido/room/",
       "Notes": ""
     },
     {
       "BookingKey": "S6_PARENTS",
-      "StopID": "",
+      "StopID": 6,
       "City": "Sapporo",
       "HotelName": "THE GATE HOTEL Sapporo by HULIC",
       "HotelNameJP": "",
@@ -232,12 +232,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.gate-hotel.jp/en/sapporo/",
       "Notes": ""
     },
     {
       "BookingKey": "S6_BROTHERS",
-      "StopID": "",
+      "StopID": 6,
       "City": "Sapporo",
       "HotelName": "THE GATE HOTEL Sapporo by HULIC",
       "HotelNameJP": "",
@@ -252,12 +252,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://www.gate-hotel.jp/en/sapporo/",
       "Notes": ""
     },
     {
       "BookingKey": "S7_PARENTS",
-      "StopID": "",
+      "StopID": 7,
       "City": "Tokyo (Ginza)",
       "HotelName": "Hotel Gracery Ginza",
       "HotelNameJP": "",
@@ -272,12 +272,12 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://en.gracery.com/ginza/room/",
       "Notes": ""
     },
     {
       "BookingKey": "S7_BROTHERS",
-      "StopID": "",
+      "StopID": 7,
       "City": "Tokyo (Ginza)",
       "HotelName": "Hotel Gracery Ginza",
       "HotelNameJP": "",
@@ -292,7 +292,7 @@
       "CheckOut": "",
       "CheckInTime": "",
       "CheckOutTime": "",
-      "OfficialURL": "",
+      "OfficialURL": "https://en.gracery.com/ginza/room/",
       "Notes": ""
     }
   ],
