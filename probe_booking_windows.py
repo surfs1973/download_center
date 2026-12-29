@@ -1190,6 +1190,9 @@ def detect_availability(channel_engine, url_cur, txt, target_ci=None, input_vals
     if channel_engine == "ikyu":
         return False, [], "waf_blocked_cloud_ip", False
 
+    if channel_engine == "tripcom":
+        return False, [], "bot_check_cloud_ip", False
+
     return finalize(len(prices) > 0, prices, f"prices={prices[:4]}")
 
 
@@ -1280,6 +1283,18 @@ def binary_search_max_date(driver, ch_cfg, target_ci, nights, pax, lo_date, hi_d
             "target_url": url_t,
             "target_text_sample": "",
             "probes": [{"date": target_ci.isoformat(), "open": False, "note": "waf_blocked_cloud_ip"}],
+        }
+
+    if engine == "tripcom":
+        url_t = build_url(ch_cfg, target_ci, nights, pax)
+        return {
+            "open_now": False,
+            "waf_blocked": True,
+            "last_bookable_date": None,
+            "target_prices_jpy": [],
+            "target_url": url_t,
+            "target_text_sample": "",
+            "probes": [{"date": target_ci.isoformat(), "open": False, "note": "bot_check_cloud_ip"}],
         }
 
     def check_one(d_ci):
@@ -1743,11 +1758,11 @@ HOTEL_TARGETS = [
         "checkin": "2027-10-18", "checkout": "2027-10-20", "nights": 2,
         "rooms_target": {"parents_sister_3p": "Priority 1: 3p Two-Room Jap-West w/ unit bath (~40 m²) · HB Std", "brothers_2p": "Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)"},
         "room_keywords_3p": ["ユニットバス付", "二間", "bath", "two-room"], "room_keywords_2p": ["和洋室ツイン", "和室10畳", "japanese-style"],
-        "member_program": "Official 489pro / JAPANiCAN / Ikyu (Only 3 en-suite rooms!)",
+        "member_program": "Official 489pro / JAPANiCAN / Trip.com (Only 3 en-suite rooms!)",
         "has_489pro_official": True,
         "channels": [
             {"name": "JAPANiCAN", "engine": "japanican", "wait_sec": 5.5, "release_hour_jst": 0, "url_template": "https://www.japanican.com/hotel/japan/noboribetsu/takinoya-bekkan-tamanoyu?checkIn={ci_dash}&los={nights}&adults={pax}&rooms=1&currencyCode=JPY"},
-            {"name": "Ikyu (一休.com)", "engine": "ikyu", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://www.ikyu.com/00030531/?adc=1&cid={ci_ymd}&cod={co_ymd}&ppc={pax}&rc=1"},
+            {"name": "Trip.com", "engine": "tripcom", "wait_sec": 4.0, "release_hour_jst": 0, "url_template": "https://sg.trip.com/hotels/detail/?cityEnName=Noboribetsu&cityId=35724&hotelId=1647144&checkIn={ci_dash}&checkOut={co_dash}&adult={pax}&children=0&crn=1&curr=SGD&locale=en-SG"},
         ],
     },
     {
@@ -1859,6 +1874,9 @@ def _channel_meta(ch_name, engine, open_now, last_bookable, partial_sold_out):
     if engine == "ikyu":
         state = "CHECK_MANUALLY"
         hint = "Cloud IP blocked by Ikyu WAF - open directly in your browser"
+    elif engine == "tripcom":
+        state = "CHECK_MANUALLY"
+        hint = "Cloud IP blocked by Trip.com verification - open directly in your browser"
     elif open_now:
         state = "VERIFIED_OPEN"
         if engine == "tokyustay":

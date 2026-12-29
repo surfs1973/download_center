@@ -9,6 +9,7 @@
     const s = String(label || '');
     if (/japanican/i.test(s)) return 'JAPANiCAN';
     if (/ikyu/i.test(s)) return 'Ikyu';
+    if (/trip\.?com/i.test(s)) return 'Trip.com';
     return s.split('(')[0].trim().slice(0, 14) || 'OTA';
   }
 

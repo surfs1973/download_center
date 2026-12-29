@@ -752,7 +752,7 @@
         "parents_sister_3p": "Priority 1: 3p Two-Room Jap-West w/ unit bath (~40 m²) · HB Std",
         "brothers_2p": "Priority 2: 2p Two-Room Jap-West w/ bath (Fallback: Regular room + public bath)"
       },
-      "member_program": "Official 489pro / JAPANiCAN / Ikyu (Only 3 en-suite rooms!)",
+      "member_program": "Official 489pro / JAPANiCAN / Trip.com (Only 3 en-suite rooms!)",
       "channels": [
         {
           "channel": "Official (Tamanoyu 489pro)",
@@ -931,17 +931,17 @@
           ]
         },
         {
-          "channel": "Ikyu (一休.com)",
+          "channel": "Trip.com",
           "channel_type": "ota",
-          "channel_label": "Ikyu (一休.com)",
-          "engine": "ikyu",
+          "channel_label": "Trip.com",
+          "engine": "tripcom",
           "probe_state": "CHECK_MANUALLY",
           "price_mode": "none",
           "proxy_checkin": "",
           "proxy_checkout": "",
           "verified_date_echo": false,
           "partial_sold_out": false,
-          "ui_hint": "Cloud IP blocked by Ikyu WAF - open directly in your browser",
+          "ui_hint": "Cloud IP blocked by Trip.com verification - open directly in your browser",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": null,
@@ -963,14 +963,14 @@
           "room_options_3p": [],
           "matched_room_kw_2p": [],
           "matched_room_kw_3p": [],
-          "booking_url_2p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=2&rc=1",
-          "booking_url_3p": "https://www.ikyu.com/00030531/?adc=1&cid=20271018&cod=20271020&ppc=3&rc=1",
+          "booking_url_2p": "https://sg.trip.com/hotels/detail/?cityEnName=Noboribetsu&cityId=35724&hotelId=1647144&checkIn=2027-10-18&checkOut=2027-10-20&adult=2&children=0&crn=1&curr=SGD&locale=en-SG",
+          "booking_url_3p": "https://sg.trip.com/hotels/detail/?cityEnName=Noboribetsu&cityId=35724&hotelId=1647144&checkIn=2027-10-18&checkOut=2027-10-20&adult=3&children=0&crn=1&curr=SGD&locale=en-SG",
           "probe_count": 1,
           "probes": [
             {
               "date": "2027-10-18",
               "open": false,
-              "note": "waf_blocked_cloud_ip"
+              "note": "bot_check_cloud_ip"
             }
           ]
         }

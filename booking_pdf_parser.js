@@ -294,6 +294,8 @@
       channel = 'Booking.com';
     } else if (lower.indexOf('agoda') >= 0) {
       channel = 'Agoda';
+    } else if (lower.indexOf('trip.com') >= 0) {
+      channel = 'Trip.com';
     }
     return { stopId, channel };
   }

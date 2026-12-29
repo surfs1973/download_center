@@ -880,7 +880,7 @@
     const openAny = open2p || open3p;
     const maxDate = ch.last_bookable_date || null;
     const probeState = ch.probe_state || (
-      engine === 'ikyu' ? 'CHECK_MANUALLY'
+      (engine === 'ikyu' || engine === 'tripcom') ? 'CHECK_MANUALLY'
         : openAny ? 'VERIFIED_OPEN'
           : maxDate ? 'CLOSED' : 'CHECK_MANUALLY'
     );
@@ -891,6 +891,8 @@
         uiHint = 'Dates pre-filled. Click the SEARCH button on Tokyu Stay’s page to load rooms';
       } else if (engine === 'ikyu') {
         uiHint = 'Cloud IP blocked by Ikyu WAF. Open directly in your browser';
+      } else if (engine === 'tripcom') {
+        uiHint = 'Cloud IP blocked by Trip.com verification. Open directly in your browser';
       } else if (engine === 'japanican' && ch.partial_sold_out) {
         uiHint = 'Some room types show sold out. Verify exact room type before booking';
       }

@@ -166,6 +166,8 @@ def detect_stop_and_channel(text):
         channel = "Booking.com"
     elif "agoda" in lower:
         channel = "Agoda"
+    elif "trip.com" in lower:
+        channel = "Trip.com"
     return stop_id, channel
 
 
