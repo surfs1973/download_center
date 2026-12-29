@@ -465,7 +465,7 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 class="font-serif text-2xl font-medium text-ink">7-Day MPV (CTS to Hakodate)</h2>
-          <span class="text-sm text-inkSoft">Oct 16-22, 2027 · CDW req. · 100% ZY${excludedCount > 0 ? ` · ${excludedCount} non-CDW excluded` : ''}</span>
+          <span class="text-sm text-inkSoft">Oct 16-22, 2027 · CDW req. · 3-Way Split (ZY/CY/QY)${excludedCount > 0 ? ` · ${excludedCount} non-CDW excluded` : ''}</span>
         </div>
         ${cardsHtml}
       </div>

@@ -977,7 +977,7 @@
             amount,
             fxPct: C.toNum(fd.get('fxPct'), 0),
             postedSgd: null,
-            split: String(fd.get('split') || 'equal5'),
+            split: String(fd.get('split') || 'equal3'),
             paid: false,
           });
           saveSettingKey('fixedCostsJSON', JSON.stringify(items), true);
