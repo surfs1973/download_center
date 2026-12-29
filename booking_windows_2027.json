@@ -765,7 +765,7 @@
           "proxy_checkout": "2027-06-01",
           "verified_date_echo": true,
           "partial_sold_out": false,
-          "ui_hint": "Japanese 489pro official engine - only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
+          "ui_hint": "English 489pro official engine - only 3 en-suite rooms exist (book Parents+Sister 3p first!)",
           "open_now_2p": false,
           "open_now_3p": false,
           "last_bookable_date": "2027-05-31",
@@ -860,8 +860,8 @@
           "regular_fallback_listed": true,
           "live_ensuite_open_3p": false,
           "live_ensuite_open_2p": false,
-          "booking_url_2p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
-          "booking_url_3p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1",
+          "booking_url_2p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1&lan=ENG",
+          "booking_url_3p": "https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1&lan=ENG",
           "probe_count": 3,
           "probes": [
             {

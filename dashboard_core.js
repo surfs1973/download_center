@@ -186,7 +186,7 @@
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'CRITICAL: Secure 1 of 3 en-suite rooms FIRST! Note kaiseki dietary preferences & free onsite parking.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
+      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1&lan=ENG',
       ParentNote: 'Cozy 24-room traditional ryokan in the heart of Noboribetsu Onsen, featuring a milky white sulfur hot spring, private family bath, and robata hearth kaiseki dinners.', Notes: 'Includes ¥300/pax/nt Noboribetsu bathing tax + Hokkaido accommodation tax onsite.',
     },
     {
@@ -200,7 +200,7 @@
       PaymentTiming: 'PayNow', PaymentMode: 'UOB Visa Signature', PaidBy: 'me',
       FreeCancelCutoff: 'TBD (check 7–14 days prior)', SpecialRequests: 'If 2nd en-suite unavailable, book regular non-ensuite room & use public sulfur bath/private family bath.',
       OnsiteTaxEstJPY: 0, EmailTag: '', AttachmentURL: '', AttachmentName: '', FallbackUsed: 'FALSE',
-      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1',
+      OfficialURL: 'https://www.489pro.com/asp/489/menu.asp?id=01000034&ty=ser&list=YES&liop=1&lan=ENG',
       ParentNote: 'Same cozy 24-room ryokan.', Notes: 'Toggle FallbackUsed if booked regular room (using public bath).',
     },
     // Stop 4 - The Lake View Toya Nonokaze Resort (2N, Oct 20-22)
